@@ -15,11 +15,13 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton, ImageUpload } from "@/components/shared";
 import { GENDER_OPTIONS } from "@/lib/ui-constants";
 import { createVirtualProfileAction, deleteVirtualProfileAction } from "@/actions/virtual-profile.actions";
 import { getProfileImageUploadUrlAction } from "@/actions/upload.actions";
+import { getInitials } from "@/lib/utils";
 import type { ActionResult } from "@/types";
 import type { ProfileRow, CustomerOption } from "@/types/ui.types";
 
@@ -152,7 +154,17 @@ export function ProfileListClient({
               <TableBody>
                 {profiles.map((p) => (
                   <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.firstName} {p.lastName}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-8">
+                          <AvatarImage src={p.photoUrl ?? undefined} />
+                          <AvatarFallback className="text-xs">
+                            {getInitials(`${p.firstName} ${p.lastName}`)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium">{p.firstName} {p.lastName}</span>
+                      </div>
+                    </TableCell>
                     <TableCell className="text-muted-foreground">{p.customer.name}</TableCell>
                     <TableCell>
                       {p.gender ? <Badge variant="outline">{p.gender}</Badge> : <span className="text-muted-foreground">—</span>}
