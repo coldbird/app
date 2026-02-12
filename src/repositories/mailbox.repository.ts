@@ -5,6 +5,11 @@ export async function findAllMailboxes() {
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+      sequencerMailboxes: {
+        include: {
+          sequencer: { select: { id: true, name: true, type: true } },
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -16,6 +21,11 @@ export async function findMailboxesByDomainId(domainId: string) {
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+      sequencerMailboxes: {
+        include: {
+          sequencer: { select: { id: true, name: true, type: true } },
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -27,6 +37,11 @@ export async function findMailboxesByProfileId(virtualProfileId: string) {
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+      sequencerMailboxes: {
+        include: {
+          sequencer: { select: { id: true, name: true, type: true } },
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -38,6 +53,11 @@ export async function findMailboxById(id: string) {
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+      sequencerMailboxes: {
+        include: {
+          sequencer: { select: { id: true, name: true, type: true } },
+        },
+      },
     },
   });
 }
@@ -63,10 +83,6 @@ export async function createMailbox(data: {
 
 export async function updateMailboxStatus(id: string, status: string) {
   return prisma.mailbox.update({ where: { id }, data: { status } });
-}
-
-export async function updateMailboxInstantly(id: string, instantlyLinked: boolean) {
-  return prisma.mailbox.update({ where: { id }, data: { instantlyLinked } });
 }
 
 export async function deleteMailbox(id: string) {

@@ -84,3 +84,18 @@ export type VirtualProfile = Prisma.VirtualProfileModel
  * 
  */
 export type Mailbox = Prisma.MailboxModel
+/**
+ * Model Sequencer
+ * 
+ */
+export type Sequencer = Prisma.SequencerModel
+/**
+ * Model SequencerMailbox
+ * 
+ */
+export type SequencerMailbox = Prisma.SequencerMailboxModel
+/**
+ * Model WarmupStrategy
+ * 
+ */
+export type WarmupStrategy = Prisma.WarmupStrategyModel

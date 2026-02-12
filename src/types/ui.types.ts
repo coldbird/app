@@ -28,7 +28,6 @@ export interface MailboxRow {
   readonly status: string;
   readonly domainId: string;
   readonly virtualProfileId: string;
-  readonly instantlyLinked: boolean;
   readonly smtpHost: string | null;
   readonly smtpPort: number | null;
   readonly smtpUsername: string | null;
@@ -40,6 +39,15 @@ export interface MailboxRow {
     readonly lastName: string;
     readonly photoUrl: string | null;
   };
+  readonly sequencerMailboxes: ReadonlyArray<{
+    readonly id: string;
+    readonly warmupStatus: string;
+    readonly sequencer: {
+      readonly id: string;
+      readonly name: string;
+      readonly type: string;
+    };
+  }>;
 }
 
 /** Domain row used in domain list views */
@@ -71,6 +79,49 @@ export interface ProfileRow {
   readonly createdAt: string;
   readonly customer: { readonly id: string; readonly name: string };
   readonly _count: { readonly mailboxes: number };
+}
+
+/** Sequencer row used in sequencer list views */
+export interface SequencerRow {
+  readonly id: string;
+  readonly name: string;
+  readonly type: string;
+  readonly isGlobal: boolean;
+  readonly customerId: string | null;
+  readonly defaultDomain: string | null;
+  readonly status: string;
+  readonly lastValidatedAt: string | null;
+  readonly createdAt: string;
+  readonly customer: { readonly id: string; readonly name: string } | null;
+  readonly _count: { readonly sequencerMailboxes: number };
+}
+
+/** Warmup strategy row used in strategy list views */
+export interface WarmupStrategyRow {
+  readonly id: string;
+  readonly name: string;
+  readonly isDefault: boolean;
+  readonly customerId: string | null;
+  readonly initialDays: number;
+  readonly initialDailyLimit: number;
+  readonly initialIncreasePerDay: boolean;
+  readonly postInitialDailyLimit: number;
+  readonly postInitialIncreasePerDay: boolean;
+  readonly weekdaysOnly: boolean;
+  readonly readEmulation: boolean;
+  readonly warmCustomTrackingDomain: boolean;
+  readonly openRate: number;
+  readonly spamProtection: number;
+  readonly markImportant: number;
+  readonly createdAt: string;
+  readonly customer: { readonly id: string; readonly name: string } | null;
+}
+
+/** Lightweight sequencer option for Select dropdowns */
+export interface SequencerOption {
+  readonly id: string;
+  readonly name: string;
+  readonly type: string;
 }
 
 /** Customer row used in customer list views */

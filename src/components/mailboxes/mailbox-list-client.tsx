@@ -36,7 +36,6 @@ import {
   createMailboxAction,
   deleteMailboxAction,
   updateMailboxStatusAction,
-  toggleMailboxInstantlyAction,
   bulkUpdateMailboxStatusAction,
 } from "@/actions/mailbox.actions";
 import type { ActionResult, MailboxRow, CustomerOption, DomainOption, ProfileOption } from "@/types";
@@ -134,10 +133,6 @@ export function MailboxListClient({
 
   function handleStatusChange(id: string, status: string) {
     executeAction(() => updateMailboxStatusAction(id, status));
-  }
-
-  function handleInstantlyToggle(id: string, current: boolean) {
-    executeAction(() => toggleMailboxInstantlyAction(id, !current));
   }
 
   function handleDelete() {
@@ -292,7 +287,6 @@ export function MailboxListClient({
             onToggleSelect={toggleSelect}
             onToggleAll={toggleAll}
             onStatusChange={handleStatusChange}
-            onInstantlyToggle={handleInstantlyToggle}
             onDelete={setDeleteTarget}
           />
         )}

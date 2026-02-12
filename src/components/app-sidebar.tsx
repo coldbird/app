@@ -10,6 +10,8 @@ import {
   IconUsers,
   IconWorld,
   IconUserCircle,
+  IconPlugConnected,
+  IconFlame,
 } from "@tabler/icons-react"
 import { Bird } from "lucide-react"
 
@@ -52,6 +54,16 @@ const data = {
       title: "Mailboxes",
       url: "/dashboard/mailboxes",
       icon: IconMail,
+    },
+    {
+      title: "Sequencers",
+      url: "/dashboard/sequencers",
+      icon: IconPlugConnected,
+    },
+    {
+      title: "Warmup Strategies",
+      url: "/dashboard/warmup-strategies",
+      icon: IconFlame,
     },
   ],
   navSecondary: [

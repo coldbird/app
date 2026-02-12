@@ -20,8 +20,8 @@ interface Mailbox {
   emailAddress: string;
   provider: string;
   status: string;
-  instantlyLinked: boolean;
   virtualProfile: { id: string; firstName: string; lastName: string };
+  sequencerMailboxes: { id: string; warmupStatus: string; sequencer: { id: string; name: string; type: string } }[];
 }
 
 interface Domain {
@@ -152,7 +152,7 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
                     <TableHead>Provider</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Profile</TableHead>
-                    <TableHead className="text-center">Instantly</TableHead>
+                    <TableHead className="text-center">Sequencers</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -166,7 +166,9 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
                       <TableCell className="text-muted-foreground">
                         {mb.virtualProfile.firstName} {mb.virtualProfile.lastName}
                       </TableCell>
-                      <TableCell className="text-center">{mb.instantlyLinked ? "✓" : "—"}</TableCell>
+                      <TableCell className="text-center">
+                        {mb.sequencerMailboxes.length === 0 ? "—" : mb.sequencerMailboxes.map((sm) => sm.sequencer.name).join(", ")}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

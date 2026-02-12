@@ -31,6 +31,7 @@ export async function findDomainById(id: string) {
         include: {
           virtualProfile: { select: { id: true, firstName: true, lastName: true } },
           domain: { select: { id: true, name: true } },
+          sequencerMailboxes: { include: { sequencer: { select: { id: true, name: true, type: true } } } },
         },
         orderBy: { createdAt: "desc" },
       },

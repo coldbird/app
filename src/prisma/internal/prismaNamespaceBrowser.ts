@@ -59,7 +59,10 @@ export const ModelName = {
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
-  Mailbox: 'Mailbox'
+  Mailbox: 'Mailbox',
+  Sequencer: 'Sequencer',
+  SequencerMailbox: 'SequencerMailbox',
+  WarmupStrategy: 'WarmupStrategy'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -203,7 +206,7 @@ export const MailboxScalarFieldEnum = {
   status: 'status',
   domainId: 'domainId',
   virtualProfileId: 'virtualProfileId',
-  instantlyLinked: 'instantlyLinked',
+  warmupStrategyId: 'warmupStrategyId',
   isAdmin: 'isAdmin',
   smtpHost: 'smtpHost',
   smtpPort: 'smtpPort',
@@ -214,6 +217,61 @@ export const MailboxScalarFieldEnum = {
 } as const
 
 export type MailboxScalarFieldEnum = (typeof MailboxScalarFieldEnum)[keyof typeof MailboxScalarFieldEnum]
+
+
+export const SequencerScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  type: 'type',
+  apiKey: 'apiKey',
+  isGlobal: 'isGlobal',
+  customerId: 'customerId',
+  defaultDomain: 'defaultDomain',
+  status: 'status',
+  lastValidatedAt: 'lastValidatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SequencerScalarFieldEnum = (typeof SequencerScalarFieldEnum)[keyof typeof SequencerScalarFieldEnum]
+
+
+export const SequencerMailboxScalarFieldEnum = {
+  id: 'id',
+  sequencerId: 'sequencerId',
+  mailboxId: 'mailboxId',
+  linkMethod: 'linkMethod',
+  providerAccountId: 'providerAccountId',
+  warmupStatus: 'warmupStatus',
+  warmupStartedAt: 'warmupStartedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SequencerMailboxScalarFieldEnum = (typeof SequencerMailboxScalarFieldEnum)[keyof typeof SequencerMailboxScalarFieldEnum]
+
+
+export const WarmupStrategyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  customerId: 'customerId',
+  initialDays: 'initialDays',
+  initialDailyLimit: 'initialDailyLimit',
+  initialIncreasePerDay: 'initialIncreasePerDay',
+  postInitialDailyLimit: 'postInitialDailyLimit',
+  postInitialIncreasePerDay: 'postInitialIncreasePerDay',
+  weekdaysOnly: 'weekdaysOnly',
+  readEmulation: 'readEmulation',
+  warmCustomTrackingDomain: 'warmCustomTrackingDomain',
+  openRate: 'openRate',
+  spamProtection: 'spamProtection',
+  markImportant: 'markImportant',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WarmupStrategyScalarFieldEnum = (typeof WarmupStrategyScalarFieldEnum)[keyof typeof WarmupStrategyScalarFieldEnum]
 
 
 export const SortOrder = {

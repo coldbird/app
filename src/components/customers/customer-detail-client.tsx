@@ -26,11 +26,11 @@ interface Mailbox {
   password: string | null;
   provider: string;
   status: string;
-  instantlyLinked: boolean;
   isAdmin: boolean;
   domainId: string;
   virtualProfileId: string;
   virtualProfile: { firstName: string; lastName: string; photoUrl: string | null };
+  sequencerMailboxes: { id: string; warmupStatus: string; sequencer: { id: string; name: string; type: string } }[];
 }
 
 interface Domain {
@@ -93,13 +93,13 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
       status: mb.status,
       domainId: mb.domainId,
       virtualProfileId: mb.virtualProfileId,
-      instantlyLinked: mb.instantlyLinked,
       smtpHost: null,
       smtpPort: null,
       smtpUsername: null,
       createdAt: "",
       domain: { id: d.id, name: d.name },
-      virtualProfile: { id: mb.virtualProfileId, firstName: mb.virtualProfile.firstName, lastName: mb.virtualProfile.lastName },
+      virtualProfile: { id: mb.virtualProfileId, firstName: mb.virtualProfile.firstName, lastName: mb.virtualProfile.lastName, photoUrl: mb.virtualProfile.photoUrl },
+      sequencerMailboxes: mb.sequencerMailboxes ?? [],
     })),
   );
 

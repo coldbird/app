@@ -109,6 +109,8 @@ model Customer {
 
   domains         Domain[]
   virtualProfiles VirtualProfile[]
+  sequencers      Sequencer[]
+  warmupStrategies WarmupStrategy[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -168,7 +170,7 @@ model Mailbox {
   status           String  @default("PENDING") // PENDING | CREATED | ACTIVE | WARMING | PAUSED | DISABLED
   domainId         String
   virtualProfileId String
-  instantlyLinked  Boolean @default(false)
+  warmupStrategyId String? // per-mailbox strategy override
   isAdmin          Boolean @default(false)
 
   // SMTP-specific fields
@@ -177,14 +179,97 @@ model Mailbox {
   smtpUsername String?
   smtpPassword String?
 
-  domain         Domain         @relation(fields: [domainId], references: [id], onDelete: Cascade)
-  virtualProfile VirtualProfile @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
+  domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
+  warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
+  sequencerMailboxes SequencerMailbox[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([domainId])
   @@index([virtualProfileId])
+  @@index([warmupStrategyId])
   @@index([provider])
   @@index([status])
+}
+
+// ─── Sequencer Models ───────────────────────────────────────────────────────
+
+model Sequencer {
+  id             String   @id @default(cuid())
+  name           String                                // user-friendly label
+  type           String                                // INSTANTLY | SMARTLEAD | PLUSVIBE | EMAIL_BISON
+  apiKey         String                                // provider API key
+  isGlobal       Boolean  @default(false)              // true = all mailboxes auto-connect
+  customerId     String?                               // non-null = customer-level scope
+  defaultDomain  String?                               // optional default domain override
+  status         String   @default("ACTIVE")           // ACTIVE | INVALID | DISABLED
+  lastValidatedAt DateTime?
+
+  customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sequencerMailboxes SequencerMailbox[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([type, apiKey])
+  @@index([isGlobal])
+  @@index([customerId])
+  @@index([type])
+  @@index([status])
+}
+
+model SequencerMailbox {
+  id                String   @id @default(cuid())
+  sequencerId       String
+  mailboxId         String
+  linkMethod        String                             // AUTO_GLOBAL | AUTO_CUSTOMER | MANUAL
+  providerAccountId String?                            // ID returned by provider API after adding
+  warmupStatus      String   @default("PENDING")       // PENDING | WARMING | WARMED | PAUSED | FAILED
+  warmupStartedAt   DateTime?
+
+  sequencer Sequencer @relation(fields: [sequencerId], references: [id], onDelete: Cascade)
+  mailbox   Mailbox   @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sequencerId, mailboxId])
+  @@index([sequencerId])
+  @@index([mailboxId])
+  @@index([warmupStatus])
+}
+
+model WarmupStrategy {
+  id                       String  @id @default(cuid())
+  name                     String
+  isDefault                Boolean @default(false)
+  customerId               String?                     // null = global strategy
+
+  // Initial phase (e.g. first 28 days)
+  initialDays              Int     @default(28)
+  initialDailyLimit        Int     @default(20)
+  initialIncreasePerDay    Boolean @default(false)
+
+  // Post-initial phase
+  postInitialDailyLimit    Int     @default(30)
+  postInitialIncreasePerDay Boolean @default(true)
+
+  // Advanced settings
+  weekdaysOnly             Boolean @default(false)
+  readEmulation            Boolean @default(true)
+  warmCustomTrackingDomain Boolean @default(true)
+  openRate                 Int     @default(87)
+  spamProtection           Int     @default(100)
+  markImportant            Int     @default(36)
+
+  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes Mailbox[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([isDefault])
 }

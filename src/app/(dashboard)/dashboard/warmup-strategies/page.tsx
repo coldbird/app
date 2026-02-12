@@ -1,0 +1,29 @@
+import { findAllWarmupStrategies } from "@/repositories/warmup-strategy.repository";
+import { findAllCustomers } from "@/repositories/customer.repository";
+import { WarmupStrategyListClient } from "@/components/sequencers/warmup-strategy-list-client";
+import { serializeForClient } from "@/lib/utils";
+
+export default async function WarmupStrategiesPage() {
+  const [strategies, customers] = await Promise.all([
+    findAllWarmupStrategies(),
+    findAllCustomers(),
+  ]);
+
+  return (
+    <div className="@container/main flex flex-1 flex-col gap-2">
+      <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+        <div className="px-4 lg:px-6">
+          <WarmupStrategyListClient
+            strategies={serializeForClient(strategies)}
+            customers={serializeForClient(
+              customers.map((c: { id: string; name: string }) => ({
+                id: c.id,
+                name: c.name,
+              })),
+            )}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

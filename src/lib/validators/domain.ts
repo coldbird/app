@@ -36,10 +36,8 @@ export {
 export {
   createMailboxSchema,
   updateMailboxStatusSchema,
-  updateMailboxInstantlySchema,
   type CreateMailboxInput,
   type UpdateMailboxStatusInput,
-  type UpdateMailboxInstantlyInput,
 } from "./mailbox";
 
 export {

@@ -6,12 +6,19 @@ export type {
   Gender,
   MailboxProvider,
   MailboxStatus,
+  SequencerType,
+  SequencerStatus,
+  LinkMethod,
+  WarmupStatus,
   CustomerSummary,
   CustomerDetail,
   DomainSummary,
   DomainDetail,
   VirtualProfileSummary,
   MailboxSummary,
+  SequencerSummary,
+  WarmupStrategySummary,
+  SequencerMailboxSummary,
 } from "./domain.types";
 export {
   CUSTOMER_STATUS,
@@ -20,6 +27,10 @@ export {
   GENDER,
   MAILBOX_PROVIDER,
   MAILBOX_STATUS,
+  SEQUENCER_TYPE,
+  SEQUENCER_STATUS,
+  LINK_METHOD,
+  WARMUP_STATUS,
 } from "./domain.types";
 
 export type {
@@ -30,4 +41,7 @@ export type {
   DomainRow,
   ProfileRow,
   CustomerRow,
+  SequencerRow,
+  WarmupStrategyRow,
+  SequencerOption,
 } from "./ui.types";

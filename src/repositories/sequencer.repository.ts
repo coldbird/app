@@ -1,0 +1,141 @@
+import { prisma } from "@/lib/db";
+
+// ─── Sequencer CRUD ─────────────────────────────────────────────────────────
+
+export async function findAllSequencers() {
+  return prisma.sequencer.findMany({
+    include: {
+      customer: { select: { id: true, name: true } },
+      _count: { select: { sequencerMailboxes: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function findSequencerById(id: string) {
+  return prisma.sequencer.findUnique({
+    where: { id },
+    include: {
+      customer: { select: { id: true, name: true } },
+      _count: { select: { sequencerMailboxes: true } },
+    },
+  });
+}
+
+export async function findSequencersByCustomerId(customerId: string) {
+  return prisma.sequencer.findMany({
+    where: { customerId },
+    include: { _count: { select: { sequencerMailboxes: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function findGlobalSequencers() {
+  return prisma.sequencer.findMany({
+    where: { isGlobal: true, status: "ACTIVE" },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function findActiveSequencersForCustomer(customerId: string) {
+  return prisma.sequencer.findMany({
+    where: { customerId, status: "ACTIVE" },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function createSequencer(data: {
+  name: string;
+  type: string;
+  apiKey: string;
+  isGlobal: boolean;
+  customerId?: string;
+  defaultDomain?: string;
+  status?: string;
+  lastValidatedAt?: Date;
+}) {
+  return prisma.sequencer.create({ data });
+}
+
+export async function updateSequencer(
+  id: string,
+  data: {
+    name?: string;
+    apiKey?: string;
+    isGlobal?: boolean;
+    customerId?: string | null;
+    defaultDomain?: string | null;
+    status?: string;
+    lastValidatedAt?: Date;
+  },
+) {
+  return prisma.sequencer.update({ where: { id }, data });
+}
+
+export async function deleteSequencer(id: string) {
+  return prisma.sequencer.delete({ where: { id } });
+}
+
+// ─── SequencerMailbox (join table) ──────────────────────────────────────────
+
+export async function findSequencerMailbox(sequencerId: string, mailboxId: string) {
+  return prisma.sequencerMailbox.findUnique({
+    where: { sequencerId_mailboxId: { sequencerId, mailboxId } },
+  });
+}
+
+export async function findSequencerMailboxesByMailbox(mailboxId: string) {
+  return prisma.sequencerMailbox.findMany({
+    where: { mailboxId },
+    include: {
+      sequencer: { select: { id: true, name: true, type: true, apiKey: true } },
+    },
+  });
+}
+
+export async function findSequencerMailboxesBySequencer(sequencerId: string) {
+  return prisma.sequencerMailbox.findMany({
+    where: { sequencerId },
+    include: {
+      mailbox: {
+        select: {
+          id: true,
+          emailAddress: true,
+          virtualProfile: { select: { firstName: true, lastName: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function createSequencerMailbox(data: {
+  sequencerId: string;
+  mailboxId: string;
+  linkMethod: string;
+  providerAccountId?: string;
+  warmupStatus?: string;
+  warmupStartedAt?: Date;
+}) {
+  return prisma.sequencerMailbox.create({ data });
+}
+
+export async function updateSequencerMailboxStatus(
+  id: string,
+  warmupStatus: string,
+  warmupStartedAt?: Date,
+) {
+  return prisma.sequencerMailbox.update({
+    where: { id },
+    data: { warmupStatus, ...(warmupStartedAt ? { warmupStartedAt } : {}) },
+  });
+}
+
+export async function deleteSequencerMailbox(id: string) {
+  return prisma.sequencerMailbox.delete({ where: { id } });
+}
+
+export async function deleteSequencerMailboxByPair(sequencerId: string, mailboxId: string) {
+  return prisma.sequencerMailbox.delete({
+    where: { sequencerId_mailboxId: { sequencerId, mailboxId } },
+  });
+}

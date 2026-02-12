@@ -392,7 +392,10 @@ export const ModelName = {
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
-  Mailbox: 'Mailbox'
+  Mailbox: 'Mailbox',
+  Sequencer: 'Sequencer',
+  SequencerMailbox: 'SequencerMailbox',
+  WarmupStrategy: 'WarmupStrategy'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -408,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "customer" | "domain" | "virtualProfile" | "mailbox"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1078,6 +1081,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Sequencer: {
+      payload: Prisma.$SequencerPayload<ExtArgs>
+      fields: Prisma.SequencerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SequencerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SequencerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        findFirst: {
+          args: Prisma.SequencerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SequencerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        findMany: {
+          args: Prisma.SequencerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>[]
+        }
+        create: {
+          args: Prisma.SequencerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        createMany: {
+          args: Prisma.SequencerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SequencerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>[]
+        }
+        delete: {
+          args: Prisma.SequencerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        update: {
+          args: Prisma.SequencerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        deleteMany: {
+          args: Prisma.SequencerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SequencerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SequencerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>[]
+        }
+        upsert: {
+          args: Prisma.SequencerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerPayload>
+        }
+        aggregate: {
+          args: Prisma.SequencerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSequencer>
+        }
+        groupBy: {
+          args: Prisma.SequencerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SequencerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SequencerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SequencerCountAggregateOutputType> | number
+        }
+      }
+    }
+    SequencerMailbox: {
+      payload: Prisma.$SequencerMailboxPayload<ExtArgs>
+      fields: Prisma.SequencerMailboxFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SequencerMailboxFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SequencerMailboxFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        findFirst: {
+          args: Prisma.SequencerMailboxFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SequencerMailboxFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        findMany: {
+          args: Prisma.SequencerMailboxFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>[]
+        }
+        create: {
+          args: Prisma.SequencerMailboxCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        createMany: {
+          args: Prisma.SequencerMailboxCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SequencerMailboxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>[]
+        }
+        delete: {
+          args: Prisma.SequencerMailboxDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        update: {
+          args: Prisma.SequencerMailboxUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        deleteMany: {
+          args: Prisma.SequencerMailboxDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SequencerMailboxUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SequencerMailboxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>[]
+        }
+        upsert: {
+          args: Prisma.SequencerMailboxUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SequencerMailboxPayload>
+        }
+        aggregate: {
+          args: Prisma.SequencerMailboxAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSequencerMailbox>
+        }
+        groupBy: {
+          args: Prisma.SequencerMailboxGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SequencerMailboxGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SequencerMailboxCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SequencerMailboxCountAggregateOutputType> | number
+        }
+      }
+    }
+    WarmupStrategy: {
+      payload: Prisma.$WarmupStrategyPayload<ExtArgs>
+      fields: Prisma.WarmupStrategyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WarmupStrategyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WarmupStrategyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        findFirst: {
+          args: Prisma.WarmupStrategyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WarmupStrategyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        findMany: {
+          args: Prisma.WarmupStrategyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>[]
+        }
+        create: {
+          args: Prisma.WarmupStrategyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        createMany: {
+          args: Prisma.WarmupStrategyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WarmupStrategyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>[]
+        }
+        delete: {
+          args: Prisma.WarmupStrategyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        update: {
+          args: Prisma.WarmupStrategyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        deleteMany: {
+          args: Prisma.WarmupStrategyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WarmupStrategyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WarmupStrategyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>[]
+        }
+        upsert: {
+          args: Prisma.WarmupStrategyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarmupStrategyPayload>
+        }
+        aggregate: {
+          args: Prisma.WarmupStrategyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWarmupStrategy>
+        }
+        groupBy: {
+          args: Prisma.WarmupStrategyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WarmupStrategyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WarmupStrategyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WarmupStrategyCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1242,7 +1467,7 @@ export const MailboxScalarFieldEnum = {
   status: 'status',
   domainId: 'domainId',
   virtualProfileId: 'virtualProfileId',
-  instantlyLinked: 'instantlyLinked',
+  warmupStrategyId: 'warmupStrategyId',
   isAdmin: 'isAdmin',
   smtpHost: 'smtpHost',
   smtpPort: 'smtpPort',
@@ -1253,6 +1478,61 @@ export const MailboxScalarFieldEnum = {
 } as const
 
 export type MailboxScalarFieldEnum = (typeof MailboxScalarFieldEnum)[keyof typeof MailboxScalarFieldEnum]
+
+
+export const SequencerScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  type: 'type',
+  apiKey: 'apiKey',
+  isGlobal: 'isGlobal',
+  customerId: 'customerId',
+  defaultDomain: 'defaultDomain',
+  status: 'status',
+  lastValidatedAt: 'lastValidatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SequencerScalarFieldEnum = (typeof SequencerScalarFieldEnum)[keyof typeof SequencerScalarFieldEnum]
+
+
+export const SequencerMailboxScalarFieldEnum = {
+  id: 'id',
+  sequencerId: 'sequencerId',
+  mailboxId: 'mailboxId',
+  linkMethod: 'linkMethod',
+  providerAccountId: 'providerAccountId',
+  warmupStatus: 'warmupStatus',
+  warmupStartedAt: 'warmupStartedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SequencerMailboxScalarFieldEnum = (typeof SequencerMailboxScalarFieldEnum)[keyof typeof SequencerMailboxScalarFieldEnum]
+
+
+export const WarmupStrategyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  isDefault: 'isDefault',
+  customerId: 'customerId',
+  initialDays: 'initialDays',
+  initialDailyLimit: 'initialDailyLimit',
+  initialIncreasePerDay: 'initialIncreasePerDay',
+  postInitialDailyLimit: 'postInitialDailyLimit',
+  postInitialIncreasePerDay: 'postInitialIncreasePerDay',
+  weekdaysOnly: 'weekdaysOnly',
+  readEmulation: 'readEmulation',
+  warmCustomTrackingDomain: 'warmCustomTrackingDomain',
+  openRate: 'openRate',
+  spamProtection: 'spamProtection',
+  markImportant: 'markImportant',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WarmupStrategyScalarFieldEnum = (typeof WarmupStrategyScalarFieldEnum)[keyof typeof WarmupStrategyScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1451,6 +1731,9 @@ export type GlobalOmitConfig = {
   domain?: Prisma.DomainOmit
   virtualProfile?: Prisma.VirtualProfileOmit
   mailbox?: Prisma.MailboxOmit
+  sequencer?: Prisma.SequencerOmit
+  sequencerMailbox?: Prisma.SequencerMailboxOmit
+  warmupStrategy?: Prisma.WarmupStrategyOmit
 }
 
 /* Types for Logging */

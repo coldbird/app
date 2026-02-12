@@ -24,6 +24,7 @@ export async function findCustomerById(id: string) {
           mailboxes: {
             include: {
               virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+              sequencerMailboxes: { include: { sequencer: { select: { id: true, name: true, type: true } } } },
             },
             orderBy: { createdAt: "desc" },
           },

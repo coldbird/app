@@ -5,12 +5,12 @@ import {
   findMailboxByEmail,
   createMailbox,
   updateMailboxStatus,
-  updateMailboxInstantly,
   deleteMailbox,
   bulkUpdateMailboxStatus,
 } from "@/repositories/mailbox.repository";
 import { findDomainById } from "@/repositories/domain.repository";
 import { findVirtualProfileById } from "@/repositories/virtual-profile.repository";
+import { autoConnectMailbox } from "@/services/sequencer.service";
 
 export async function listMailboxes(): Promise<
   ActionResult<Awaited<ReturnType<typeof findAllMailboxes>>>
@@ -65,7 +65,12 @@ export async function addMailbox(data: {
       }
     : {};
 
-  await createMailbox({ ...data, ...smtpData });
+  const mailbox = await createMailbox({ ...data, ...smtpData });
+
+  // Auto-connect to all applicable sequencers (global + customer-level)
+  const customerId = domain.customerId;
+  await autoConnectMailbox(mailbox.id, customerId);
+
   return { success: true };
 }
 
@@ -78,18 +83,6 @@ export async function changeMailboxStatus(
     return { success: false, error: "Mailbox not found." };
   }
   await updateMailboxStatus(id, status);
-  return { success: true };
-}
-
-export async function toggleMailboxInstantly(
-  id: string,
-  instantlyLinked: boolean,
-): Promise<ActionResult> {
-  const existing = await findMailboxById(id);
-  if (!existing) {
-    return { success: false, error: "Mailbox not found." };
-  }
-  await updateMailboxInstantly(id, instantlyLinked);
   return { success: true };
 }
 

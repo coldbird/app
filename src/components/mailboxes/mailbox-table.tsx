@@ -30,17 +30,15 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { StatusDot, StatusBadge, ProviderBadge } from "@/components/shared/status-badges";
-import { MAILBOX_STATUS_CONFIG, MAILBOX_STATUS_OPTIONS } from "@/lib/ui-constants";
+import { MAILBOX_STATUS_CONFIG, MAILBOX_STATUS_OPTIONS, SEQUENCER_TYPE_CONFIG, WARMUP_STATUS_CONFIG } from "@/lib/ui-constants";
 import {
   IconMail,
   IconCopy,
-  IconLink,
-  IconLinkOff,
   IconTrash,
   IconDotsVertical,
   IconWorld,
-  IconUserCircle,
 } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
@@ -52,7 +50,6 @@ interface MailboxTableProps {
   onToggleSelect: (id: string) => void;
   onToggleAll: () => void;
   onStatusChange: (id: string, status: string) => void;
-  onInstantlyToggle: (id: string, current: boolean) => void;
   onDelete: (mailbox: MailboxRow) => void;
 }
 
@@ -63,7 +60,6 @@ export function MailboxTable({
   onToggleSelect,
   onToggleAll,
   onStatusChange,
-  onInstantlyToggle,
   onDelete,
 }: MailboxTableProps) {
   const allSelected = mailboxes.length > 0 && selected.size === mailboxes.length;
@@ -87,7 +83,7 @@ export function MailboxTable({
               <TableHead className="w-20 text-center">Provider</TableHead>
               <TableHead className="w-32">Status</TableHead>
               <TableHead>Domain</TableHead>
-              <TableHead className="w-24 text-center">Instantly</TableHead>
+              <TableHead className="w-32 text-center">Sequencers</TableHead>
               <TableHead className="w-14 text-right pr-4" />
             </TableRow>
           </TableHeader>
@@ -175,24 +171,28 @@ export function MailboxTable({
                   </div>
                 </TableCell>
                 <TableCell className="text-center">
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => onInstantlyToggle(mb.id, mb.instantlyLinked)}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
-                          mb.instantlyLinked
-                            ? "bg-green-500/15 text-green-700 dark:text-green-400 hover:bg-green-500/25"
-                            : "bg-muted text-muted-foreground hover:bg-muted/80"
-                        }`}
-                      >
-                        {mb.instantlyLinked ? <IconLink className="size-3.5" /> : <IconLinkOff className="size-3.5" />}
-                        {mb.instantlyLinked ? "Linked" : "Unlinked"}
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {mb.instantlyLinked ? "Click to unlink from Instantly" : "Click to link to Instantly"}
-                    </TooltipContent>
-                  </Tooltip>
+                  {mb.sequencerMailboxes.length === 0 ? (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  ) : (
+                    <div className="flex flex-wrap justify-center gap-1">
+                      {mb.sequencerMailboxes.map((sm) => {
+                        const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
+                        const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
+                        return (
+                          <Tooltip key={sm.id}>
+                            <TooltipTrigger asChild>
+                              <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${warmup?.bg ?? ""}`}>
+                                {cfg?.icon ?? "?"} {warmup?.label ?? sm.warmupStatus}
+                              </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {cfg?.label ?? sm.sequencer.type} — {warmup?.label ?? sm.warmupStatus}
+                            </TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </div>
+                  )}
                 </TableCell>
                 <TableCell className="pr-4">
                   <DropdownMenu>
@@ -209,13 +209,6 @@ export function MailboxTable({
                       <DropdownMenuItem onClick={() => copyEmail(mb.emailAddress)}>
                         <IconCopy className="mr-2 size-4" />
                         Copy email
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => onInstantlyToggle(mb.id, mb.instantlyLinked)}>
-                        {mb.instantlyLinked ? (
-                          <><IconLinkOff className="mr-2 size-4" />Unlink Instantly</>
-                        ) : (
-                          <><IconLink className="mr-2 size-4" />Link Instantly</>
-                        )}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => onDelete(mb)} className="text-red-600 focus:text-red-600">

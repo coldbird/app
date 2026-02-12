@@ -4,14 +4,12 @@ import type { ActionResult } from "@/types";
 import {
   createMailboxSchema,
   updateMailboxStatusSchema,
-  updateMailboxInstantlySchema,
 } from "@/lib/validators/mailbox";
 import {
   listMailboxes,
   getMailbox,
   addMailbox,
   changeMailboxStatus,
-  toggleMailboxInstantly,
   removeMailbox,
   bulkChangeMailboxStatus,
 } from "@/services/mailbox.service";
@@ -57,15 +55,6 @@ export async function updateMailboxStatusAction(
 ): Promise<ActionResult> {
   return withValidation(updateMailboxStatusSchema, { id, status }, (data) =>
     changeMailboxStatus(data.id, data.status),
-  );
-}
-
-export async function toggleMailboxInstantlyAction(
-  id: string,
-  instantlyLinked: boolean,
-): Promise<ActionResult> {
-  return withValidation(updateMailboxInstantlySchema, { id, instantlyLinked }, (data) =>
-    toggleMailboxInstantly(data.id, data.instantlyLinked),
   );
 }
 

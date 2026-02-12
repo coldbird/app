@@ -17,11 +17,5 @@ export const updateMailboxStatusSchema = z.object({
   status: z.enum(["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "DISABLED"]),
 });
 
-export const updateMailboxInstantlySchema = z.object({
-  id: idSchema,
-  instantlyLinked: z.boolean(),
-});
-
 export type CreateMailboxInput = z.infer<typeof createMailboxSchema>;
 export type UpdateMailboxStatusInput = z.infer<typeof updateMailboxStatusSchema>;
-export type UpdateMailboxInstantlyInput = z.infer<typeof updateMailboxInstantlySchema>;

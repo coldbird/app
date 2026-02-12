@@ -48,6 +48,37 @@ export const MAILBOX_STATUS = {
 } as const;
 export type MailboxStatus = (typeof MAILBOX_STATUS)[keyof typeof MAILBOX_STATUS];
 
+export const SEQUENCER_TYPE = {
+  INSTANTLY: "INSTANTLY",
+  SMARTLEAD: "SMARTLEAD",
+  PLUSVIBE: "PLUSVIBE",
+  EMAIL_BISON: "EMAIL_BISON",
+} as const;
+export type SequencerType = (typeof SEQUENCER_TYPE)[keyof typeof SEQUENCER_TYPE];
+
+export const SEQUENCER_STATUS = {
+  ACTIVE: "ACTIVE",
+  INVALID: "INVALID",
+  DISABLED: "DISABLED",
+} as const;
+export type SequencerStatus = (typeof SEQUENCER_STATUS)[keyof typeof SEQUENCER_STATUS];
+
+export const LINK_METHOD = {
+  AUTO_GLOBAL: "AUTO_GLOBAL",
+  AUTO_CUSTOMER: "AUTO_CUSTOMER",
+  MANUAL: "MANUAL",
+} as const;
+export type LinkMethod = (typeof LINK_METHOD)[keyof typeof LINK_METHOD];
+
+export const WARMUP_STATUS = {
+  PENDING: "PENDING",
+  WARMING: "WARMING",
+  WARMED: "WARMED",
+  PAUSED: "PAUSED",
+  FAILED: "FAILED",
+} as const;
+export type WarmupStatus = (typeof WARMUP_STATUS)[keyof typeof WARMUP_STATUS];
+
 // ─── Domain Interfaces ──────────────────────────────────────────────────────
 
 export interface CustomerSummary {
@@ -115,7 +146,7 @@ export interface MailboxSummary {
   readonly status: MailboxStatus;
   readonly domainId: string;
   readonly virtualProfileId: string;
-  readonly instantlyLinked: boolean;
+  readonly warmupStrategyId: string | null;
   readonly smtpHost: string | null;
   readonly smtpPort: number | null;
   readonly smtpUsername: string | null;
@@ -127,4 +158,50 @@ export interface MailboxSummary {
     readonly firstName: string;
     readonly lastName: string;
   };
+}
+
+export interface SequencerSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly type: SequencerType;
+  readonly isGlobal: boolean;
+  readonly customerId: string | null;
+  readonly defaultDomain: string | null;
+  readonly status: SequencerStatus;
+  readonly lastValidatedAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+  readonly _count: { readonly sequencerMailboxes: number };
+}
+
+export interface WarmupStrategySummary {
+  readonly id: string;
+  readonly name: string;
+  readonly isDefault: boolean;
+  readonly customerId: string | null;
+  readonly initialDays: number;
+  readonly initialDailyLimit: number;
+  readonly initialIncreasePerDay: boolean;
+  readonly postInitialDailyLimit: number;
+  readonly postInitialIncreasePerDay: boolean;
+  readonly weekdaysOnly: boolean;
+  readonly readEmulation: boolean;
+  readonly warmCustomTrackingDomain: boolean;
+  readonly openRate: number;
+  readonly spamProtection: number;
+  readonly markImportant: number;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface SequencerMailboxSummary {
+  readonly id: string;
+  readonly sequencerId: string;
+  readonly mailboxId: string;
+  readonly linkMethod: LinkMethod;
+  readonly providerAccountId: string | null;
+  readonly warmupStatus: WarmupStatus;
+  readonly warmupStartedAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
 }
