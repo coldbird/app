@@ -13,18 +13,7 @@ import {
   removeDomain,
 } from "@/services/domain.service";
 import { verifyDomainDns } from "@/services/cloudflare.service";
-
-function extractFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {
-  const fieldErrors: Record<string, string[]> = {};
-  for (const issue of issues) {
-    const field = issue.path[0]?.toString();
-    if (field) {
-      fieldErrors[field] = fieldErrors[field] || [];
-      fieldErrors[field].push(issue.message);
-    }
-  }
-  return fieldErrors;
-}
+import { withValidation } from "@/actions/helpers";
 
 export async function listDomainsAction(): Promise<ActionResult<unknown>> {
   return listDomains();
@@ -43,12 +32,7 @@ export async function createDomainAction(
     customerId: formData.get("customerId"),
   };
 
-  const parsed = createDomainSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return addDomain(parsed.data);
+  return withValidation(createDomainSchema, raw, (data) => addDomain(data));
 }
 
 export async function updateDomainAction(
@@ -60,14 +44,11 @@ export async function updateDomainAction(
     cloudflareZoneId: formData.get("cloudflareZoneId"),
   };
 
-  const parsed = updateDomainSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return editDomain(parsed.data.id, {
-    cloudflareZoneId: parsed.data.cloudflareZoneId || undefined,
-  });
+  return withValidation(updateDomainSchema, raw, (data) =>
+    editDomain(data.id, {
+      cloudflareZoneId: data.cloudflareZoneId || undefined,
+    }),
+  );
 }
 
 export async function deleteDomainAction(id: string): Promise<ActionResult> {

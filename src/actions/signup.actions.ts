@@ -3,6 +3,7 @@
 import type { ActionResult } from "@/types";
 import { signupSchema } from "@/lib/validators/auth";
 import { registerUser } from "@/services/auth.service";
+import { withValidation } from "@/actions/helpers";
 
 export async function signupAction(
   _prev: ActionResult,
@@ -15,32 +16,13 @@ export async function signupAction(
     confirmPassword: formData.get("confirmPassword"),
   };
 
-  const parsed = signupSchema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string[]> = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0]?.toString();
-      if (field) {
-        fieldErrors[field] = fieldErrors[field] || [];
-        fieldErrors[field].push(issue.message);
-      }
+  return withValidation(signupSchema, raw, async (data) => {
+    const result = await registerUser(data.name, data.email, data.password);
+
+    if (!result.success) {
+      return { success: false, error: result.error };
     }
-    return { success: false, error: "Validation failed.", fieldErrors };
-  }
 
-  const result = await registerUser(
-    parsed.data.name,
-    parsed.data.email,
-    parsed.data.password,
-  );
-
-  if (!result.success) {
-    return { success: false, error: result.error };
-  }
-
-  return {
-    success: true,
-    data: undefined,
-    error: undefined,
-  };
+    return { success: true, data: undefined, error: undefined };
+  });
 }

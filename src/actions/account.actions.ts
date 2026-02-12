@@ -10,6 +10,7 @@ import {
   updateUserProfile,
   updateUserPasswordById,
 } from "@/repositories/user.repository";
+import { withValidation } from "@/actions/helpers";
 
 const SALT_ROUNDS = 12;
 
@@ -27,42 +28,31 @@ export async function updateProfileAction(
     email: formData.get("email"),
   };
 
-  const parsed = updateProfileSchema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string[]> = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0]?.toString();
-      if (field) {
-        fieldErrors[field] = fieldErrors[field] || [];
-        fieldErrors[field].push(issue.message);
+  return withValidation(updateProfileSchema, raw, async (data) => {
+    const currentUser = await findUserById(session.user!.id!);
+    if (!currentUser) {
+      return { success: false, error: "User not found." };
+    }
+
+    // Check if email changed and is already taken
+    if (data.email !== currentUser.email) {
+      const existing = await findUserByEmail(data.email);
+      if (existing) {
+        return {
+          success: false,
+          error: "Validation failed.",
+          fieldErrors: { email: ["This email is already in use."] },
+        };
       }
     }
-    return { success: false, error: "Validation failed.", fieldErrors };
-  }
 
-  const currentUser = await findUserById(session.user.id);
-  if (!currentUser) {
-    return { success: false, error: "User not found." };
-  }
+    await updateUserProfile(session.user!.id!, {
+      name: data.name,
+      email: data.email,
+    });
 
-  // Check if email changed and is already taken
-  if (parsed.data.email !== currentUser.email) {
-    const existing = await findUserByEmail(parsed.data.email);
-    if (existing) {
-      return {
-        success: false,
-        error: "Validation failed.",
-        fieldErrors: { email: ["This email is already in use."] },
-      };
-    }
-  }
-
-  await updateUserProfile(session.user.id, {
-    name: parsed.data.name,
-    email: parsed.data.email,
+    return { success: true };
   });
-
-  return { success: true };
 }
 
 export async function changePasswordAction(
@@ -80,38 +70,27 @@ export async function changePasswordAction(
     confirmPassword: formData.get("confirmPassword"),
   };
 
-  const parsed = changePasswordSchema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string[]> = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0]?.toString();
-      if (field) {
-        fieldErrors[field] = fieldErrors[field] || [];
-        fieldErrors[field].push(issue.message);
-      }
+  return withValidation(changePasswordSchema, raw, async (data) => {
+    const currentUser = await findUserById(session.user!.id!);
+    if (!currentUser || !currentUser.password) {
+      return { success: false, error: "User not found." };
     }
-    return { success: false, error: "Validation failed.", fieldErrors };
-  }
 
-  const currentUser = await findUserById(session.user.id);
-  if (!currentUser || !currentUser.password) {
-    return { success: false, error: "User not found." };
-  }
+    const passwordMatch = await bcrypt.compare(
+      data.currentPassword,
+      currentUser.password,
+    );
+    if (!passwordMatch) {
+      return {
+        success: false,
+        error: "Validation failed.",
+        fieldErrors: { currentPassword: ["Current password is incorrect."] },
+      };
+    }
 
-  const passwordMatch = await bcrypt.compare(
-    parsed.data.currentPassword,
-    currentUser.password,
-  );
-  if (!passwordMatch) {
-    return {
-      success: false,
-      error: "Validation failed.",
-      fieldErrors: { currentPassword: ["Current password is incorrect."] },
-    };
-  }
+    const hashedPassword = await bcrypt.hash(data.newPassword, SALT_ROUNDS);
+    await updateUserPasswordById(session.user!.id!, hashedPassword);
 
-  const hashedPassword = await bcrypt.hash(parsed.data.newPassword, SALT_ROUNDS);
-  await updateUserPasswordById(session.user.id, hashedPassword);
-
-  return { success: true };
+    return { success: true };
+  });
 }

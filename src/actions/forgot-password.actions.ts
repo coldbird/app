@@ -3,6 +3,7 @@
 import type { ActionResult } from "@/types";
 import { forgotPasswordSchema } from "@/lib/validators/auth";
 import { requestPasswordReset } from "@/services/auth.service";
+import { withValidation } from "@/actions/helpers";
 
 export async function forgotPasswordAction(
   _prev: ActionResult,
@@ -10,24 +11,13 @@ export async function forgotPasswordAction(
 ): Promise<ActionResult> {
   const raw = { email: formData.get("email") };
 
-  const parsed = forgotPasswordSchema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: Record<string, string[]> = {};
-    for (const issue of parsed.error.issues) {
-      const field = issue.path[0]?.toString();
-      if (field) {
-        fieldErrors[field] = fieldErrors[field] || [];
-        fieldErrors[field].push(issue.message);
-      }
+  return withValidation(forgotPasswordSchema, raw, async (data) => {
+    const result = await requestPasswordReset(data.email);
+
+    if (!result.success) {
+      return { success: false, error: result.error };
     }
-    return { success: false, error: "Validation failed.", fieldErrors };
-  }
 
-  const result = await requestPasswordReset(parsed.data.email);
-
-  if (!result.success) {
-    return { success: false, error: result.error };
-  }
-
-  return { success: true };
+    return { success: true };
+  });
 }

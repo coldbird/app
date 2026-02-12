@@ -4,7 +4,7 @@ import type { ActionResult } from "@/types";
 import {
   createVirtualProfileSchema,
   updateVirtualProfileSchema,
-} from "@/lib/validators/domain";
+} from "@/lib/validators/virtual-profile";
 import {
   listVirtualProfiles,
   getVirtualProfile,
@@ -12,18 +12,7 @@ import {
   editVirtualProfile,
   removeVirtualProfile,
 } from "@/services/virtual-profile.service";
-
-function extractFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {
-  const fieldErrors: Record<string, string[]> = {};
-  for (const issue of issues) {
-    const field = issue.path[0]?.toString();
-    if (field) {
-      fieldErrors[field] = fieldErrors[field] || [];
-      fieldErrors[field].push(issue.message);
-    }
-  }
-  return fieldErrors;
-}
+import { withValidation } from "@/actions/helpers";
 
 export async function listVirtualProfilesAction(): Promise<ActionResult<unknown>> {
   return listVirtualProfiles();
@@ -46,19 +35,16 @@ export async function createVirtualProfileAction(
     customerId: formData.get("customerId"),
   };
 
-  const parsed = createVirtualProfileSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return addVirtualProfile({
-    firstName: parsed.data.firstName,
-    lastName: parsed.data.lastName,
-    photoUrl: parsed.data.photoUrl || undefined,
-    gender: parsed.data.gender,
-    age: parsed.data.age,
-    customerId: parsed.data.customerId,
-  });
+  return withValidation(createVirtualProfileSchema, raw, (data) =>
+    addVirtualProfile({
+      firstName: data.firstName,
+      lastName: data.lastName,
+      photoUrl: data.photoUrl || undefined,
+      gender: data.gender,
+      age: data.age,
+      customerId: data.customerId,
+    }),
+  );
 }
 
 export async function updateVirtualProfileAction(
@@ -74,18 +60,15 @@ export async function updateVirtualProfileAction(
     age: formData.get("age") ? Number(formData.get("age")) : undefined,
   };
 
-  const parsed = updateVirtualProfileSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return editVirtualProfile(parsed.data.id, {
-    firstName: parsed.data.firstName,
-    lastName: parsed.data.lastName,
-    photoUrl: parsed.data.photoUrl || undefined,
-    gender: parsed.data.gender,
-    age: parsed.data.age,
-  });
+  return withValidation(updateVirtualProfileSchema, raw, (data) =>
+    editVirtualProfile(data.id, {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      photoUrl: data.photoUrl || undefined,
+      gender: data.gender,
+      age: data.age,
+    }),
+  );
 }
 
 export async function deleteVirtualProfileAction(id: string): Promise<ActionResult> {

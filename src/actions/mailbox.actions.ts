@@ -5,7 +5,7 @@ import {
   createMailboxSchema,
   updateMailboxStatusSchema,
   updateMailboxInstantlySchema,
-} from "@/lib/validators/domain";
+} from "@/lib/validators/mailbox";
 import {
   listMailboxes,
   getMailbox,
@@ -16,18 +16,7 @@ import {
   bulkChangeMailboxStatus,
 } from "@/services/mailbox.service";
 import { findMailboxByEmail } from "@/repositories/mailbox.repository";
-
-function extractFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {
-  const fieldErrors: Record<string, string[]> = {};
-  for (const issue of issues) {
-    const field = issue.path[0]?.toString();
-    if (field) {
-      fieldErrors[field] = fieldErrors[field] || [];
-      fieldErrors[field].push(issue.message);
-    }
-  }
-  return fieldErrors;
-}
+import { withValidation } from "@/actions/helpers";
 
 export async function listMailboxesAction(): Promise<ActionResult<unknown>> {
   return listMailboxes();
@@ -50,41 +39,34 @@ export async function createMailboxAction(
     isAdmin: formData.get("isAdmin") === "true",
   };
 
-  const parsed = createMailboxSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return addMailbox({
-    emailAddress: parsed.data.emailAddress,
-    password: parsed.data.password,
-    provider: parsed.data.provider,
-    domainId: parsed.data.domainId,
-    virtualProfileId: parsed.data.virtualProfileId,
-    isAdmin: parsed.data.isAdmin,
-  });
+  return withValidation(createMailboxSchema, raw, (data) =>
+    addMailbox({
+      emailAddress: data.emailAddress,
+      password: data.password,
+      provider: data.provider,
+      domainId: data.domainId,
+      virtualProfileId: data.virtualProfileId,
+      isAdmin: data.isAdmin,
+    }),
+  );
 }
 
 export async function updateMailboxStatusAction(
   id: string,
   status: string,
 ): Promise<ActionResult> {
-  const parsed = updateMailboxStatusSchema.safeParse({ id, status });
-  if (!parsed.success) {
-    return { success: false, error: "Invalid status." };
-  }
-  return changeMailboxStatus(parsed.data.id, parsed.data.status);
+  return withValidation(updateMailboxStatusSchema, { id, status }, (data) =>
+    changeMailboxStatus(data.id, data.status),
+  );
 }
 
 export async function toggleMailboxInstantlyAction(
   id: string,
   instantlyLinked: boolean,
 ): Promise<ActionResult> {
-  const parsed = updateMailboxInstantlySchema.safeParse({ id, instantlyLinked });
-  if (!parsed.success) {
-    return { success: false, error: "Invalid input." };
-  }
-  return toggleMailboxInstantly(parsed.data.id, parsed.data.instantlyLinked);
+  return withValidation(updateMailboxInstantlySchema, { id, instantlyLinked }, (data) =>
+    toggleMailboxInstantly(data.id, data.instantlyLinked),
+  );
 }
 
 export async function deleteMailboxAction(id: string): Promise<ActionResult> {

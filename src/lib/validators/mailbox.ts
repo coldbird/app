@@ -1,0 +1,27 @@
+import { z } from "zod";
+import { idSchema, emailSchema } from "./shared";
+
+// ─── Mailbox Validators ─────────────────────────────────────────────────────
+
+export const createMailboxSchema = z.object({
+  emailAddress: emailSchema,
+  password: z.string().min(1, "Password is required.").max(100),
+  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
+  domainId: idSchema,
+  virtualProfileId: idSchema,
+  isAdmin: z.coerce.boolean().optional().default(false),
+});
+
+export const updateMailboxStatusSchema = z.object({
+  id: idSchema,
+  status: z.enum(["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "DISABLED"]),
+});
+
+export const updateMailboxInstantlySchema = z.object({
+  id: idSchema,
+  instantlyLinked: z.boolean(),
+});
+
+export type CreateMailboxInput = z.infer<typeof createMailboxSchema>;
+export type UpdateMailboxStatusInput = z.infer<typeof updateMailboxStatusSchema>;
+export type UpdateMailboxInstantlyInput = z.infer<typeof updateMailboxInstantlySchema>;

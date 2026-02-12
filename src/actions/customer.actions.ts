@@ -4,7 +4,7 @@ import type { ActionResult } from "@/types";
 import {
   createCustomerSchema,
   updateCustomerSchema,
-} from "@/lib/validators/domain";
+} from "@/lib/validators/customer";
 import {
   listCustomers,
   getCustomer,
@@ -12,18 +12,7 @@ import {
   editCustomer,
   removeCustomer,
 } from "@/services/customer.service";
-
-function extractFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {
-  const fieldErrors: Record<string, string[]> = {};
-  for (const issue of issues) {
-    const field = issue.path[0]?.toString();
-    if (field) {
-      fieldErrors[field] = fieldErrors[field] || [];
-      fieldErrors[field].push(issue.message);
-    }
-  }
-  return fieldErrors;
-}
+import { withValidation } from "@/actions/helpers";
 
 export async function listCustomersAction(): Promise<ActionResult<unknown>> {
   return listCustomers();
@@ -45,18 +34,15 @@ export async function createCustomerAction(
     notes: formData.get("notes"),
   };
 
-  const parsed = createCustomerSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return addCustomer({
-    name: parsed.data.name,
-    email: parsed.data.email,
-    phone: parsed.data.phone || undefined,
-    primaryDomain: parsed.data.primaryDomain || undefined,
-    notes: parsed.data.notes || undefined,
-  });
+  return withValidation(createCustomerSchema, raw, (data) =>
+    addCustomer({
+      name: data.name,
+      email: data.email,
+      phone: data.phone || undefined,
+      primaryDomain: data.primaryDomain || undefined,
+      notes: data.notes || undefined,
+    }),
+  );
 }
 
 export async function updateCustomerAction(
@@ -73,19 +59,16 @@ export async function updateCustomerAction(
     status: formData.get("status"),
   };
 
-  const parsed = updateCustomerSchema.safeParse(raw);
-  if (!parsed.success) {
-    return { success: false, error: "Validation failed.", fieldErrors: extractFieldErrors(parsed.error.issues) };
-  }
-
-  return editCustomer(parsed.data.id, {
-    name: parsed.data.name,
-    email: parsed.data.email,
-    phone: parsed.data.phone || undefined,
-    primaryDomain: parsed.data.primaryDomain || undefined,
-    notes: parsed.data.notes || undefined,
-    status: parsed.data.status,
-  });
+  return withValidation(updateCustomerSchema, raw, (data) =>
+    editCustomer(data.id, {
+      name: data.name,
+      email: data.email,
+      phone: data.phone || undefined,
+      primaryDomain: data.primaryDomain || undefined,
+      notes: data.notes || undefined,
+      status: data.status,
+    }),
+  );
 }
 
 export async function deleteCustomerAction(id: string): Promise<ActionResult> {

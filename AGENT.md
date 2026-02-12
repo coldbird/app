@@ -48,9 +48,14 @@
 | UI Library | React | 19.x |
 | Components | shadcn/ui (new-york) | latest |
 | Styling | Tailwind CSS | v4 |
-| Icons | Lucide React | latest |
+| Icons | Tabler Icons (primary), Lucide React (shadcn) | latest |
 | ORM | Prisma | 7.x |
 | Database | PostgreSQL | 15+ |
+| HTTP Client | Axios | latest |
+| Validation | Zod | 4.x |
+| DNS/CDN | Cloudflare SDK (`cloudflare` npm) | latest |
+| Email | Resend SDK | latest |
+| Auth | NextAuth v5 (Auth.js) | beta |
 | Package Manager | npm | latest |
 
 ---
@@ -81,9 +86,15 @@ src/
 ├── lib/                          # Shared utilities & infrastructure
 │   ├── utils.ts                  # General utility functions (cn, etc.)
 │   ├── db.ts                     # Prisma client singleton
+│   ├── http.ts                   # Axios HTTP client (singleton, typed wrapper)
 │   ├── constants.ts              # App-wide constants
-│   └── validators/               # Zod schemas (one file per domain)
-│       └── [domain].ts
+│   └── validators/               # Zod schemas — ONE file per domain entity
+│       ├── shared.ts             # Shared schema fragments (password, email, id)
+│       ├── auth.ts               # Auth schemas (login, signup, reset)
+│       ├── customer.ts           # Customer schemas
+│       ├── domain.ts             # Domain schemas
+│       ├── mailbox.ts            # Mailbox schemas
+│       └── virtual-profile.ts    # Virtual profile schemas
 │
 ├── services/                     # Business logic layer (server-side)
 │   └── [domain].service.ts       # One service per domain entity
@@ -92,6 +103,7 @@ src/
 │   └── [domain].repository.ts    # One repository per domain entity
 │
 ├── actions/                      # Next.js Server Actions
+│   ├── helpers.ts                # Shared action utilities (extractFieldErrors, withValidation)
 │   └── [domain].actions.ts       # One file per domain entity
 │
 └── types/                        # Shared TypeScript types & interfaces
@@ -110,6 +122,25 @@ prisma/
 - **Feature folders** inside `components/` are allowed for composite UI grouping.
 - **No barrel exports** (`index.ts` re-exporting everything) except in `types/`.
 - **Co-locate tests** next to source files: `[name].test.ts` beside `[name].ts`.
+
+### 4.2 Anti-Duplication Rules — STRICTLY ENFORCED
+
+| Rule | Enforcement |
+|---|---|
+| **No duplicate functions** | If a utility function is used in 2+ files, extract it into `lib/` or `actions/helpers.ts`. |
+| **No duplicate schemas** | Shared Zod fragments (password, email, id) MUST live in `validators/shared.ts` and be composed. |
+| **No duplicate HTTP logic** | ALL external API calls go through `lib/http.ts` (Axios). Never use raw `fetch` for external APIs. |
+| **No duplicate validation logic** | `extractFieldErrors()` exists ONCE in `actions/helpers.ts`. Import it — never re-implement. |
+| **No duplicate email templates** | Email templates use a shared layout builder. Adding a new email type = adding one config object, NOT a new function. |
+| **One validator file per domain** | Never put customer + domain + mailbox schemas in the same file. Split by domain entity (ISP). |
+
+### 4.3 HTTP Client Rules
+
+- **ALL external HTTP calls** MUST use the Axios client from `lib/http.ts`.
+- **Cloudflare API**: Use the `cloudflare` npm package. Never use raw `fetch` for Cloudflare.
+- **Resend API**: Use the `resend` SDK (already used).
+- **Custom APIs**: Use the Axios instance from `lib/http.ts` with typed request/response.
+- **Never call `fetch()` directly** for external services. Internal Next.js routes may use `fetch`.
 
 ---
 
@@ -211,15 +242,21 @@ enum Status {
 // src/actions/mailbox.actions.ts
 "use server";
 
-import { z } from "zod"; // if using zod for validation
-import { revalidatePath } from "next/cache";
-import { mailboxService } from "@/services/mailbox.service";
+import { z } from "zod";
+import { createMailboxSchema } from "@/lib/validators/mailbox";
+import { withValidation } from "@/actions/helpers";
+import { addMailbox } from "@/services/mailbox.service";
 
-export async function createMailbox(formData: FormData): Promise<ActionResult> {
-  // 1. Parse & validate input
-  // 2. Call service
-  // 3. Revalidate cache
-  // 4. Return result (never throw — return error state)
+// Use withValidation() helper — NEVER re-implement extractFieldErrors
+export async function createMailboxAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  return withValidation(createMailboxSchema, {
+    emailAddress: formData.get("emailAddress"),
+    password: formData.get("password"),
+    // ...
+  }, (data) => addMailbox(data));
 }
 ```
 
@@ -402,6 +439,12 @@ Before writing any feature code, the agent MUST:
 - ❌ Use `React.FC` type (use plain function with typed props).
 - ❌ Mix server and client code in the same file.
 - ❌ Ignore TypeScript errors or suppress with `@ts-ignore`.
+- ❌ Duplicate `extractFieldErrors()` — import from `actions/helpers.ts`.
+- ❌ Put multiple domain schemas in one validator file.
+- ❌ Use raw `fetch()` for external APIs — use Axios or official SDK.
+- ❌ Copy-paste email template HTML — use the template builder.
+- ❌ Duplicate Zod password/email fragments — compose from `validators/shared.ts`.
+- ❌ Create a function that already exists elsewhere — search first.
 
 ---
 
@@ -413,13 +456,18 @@ Before writing any feature code, the agent MUST:
 - ✅ Use `cn()` for conditional class merging.
 - ✅ Use named exports everywhere.
 - ✅ Use `readonly` for props and immutable data.
-- ✅ Use Zod for validation.
+- ✅ Use Zod for validation with schemas split per domain entity.
 - ✅ Use the Repository → Service → Action pattern.
 - ✅ Return `ActionResult<T>` from all Server Actions.
 - ✅ Add `createdAt` and `updatedAt` to every model.
 - ✅ Use `cuid()` for IDs.
 - ✅ Handle loading and error states in UI.
 - ✅ Write self-documenting code with clear naming.
+- ✅ Use Axios (`lib/http.ts`) for ALL external HTTP requests.
+- ✅ Use `cloudflare` npm package for Cloudflare API calls.
+- ✅ Use `withValidation()` helper in Server Actions for parse + call.
+- ✅ Compose Zod schemas from shared fragments in `validators/shared.ts`.
+- ✅ Search existing code before creating any new utility/helper function.
 
 ---
 
