@@ -1473,6 +1473,15 @@ export const MailboxScalarFieldEnum = {
   smtpPort: 'smtpPort',
   smtpUsername: 'smtpUsername',
   smtpPassword: 'smtpPassword',
+  imapHost: 'imapHost',
+  imapPort: 'imapPort',
+  imapUsername: 'imapUsername',
+  imapPassword: 'imapPassword',
+  appPassword: 'appPassword',
+  totpSecret: 'totpSecret',
+  adminNotes: 'adminNotes',
+  adminConfirmed: 'adminConfirmed',
+  adminConfirmedAt: 'adminConfirmedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

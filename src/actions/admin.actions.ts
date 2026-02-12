@@ -1,0 +1,149 @@
+"use server";
+
+import type { ActionResult } from "@/types";
+import {
+  updateMailboxAdminSchema,
+  confirmMailboxSchema,
+  adminLoginSchema,
+  saveTotpSecretSchema,
+  saveAppPasswordSchema,
+  verifyCredentialsSchema,
+} from "@/lib/validators/admin";
+import {
+  listAdminMailboxes,
+  getAdminMailbox,
+  updateAdminMailbox,
+  confirmAndConnectMailbox,
+  saveTotpSecret,
+  saveAppPassword,
+  verifyCredentials,
+} from "@/services/admin.service";
+import { withValidation } from "@/actions/helpers";
+import { validateAdminCredentials } from "@/lib/admin-auth";
+import { generateTotpCode } from "@/lib/totp";
+import { cookies } from "next/headers";
+
+const ADMIN_COOKIE_NAME = "admin_session";
+const ADMIN_COOKIE_VALUE = "authenticated";
+const ADMIN_COOKIE_MAX_AGE = 60 * 60 * 8; // 8 hours
+
+// ─── Auth ───────────────────────────────────────────────────────────────────
+
+export async function adminLoginAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const raw = {
+    email: formData.get("email"),
+    password: formData.get("password"),
+  };
+
+  return withValidation(adminLoginSchema, raw, async (data) => {
+    const valid = validateAdminCredentials(data.email, data.password);
+    if (!valid) {
+      return { success: false, error: "Invalid admin credentials." };
+    }
+
+    const cookieStore = await cookies();
+    cookieStore.set(ADMIN_COOKIE_NAME, ADMIN_COOKIE_VALUE, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: ADMIN_COOKIE_MAX_AGE,
+      path: "/",
+    });
+
+    return { success: true };
+  });
+}
+
+export async function adminLogoutAction(): Promise<ActionResult> {
+  const cookieStore = await cookies();
+  cookieStore.delete(ADMIN_COOKIE_NAME);
+  return { success: true };
+}
+
+export async function isAdminAuthenticated(): Promise<boolean> {
+  const cookieStore = await cookies();
+  return cookieStore.get(ADMIN_COOKIE_NAME)?.value === ADMIN_COOKIE_VALUE;
+}
+
+// ─── Mailbox Listing ────────────────────────────────────────────────────────
+
+export async function listAdminMailboxesAction(
+  statusFilter?: string,
+): Promise<ActionResult<unknown>> {
+  return listAdminMailboxes(statusFilter);
+}
+
+export async function getAdminMailboxAction(
+  id: string,
+): Promise<ActionResult<unknown>> {
+  return getAdminMailbox(id);
+}
+
+// ─── Mailbox Update ─────────────────────────────────────────────────────────
+
+export async function updateAdminMailboxAction(
+  data: Record<string, unknown>,
+): Promise<ActionResult> {
+  return withValidation(updateMailboxAdminSchema, data, (validated) =>
+    updateAdminMailbox(validated.id, validated),
+  );
+}
+
+// ─── Save TOTP Secret (independent) ────────────────────────────────────────
+
+export async function saveTotpSecretAction(
+  data: { mailboxId: string; totpSecret: string },
+): Promise<ActionResult> {
+  return withValidation(saveTotpSecretSchema, data, (validated) =>
+    saveTotpSecret(validated.mailboxId, validated.totpSecret),
+  );
+}
+
+// ─── Save App Password (independent) ───────────────────────────────────────
+
+export async function saveAppPasswordAction(
+  data: { mailboxId: string; appPassword: string },
+): Promise<ActionResult> {
+  return withValidation(saveAppPasswordSchema, data, (validated) =>
+    saveAppPassword(validated.mailboxId, validated.appPassword),
+  );
+}
+
+// ─── Verify Credentials ────────────────────────────────────────────────────
+
+export async function verifyCredentialsAction(
+  data: { mailboxId: string },
+): Promise<ActionResult> {
+  return withValidation(verifyCredentialsSchema, data, (validated) =>
+    verifyCredentials(validated.mailboxId),
+  );
+}
+
+// ─── Confirm & Attach to Sequencer ──────────────────────────────────────────
+
+export async function confirmMailboxAction(
+  data: { mailboxId: string; sequencerId: string },
+): Promise<ActionResult> {
+  return withValidation(confirmMailboxSchema, data, (validated) =>
+    confirmAndConnectMailbox(validated.mailboxId, validated.sequencerId),
+  );
+}
+
+// ─── TOTP ───────────────────────────────────────────────────────────────────
+
+export async function generateTotpAction(
+  secret: string,
+): Promise<ActionResult<{ code: string; remainingSeconds: number }>> {
+  if (!secret) {
+    return { success: false, error: "No TOTP secret provided." };
+  }
+  try {
+    const result = generateTotpCode(secret);
+    return { success: true, data: result };
+  } catch {
+    return { success: false, error: "Invalid TOTP secret. Must be a valid base32 string." };
+  }
+}

@@ -1,0 +1,50 @@
+/** Shared types for the admin module */
+
+export interface AdminMailboxRow {
+  readonly id: string;
+  readonly emailAddress: string;
+  readonly password: string | null;
+  readonly provider: string;
+  readonly status: string;
+  readonly isAdmin: boolean;
+  readonly appPassword: string | null;
+  readonly totpSecret: string | null;
+  readonly smtpHost: string | null;
+  readonly smtpPort: number | null;
+  readonly smtpUsername: string | null;
+  readonly smtpPassword: string | null;
+  readonly imapHost: string | null;
+  readonly imapPort: number | null;
+  readonly imapUsername: string | null;
+  readonly imapPassword: string | null;
+  readonly adminNotes: string | null;
+  readonly adminConfirmed: boolean;
+  readonly adminConfirmedAt: string | null;
+  readonly createdAt: string;
+  readonly domain: {
+    readonly id: string;
+    readonly name: string;
+    readonly nameserverStatus: string;
+  };
+  readonly virtualProfile: {
+    readonly id: string;
+    readonly firstName: string;
+    readonly lastName: string;
+    readonly photoUrl: string | null;
+  };
+  readonly sequencerMailboxes: ReadonlyArray<{
+    readonly id: string;
+    readonly warmupStatus: string;
+    readonly sequencer: {
+      readonly id: string;
+      readonly name: string;
+      readonly type: string;
+    };
+  }>;
+}
+
+export interface AdminSequencerOption {
+  readonly id: string;
+  readonly name: string;
+  readonly type: string;
+}

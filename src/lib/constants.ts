@@ -16,6 +16,7 @@ export const PUBLIC_ROUTES = [
   AUTH_ROUTES.FORGOT_PASSWORD,
   AUTH_ROUTES.RESET_PASSWORD,
   AUTH_ROUTES.VERIFY_EMAIL,
+  "/admin",
 ] as const;
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
@@ -32,3 +33,5 @@ export const DASHBOARD_ROUTES = {
   SETTINGS: "/dashboard/settings",
   ACCOUNT: "/dashboard/account",
 } as const;
+
+export const ADMIN_ROUTE = "/admin" as const;

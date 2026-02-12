@@ -28,10 +28,12 @@ export type AggregateMailbox = {
 
 export type MailboxAvgAggregateOutputType = {
   smtpPort: number | null
+  imapPort: number | null
 }
 
 export type MailboxSumAggregateOutputType = {
   smtpPort: number | null
+  imapPort: number | null
 }
 
 export type MailboxMinAggregateOutputType = {
@@ -48,6 +50,15 @@ export type MailboxMinAggregateOutputType = {
   smtpPort: number | null
   smtpUsername: string | null
   smtpPassword: string | null
+  imapHost: string | null
+  imapPort: number | null
+  imapUsername: string | null
+  imapPassword: string | null
+  appPassword: string | null
+  totpSecret: string | null
+  adminNotes: string | null
+  adminConfirmed: boolean | null
+  adminConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +77,15 @@ export type MailboxMaxAggregateOutputType = {
   smtpPort: number | null
   smtpUsername: string | null
   smtpPassword: string | null
+  imapHost: string | null
+  imapPort: number | null
+  imapUsername: string | null
+  imapPassword: string | null
+  appPassword: string | null
+  totpSecret: string | null
+  adminNotes: string | null
+  adminConfirmed: boolean | null
+  adminConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -84,6 +104,15 @@ export type MailboxCountAggregateOutputType = {
   smtpPort: number
   smtpUsername: number
   smtpPassword: number
+  imapHost: number
+  imapPort: number
+  imapUsername: number
+  imapPassword: number
+  appPassword: number
+  totpSecret: number
+  adminNotes: number
+  adminConfirmed: number
+  adminConfirmedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,10 +121,12 @@ export type MailboxCountAggregateOutputType = {
 
 export type MailboxAvgAggregateInputType = {
   smtpPort?: true
+  imapPort?: true
 }
 
 export type MailboxSumAggregateInputType = {
   smtpPort?: true
+  imapPort?: true
 }
 
 export type MailboxMinAggregateInputType = {
@@ -112,6 +143,15 @@ export type MailboxMinAggregateInputType = {
   smtpPort?: true
   smtpUsername?: true
   smtpPassword?: true
+  imapHost?: true
+  imapPort?: true
+  imapUsername?: true
+  imapPassword?: true
+  appPassword?: true
+  totpSecret?: true
+  adminNotes?: true
+  adminConfirmed?: true
+  adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -130,6 +170,15 @@ export type MailboxMaxAggregateInputType = {
   smtpPort?: true
   smtpUsername?: true
   smtpPassword?: true
+  imapHost?: true
+  imapPort?: true
+  imapUsername?: true
+  imapPassword?: true
+  appPassword?: true
+  totpSecret?: true
+  adminNotes?: true
+  adminConfirmed?: true
+  adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -148,6 +197,15 @@ export type MailboxCountAggregateInputType = {
   smtpPort?: true
   smtpUsername?: true
   smtpPassword?: true
+  imapHost?: true
+  imapPort?: true
+  imapUsername?: true
+  imapPassword?: true
+  appPassword?: true
+  totpSecret?: true
+  adminNotes?: true
+  adminConfirmed?: true
+  adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -253,6 +311,15 @@ export type MailboxGroupByOutputType = {
   smtpPort: number | null
   smtpUsername: string | null
   smtpPassword: string | null
+  imapHost: string | null
+  imapPort: number | null
+  imapUsername: string | null
+  imapPassword: string | null
+  appPassword: string | null
+  totpSecret: string | null
+  adminNotes: string | null
+  adminConfirmed: boolean
+  adminConfirmedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: MailboxCountAggregateOutputType | null
@@ -294,6 +361,15 @@ export type MailboxWhereInput = {
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  imapUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  appPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  totpSecret?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
+  adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   domain?: Prisma.XOR<Prisma.DomainScalarRelationFilter, Prisma.DomainWhereInput>
@@ -316,6 +392,15 @@ export type MailboxOrderByWithRelationInput = {
   smtpPort?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapHost?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapUsername?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  appPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminConfirmed?: Prisma.SortOrder
+  adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   domain?: Prisma.DomainOrderByWithRelationInput
@@ -341,6 +426,15 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  imapUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  appPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  totpSecret?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
+  adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   domain?: Prisma.XOR<Prisma.DomainScalarRelationFilter, Prisma.DomainWhereInput>
@@ -363,6 +457,15 @@ export type MailboxOrderByWithAggregationInput = {
   smtpPort?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpUsername?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapHost?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapPort?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapUsername?: Prisma.SortOrderInput | Prisma.SortOrder
+  imapPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  appPassword?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
+  adminConfirmed?: Prisma.SortOrder
+  adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.MailboxCountOrderByAggregateInput
@@ -389,6 +492,15 @@ export type MailboxScalarWhereWithAggregatesInput = {
   smtpPort?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
   smtpPassword?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  imapHost?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  imapPort?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  imapUsername?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  imapPassword?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  appPassword?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  totpSecret?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  adminNotes?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  adminConfirmed?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
+  adminConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
 }
@@ -404,6 +516,15 @@ export type MailboxCreateInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
@@ -426,6 +547,15 @@ export type MailboxUncheckedCreateInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
@@ -442,6 +572,15 @@ export type MailboxUpdateInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
@@ -464,6 +603,15 @@ export type MailboxUncheckedUpdateInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
@@ -483,6 +631,15 @@ export type MailboxCreateManyInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -498,6 +655,15 @@ export type MailboxUpdateManyMutationInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -516,6 +682,15 @@ export type MailboxUncheckedUpdateManyInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -544,12 +719,22 @@ export type MailboxCountOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
   smtpPassword?: Prisma.SortOrder
+  imapHost?: Prisma.SortOrder
+  imapPort?: Prisma.SortOrder
+  imapUsername?: Prisma.SortOrder
+  imapPassword?: Prisma.SortOrder
+  appPassword?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
+  adminConfirmed?: Prisma.SortOrder
+  adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type MailboxAvgOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
+  imapPort?: Prisma.SortOrder
 }
 
 export type MailboxMaxOrderByAggregateInput = {
@@ -566,6 +751,15 @@ export type MailboxMaxOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
   smtpPassword?: Prisma.SortOrder
+  imapHost?: Prisma.SortOrder
+  imapPort?: Prisma.SortOrder
+  imapUsername?: Prisma.SortOrder
+  imapPassword?: Prisma.SortOrder
+  appPassword?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
+  adminConfirmed?: Prisma.SortOrder
+  adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -584,12 +778,22 @@ export type MailboxMinOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
   smtpPassword?: Prisma.SortOrder
+  imapHost?: Prisma.SortOrder
+  imapPort?: Prisma.SortOrder
+  imapUsername?: Prisma.SortOrder
+  imapPassword?: Prisma.SortOrder
+  appPassword?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  adminNotes?: Prisma.SortOrder
+  adminConfirmed?: Prisma.SortOrder
+  adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type MailboxSumOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
+  imapPort?: Prisma.SortOrder
 }
 
 export type MailboxScalarRelationFilter = {
@@ -748,6 +952,15 @@ export type MailboxCreateWithoutDomainInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
@@ -768,6 +981,15 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
@@ -816,6 +1038,15 @@ export type MailboxScalarWhereInput = {
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  imapUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  imapPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  appPassword?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  totpSecret?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
+  adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
 }
@@ -831,6 +1062,15 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
@@ -851,6 +1091,15 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
@@ -893,6 +1142,15 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
@@ -914,6 +1172,15 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -945,6 +1212,15 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
@@ -966,6 +1242,15 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -981,6 +1266,15 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
@@ -1001,6 +1295,15 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
@@ -1045,6 +1348,15 @@ export type MailboxCreateManyDomainInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1060,6 +1372,15 @@ export type MailboxUpdateWithoutDomainInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
@@ -1080,6 +1401,15 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
@@ -1098,6 +1428,15 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1115,6 +1454,15 @@ export type MailboxCreateManyVirtualProfileInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1130,6 +1478,15 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
@@ -1150,6 +1507,15 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
@@ -1168,6 +1534,15 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1185,6 +1560,15 @@ export type MailboxCreateManyWarmupStrategyInput = {
   smtpPort?: number | null
   smtpUsername?: string | null
   smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1200,6 +1584,15 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
@@ -1220,6 +1613,15 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
@@ -1238,6 +1640,15 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1287,6 +1698,15 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   smtpPort?: boolean
   smtpUsername?: boolean
   smtpPassword?: boolean
+  imapHost?: boolean
+  imapPort?: boolean
+  imapUsername?: boolean
+  imapPassword?: boolean
+  appPassword?: boolean
+  totpSecret?: boolean
+  adminNotes?: boolean
+  adminConfirmed?: boolean
+  adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
@@ -1310,6 +1730,15 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   smtpPort?: boolean
   smtpUsername?: boolean
   smtpPassword?: boolean
+  imapHost?: boolean
+  imapPort?: boolean
+  imapUsername?: boolean
+  imapPassword?: boolean
+  appPassword?: boolean
+  totpSecret?: boolean
+  adminNotes?: boolean
+  adminConfirmed?: boolean
+  adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
@@ -1331,6 +1760,15 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   smtpPort?: boolean
   smtpUsername?: boolean
   smtpPassword?: boolean
+  imapHost?: boolean
+  imapPort?: boolean
+  imapUsername?: boolean
+  imapPassword?: boolean
+  appPassword?: boolean
+  totpSecret?: boolean
+  adminNotes?: boolean
+  adminConfirmed?: boolean
+  adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
@@ -1352,11 +1790,20 @@ export type MailboxSelectScalar = {
   smtpPort?: boolean
   smtpUsername?: boolean
   smtpPassword?: boolean
+  imapHost?: boolean
+  imapPort?: boolean
+  imapUsername?: boolean
+  imapPassword?: boolean
+  appPassword?: boolean
+  totpSecret?: boolean
+  adminNotes?: boolean
+  adminConfirmed?: boolean
+  adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "createdAt" | "updatedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -1397,6 +1844,15 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     smtpPort: number | null
     smtpUsername: string | null
     smtpPassword: string | null
+    imapHost: string | null
+    imapPort: number | null
+    imapUsername: string | null
+    imapPassword: string | null
+    appPassword: string | null
+    totpSecret: string | null
+    adminNotes: string | null
+    adminConfirmed: boolean
+    adminConfirmedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["mailbox"]>
@@ -1839,6 +2295,15 @@ export interface MailboxFieldRefs {
   readonly smtpPort: Prisma.FieldRef<"Mailbox", 'Int'>
   readonly smtpUsername: Prisma.FieldRef<"Mailbox", 'String'>
   readonly smtpPassword: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly imapHost: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly imapPort: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly imapUsername: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly imapPassword: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly appPassword: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly totpSecret: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly adminNotes: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly adminConfirmed: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly adminConfirmedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
 }

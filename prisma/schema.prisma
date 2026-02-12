@@ -179,6 +179,19 @@ model Mailbox {
   smtpUsername String?
   smtpPassword String?
 
+  // IMAP-specific fields
+  imapHost     String?
+  imapPort     Int?
+  imapUsername String?
+  imapPassword String?
+
+  // Admin setup fields
+  appPassword      String?           // Application-specific password (e.g. Google App Password)
+  totpSecret       String?           // TOTP secret for 2FA (base32 encoded)
+  adminNotes       String?  @db.Text // Admin notes (e.g. login issues, special instructions)
+  adminConfirmed   Boolean  @default(false)  // Whether admin has confirmed full setup
+  adminConfirmedAt DateTime?         // Timestamp of admin confirmation
+
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
