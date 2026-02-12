@@ -7,7 +7,7 @@ export const createCustomerSchema = z.object({
   name: z.string().min(1, "Name is required.").max(200),
   email: emailSchema,
   phone: optionalString(30),
-  primaryDomain: optionalString(253),
+  primaryDomain: z.string().min(1, "Primary domain is required.").max(253),
   notes: optionalString(2000),
 });
 

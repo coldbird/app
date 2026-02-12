@@ -15,6 +15,15 @@ export const DNS_STATUS = {
 } as const;
 export type DnsStatus = (typeof DNS_STATUS)[keyof typeof DNS_STATUS];
 
+export const NAMESERVER_STATUS = {
+  PENDING: "PENDING",
+  NS_ASSIGNED: "NS_ASSIGNED",
+  NS_VERIFIED: "NS_VERIFIED",
+  ACTIVE: "ACTIVE",
+  FAILED: "FAILED",
+} as const;
+export type NameserverStatus = (typeof NAMESERVER_STATUS)[keyof typeof NAMESERVER_STATUS];
+
 export const GENDER = {
   MALE: "MALE",
   FEMALE: "FEMALE",
@@ -66,6 +75,8 @@ export interface DomainSummary {
   readonly name: string;
   readonly customerId: string;
   readonly dnsStatus: DnsStatus;
+  readonly nameserverStatus: string;
+  readonly assignedNameservers: string[];
   readonly spfConfigured: boolean;
   readonly dkimConfigured: boolean;
   readonly dmarcConfigured: boolean;

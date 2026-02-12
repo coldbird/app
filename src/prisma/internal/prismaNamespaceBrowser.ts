@@ -166,12 +166,15 @@ export const DomainScalarFieldEnum = {
   name: 'name',
   customerId: 'customerId',
   dnsStatus: 'dnsStatus',
+  nameserverStatus: 'nameserverStatus',
+  assignedNameservers: 'assignedNameservers',
   spfConfigured: 'spfConfigured',
   dkimConfigured: 'dkimConfigured',
   dmarcConfigured: 'dmarcConfigured',
   cloudflareZoneId: 'cloudflareZoneId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type DomainScalarFieldEnum = (typeof DomainScalarFieldEnum)[keyof typeof DomainScalarFieldEnum]

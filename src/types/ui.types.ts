@@ -47,6 +47,8 @@ export interface DomainRow {
   readonly name: string;
   readonly customerId: string;
   readonly dnsStatus: string;
+  readonly nameserverStatus: string;
+  readonly assignedNameservers: string[];
   readonly spfConfigured: boolean;
   readonly dkimConfigured: boolean;
   readonly dmarcConfigured: boolean;

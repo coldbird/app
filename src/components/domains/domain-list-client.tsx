@@ -1,20 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { IconPlus, IconTrash, IconShieldCheck, IconShieldX, IconClock } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconShieldCheck, IconShieldX, IconClock, IconWorldWww, IconCircleCheck, IconPlayerPlay, IconRefresh, IconLoader2 } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
-import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
+import { toast } from "sonner";
+import { PageHeader, EmptyState, ConfirmDeleteDialog } from "@/components/shared";
 import { DNS_STATUS_VARIANT } from "@/lib/ui-constants";
-import { createDomainAction, deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
-import type { ActionResult, DomainRow, CustomerOption } from "@/types";
+import { deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
+import { DomainOnboardingWizard, type ResumeDomain } from "@/components/domains/domain-onboarding-wizard";
+import type { DomainRow, CustomerOption } from "@/types";
+
+// ─── Nameserver Status Badge ────────────────────────────────────────────────
+
+const NS_STATUS_VARIANT: Record<string, "default" | "destructive" | "secondary" | "outline"> = {
+  ACTIVE: "default",
+  NS_VERIFIED: "default",
+  NS_ASSIGNED: "outline",
+  PENDING: "secondary",
+  FAILED: "destructive",
+};
+
+function NsStatusIcon({ status }: { status: string }) {
+  if (status === "ACTIVE") return <IconCircleCheck className="size-4 text-green-600" />;
+  if (status === "NS_VERIFIED") return <IconCircleCheck className="size-4 text-green-600" />;
+  if (status === "FAILED") return <IconShieldX className="size-4 text-red-600" />;
+  return <IconClock className="size-4 text-yellow-600" />;
+}
 
 function DnsIcon({ status }: { status: string }) {
   if (status === "VERIFIED") return <IconShieldCheck className="text-green-600 size-4" />;
@@ -23,67 +39,87 @@ function DnsIcon({ status }: { status: string }) {
 }
 
 export function DomainListClient({ domains, customers }: { domains: DomainRow[]; customers: CustomerOption[] }) {
-  const [open, setOpen] = useState(false);
-  const [customerId, setCustomerId] = useState("");
+  const router = useRouter();
+  const [refreshing, startRefresh] = useTransition();
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [resumeTarget, setResumeTarget] = useState<ResumeDomain | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DomainRow | null>(null);
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
-  const { execute: executeCreate, isPending: creating } = useServerAction({
-    successMessage: "Domain added.",
-    onSuccess: () => { setOpen(false); setCustomerId(""); },
-  });
-
-  const { execute: executeDelete, isPending: deleting } = useServerAction({
+  const { execute: executeDelete } = useServerAction({
     successMessage: "Domain deleted.",
     onSuccess: () => setDeleteTarget(null),
   });
 
-  const { execute: executeVerify, isPending: verifying } = useServerAction({
-    successMessage: "DNS verification complete.",
-  });
+  async function handleVerify(domainId: string) {
+    setVerifyingId(domainId);
+    try {
+      const result = await verifyDomainDnsAction(domainId);
+      if (result.success) {
+        toast.success("DNS verification complete.");
+      } else {
+        toast.error(result.error ?? "DNS verification failed.");
+      }
+    } catch {
+      toast.error("DNS verification failed.");
+    } finally {
+      setVerifyingId(null);
+      router.refresh();
+    }
+  }
 
-  function handleCreate(formData: FormData) {
-    formData.set("customerId", customerId);
-    const initial: ActionResult = { success: false };
-    executeCreate(() => createDomainAction(initial, formData));
+  function handleResume(domain: DomainRow) {
+    setResumeTarget({
+      id: domain.id,
+      name: domain.name,
+      customerId: domain.customerId,
+      nameserverStatus: domain.nameserverStatus,
+      assignedNameservers: domain.assignedNameservers,
+    });
+    setWizardOpen(true);
+  }
+
+  function handleWizardClose(open: boolean) {
+    setWizardOpen(open);
+    if (!open) {
+      setResumeTarget(null);
+      router.refresh();
+    }
+  }
+
+  function handleRefresh() {
+    startRefresh(() => router.refresh());
   }
 
   return (
     <>
       <PageHeader title="Domains" description="Manage domains and DNS verification.">
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button><IconPlus className="mr-2 size-4" />Add Domain</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Add Domain</DialogTitle></DialogHeader>
-            <form action={handleCreate} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Domain Name</Label>
-                <Input id="name" name="name" placeholder="example.com" required />
-              </div>
-              <div className="space-y-2">
-                <Label>Customer</Label>
-                <Select value={customerId} onValueChange={setCustomerId}>
-                  <SelectTrigger><SelectValue placeholder="Select a customer" /></SelectTrigger>
-                  <SelectContent>
-                    {customers.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-              <SubmitButton isPending={creating} disabled={!customerId} fullWidth>Add Domain</SubmitButton>
-            </form>
-          </DialogContent>
-        </Dialog>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={handleRefresh} disabled={refreshing}>
+            <IconRefresh className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
+          </Button>
+          <Button onClick={() => setWizardOpen(true)}>
+            <IconWorldWww className="mr-2 size-4" />
+            Onboard Domain
+          </Button>
+        </div>
       </PageHeader>
+
+      <DomainOnboardingWizard
+        open={wizardOpen}
+        onOpenChange={handleWizardClose}
+        customers={customers}
+        resumeDomain={resumeTarget}
+      />
 
       <div className="px-4 lg:px-6">
         {domains.length === 0 ? (
           <EmptyState
             icon={<IconPlus className="size-8 text-muted-foreground" />}
             title="No domains yet"
-            description="Add your first domain to get started."
-            actionLabel="Add your first domain"
-            onAction={() => setOpen(true)}
+            description="Onboard your first domain to get started."
+            actionLabel="Onboard your first domain"
+            onAction={() => setWizardOpen(true)}
           />
         ) : (
           <div className="rounded-lg border">
@@ -92,6 +128,7 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                 <TableRow>
                   <TableHead>Domain</TableHead>
                   <TableHead>Customer</TableHead>
+                  <TableHead>NS Status</TableHead>
                   <TableHead>DNS Status</TableHead>
                   <TableHead className="text-center">SPF</TableHead>
                   <TableHead className="text-center">DKIM</TableHead>
@@ -115,6 +152,14 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center gap-1.5">
+                        <NsStatusIcon status={domain.nameserverStatus} />
+                        <Badge variant={NS_STATUS_VARIANT[domain.nameserverStatus] ?? "secondary"}>
+                          {domain.nameserverStatus.replace("_", " ")}
+                        </Badge>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
                         <DnsIcon status={domain.dnsStatus} />
                         <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
                           {domain.dnsStatus}
@@ -127,9 +172,31 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                     <TableCell className="text-center">{domain._count.mailboxes}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying}>
-                          Verify DNS
-                        </Button>
+                        {["PENDING", "NS_ASSIGNED", "FAILED"].includes(domain.nameserverStatus) ? (
+                          <Button variant="ghost" size="sm" onClick={() => handleResume(domain)}>
+                            <IconPlayerPlay className="mr-1 size-4" />
+                            Resume
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleVerify(domain.id)}
+                            disabled={verifyingId === domain.id}
+                          >
+                            {verifyingId === domain.id ? (
+                              <>
+                                <IconLoader2 className="mr-1 size-4 animate-spin" />
+                                Verifying...
+                              </>
+                            ) : (
+                              <>
+                                <IconShieldCheck className="mr-1 size-4" />
+                                Verify DNS
+                              </>
+                            )}
+                          </Button>
+                        )}
                         <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(domain)}>
                           <IconTrash className="size-4" />
                         </Button>

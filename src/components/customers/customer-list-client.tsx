@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,25 +13,70 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
 import { createCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
+import { validateDomainExistsAction } from "@/actions/domain-validation.actions";
 import type { ActionResult, CustomerRow } from "@/types";
+
+type DomainStatus = "idle" | "checking" | "valid" | "invalid";
 
 export function CustomerListClient({ customers }: { customers: CustomerRow[] }) {
   const [open, setOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
+  const [domain, setDomain] = useState("");
+  const [domainStatus, setDomainStatus] = useState<DomainStatus>("idle");
+  const [domainError, setDomainError] = useState("");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { execute: executeCreate, isPending: creating } = useServerAction({
     successMessage: "Customer created successfully.",
-    onSuccess: () => setOpen(false),
+    onSuccess: () => { setOpen(false); setDomain(""); setDomainStatus("idle"); setDomainError(""); },
   });
 
   const { execute: executeDelete, isPending: deleting } = useServerAction({
     successMessage: "Customer deleted.",
     onSuccess: () => setDeleteTarget(null),
   });
+
+  // Debounced domain validation
+  useEffect(() => {
+    if (!domain.trim()) {
+      setDomainStatus("idle");
+      setDomainError("");
+      return;
+    }
+
+    setDomainStatus("checking");
+    setDomainError("");
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      const result = await validateDomainExistsAction(domain);
+      if (result.success && result.data?.valid) {
+        setDomainStatus("valid");
+        setDomainError("");
+      } else {
+        setDomainStatus("invalid");
+        setDomainError(result.error ?? "Domain not found.");
+      }
+    }, 600);
+
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [domain]);
+
+  // Reset domain state when dialog closes
+  function handleDialogChange(isOpen: boolean) {
+    setOpen(isOpen);
+    if (!isOpen) {
+      setDomain("");
+      setDomainStatus("idle");
+      setDomainError("");
+    }
+  }
 
   function handleCreate(formData: FormData) {
     const initial: ActionResult = { success: false };
@@ -41,7 +86,7 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
   return (
     <>
       <PageHeader title="Customers" description="Manage your cold email marketing customers.">
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={handleDialogChange}>
           <DialogTrigger asChild>
             <Button>
               <IconPlus className="mr-2 size-4" />
@@ -66,14 +111,33 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
                 <Input id="phone" name="phone" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="primaryDomain">Primary Domain</Label>
-                <Input id="primaryDomain" name="primaryDomain" placeholder="e.g. example.com" />
+                <Label htmlFor="primaryDomain">Primary Domain <span className="text-destructive">*</span></Label>
+                <div className="relative">
+                  <Input
+                    id="primaryDomain"
+                    name="primaryDomain"
+                    placeholder="e.g. example.com"
+                    required
+                    value={domain}
+                    onChange={(e) => setDomain(e.target.value)}
+                    className={domainStatus === "invalid" ? "border-destructive pr-9" : domainStatus === "valid" ? "border-green-500 pr-9" : ""}
+                  />
+                  {domainStatus === "checking" && (
+                    <IconLoader2 className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+                  )}
+                  {domainStatus === "valid" && (
+                    <IconCircleCheck className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-green-500" />
+                  )}
+                </div>
+                {domainStatus === "invalid" && (
+                  <p className="text-sm text-destructive">{domainError}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="notes">Notes</Label>
                 <Textarea id="notes" name="notes" rows={3} />
               </div>
-              <SubmitButton isPending={creating} fullWidth>
+              <SubmitButton isPending={creating} disabled={domainStatus !== "valid"} fullWidth>
                 Create Customer
               </SubmitButton>
             </form>

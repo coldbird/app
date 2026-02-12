@@ -2,6 +2,7 @@ export type { ActionResult, UserSummary, SessionUser, VerificationTokenRecord, P
 export type {
   CustomerStatus,
   DnsStatus,
+  NameserverStatus,
   Gender,
   MailboxProvider,
   MailboxStatus,
@@ -15,6 +16,7 @@ export type {
 export {
   CUSTOMER_STATUS,
   DNS_STATUS,
+  NAMESERVER_STATUS,
   GENDER,
   MAILBOX_PROVIDER,
   MAILBOX_STATUS,

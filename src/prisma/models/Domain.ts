@@ -29,12 +29,14 @@ export type DomainMinAggregateOutputType = {
   name: string | null
   customerId: string | null
   dnsStatus: string | null
+  nameserverStatus: string | null
   spfConfigured: boolean | null
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
   cloudflareZoneId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type DomainMaxAggregateOutputType = {
@@ -42,12 +44,14 @@ export type DomainMaxAggregateOutputType = {
   name: string | null
   customerId: string | null
   dnsStatus: string | null
+  nameserverStatus: string | null
   spfConfigured: boolean | null
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
   cloudflareZoneId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type DomainCountAggregateOutputType = {
@@ -55,12 +59,15 @@ export type DomainCountAggregateOutputType = {
   name: number
   customerId: number
   dnsStatus: number
+  nameserverStatus: number
+  assignedNameservers: number
   spfConfigured: number
   dkimConfigured: number
   dmarcConfigured: number
   cloudflareZoneId: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -70,12 +77,14 @@ export type DomainMinAggregateInputType = {
   name?: true
   customerId?: true
   dnsStatus?: true
+  nameserverStatus?: true
   spfConfigured?: true
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type DomainMaxAggregateInputType = {
@@ -83,12 +92,14 @@ export type DomainMaxAggregateInputType = {
   name?: true
   customerId?: true
   dnsStatus?: true
+  nameserverStatus?: true
   spfConfigured?: true
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type DomainCountAggregateInputType = {
@@ -96,12 +107,15 @@ export type DomainCountAggregateInputType = {
   name?: true
   customerId?: true
   dnsStatus?: true
+  nameserverStatus?: true
+  assignedNameservers?: true
   spfConfigured?: true
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -182,12 +196,15 @@ export type DomainGroupByOutputType = {
   name: string
   customerId: string
   dnsStatus: string
+  nameserverStatus: string
+  assignedNameservers: string[]
   spfConfigured: boolean
   dkimConfigured: boolean
   dmarcConfigured: boolean
   cloudflareZoneId: string | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: DomainCountAggregateOutputType | null
   _min: DomainMinAggregateOutputType | null
   _max: DomainMaxAggregateOutputType | null
@@ -216,12 +233,15 @@ export type DomainWhereInput = {
   name?: Prisma.StringFilter<"Domain"> | string
   customerId?: Prisma.StringFilter<"Domain"> | string
   dnsStatus?: Prisma.StringFilter<"Domain"> | string
+  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   mailboxes?: Prisma.MailboxListRelationFilter
 }
@@ -231,12 +251,15 @@ export type DomainOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   dnsStatus?: Prisma.SortOrder
+  nameserverStatus?: Prisma.SortOrder
+  assignedNameservers?: Prisma.SortOrder
   spfConfigured?: Prisma.SortOrder
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   mailboxes?: Prisma.MailboxOrderByRelationAggregateInput
 }
@@ -249,12 +272,15 @@ export type DomainWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DomainWhereInput | Prisma.DomainWhereInput[]
   customerId?: Prisma.StringFilter<"Domain"> | string
   dnsStatus?: Prisma.StringFilter<"Domain"> | string
+  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   mailboxes?: Prisma.MailboxListRelationFilter
 }, "id" | "name">
@@ -264,12 +290,15 @@ export type DomainOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   dnsStatus?: Prisma.SortOrder
+  nameserverStatus?: Prisma.SortOrder
+  assignedNameservers?: Prisma.SortOrder
   spfConfigured?: Prisma.SortOrder
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DomainCountOrderByAggregateInput
   _max?: Prisma.DomainMaxOrderByAggregateInput
   _min?: Prisma.DomainMinOrderByAggregateInput
@@ -283,24 +312,30 @@ export type DomainScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"Domain"> | string
   customerId?: Prisma.StringWithAggregatesFilter<"Domain"> | string
   dnsStatus?: Prisma.StringWithAggregatesFilter<"Domain"> | string
+  nameserverStatus?: Prisma.StringWithAggregatesFilter<"Domain"> | string
+  assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableWithAggregatesFilter<"Domain"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Domain"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Domain"> | Date | string | null
 }
 
 export type DomainCreateInput = {
   id?: string
   name: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
 }
@@ -310,12 +345,15 @@ export type DomainUncheckedCreateInput = {
   name: string
   customerId: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
 }
 
@@ -323,12 +361,15 @@ export type DomainUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
 }
@@ -338,12 +379,15 @@ export type DomainUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
 }
 
@@ -352,24 +396,30 @@ export type DomainCreateManyInput = {
   name: string
   customerId: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type DomainUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DomainUncheckedUpdateManyInput = {
@@ -377,12 +427,15 @@ export type DomainUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DomainListRelationFilter = {
@@ -395,17 +448,28 @@ export type DomainOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type DomainCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   dnsStatus?: Prisma.SortOrder
+  nameserverStatus?: Prisma.SortOrder
+  assignedNameservers?: Prisma.SortOrder
   spfConfigured?: Prisma.SortOrder
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type DomainMaxOrderByAggregateInput = {
@@ -413,12 +477,14 @@ export type DomainMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   dnsStatus?: Prisma.SortOrder
+  nameserverStatus?: Prisma.SortOrder
   spfConfigured?: Prisma.SortOrder
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type DomainMinOrderByAggregateInput = {
@@ -426,12 +492,14 @@ export type DomainMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   dnsStatus?: Prisma.SortOrder
+  nameserverStatus?: Prisma.SortOrder
   spfConfigured?: Prisma.SortOrder
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type DomainScalarRelationFilter = {
@@ -481,6 +549,15 @@ export type DomainUncheckedUpdateManyWithoutCustomerNestedInput = {
   deleteMany?: Prisma.DomainScalarWhereInput | Prisma.DomainScalarWhereInput[]
 }
 
+export type DomainCreateassignedNameserversInput = {
+  set: string[]
+}
+
+export type DomainUpdateassignedNameserversInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
 }
@@ -503,12 +580,15 @@ export type DomainCreateWithoutCustomerInput = {
   id?: string
   name: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
 }
 
@@ -516,12 +596,15 @@ export type DomainUncheckedCreateWithoutCustomerInput = {
   id?: string
   name: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
 }
 
@@ -559,24 +642,30 @@ export type DomainScalarWhereInput = {
   name?: Prisma.StringFilter<"Domain"> | string
   customerId?: Prisma.StringFilter<"Domain"> | string
   dnsStatus?: Prisma.StringFilter<"Domain"> | string
+  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
 }
 
 export type DomainCreateWithoutMailboxesInput = {
   id?: string
   name: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
 }
 
@@ -585,12 +674,15 @@ export type DomainUncheckedCreateWithoutMailboxesInput = {
   name: string
   customerId: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type DomainCreateOrConnectWithoutMailboxesInput = {
@@ -613,12 +705,15 @@ export type DomainUpdateWithoutMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
 }
 
@@ -627,36 +722,45 @@ export type DomainUncheckedUpdateWithoutMailboxesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type DomainCreateManyCustomerInput = {
   id?: string
   name: string
   dnsStatus?: string
+  nameserverStatus?: string
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type DomainUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
 }
 
@@ -664,12 +768,15 @@ export type DomainUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
 }
 
@@ -677,12 +784,15 @@ export type DomainUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -721,12 +831,15 @@ export type DomainSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   name?: boolean
   customerId?: boolean
   dnsStatus?: boolean
+  nameserverStatus?: boolean
+  assignedNameservers?: boolean
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   mailboxes?: boolean | Prisma.Domain$mailboxesArgs<ExtArgs>
   _count?: boolean | Prisma.DomainCountOutputTypeDefaultArgs<ExtArgs>
@@ -737,12 +850,15 @@ export type DomainSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   customerId?: boolean
   dnsStatus?: boolean
+  nameserverStatus?: boolean
+  assignedNameservers?: boolean
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["domain"]>
 
@@ -751,12 +867,15 @@ export type DomainSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   name?: boolean
   customerId?: boolean
   dnsStatus?: boolean
+  nameserverStatus?: boolean
+  assignedNameservers?: boolean
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["domain"]>
 
@@ -765,15 +884,18 @@ export type DomainSelectScalar = {
   name?: boolean
   customerId?: boolean
   dnsStatus?: boolean
+  nameserverStatus?: boolean
+  assignedNameservers?: boolean
   spfConfigured?: boolean
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type DomainOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "customerId" | "dnsStatus" | "spfConfigured" | "dkimConfigured" | "dmarcConfigured" | "cloudflareZoneId" | "createdAt" | "updatedAt", ExtArgs["result"]["domain"]>
+export type DomainOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "customerId" | "dnsStatus" | "nameserverStatus" | "assignedNameservers" | "spfConfigured" | "dkimConfigured" | "dmarcConfigured" | "cloudflareZoneId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["domain"]>
 export type DomainInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   mailboxes?: boolean | Prisma.Domain$mailboxesArgs<ExtArgs>
@@ -797,12 +919,15 @@ export type $DomainPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     name: string
     customerId: string
     dnsStatus: string
+    nameserverStatus: string
+    assignedNameservers: string[]
     spfConfigured: boolean
     dkimConfigured: boolean
     dmarcConfigured: boolean
     cloudflareZoneId: string | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["domain"]>
   composites: {}
 }
@@ -1232,12 +1357,15 @@ export interface DomainFieldRefs {
   readonly name: Prisma.FieldRef<"Domain", 'String'>
   readonly customerId: Prisma.FieldRef<"Domain", 'String'>
   readonly dnsStatus: Prisma.FieldRef<"Domain", 'String'>
+  readonly nameserverStatus: Prisma.FieldRef<"Domain", 'String'>
+  readonly assignedNameservers: Prisma.FieldRef<"Domain", 'String[]'>
   readonly spfConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly dkimConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly dmarcConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly cloudflareZoneId: Prisma.FieldRef<"Domain", 'String'>
   readonly createdAt: Prisma.FieldRef<"Domain", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Domain", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Domain", 'DateTime'>
 }
     
 

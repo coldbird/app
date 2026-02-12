@@ -1,7 +1,9 @@
 import Cloudflare from "cloudflare";
+import dns from "dns/promises";
 import type { ActionResult } from "@/types";
 import { DNS_STATUS } from "@/types";
 import { findDomainById } from "@/repositories/domain.repository";
+import { findCustomerById } from "@/repositories/customer.repository";
 import { updateDomainDnsStatus } from "@/services/domain.service";
 
 // ─── Cloudflare Client (singleton) ──────────────────────────────────────────
@@ -10,6 +12,211 @@ function getClient(): Cloudflare | null {
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
   if (!apiToken) return null;
   return new Cloudflare({ apiToken });
+}
+
+function getAccountId(): string | null {
+  return process.env.CLOUDFLARE_ACCOUNT_ID ?? null;
+}
+
+// ─── Zone Management ────────────────────────────────────────────────────────
+
+/**
+ * Adds a domain to Cloudflare and returns the zone info with assigned nameservers.
+ */
+export async function addZoneToCloudflare(
+  domainName: string,
+): Promise<ActionResult<{ zoneId: string; nameservers: string[] }>> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  const accountId = getAccountId();
+  if (!accountId) return { success: false, error: "Cloudflare Account ID is not configured." };
+
+  try {
+    const zone = await cf.zones.create({
+      account: { id: accountId },
+      name: domainName,
+      type: "full",
+    });
+
+    if (!zone.id) {
+      return { success: false, error: "Failed to create Cloudflare zone." };
+    }
+
+    return {
+      success: true,
+      data: {
+        zoneId: zone.id,
+        nameservers: zone.name_servers ?? [],
+      },
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to add domain to Cloudflare.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Deletes a zone from Cloudflare by zone ID.
+ */
+export async function deleteZoneFromCloudflare(zoneId: string): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    await cf.zones.delete({ zone_id: zoneId });
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to delete Cloudflare zone.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Checks if the domain's actual nameservers match the expected Cloudflare nameservers.
+ * Uses DNS resolution, not Cloudflare API, so it checks the live state.
+ */
+export async function checkNameserversUpdated(
+  domainName: string,
+  expectedNameservers: string[],
+): Promise<ActionResult<{ updated: boolean; currentNameservers: string[] }>> {
+  try {
+    const nsRecords = await dns.resolveNs(domainName);
+    const currentNs = nsRecords.map((ns) => ns.toLowerCase().replace(/\.$/, "")).sort();
+    const expectedNs = expectedNameservers.map((ns) => ns.toLowerCase().replace(/\.$/, "")).sort();
+
+    // Check if all expected nameservers are present in current
+    const updated = expectedNs.every((ns) => currentNs.includes(ns));
+
+    return {
+      success: true,
+      data: { updated, currentNameservers: currentNs },
+    };
+  } catch {
+    return {
+      success: true,
+      data: { updated: false, currentNameservers: [] },
+    };
+  }
+}
+
+// ─── DNS Record Creation ────────────────────────────────────────────────────
+
+/**
+ * Adds an SPF TXT record to a Cloudflare zone.
+ */
+export async function addSpfRecord(zoneId: string, domainName: string): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    await cf.dns.records.create({
+      zone_id: zoneId,
+      type: "TXT",
+      name: domainName,
+      content: `"v=spf1 include:_spf.google.com ~all"`,
+      ttl: 1, // automatic
+    });
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create SPF record.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Adds a DMARC TXT record to a Cloudflare zone.
+ */
+export async function addDmarcRecord(zoneId: string, domainName: string): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    await cf.dns.records.create({
+      zone_id: zoneId,
+      type: "TXT",
+      name: `_dmarc.${domainName}`,
+      content: `"v=DMARC1; p=reject; pct=100; rua=mailto:rua@contoso.com; ruf=mailto:ruf@contoso.com"`,
+      ttl: 1, // automatic
+    });
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create DMARC record.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Sets up a 302 redirect from this domain to a target (primary) domain.
+ * Creates:
+ *   1. A record for root → 192.0.2.1 (proxied) — so Cloudflare can intercept
+ *   2. CNAME for www → root domain (proxied)
+ *   3. Redirect Rule added to the zone's dynamic redirect ruleset (302)
+ */
+export async function setupDomainRedirect(
+  zoneId: string,
+  domainName: string,
+  targetDomain: string,
+): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    // 1. A record for root → 192.0.2.1 (proxied so CF handles it)
+    try {
+      await cf.dns.records.create({
+        zone_id: zoneId,
+        type: "A",
+        name: domainName,
+        content: "192.0.2.1",
+        proxied: true,
+        ttl: 1,
+      });
+    } catch {
+      // Record may already exist — ignore
+    }
+
+    // 2. CNAME for www → root (proxied)
+    try {
+      await cf.dns.records.create({
+        zone_id: zoneId,
+        type: "CNAME",
+        name: `www.${domainName}`,
+        content: domainName,
+        proxied: true,
+        ttl: 1,
+      });
+    } catch {
+      // Record may already exist — ignore
+    }
+
+    // 3. Set redirect rule via phases.update (idempotent PUT).
+    //    This replaces the entire http_request_dynamic_redirect phase ruleset.
+    //    Since each domain has its own zone, we only need our redirect rule.
+    await cf.rulesets.phases.update("http_request_dynamic_redirect", {
+      zone_id: zoneId,
+      rules: [
+        {
+          action: "redirect",
+          expression: `(http.host eq "${domainName}") or (http.host eq "www.${domainName}")`,
+          description: `Redirect ${domainName} to ${targetDomain}`,
+          enabled: true,
+          action_parameters: {
+            from_value: {
+              target_url: { value: `https://${targetDomain}` },
+              status_code: 302,
+              preserve_query_string: true,
+            },
+          },
+        },
+      ],
+    });
+
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to set up domain redirect.";
+    return { success: false, error: message };
+  }
 }
 
 // ─── Zone Lookup ────────────────────────────────────────────────────────────
@@ -77,9 +284,33 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
     const response = await cf.dns.records.list({ zone_id: zoneId, per_page: 100 });
     const records = (response.result ?? []) as unknown as DnsRecord[];
 
-    const spf = hasSpf(records);
-    const dkim = hasDkim(records);
-    const dmarc = hasDmarc(records);
+    let spf = hasSpf(records);
+    let dkim = hasDkim(records);
+    let dmarc = hasDmarc(records);
+
+    // Upsert SPF if missing
+    if (!spf) {
+      const spfResult = await addSpfRecord(zoneId, domain.name);
+      if (spfResult.success) spf = true;
+      else console.warn(`[verifyDns] SPF upsert failed for ${domain.name}: ${spfResult.error}`);
+    }
+
+    // Upsert DMARC if missing
+    if (!dmarc) {
+      const dmarcResult = await addDmarcRecord(zoneId, domain.name);
+      if (dmarcResult.success) dmarc = true;
+      else console.warn(`[verifyDns] DMARC upsert failed for ${domain.name}: ${dmarcResult.error}`);
+    }
+
+    // Set up redirect if customer has a primary domain and this isn't the primary
+    const customer = await findCustomerById(domain.customer.id);
+    if (customer?.primaryDomain && customer.primaryDomain !== domain.name) {
+      const redirectResult = await setupDomainRedirect(zoneId, domain.name, customer.primaryDomain);
+      if (!redirectResult.success) {
+        console.warn(`[verifyDns] Redirect setup failed for ${domain.name}: ${redirectResult.error}`);
+      }
+    }
+
     const allPassed = spf && dkim && dmarc;
     const status = allPassed ? DNS_STATUS.VERIFIED : DNS_STATUS.PENDING;
 
