@@ -1,4 +1,4 @@
-# AGENT.md — Mailbox Management
+# AGENT.md — coldBirds
 
 > This file is the single source of truth for all development standards, architecture decisions, and coding conventions in this project. **All agents and developers MUST follow these rules. No exceptions.**
 
@@ -6,7 +6,7 @@
 
 ## 1. Project Overview
 
-- **Name:** Mailbox Management
+- **Name:** coldBirds
 - **Type:** Full-stack web application
 - **Framework:** Next.js 16 (App Router, RSC, React Compiler enabled)
 - **Language:** TypeScript (strict mode)
