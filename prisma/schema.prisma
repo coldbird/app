@@ -95,3 +95,89 @@ model PasswordResetToken {
   @@index([token])
   @@index([email])
 }
+
+// ─── Domain Models ──────────────────────────────────────────────────────────
+
+model Customer {
+  id            String   @id @default(cuid())
+  name          String
+  email         String
+  phone         String?
+  notes         String?  @db.Text
+  primaryDomain String?
+  status        String   @default("ACTIVE") // ACTIVE | INACTIVE
+
+  domains         Domain[]
+  virtualProfiles VirtualProfile[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([email])
+}
+
+model Domain {
+  id              String   @id @default(cuid())
+  name            String   @unique
+  customerId      String
+  dnsStatus       String   @default("PENDING") // PENDING | VERIFIED | FAILED
+  spfConfigured   Boolean  @default(false)
+  dkimConfigured  Boolean  @default(false)
+  dmarcConfigured Boolean  @default(false)
+  cloudflareZoneId String?
+
+  customer  Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes Mailbox[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([dnsStatus])
+}
+
+model VirtualProfile {
+  id         String  @id @default(cuid())
+  firstName  String
+  lastName   String
+  photoUrl   String?
+  gender     String? // MALE | FEMALE | OTHER
+  age        Int?
+  customerId String
+
+  customer  Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes Mailbox[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+}
+
+model Mailbox {
+  id               String  @id @default(cuid())
+  emailAddress     String  @unique
+  provider         String  // GSUITE | MICROSOFT365 | SMTP
+  status           String  @default("PENDING") // PENDING | CREATED | ACTIVE | WARMING | PAUSED | DISABLED
+  domainId         String
+  virtualProfileId String
+  instantlyLinked  Boolean @default(false)
+
+  // SMTP-specific fields
+  smtpHost     String?
+  smtpPort     Int?
+  smtpUsername String?
+  smtpPassword String?
+
+  domain         Domain         @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  virtualProfile VirtualProfile @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([domainId])
+  @@index([virtualProfileId])
+  @@index([provider])
+  @@index([status])
+}

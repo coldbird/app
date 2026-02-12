@@ -5,13 +5,11 @@ import {
   IconChartBar,
   IconDashboard,
   IconHelp,
-  IconInbox,
-  IconMailForward,
-  IconSearch,
+  IconMail,
   IconSettings,
-  IconStar,
-  IconTrash,
   IconUsers,
+  IconWorld,
+  IconUserCircle,
 } from "@tabler/icons-react"
 import { Bird } from "lucide-react"
 
@@ -36,32 +34,27 @@ const data = {
       icon: IconDashboard,
     },
     {
-      title: "Inbox",
-      url: "/dashboard/inbox",
-      icon: IconInbox,
+      title: "Customers",
+      url: "/dashboard/customers",
+      icon: IconUsers,
     },
     {
-      title: "Sent",
-      url: "/dashboard/sent",
-      icon: IconMailForward,
+      title: "Domains",
+      url: "/dashboard/domains",
+      icon: IconWorld,
     },
     {
-      title: "Starred",
-      url: "/dashboard/starred",
-      icon: IconStar,
+      title: "Profiles",
+      url: "/dashboard/profiles",
+      icon: IconUserCircle,
     },
     {
-      title: "Trash",
-      url: "/dashboard/trash",
-      icon: IconTrash,
+      title: "Mailboxes",
+      url: "/dashboard/mailboxes",
+      icon: IconMail,
     },
   ],
   navSecondary: [
-    {
-      title: "Contacts",
-      url: "/dashboard/contacts",
-      icon: IconUsers,
-    },
     {
       title: "Analytics",
       url: "/dashboard/analytics",
@@ -74,13 +67,8 @@ const data = {
     },
     {
       title: "Help",
-      url: "/dashboard/help",
-      icon: IconHelp,
-    },
-    {
-      title: "Search",
       url: "#",
-      icon: IconSearch,
+      icon: IconHelp,
     },
   ],
 }

@@ -19,3 +19,14 @@ export const PUBLIC_ROUTES = [
 ] as const;
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
+
+export const DASHBOARD_ROUTES = {
+  HOME: "/dashboard",
+  CUSTOMERS: "/dashboard/customers",
+  DOMAINS: "/dashboard/domains",
+  PROFILES: "/dashboard/profiles",
+  MAILBOXES: "/dashboard/mailboxes",
+  ANALYTICS: "/dashboard/analytics",
+  SETTINGS: "/dashboard/settings",
+  ACCOUNT: "/dashboard/account",
+} as const;

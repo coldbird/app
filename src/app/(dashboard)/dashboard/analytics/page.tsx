@@ -13,23 +13,23 @@ import {
 
 const sections = [
   {
-    title: "Mail Volume",
-    description: "Track incoming and outgoing mail trends over time.",
+    title: "Mailbox Growth",
+    description: "Track mailbox creation and activation trends over time.",
     icon: IconChartLine,
   },
   {
-    title: "Response Rates",
-    description: "Measure how quickly you respond to messages.",
-    icon: IconTrendingUp,
-  },
-  {
-    title: "Category Breakdown",
-    description: "See how your mail is distributed across categories.",
+    title: "Provider Distribution",
+    description: "See how mailboxes are distributed across G Suite, M365, SMTP.",
     icon: IconChartPie,
   },
   {
-    title: "Reports",
-    description: "Generate and export detailed analytics reports.",
+    title: "Warming Progress",
+    description: "Monitor how many mailboxes are in each status stage.",
+    icon: IconTrendingUp,
+  },
+  {
+    title: "Customer Reports",
+    description: "Generate and export per-customer infrastructure reports.",
     icon: IconReportAnalytics,
   },
 ];
@@ -41,7 +41,7 @@ export default function AnalyticsPage() {
         <div className="px-4 lg:px-6">
           <h2 className="text-2xl font-bold tracking-tight">Analytics</h2>
           <p className="text-muted-foreground mt-1">
-            Insights and metrics for your mailbox activity.
+            Insights into your email infrastructure performance.
           </p>
         </div>
         <div className="grid gap-4 px-4 sm:grid-cols-2 lg:px-6">

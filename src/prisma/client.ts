@@ -64,3 +64,23 @@ export type VerificationToken = Prisma.VerificationTokenModel
  * 
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
+/**
+ * Model Customer
+ * 
+ */
+export type Customer = Prisma.CustomerModel
+/**
+ * Model Domain
+ * 
+ */
+export type Domain = Prisma.DomainModel
+/**
+ * Model VirtualProfile
+ * 
+ */
+export type VirtualProfile = Prisma.VirtualProfileModel
+/**
+ * Model Mailbox
+ * 
+ */
+export type Mailbox = Prisma.MailboxModel
