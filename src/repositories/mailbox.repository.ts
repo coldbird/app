@@ -4,7 +4,7 @@ export async function findAllMailboxes() {
   return prisma.mailbox.findMany({
     include: {
       domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -15,7 +15,7 @@ export async function findMailboxesByDomainId(domainId: string) {
     where: { domainId },
     include: {
       domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -26,7 +26,7 @@ export async function findMailboxesByProfileId(virtualProfileId: string) {
     where: { virtualProfileId },
     include: {
       domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -37,7 +37,7 @@ export async function findMailboxById(id: string) {
     where: { id },
     include: {
       domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
     },
   });
 }

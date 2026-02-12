@@ -42,6 +42,7 @@ import {
   IconWorld,
   IconUserCircle,
 } from "@tabler/icons-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import type { MailboxRow } from "@/types";
 
@@ -81,11 +82,11 @@ export function MailboxTable({
               <TableHead className="w-12 pl-4">
                 <Checkbox checked={allSelected} onCheckedChange={onToggleAll} />
               </TableHead>
+              <TableHead>Profile</TableHead>
               <TableHead className="min-w-[240px]">Email Address</TableHead>
               <TableHead className="w-20 text-center">Provider</TableHead>
               <TableHead className="w-32">Status</TableHead>
               <TableHead>Domain</TableHead>
-              <TableHead>Profile</TableHead>
               <TableHead className="w-24 text-center">Instantly</TableHead>
               <TableHead className="w-14 text-right pr-4" />
             </TableRow>
@@ -102,6 +103,24 @@ export function MailboxTable({
                     checked={selected.has(mb.id)}
                     onCheckedChange={() => onToggleSelect(mb.id)}
                   />
+                </TableCell>
+                 <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Avatar className="size-7 shrink-0">
+                      {mb.virtualProfile.photoUrl && (
+                        <AvatarImage
+                          src={mb.virtualProfile.photoUrl}
+                          alt={`${mb.virtualProfile.firstName} ${mb.virtualProfile.lastName}`}
+                        />
+                      )}
+                      <AvatarFallback className="text-[10px] bg-primary/10 text-primary">
+                        {mb.virtualProfile.firstName[0]}{mb.virtualProfile.lastName[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm text-muted-foreground truncate">
+                      {mb.virtualProfile.firstName} {mb.virtualProfile.lastName}
+                    </span>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
@@ -153,14 +172,6 @@ export function MailboxTable({
                   <div className="flex items-center gap-1.5">
                     <IconWorld className="size-3.5 text-muted-foreground shrink-0" />
                     <span className="text-sm text-muted-foreground truncate">{mb.domain.name}</span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-1.5">
-                    <IconUserCircle className="size-3.5 text-muted-foreground shrink-0" />
-                    <span className="text-sm text-muted-foreground truncate">
-                      {mb.virtualProfile.firstName} {mb.virtualProfile.lastName}
-                    </span>
                   </div>
                 </TableCell>
                 <TableCell className="text-center">
