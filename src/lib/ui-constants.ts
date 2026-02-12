@@ -1,0 +1,45 @@
+// UI constants — shared visual configuration for components
+// Single source of truth for status colors, provider config, gender options, etc.
+
+/** Mailbox status visual configuration */
+export const MAILBOX_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  PENDING: { color: "text-yellow-600", bg: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/20", label: "Pending" },
+  CREATED: { color: "text-blue-600", bg: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/20", label: "Created" },
+  ACTIVE: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Active" },
+  WARMING: { color: "text-orange-600", bg: "bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/20", label: "Warming" },
+  PAUSED: { color: "text-gray-500", bg: "bg-gray-500/15 text-gray-600 dark:text-gray-400 border-gray-500/20", label: "Paused" },
+  DISABLED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Disabled" },
+};
+
+/** Mailbox status values as an array for iteration */
+export const MAILBOX_STATUS_OPTIONS = ["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "DISABLED"] as const;
+
+/** Mailbox provider visual configuration */
+export const MAILBOX_PROVIDER_CONFIG: Record<string, { icon: string; label: string }> = {
+  GSUITE: { icon: "G", label: "Google Workspace" },
+  MICROSOFT365: { icon: "M", label: "Microsoft 365" },
+  SMTP: { icon: "S", label: "Custom SMTP" },
+};
+
+/** Mailbox provider values as an array for iteration */
+export const MAILBOX_PROVIDER_OPTIONS = ["GSUITE", "MICROSOFT365", "SMTP"] as const;
+
+/** DNS status badge variant mapping */
+export const DNS_STATUS_VARIANT: Record<string, "default" | "destructive" | "secondary"> = {
+  VERIFIED: "default",
+  FAILED: "destructive",
+  PENDING: "secondary",
+};
+
+/** Gender dropdown options */
+export const GENDER_OPTIONS = [
+  { value: "MALE", label: "Male" },
+  { value: "FEMALE", label: "Female" },
+  { value: "OTHER", label: "Other" },
+] as const;
+
+/** Customer status dropdown options */
+export const CUSTOMER_STATUS_OPTIONS = [
+  { value: "ACTIVE", label: "Active" },
+  { value: "INACTIVE", label: "Inactive" },
+] as const;

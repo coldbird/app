@@ -1,34 +1,20 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
-  AlertDialogTitle, AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { toast } from "sonner";
-import {
-  createVirtualProfileAction,
-  deleteVirtualProfileAction,
-} from "@/actions/virtual-profile.actions";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { useServerAction } from "@/hooks/use-server-action";
+import { ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
+import { GENDER_OPTIONS } from "@/lib/ui-constants";
+import { getInitials } from "@/lib/utils";
+import { createVirtualProfileAction, deleteVirtualProfileAction } from "@/actions/virtual-profile.actions";
 import type { ActionResult } from "@/types";
 
 interface VirtualProfile {
@@ -41,42 +27,24 @@ interface VirtualProfile {
   _count: { mailboxes: number };
 }
 
-export function CustomerProfilesCard({
-  customerId,
-  profiles,
-}: {
-  customerId: string;
-  profiles: VirtualProfile[];
-}) {
-  const router = useRouter();
+export function CustomerProfilesCard({ customerId, profiles }: { customerId: string; profiles: VirtualProfile[] }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<VirtualProfile | null>(null);
+
+  const { execute: executeCreate, isPending: creating } = useServerAction({
+    successMessage: "Profile created.",
+    onSuccess: () => setOpen(false),
+  });
+
+  const { execute: executeDelete, isPending: deleting } = useServerAction({
+    successMessage: "Profile deleted.",
+    onSuccess: () => setDeleteTarget(null),
+  });
 
   function handleCreate(formData: FormData) {
     formData.set("customerId", customerId);
     const initial: ActionResult = { success: false };
-    startTransition(async () => {
-      const result = await createVirtualProfileAction(initial, formData);
-      if (result.success) {
-        toast.success("Profile created.");
-        setOpen(false);
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to create profile.");
-      }
-    });
-  }
-
-  function handleDelete(id: string) {
-    startTransition(async () => {
-      const result = await deleteVirtualProfileAction(id);
-      if (result.success) {
-        toast.success("Profile deleted.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to delete profile.");
-      }
-    });
+    executeCreate(() => createVirtualProfileAction(initial, formData));
   }
 
   return (
@@ -88,15 +56,10 @@ export function CustomerProfilesCard({
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm">
-              <IconPlus className="mr-2 size-4" />
-              Add Profile
-            </Button>
+            <Button size="sm"><IconPlus className="mr-2 size-4" />Add Profile</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Virtual Profile</DialogTitle>
-            </DialogHeader>
+            <DialogHeader><DialogTitle>Add Virtual Profile</DialogTitle></DialogHeader>
             <form action={handleCreate} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -112,48 +75,31 @@ export function CustomerProfilesCard({
                 <div className="space-y-2">
                   <Label htmlFor="profile-gender">Gender</Label>
                   <Select name="gender">
-                    <SelectTrigger id="profile-gender">
-                      <SelectValue placeholder="Select" />
-                    </SelectTrigger>
+                    <SelectTrigger id="profile-gender"><SelectValue placeholder="Select" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="MALE">Male</SelectItem>
-                      <SelectItem value="FEMALE">Female</SelectItem>
-                      <SelectItem value="OTHER">Other</SelectItem>
+                      {GENDER_OPTIONS.map((opt) => (
+                        <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="profile-age">Age</Label>
-                  <Input
-                    id="profile-age"
-                    name="age"
-                    type="number"
-                    min={18}
-                    max={99}
-                  />
+                  <Input id="profile-age" name="age" type="number" min={18} max={99} />
                 </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="profile-photoUrl">Photo URL</Label>
-                <Input
-                  id="profile-photoUrl"
-                  name="photoUrl"
-                  type="url"
-                  placeholder="https://..."
-                />
+                <Input id="profile-photoUrl" name="photoUrl" type="url" placeholder="https://..." />
               </div>
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? "Creating..." : "Create Profile"}
-              </Button>
+              <SubmitButton isPending={creating} fullWidth>Create Profile</SubmitButton>
             </form>
           </DialogContent>
         </Dialog>
       </CardHeader>
       <CardContent>
         {profiles.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No profiles yet. Add one to get started.
-          </p>
+          <p className="text-muted-foreground text-sm">No profiles yet. Add one to get started.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -173,48 +119,19 @@ export function CustomerProfilesCard({
                       <Avatar className="size-8">
                         <AvatarImage src={profile.photoUrl ?? undefined} />
                         <AvatarFallback className="text-xs">
-                          {`${profile.firstName[0] ?? ""}${profile.lastName[0] ?? ""}`.toUpperCase()}
+                          {getInitials(`${profile.firstName} ${profile.lastName}`)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="font-medium">
-                        {profile.firstName} {profile.lastName}
-                      </span>
+                      <span className="font-medium">{profile.firstName} {profile.lastName}</span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {profile.gender ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {profile.age ?? "—"}
-                  </TableCell>
-                  <TableCell className="text-center">
-                    {profile._count.mailboxes}
-                  </TableCell>
+                  <TableCell className="text-muted-foreground">{profile.gender ?? "—"}</TableCell>
+                  <TableCell className="text-muted-foreground">{profile.age ?? "—"}</TableCell>
+                  <TableCell className="text-center">{profile._count.mailboxes}</TableCell>
                   <TableCell className="text-right">
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button variant="ghost" size="icon">
-                          <IconTrash className="size-4" />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete profile?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete {profile.firstName}{" "}
-                            {profile.lastName} and all their mailboxes.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            onClick={() => handleDelete(profile.id)}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
+                    <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(profile)}>
+                      <IconTrash className="size-4" />
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -222,6 +139,14 @@ export function CustomerProfilesCard({
           </Table>
         )}
       </CardContent>
+
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete profile?"
+        description={`This will permanently delete ${deleteTarget?.firstName ?? ""} ${deleteTarget?.lastName ?? ""} and all their mailboxes.`}
+        onConfirm={() => deleteTarget && executeDelete(() => deleteVirtualProfileAction(deleteTarget.id))}
+      />
     </Card>
   );
 }

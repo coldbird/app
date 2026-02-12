@@ -1,6 +1,4 @@
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { AUTH_ROUTES } from "@/lib/constants";
 import { countCustomers, countCustomersByStatus } from "@/repositories/customer.repository";
 import { countDomains, countDomainsByStatus } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider } from "@/repositories/mailbox.repository";
@@ -16,10 +14,9 @@ import {
 import Link from "next/link";
 
 export default async function DashboardPage() {
+  // Layout already ensures auth — we just need session for the greeting
   const session = await auth();
-  if (!session?.user) {
-    redirect(AUTH_ROUTES.LOGIN);
-  }
+  const userName = session?.user?.name ?? "there";
 
   const [
     totalCustomers,
@@ -97,7 +94,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
         <div className="px-4 lg:px-6">
           <h2 className="text-2xl font-bold tracking-tight">
-            Welcome back, {session.user.name ?? "there"}!
+            Welcome back, {userName}!
           </h2>
           <p className="text-muted-foreground mt-1">
             Here&apos;s an overview of your email infrastructure.

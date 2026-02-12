@@ -19,3 +19,13 @@ export {
   MAILBOX_PROVIDER,
   MAILBOX_STATUS,
 } from "./domain.types";
+
+export type {
+  CustomerOption,
+  DomainOption,
+  ProfileOption,
+  MailboxRow,
+  DomainRow,
+  ProfileRow,
+  CustomerRow,
+} from "./ui.types";

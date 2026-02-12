@@ -314,6 +314,59 @@ export default function Card({ data }: any) { ... }
 - Consistent spacing scale: stick to Tailwind's default spacing.
 - All interactive elements must have visible focus states and accessible labels.
 
+### 8.4 Shared UI Components (`src/components/shared/`)
+
+These are project-wide reusable components. **Always use them instead of reimplementing patterns:**
+
+| Component | Purpose | Replaces |
+|---|---|---|
+| `PageHeader` | Standard page header with title + description + action slot | Duplicated header `<div>` blocks in list pages |
+| `EmptyState` | Empty state card with icon, title, description, action button | Duplicated empty-state patterns in list components |
+| `ConfirmDeleteDialog` | Controlled AlertDialog for delete confirmations | 9+ inline AlertDialog patterns |
+| `FormErrorBanner` | Top-level form error banner from `ActionResult` | Duplicated `bg-destructive/10` error blocks |
+| `FieldError` | Single field validation error message | Duplicated `text-destructive` field error blocks |
+| `SubmitButton` | Submit button with Tabler loading spinner | Duplicated Loader2 + Button patterns in 8+ forms |
+| `AuthSuccessCard` | Success card with check icon for auth flows | 3+ duplicated CheckCircle2 + Card patterns |
+| `StatusBadge` / `StatusDot` / `ProviderBadge` | Mailbox status/provider display | Inline badge configs in mailbox components |
+| `ComingSoonGrid` | Placeholder page layout for unbuilt features | Duplicated analytics/settings page structure |
+
+**Import via barrel:** `import { PageHeader, EmptyState, ConfirmDeleteDialog } from "@/components/shared";`
+
+### 8.5 Shared UI Constants (`src/lib/ui-constants.ts`)
+
+All display-related configuration constants live here:
+
+- `MAILBOX_STATUS_CONFIG` — color, bg, label per status
+- `MAILBOX_STATUS_OPTIONS` — options for Select dropdowns
+- `MAILBOX_PROVIDER_CONFIG` — icon, label per provider
+- `MAILBOX_PROVIDER_OPTIONS` — options for Select dropdowns
+- `DNS_STATUS_VARIANT` — Badge variant per DNS status
+- `GENDER_OPTIONS` — options for gender Select
+- `CUSTOMER_STATUS_OPTIONS` — options for customer status Select
+
+### 8.6 Shared UI Types (`src/types/ui.types.ts`)
+
+Flat, serializable types for passing data from server pages to client components:
+
+- `CustomerOption`, `DomainOption`, `ProfileOption` — lightweight Select dropdown types
+- `MailboxRow`, `DomainRow`, `ProfileRow`, `CustomerRow` — table/list row types
+
+### 8.7 Icons
+
+- **Primary:** Tabler Icons (`@tabler/icons-react`) for ALL custom components.
+- **Exception:** Lucide React icons are used ONLY inside `components/ui/` (shadcn auto-generated). Never import Lucide in feature components.
+- When replacing a Lucide icon, use the Tabler equivalent (e.g., `Loader2` → `IconLoader2`, `CheckCircle2` → `IconCircleCheck`).
+
+### 8.8 Hooks
+
+- `useServerAction` (`src/hooks/use-server-action.ts`) — Wraps `startTransition` + toast + router.refresh/redirect. Use this for ALL server action calls in client components that need refresh/toast behavior. Returns `{ execute, isPending }`.
+- `useMobile` (`src/hooks/use-mobile.ts`) — Detects mobile viewport.
+
+### 8.9 Data Serialization
+
+- Use `serializeForClient()` from `@/lib/utils` in server pages to strip Prisma metadata.
+- **Never** use `JSON.parse(JSON.stringify(...))` directly — always use the typed helper.
+
 ---
 
 ## 9. Database & Prisma
@@ -445,6 +498,10 @@ Before writing any feature code, the agent MUST:
 - ❌ Copy-paste email template HTML — use the template builder.
 - ❌ Duplicate Zod password/email fragments — compose from `validators/shared.ts`.
 - ❌ Create a function that already exists elsewhere — search first.
+- ❌ Import Lucide icons in feature components — use Tabler Icons.
+- ❌ Use `JSON.parse(JSON.stringify(...))` — use `serializeForClient()`.
+- ❌ Reimplement error banners, field errors, or delete dialogs — use shared components.
+- ❌ Use `useTransition` + toast + router.refresh manually — use `useServerAction` hook.
 
 ---
 
@@ -468,6 +525,11 @@ Before writing any feature code, the agent MUST:
 - ✅ Use `withValidation()` helper in Server Actions for parse + call.
 - ✅ Compose Zod schemas from shared fragments in `validators/shared.ts`.
 - ✅ Search existing code before creating any new utility/helper function.
+- ✅ Use `useServerAction` hook for server action calls in client components.
+- ✅ Use shared components from `@/components/shared` (PageHeader, EmptyState, etc.).
+- ✅ Use `serializeForClient()` in server pages to pass data to client components.
+- ✅ Use Tabler Icons (`@tabler/icons-react`) in all feature components.
+- ✅ Use constants from `ui-constants.ts` for status configs, badge variants, dropdown options.
 
 ---
 

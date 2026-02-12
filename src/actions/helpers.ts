@@ -6,7 +6,7 @@ import type { z } from "zod";
 /**
  * Converts Zod issue array into a { field: string[] } map for form consumption.
  */
-export function extractFieldErrors(
+function extractFieldErrors(
   issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>,
 ): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};

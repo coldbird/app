@@ -1,33 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
-  AlertDialogTitle, AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { IconPlus, IconTrash, IconShieldCheck } from "@tabler/icons-react";
-import { toast } from "sonner";
-import {
-  createDomainAction,
-  deleteDomainAction,
-  verifyDomainDnsAction,
-} from "@/actions/domain.actions";
+import { useServerAction } from "@/hooks/use-server-action";
+import { ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
+import { DNS_STATUS_VARIANT } from "@/lib/ui-constants";
+import { createDomainAction, deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
 import type { ActionResult } from "@/types";
 
 interface Domain {
@@ -40,54 +26,28 @@ interface Domain {
   _count: { mailboxes: number };
 }
 
-export function CustomerDomainsCard({
-  customerId,
-  domains,
-}: {
-  customerId: string;
-  domains: Domain[];
-}) {
-  const router = useRouter();
+export function CustomerDomainsCard({ customerId, domains }: { customerId: string; domains: Domain[] }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<Domain | null>(null);
+
+  const { execute: executeCreate, isPending: creating } = useServerAction({
+    successMessage: "Domain added.",
+    onSuccess: () => setOpen(false),
+  });
+
+  const { execute: executeDelete, isPending: deleting } = useServerAction({
+    successMessage: "Domain deleted.",
+    onSuccess: () => setDeleteTarget(null),
+  });
+
+  const { execute: executeVerify, isPending: verifying } = useServerAction({
+    successMessage: "DNS verification complete.",
+  });
 
   function handleCreate(formData: FormData) {
     formData.set("customerId", customerId);
     const initial: ActionResult = { success: false };
-    startTransition(async () => {
-      const result = await createDomainAction(initial, formData);
-      if (result.success) {
-        toast.success("Domain added.");
-        setOpen(false);
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to add domain.");
-      }
-    });
-  }
-
-  function handleDelete(id: string) {
-    startTransition(async () => {
-      const result = await deleteDomainAction(id);
-      if (result.success) {
-        toast.success("Domain deleted.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to delete domain.");
-      }
-    });
-  }
-
-  function handleVerifyDns(domainId: string) {
-    startTransition(async () => {
-      const result = await verifyDomainDnsAction(domainId);
-      if (result.success) {
-        toast.success("DNS verification complete.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "DNS verification failed.");
-      }
-    });
+    executeCreate(() => createDomainAction(initial, formData));
   }
 
   return (
@@ -99,37 +59,23 @@ export function CustomerDomainsCard({
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="sm">
-              <IconPlus className="mr-2 size-4" />
-              Add Domain
-            </Button>
+            <Button size="sm"><IconPlus className="mr-2 size-4" />Add Domain</Button>
           </DialogTrigger>
           <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Domain</DialogTitle>
-            </DialogHeader>
+            <DialogHeader><DialogTitle>Add Domain</DialogTitle></DialogHeader>
             <form action={handleCreate} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="domain-name">Domain Name</Label>
-                <Input
-                  id="domain-name"
-                  name="name"
-                  placeholder="e.g. example.com"
-                  required
-                />
+                <Input id="domain-name" name="name" placeholder="e.g. example.com" required />
               </div>
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? "Adding..." : "Add Domain"}
-              </Button>
+              <SubmitButton isPending={creating} fullWidth>Add Domain</SubmitButton>
             </form>
           </DialogContent>
         </Dialog>
       </CardHeader>
       <CardContent>
         {domains.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            No domains yet. Add one to get started.
-          </p>
+          <p className="text-muted-foreground text-sm">No domains yet. Add one to get started.</p>
         ) : (
           <Table>
             <TableHeader>
@@ -144,60 +90,24 @@ export function CustomerDomainsCard({
               {domains.map((domain) => (
                 <TableRow key={domain.id}>
                   <TableCell>
-                    <Link
-                      href={`/dashboard/domains/${domain.id}`}
-                      className="font-medium hover:underline"
-                    >
+                    <Link href={`/dashboard/domains/${domain.id}`} className="font-medium hover:underline">
                       {domain.name}
                     </Link>
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        domain.dnsStatus === "VERIFIED" ? "default" : "secondary"
-                      }
-                    >
+                    <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
                       {domain.dnsStatus}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-center">
-                    {domain._count.mailboxes}
-                  </TableCell>
+                  <TableCell className="text-center">{domain._count.mailboxes}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => handleVerifyDns(domain.id)}
-                        disabled={isPending}
-                        title="Verify DNS"
-                      >
+                      <Button variant="ghost" size="icon" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying} title="Verify DNS">
                         <IconShieldCheck className="size-4" />
                       </Button>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <IconTrash className="size-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete domain?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently delete {domain.name} and all its
-                              mailboxes.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(domain.id)}
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(domain)}>
+                        <IconTrash className="size-4" />
+                      </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -206,6 +116,14 @@ export function CustomerDomainsCard({
           </Table>
         )}
       </CardContent>
+
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete domain?"
+        description={`This will permanently delete ${deleteTarget?.name ?? "this domain"} and all its mailboxes.`}
+        onConfirm={() => deleteTarget && executeDelete(() => deleteDomainAction(deleteTarget.id))}
+      />
     </Card>
   );
 }

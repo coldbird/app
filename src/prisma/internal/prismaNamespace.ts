@@ -1191,6 +1191,7 @@ export const CustomerScalarFieldEnum = {
   email: 'email',
   phone: 'phone',
   notes: 'notes',
+  primaryDomain: 'primaryDomain',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -1233,11 +1234,13 @@ export type VirtualProfileScalarFieldEnum = (typeof VirtualProfileScalarFieldEnu
 export const MailboxScalarFieldEnum = {
   id: 'id',
   emailAddress: 'emailAddress',
+  password: 'password',
   provider: 'provider',
   status: 'status',
   domainId: 'domainId',
   virtualProfileId: 'virtualProfileId',
   instantlyLinked: 'instantlyLinked',
+  isAdmin: 'isAdmin',
   smtpHost: 'smtpHost',
   smtpPort: 'smtpPort',
   smtpUsername: 'smtpUsername',

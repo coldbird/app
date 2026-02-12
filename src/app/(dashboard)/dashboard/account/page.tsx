@@ -1,15 +1,10 @@
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { AUTH_ROUTES } from "@/lib/constants";
 import { UpdateProfileForm } from "@/components/account/update-profile-form";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 
 export default async function AccountPage() {
+  // Layout already ensures auth — we just need session data for the form defaults
   const session = await auth();
-
-  if (!session?.user) {
-    redirect(AUTH_ROUTES.LOGIN);
-  }
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
@@ -22,8 +17,8 @@ export default async function AccountPage() {
         </div>
         <div className="grid gap-6 px-4 lg:px-6">
           <UpdateProfileForm
-            defaultName={session.user.name ?? ""}
-            defaultEmail={session.user.email ?? ""}
+            defaultName={session?.user?.name ?? ""}
+            defaultEmail={session?.user?.email ?? ""}
           />
           <ChangePasswordForm />
         </div>

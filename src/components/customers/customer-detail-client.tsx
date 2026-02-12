@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,30 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { IconArrowLeft, IconTrash } from "@tabler/icons-react";
-import { toast } from "sonner";
+import { useServerAction } from "@/hooks/use-server-action";
+import { ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
+import { CUSTOMER_STATUS_OPTIONS } from "@/lib/ui-constants";
 import { updateCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
-import { CustomerDomainsCard } from "@/components/customers/customer-domains-card";
-import { CustomerProfilesCard } from "@/components/customers/customer-profiles-card";
+import { CustomerDomainsCard } from "./customer-domains-card";
+import { CustomerProfilesCard } from "./customer-profiles-card";
 import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
-import type { ActionResult } from "@/types";
+import type { ActionResult, MailboxRow, DomainOption, ProfileOption } from "@/types";
 
 interface Mailbox {
   id: string;
@@ -84,17 +70,22 @@ interface Customer {
 }
 
 export function CustomerDetailClient({ customer }: { customer: Customer }) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState(customer.status);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const totalMailboxes = customer.domains.reduce(
-    (sum, d) => sum + d._count.mailboxes,
-    0,
-  );
+  const { execute: executeUpdate, isPending: updating } = useServerAction({
+    successMessage: "Customer updated.",
+  });
 
-  // Flatten mailboxes from domains for MailboxListClient
-  const flatMailboxes = customer.domains.flatMap((d) =>
+  const { execute: executeDelete, isPending: deleting } = useServerAction({
+    successMessage: "Customer deleted.",
+    redirectTo: "/dashboard/customers",
+  });
+
+  const totalMailboxes = customer.domains.reduce((sum, d) => sum + d._count.mailboxes, 0);
+
+  // Flatten mailboxes for MailboxListClient
+  const flatMailboxes: MailboxRow[] = customer.domains.flatMap((d) =>
     d.mailboxes.map((mb) => ({
       id: mb.id,
       emailAddress: mb.emailAddress,
@@ -108,51 +99,19 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
       smtpUsername: null,
       createdAt: "",
       domain: { id: d.id, name: d.name },
-      virtualProfile: {
-        id: mb.virtualProfileId,
-        firstName: mb.virtualProfile.firstName,
-        lastName: mb.virtualProfile.lastName,
-      },
+      virtualProfile: { id: mb.virtualProfileId, firstName: mb.virtualProfile.firstName, lastName: mb.virtualProfile.lastName },
     })),
   );
 
   const customerOption = [{ id: customer.id, name: customer.name }];
-  const domainOptions = customer.domains.map((d) => ({
-    id: d.id,
-    name: d.name,
-    customerId: customer.id,
-  }));
-  const profileOptions = customer.virtualProfiles.map((p) => ({
-    id: p.id,
-    name: `${p.firstName} ${p.lastName}`,
-    customerId: customer.id,
-  }));
+  const domainOptions: DomainOption[] = customer.domains.map((d) => ({ id: d.id, name: d.name, customerId: customer.id }));
+  const profileOptions: ProfileOption[] = customer.virtualProfiles.map((p) => ({ id: p.id, name: `${p.firstName} ${p.lastName}`, customerId: customer.id }));
 
   function handleUpdate(formData: FormData) {
     formData.set("id", customer.id);
     formData.set("status", status);
     const initial: ActionResult = { success: false };
-    startTransition(async () => {
-      const result = await updateCustomerAction(initial, formData);
-      if (result.success) {
-        toast.success("Customer updated.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to update.");
-      }
-    });
-  }
-
-  function handleDelete() {
-    startTransition(async () => {
-      const result = await deleteCustomerAction(customer.id);
-      if (result.success) {
-        toast.success("Customer deleted.");
-        router.push("/dashboard/customers");
-      } else {
-        toast.error(result.error ?? "Failed to delete.");
-      }
-    });
+    executeUpdate(() => updateCustomerAction(initial, formData));
   }
 
   return (
@@ -160,43 +119,22 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
       {/* Header */}
       <div className="flex items-center gap-4 px-4 lg:px-6">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/dashboard/customers">
-            <IconArrowLeft className="size-4" />
-          </Link>
+          <Link href="/dashboard/customers"><IconArrowLeft className="size-4" /></Link>
         </Button>
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">{customer.name}</h2>
           <p className="text-muted-foreground text-sm">
             {customer.email}
-            {customer.primaryDomain && (
-              <span className="ml-2">· {customer.primaryDomain}</span>
-            )}
+            {customer.primaryDomain && <span className="ml-2">· {customer.primaryDomain}</span>}
             <span className="ml-2">
               · {customer.domains.length} domains · {customer.virtualProfiles.length} profiles · {totalMailboxes} mailboxes
             </span>
           </p>
         </div>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="sm">
-              <IconTrash className="mr-2 size-4" />
-              Delete
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete customer?</AlertDialogTitle>
-              <AlertDialogDescription>
-                This will permanently delete {customer.name} and all associated domains,
-                profiles, and mailboxes.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete}>Delete</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <Button variant="destructive" size="sm" onClick={() => setShowDeleteDialog(true)}>
+          <IconTrash className="mr-2 size-4" />
+          Delete
+        </Button>
       </div>
 
       <div className="grid gap-6 px-4 lg:grid-cols-2 lg:px-6">
@@ -231,29 +169,22 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
               <div className="space-y-2">
                 <Label>Status</Label>
                 <Select value={status} onValueChange={setStatus}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="INACTIVE">Inactive</SelectItem>
+                    {CUSTOMER_STATUS_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? "Saving..." : "Save Changes"}
-              </Button>
+              <SubmitButton isPending={updating}>Save Changes</SubmitButton>
             </form>
           </CardContent>
         </Card>
 
-        {/* Domains */}
         <CustomerDomainsCard customerId={customer.id} domains={customer.domains} />
-
-        {/* Virtual Profiles */}
         <CustomerProfilesCard customerId={customer.id} profiles={customer.virtualProfiles} />
 
-        {/* Mailboxes — full width */}
         <div className="lg:col-span-2">
           <MailboxListClient
             mailboxes={flatMailboxes}
@@ -263,6 +194,14 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
           />
         </div>
       </div>
+
+      <ConfirmDeleteDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        title="Delete customer?"
+        description={`This will permanently delete ${customer.name} and all associated domains, profiles, and mailboxes.`}
+        onConfirm={() => executeDelete(() => deleteCustomerAction(customer.id))}
+      />
     </>
   );
 }

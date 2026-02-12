@@ -1,97 +1,46 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
-import { toast } from "sonner";
+import { useServerAction } from "@/hooks/use-server-action";
+import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
 import { createCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
-import type { ActionResult } from "@/types";
+import type { ActionResult, CustomerRow } from "@/types";
 
-interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  primaryDomain: string | null;
-  notes: string | null;
-  status: string;
-  createdAt: string;
-  _count: { domains: number; virtualProfiles: number };
-  domains: { _count: { mailboxes: number } }[];
-}
-
-export function CustomerListClient({ customers }: { customers: Customer[] }) {
-  const router = useRouter();
+export function CustomerListClient({ customers }: { customers: CustomerRow[] }) {
   const [open, setOpen] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
+
+  const { execute: executeCreate, isPending: creating } = useServerAction({
+    successMessage: "Customer created successfully.",
+    onSuccess: () => setOpen(false),
+  });
+
+  const { execute: executeDelete, isPending: deleting } = useServerAction({
+    successMessage: "Customer deleted.",
+    onSuccess: () => setDeleteTarget(null),
+  });
 
   function handleCreate(formData: FormData) {
     const initial: ActionResult = { success: false };
-    startTransition(async () => {
-      const result = await createCustomerAction(initial, formData);
-      if (result.success) {
-        toast.success("Customer created successfully.");
-        setOpen(false);
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to create customer.");
-      }
-    });
-  }
-
-  function handleDelete(id: string) {
-    startTransition(async () => {
-      const result = await deleteCustomerAction(id);
-      if (result.success) {
-        toast.success("Customer deleted.");
-        router.refresh();
-      } else {
-        toast.error(result.error ?? "Failed to delete customer.");
-      }
-    });
+    executeCreate(() => createCustomerAction(initial, formData));
   }
 
   return (
     <>
-      <div className="flex items-center justify-between px-4 lg:px-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Customers</h2>
-          <p className="text-muted-foreground mt-1">
-            Manage your cold email marketing customers.
-          </p>
-        </div>
+      <PageHeader title="Customers" description="Manage your cold email marketing customers.">
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button>
@@ -124,23 +73,23 @@ export function CustomerListClient({ customers }: { customers: Customer[] }) {
                 <Label htmlFor="notes">Notes</Label>
                 <Textarea id="notes" name="notes" rows={3} />
               </div>
-              <Button type="submit" className="w-full" disabled={isPending}>
-                {isPending ? "Creating..." : "Create Customer"}
-              </Button>
+              <SubmitButton isPending={creating} fullWidth>
+                Create Customer
+              </SubmitButton>
             </form>
           </DialogContent>
         </Dialog>
-      </div>
+      </PageHeader>
 
       <div className="px-4 lg:px-6">
         {customers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
-            <p className="text-muted-foreground mb-4">No customers yet.</p>
-            <Button variant="outline" onClick={() => setOpen(true)}>
-              <IconPlus className="mr-2 size-4" />
-              Add your first customer
-            </Button>
-          </div>
+          <EmptyState
+            icon={<IconPlus className="size-8 text-muted-foreground" />}
+            title="No customers yet"
+            description="Add your first customer to get started."
+            actionLabel="Add your first customer"
+            onAction={() => setOpen(true)}
+          />
         ) : (
           <div className="rounded-lg border">
             <Table>
@@ -160,60 +109,26 @@ export function CustomerListClient({ customers }: { customers: Customer[] }) {
                 {customers.map((customer) => (
                   <TableRow key={customer.id}>
                     <TableCell>
-                      <Link
-                        href={`/dashboard/customers/${customer.id}`}
-                        className="font-medium hover:underline"
-                      >
+                      <Link href={`/dashboard/customers/${customer.id}`} className="font-medium hover:underline">
                         {customer.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {customer.email}
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {customer.primaryDomain ?? "—"}
-                    </TableCell>
+                    <TableCell className="text-muted-foreground">{customer.email}</TableCell>
+                    <TableCell className="text-muted-foreground">{customer.primaryDomain ?? "—"}</TableCell>
                     <TableCell>
-                      <Badge
-                        variant={customer.status === "ACTIVE" ? "default" : "secondary"}
-                      >
+                      <Badge variant={customer.status === "ACTIVE" ? "default" : "secondary"}>
                         {customer.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-center">
-                      {customer._count.domains}
-                    </TableCell>
+                    <TableCell className="text-center">{customer._count.domains}</TableCell>
                     <TableCell className="text-center">
                       {customer.domains.reduce((sum, d) => sum + d._count.mailboxes, 0)}
                     </TableCell>
-                    <TableCell className="text-center">
-                      {customer._count.virtualProfiles}
-                    </TableCell>
+                    <TableCell className="text-center">{customer._count.virtualProfiles}</TableCell>
                     <TableCell className="text-right">
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <IconTrash className="size-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete customer?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              This will permanently delete {customer.name} and all
-                              associated data. This action cannot be undone.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction
-                              onClick={() => handleDelete(customer.id)}
-                            >
-                              Delete
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(customer)}>
+                        <IconTrash className="size-4" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -222,6 +137,14 @@ export function CustomerListClient({ customers }: { customers: Customer[] }) {
           </div>
         )}
       </div>
+
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Delete customer?"
+        description={`This will permanently delete ${deleteTarget?.name ?? "this customer"} and all associated data. This action cannot be undone.`}
+        onConfirm={() => deleteTarget && executeDelete(() => deleteCustomerAction(deleteTarget.id))}
+      />
     </>
   );
 }
