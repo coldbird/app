@@ -29,3 +29,20 @@ export async function updateUserPassword(email: string, hashedPassword: string) 
     data: { password: hashedPassword },
   });
 }
+
+export async function updateUserProfile(
+  id: string,
+  data: { name?: string; email?: string },
+) {
+  return prisma.user.update({ where: { id }, data });
+}
+
+export async function updateUserPasswordById(
+  id: string,
+  hashedPassword: string,
+) {
+  return prisma.user.update({
+    where: { id },
+    data: { password: hashedPassword },
+  });
+}
