@@ -56,7 +56,7 @@ export async function findAdminMailboxById(id: string) {
       adminConfirmedAt: true,
       createdAt: true,
       updatedAt: true,
-      domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true } },
+      domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true, cloudflareZoneId: true } },
       virtualProfile: {
         select: { id: true, firstName: true, lastName: true, photoUrl: true },
       },

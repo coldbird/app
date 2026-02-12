@@ -25,6 +25,7 @@ export interface AdminMailboxRow {
     readonly id: string;
     readonly name: string;
     readonly nameserverStatus: string;
+    readonly cloudflareZoneId: string | null;
   };
   readonly virtualProfile: {
     readonly id: string;

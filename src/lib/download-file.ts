@@ -1,0 +1,21 @@
+export default async function downloadFileATag(filePath: string, name?: string) {
+  const fileName = name ?? filePath.split("/").pop()?.split("?")[0] ?? "download";
+
+  try {
+    const response = await fetch(filePath);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = fileName;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(blobUrl);
+  } catch(e) {
+    // Fallback: open in new tab
+    window.open(filePath, "_blank");
+  }
+}

@@ -21,6 +21,7 @@ import {
 import { withValidation } from "@/actions/helpers";
 import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
+import { checkDomainDnsRecords } from "@/services/cloudflare.service";
 import { cookies } from "next/headers";
 
 const ADMIN_COOKIE_NAME = "admin_session";
@@ -130,6 +131,17 @@ export async function confirmMailboxAction(
   return withValidation(confirmMailboxSchema, data, (validated) =>
     confirmAndConnectMailbox(validated.mailboxId, validated.sequencerId),
   );
+}
+
+// ─── DNS Record Check (DKIM + MX) ──────────────────────────────────────────
+
+export async function checkDomainDnsRecordsAction(
+  zoneId: string,
+): Promise<ActionResult<{ dkim: boolean; mx: boolean }>> {
+  if (!zoneId) {
+    return { success: false, error: "No Cloudflare zone ID provided." };
+  }
+  return checkDomainDnsRecords(zoneId);
 }
 
 // ─── TOTP ───────────────────────────────────────────────────────────────────

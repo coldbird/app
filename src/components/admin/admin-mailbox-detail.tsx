@@ -34,6 +34,7 @@ import { AdminTotpDisplay } from "./admin-totp-display";
 import { AdminNotesCard } from "./admin-notes-card";
 import { AdminConfirmDialog } from "./admin-confirm-dialog";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
+import downloadFileATag from "@/lib/download-file";
 
 interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
@@ -58,7 +59,7 @@ export function AdminMailboxDetail({
       toast.error("No profile photo available.");
       return;
     }
-    window.open(mailbox.virtualProfile.photoUrl, "_blank");
+    downloadFileATag(mailbox.virtualProfile.photoUrl);
   }
 
   function copyToClipboard(text: string, label: string) {

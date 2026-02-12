@@ -261,6 +261,33 @@ function hasDmarc(records: readonly DnsRecord[]): boolean {
   );
 }
 
+function hasMx(records: readonly DnsRecord[]): boolean {
+  return records.some((r) => r.type === "MX");
+}
+
+// ─── Domain DNS Record Check (DKIM + MX) ───────────────────────────────────
+
+export async function checkDomainDnsRecords(
+  zoneId: string,
+): Promise<ActionResult<{ dkim: boolean; mx: boolean }>> {
+  const cf = getClient();
+  if (!cf) {
+    return { success: false, error: "Cloudflare API token is not configured." };
+  }
+
+  try {
+    const response = await cf.dns.records.list({ zone_id: zoneId, per_page: 100 });
+    const records = (response.result ?? []) as unknown as DnsRecord[];
+
+    const dkim = hasDkim(records);
+    const mx = hasMx(records);
+
+    return { success: true, data: { dkim, mx } };
+  } catch {
+    return { success: false, error: "Failed to fetch DNS records from Cloudflare." };
+  }
+}
+
 // ─── Domain DNS Verification ────────────────────────────────────────────────
 
 export async function verifyDomainDns(domainId: string): Promise<ActionResult> {

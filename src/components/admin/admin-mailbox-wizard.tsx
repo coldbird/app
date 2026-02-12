@@ -10,11 +10,12 @@ import {
 import { AdminStepTotp } from "./admin-step-totp";
 import { AdminStepAppPassword } from "./admin-step-app-password";
 import { AdminStepVerify } from "./admin-step-verify";
+import { AdminStepDnsCheck } from "./admin-step-dns-check";
 import type { AdminMailboxRow } from "./admin-types";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
-type StepKey = "totp" | "appPassword" | "verify";
+type StepKey = "totp" | "appPassword" | "verify" | "dnsCheck";
 
 interface StepDef {
   readonly key: StepKey;
@@ -27,10 +28,12 @@ const GSUITE_STEPS: StepDef[] = [
   { key: "totp", label: "TOTP Setup" },
   { key: "appPassword", label: "App Password" },
   { key: "verify", label: "Verify Credentials" },
+  { key: "dnsCheck", label: "DNS Check" },
 ];
 
 const DEFAULT_STEPS: StepDef[] = [
   { key: "verify", label: "Verify Credentials" },
+  { key: "dnsCheck", label: "DNS Check" },
 ];
 
 function getSteps(provider: string): StepDef[] {
@@ -56,6 +59,7 @@ export function AdminMailboxWizard({
     totp: !!mailbox.totpSecret,
     appPassword: !!mailbox.appPassword,
     verify: false, // always require fresh verification
+    dnsCheck: false, // always require fresh DNS check
   }));
 
   // Track locally saved values so children can reflect updates
@@ -173,6 +177,14 @@ export function AdminMailboxWizard({
                 emailAddress={mailbox.emailAddress}
                 stepNumber={idx + 1}
                 onVerified={() => markComplete("verify")}
+              />
+            )}
+            {step.key === "dnsCheck" && (
+              <AdminStepDnsCheck
+                domainName={mailbox.domain.name}
+                cloudflareZoneId={mailbox.domain.cloudflareZoneId}
+                stepNumber={idx + 1}
+                onVerified={() => markComplete("dnsCheck")}
               />
             )}
           </div>
