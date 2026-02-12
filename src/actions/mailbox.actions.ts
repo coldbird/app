@@ -15,6 +15,7 @@ import {
   removeMailbox,
   bulkChangeMailboxStatus,
 } from "@/services/mailbox.service";
+import { findMailboxByEmail } from "@/repositories/mailbox.repository";
 
 function extractFieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string[]> {
   const fieldErrors: Record<string, string[]> = {};
@@ -42,13 +43,11 @@ export async function createMailboxAction(
 ): Promise<ActionResult> {
   const raw = {
     emailAddress: formData.get("emailAddress"),
+    password: formData.get("password"),
     provider: formData.get("provider"),
     domainId: formData.get("domainId"),
     virtualProfileId: formData.get("virtualProfileId"),
-    smtpHost: formData.get("smtpHost"),
-    smtpPort: formData.get("smtpPort") ? Number(formData.get("smtpPort")) : undefined,
-    smtpUsername: formData.get("smtpUsername"),
-    smtpPassword: formData.get("smtpPassword"),
+    isAdmin: formData.get("isAdmin") === "true",
   };
 
   const parsed = createMailboxSchema.safeParse(raw);
@@ -58,13 +57,11 @@ export async function createMailboxAction(
 
   return addMailbox({
     emailAddress: parsed.data.emailAddress,
+    password: parsed.data.password,
     provider: parsed.data.provider,
     domainId: parsed.data.domainId,
     virtualProfileId: parsed.data.virtualProfileId,
-    smtpHost: parsed.data.smtpHost || undefined,
-    smtpPort: parsed.data.smtpPort,
-    smtpUsername: parsed.data.smtpUsername || undefined,
-    smtpPassword: parsed.data.smtpPassword || undefined,
+    isAdmin: parsed.data.isAdmin,
   });
 }
 
@@ -99,4 +96,11 @@ export async function bulkUpdateMailboxStatusAction(
   status: string,
 ): Promise<ActionResult> {
   return bulkChangeMailboxStatus(ids, status);
+}
+
+export async function checkEmailExistsAction(
+  emailAddress: string,
+): Promise<{ exists: boolean }> {
+  const existing = await findMailboxByEmail(emailAddress);
+  return { exists: !!existing };
 }

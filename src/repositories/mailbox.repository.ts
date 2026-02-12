@@ -48,9 +48,11 @@ export async function findMailboxByEmail(emailAddress: string) {
 
 export async function createMailbox(data: {
   emailAddress: string;
+  password: string;
   provider: string;
   domainId: string;
   virtualProfileId: string;
+  isAdmin?: boolean;
   smtpHost?: string;
   smtpPort?: number;
   smtpUsername?: string;

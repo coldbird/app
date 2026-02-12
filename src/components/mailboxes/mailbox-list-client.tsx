@@ -126,6 +126,12 @@ export function MailboxListClient({
     formData.set("provider", provider);
     formData.set("domainId", domainId);
     formData.set("virtualProfileId", profileId);
+    if (!formData.get("password")) {
+      const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+      let pwd = "";
+      for (let i = 0; i < 10; i++) pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      formData.set("password", pwd);
+    }
     const initial: ActionResult = { success: false };
     startTransition(async () => {
       const result = await createMailboxAction(initial, formData);
@@ -223,6 +229,10 @@ export function MailboxListClient({
                 <Input id="emailAddress" name="emailAddress" type="email" required />
               </div>
               <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" name="password" placeholder="Auto-generated if blank" />
+              </div>
+              <div className="space-y-2">
                 <Label>Provider</Label>
                 <Select value={provider} onValueChange={setProvider}>
                   <SelectTrigger>
@@ -263,31 +273,6 @@ export function MailboxListClient({
                   </Select>
                 </div>
               </div>
-              {provider === "SMTP" && (
-                <div className="space-y-4 rounded-lg border p-4">
-                  <p className="text-sm font-medium">SMTP Configuration</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="smtpHost">SMTP Host</Label>
-                      <Input id="smtpHost" name="smtpHost" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="smtpPort">SMTP Port</Label>
-                      <Input id="smtpPort" name="smtpPort" type="number" required />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="smtpUsername">Username</Label>
-                      <Input id="smtpUsername" name="smtpUsername" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="smtpPassword">Password</Label>
-                      <Input id="smtpPassword" name="smtpPassword" type="password" required />
-                    </div>
-                  </div>
-                </div>
-              )}
               <Button
                 type="submit"
                 className="w-full"

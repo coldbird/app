@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,14 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,7 +29,23 @@ import {
 import { IconArrowLeft, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { updateCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
+import { CustomerDomainsCard } from "@/components/customers/customer-domains-card";
+import { CustomerProfilesCard } from "@/components/customers/customer-profiles-card";
+import { CustomerMailboxesCard } from "@/components/customers/customer-mailboxes-card";
 import type { ActionResult } from "@/types";
+
+interface Mailbox {
+  id: string;
+  emailAddress: string;
+  password: string | null;
+  provider: string;
+  status: string;
+  instantlyLinked: boolean;
+  isAdmin: boolean;
+  domainId: string;
+  virtualProfileId: string;
+  virtualProfile: { firstName: string; lastName: string; photoUrl: string | null };
+}
 
 interface Domain {
   id: string;
@@ -49,12 +56,14 @@ interface Domain {
   dmarcConfigured: boolean;
   createdAt: string;
   _count: { mailboxes: number };
+  mailboxes: Mailbox[];
 }
 
 interface VirtualProfile {
   id: string;
   firstName: string;
   lastName: string;
+  photoUrl: string | null;
   gender: string | null;
   age: number | null;
   createdAt: string;
@@ -78,6 +87,11 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [status, setStatus] = useState(customer.status);
+
+  const totalMailboxes = customer.domains.reduce(
+    (sum, d) => sum + d._count.mailboxes,
+    0,
+  );
 
   function handleUpdate(formData: FormData) {
     formData.set("id", customer.id);
@@ -108,6 +122,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
 
   return (
     <>
+      {/* Header */}
       <div className="flex items-center gap-4 px-4 lg:px-6">
         <Button variant="ghost" size="icon" asChild>
           <Link href="/dashboard/customers">
@@ -122,7 +137,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
               <span className="ml-2">· {customer.primaryDomain}</span>
             )}
             <span className="ml-2">
-              · {customer.domains.reduce((sum, d) => sum + d._count.mailboxes, 0)} mailboxes
+              · {customer.domains.length} domains · {customer.virtualProfiles.length} profiles · {totalMailboxes} mailboxes
             </span>
           </p>
         </div>
@@ -198,86 +213,15 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
         </Card>
 
         {/* Domains */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Domains ({customer.domains.length})</CardTitle>
-              <CardDescription>Domains associated with this customer.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {customer.domains.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No domains yet.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Domain</TableHead>
-                    <TableHead>DNS</TableHead>
-                    <TableHead className="text-center">Mailboxes</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {customer.domains.map((domain) => (
-                    <TableRow key={domain.id}>
-                      <TableCell>
-                        <Link href={`/dashboard/domains/${domain.id}`} className="font-medium hover:underline">
-                          {domain.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={domain.dnsStatus === "VERIFIED" ? "default" : "secondary"}>
-                          {domain.dnsStatus}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-center">{domain._count.mailboxes}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+        <CustomerDomainsCard customerId={customer.id} domains={customer.domains} />
 
         {/* Virtual Profiles */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Virtual Profiles ({customer.virtualProfiles.length})</CardTitle>
-            <CardDescription>Personas used for mailboxes.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {customer.virtualProfiles.length === 0 ? (
-              <p className="text-muted-foreground text-sm">No profiles yet.</p>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>Age</TableHead>
-                    <TableHead className="text-center">Mailboxes</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {customer.virtualProfiles.map((profile) => (
-                    <TableRow key={profile.id}>
-                      <TableCell className="font-medium">
-                        {profile.firstName} {profile.lastName}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {profile.gender ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {profile.age ?? "—"}
-                      </TableCell>
-                      <TableCell className="text-center">{profile._count.mailboxes}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+        <CustomerProfilesCard customerId={customer.id} profiles={customer.virtualProfiles} />
+
+        {/* Mailboxes — full width */}
+        <div className="lg:col-span-2">
+          <CustomerMailboxesCard domains={customer.domains} profiles={customer.virtualProfiles} />
+        </div>
       </div>
     </>
   );

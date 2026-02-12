@@ -31,13 +31,11 @@ export async function getMailbox(
 
 export async function addMailbox(data: {
   emailAddress: string;
+  password: string;
   provider: string;
   domainId: string;
   virtualProfileId: string;
-  smtpHost?: string;
-  smtpPort?: number;
-  smtpUsername?: string;
-  smtpPassword?: string;
+  isAdmin?: boolean;
 }): Promise<ActionResult> {
   const domain = await findDomainById(data.domainId);
   if (!domain) {
@@ -58,7 +56,16 @@ export async function addMailbox(data: {
     };
   }
 
-  await createMailbox(data);
+  const smtpData = data.provider === "SMTP"
+    ? {
+        smtpHost: "smtp.coldbirds.com",
+        smtpPort: 587,
+        smtpUsername: data.emailAddress,
+        smtpPassword: data.password,
+      }
+    : {};
+
+  await createMailbox({ ...data, ...smtpData });
   return { success: true };
 }
 

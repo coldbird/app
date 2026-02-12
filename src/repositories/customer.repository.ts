@@ -19,7 +19,15 @@ export async function findCustomerById(id: string) {
     where: { id },
     include: {
       domains: {
-        include: { _count: { select: { mailboxes: true } } },
+        include: {
+          _count: { select: { mailboxes: true } },
+          mailboxes: {
+            include: {
+              virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+            },
+            orderBy: { createdAt: "desc" },
+          },
+        },
         orderBy: { createdAt: "desc" },
       },
       virtualProfiles: {

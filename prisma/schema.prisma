@@ -158,11 +158,13 @@ model VirtualProfile {
 model Mailbox {
   id               String  @id @default(cuid())
   emailAddress     String  @unique
+  password         String?
   provider         String  // GSUITE | MICROSOFT365 | SMTP
   status           String  @default("PENDING") // PENDING | CREATED | ACTIVE | WARMING | PAUSED | DISABLED
   domainId         String
   virtualProfileId String
   instantlyLinked  Boolean @default(false)
+  isAdmin          Boolean @default(false)
 
   // SMTP-specific fields
   smtpHost     String?

@@ -61,38 +61,14 @@ export const updateVirtualProfileSchema = z.object({
 
 // ─── Mailbox Validators ─────────────────────────────────────────────────────
 
-const smtpFields = z.object({
-  smtpHost: z.string().min(1, "SMTP host is required."),
-  smtpPort: z.coerce.number().int().min(1).max(65535),
-  smtpUsername: z.string().min(1, "SMTP username is required."),
-  smtpPassword: z.string().min(1, "SMTP password is required."),
+export const createMailboxSchema = z.object({
+  emailAddress: z.string().email("Please enter a valid email address."),
+  password: z.string().min(1, "Password is required.").max(100),
+  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
+  domainId: z.string().min(1, "Domain is required."),
+  virtualProfileId: z.string().min(1, "Virtual profile is required."),
+  isAdmin: z.coerce.boolean().optional().default(false),
 });
-
-export const createMailboxSchema = z
-  .object({
-    emailAddress: z.string().email("Please enter a valid email address."),
-    provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
-    domainId: z.string().min(1, "Domain is required."),
-    virtualProfileId: z.string().min(1, "Virtual profile is required."),
-    smtpHost: z.string().optional().or(z.literal("")),
-    smtpPort: z.coerce.number().int().min(1).max(65535).optional(),
-    smtpUsername: z.string().optional().or(z.literal("")),
-    smtpPassword: z.string().optional().or(z.literal("")),
-  })
-  .superRefine((data, ctx) => {
-    if (data.provider === "SMTP") {
-      const result = smtpFields.safeParse(data);
-      if (!result.success) {
-        for (const issue of result.error.issues) {
-          ctx.addIssue({
-            code: "custom",
-            path: issue.path,
-            message: issue.message,
-          });
-        }
-      }
-    }
-  });
 
 export const updateMailboxStatusSchema = z.object({
   id: z.string().min(1),
