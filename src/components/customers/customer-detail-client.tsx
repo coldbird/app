@@ -31,7 +31,7 @@ import { toast } from "sonner";
 import { updateCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
 import { CustomerDomainsCard } from "@/components/customers/customer-domains-card";
 import { CustomerProfilesCard } from "@/components/customers/customer-profiles-card";
-import { CustomerMailboxesCard } from "@/components/customers/customer-mailboxes-card";
+import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
 import type { ActionResult } from "@/types";
 
 interface Mailbox {
@@ -92,6 +92,41 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
     (sum, d) => sum + d._count.mailboxes,
     0,
   );
+
+  // Flatten mailboxes from domains for MailboxListClient
+  const flatMailboxes = customer.domains.flatMap((d) =>
+    d.mailboxes.map((mb) => ({
+      id: mb.id,
+      emailAddress: mb.emailAddress,
+      provider: mb.provider,
+      status: mb.status,
+      domainId: mb.domainId,
+      virtualProfileId: mb.virtualProfileId,
+      instantlyLinked: mb.instantlyLinked,
+      smtpHost: null,
+      smtpPort: null,
+      smtpUsername: null,
+      createdAt: "",
+      domain: { id: d.id, name: d.name },
+      virtualProfile: {
+        id: mb.virtualProfileId,
+        firstName: mb.virtualProfile.firstName,
+        lastName: mb.virtualProfile.lastName,
+      },
+    })),
+  );
+
+  const customerOption = [{ id: customer.id, name: customer.name }];
+  const domainOptions = customer.domains.map((d) => ({
+    id: d.id,
+    name: d.name,
+    customerId: customer.id,
+  }));
+  const profileOptions = customer.virtualProfiles.map((p) => ({
+    id: p.id,
+    name: `${p.firstName} ${p.lastName}`,
+    customerId: customer.id,
+  }));
 
   function handleUpdate(formData: FormData) {
     formData.set("id", customer.id);
@@ -220,7 +255,12 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
 
         {/* Mailboxes — full width */}
         <div className="lg:col-span-2">
-          <CustomerMailboxesCard domains={customer.domains} profiles={customer.virtualProfiles} />
+          <MailboxListClient
+            mailboxes={flatMailboxes}
+            customers={customerOption}
+            domains={domainOptions}
+            profiles={profileOptions}
+          />
         </div>
       </div>
     </>

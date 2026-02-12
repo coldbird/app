@@ -98,6 +98,18 @@ export async function bulkUpdateMailboxStatusAction(
   return bulkChangeMailboxStatus(ids, status);
 }
 
+export async function checkMailboxUsernameAction(
+  username: string,
+  domainName: string,
+): Promise<ActionResult<{ exists: boolean }>> {
+  if (!username || !domainName) {
+    return { success: true, data: { exists: false } };
+  }
+  const emailAddress = `${username}@${domainName}`;
+  const existing = await findMailboxByEmail(emailAddress);
+  return { success: true, data: { exists: !!existing } };
+}
+
 export async function checkEmailExistsAction(
   emailAddress: string,
 ): Promise<{ exists: boolean }> {
