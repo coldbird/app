@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,9 +16,10 @@ import {
 } from "@/components/ui/select";
 import { IconPlus, IconTrash } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
-import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
+import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton, ImageUpload } from "@/components/shared";
 import { GENDER_OPTIONS } from "@/lib/ui-constants";
 import { createVirtualProfileAction, deleteVirtualProfileAction } from "@/actions/virtual-profile.actions";
+import { getProfileImageUploadUrlAction } from "@/actions/upload.actions";
 import type { ActionResult } from "@/types";
 import type { ProfileRow, CustomerOption } from "@/types/ui.types";
 
@@ -31,21 +32,38 @@ export function ProfileListClient({
 }) {
   const [open, setOpen] = useState(false);
   const [customerId, setCustomerId] = useState("");
-  const [gender, setGender] = useState("");
+  const [gender, setGender] = useState("FEMALE");
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProfileRow | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const { execute: executeCreate, isPending: creating } = useServerAction({
     successMessage: "Profile created.",
-    onSuccess: () => { setOpen(false); setCustomerId(""); setGender(""); },
+    onSuccess: () => { setOpen(false); setCustomerId(""); setGender("FEMALE"); setPhotoUrl(null); },
   });
 
   const { execute: executeDelete } = useServerAction({
     successMessage: "Profile deleted.",
   });
 
+  const getUploadUrl = useCallback(
+    (fileName: string, contentType: string, fileSizeBytes: number) => {
+      const form = formRef.current;
+      const firstName = form?.querySelector<HTMLInputElement>("input[name=firstName]")?.value || "unknown";
+      const lastName = form?.querySelector<HTMLInputElement>("input[name=lastName]")?.value || "unknown";
+      const ageVal = form?.querySelector<HTMLInputElement>("input[name=age]")?.value || "35";
+      return getProfileImageUploadUrlAction(
+        { customerId: customerId || "no-customer", firstName, lastName, gender: gender || "FEMALE", age: ageVal },
+        fileName, contentType, fileSizeBytes,
+      );
+    },
+    [customerId, gender],
+  );
+
   function handleCreate(formData: FormData) {
     formData.set("customerId", customerId);
-    if (gender) formData.set("gender", gender);
+    formData.set("gender", gender);
+    if (photoUrl) formData.set("photoUrl", photoUrl);
     const initial: ActionResult = { success: false };
     executeCreate(() => createVirtualProfileAction(initial, formData));
   }
@@ -53,13 +71,13 @@ export function ProfileListClient({
   return (
     <>
       <PageHeader title="Virtual Profiles" description="Manage personas used for mailbox identities.">
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setPhotoUrl(null); }}>
           <DialogTrigger asChild>
             <Button><IconPlus className="mr-2 size-4" />Add Profile</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Add Virtual Profile</DialogTitle></DialogHeader>
-            <form action={handleCreate} className="space-y-4">
+            <form ref={formRef} action={handleCreate} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="firstName">First Name</Label>
@@ -83,9 +101,9 @@ export function ProfileListClient({
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Gender</Label>
-                  <Select value={gender} onValueChange={setGender}>
-                    <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
+                  <Label>Gender <span className="text-destructive">*</span></Label>
+                  <Select value={gender} onValueChange={setGender} required>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {GENDER_OPTIONS.map((g) => (
                         <SelectItem key={g.value} value={g.value}>{g.label}</SelectItem>
@@ -94,13 +112,18 @@ export function ProfileListClient({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="age">Age</Label>
-                  <Input id="age" name="age" type="number" min={18} max={99} />
+                  <Label htmlFor="age">Age <span className="text-destructive">*</span></Label>
+                  <Input id="age" name="age" type="number" min={18} max={99} defaultValue={35} required />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="photoUrl">Photo URL</Label>
-                <Input id="photoUrl" name="photoUrl" placeholder="https://..." />
+                <Label>Photo</Label>
+                <ImageUpload
+                  getUploadUrl={getUploadUrl}
+                  value={photoUrl}
+                  onChange={setPhotoUrl}
+                  disabled={creating}
+                />
               </div>
               <SubmitButton isPending={creating} disabled={!customerId} fullWidth>
                 Create Profile

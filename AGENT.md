@@ -55,6 +55,7 @@
 | Validation | Zod | 4.x |
 | DNS/CDN | Cloudflare SDK (`cloudflare` npm) | latest |
 | Email | Resend SDK | latest |
+| File Storage | AWS S3 (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`) | latest |
 | Auth | NextAuth v5 (Auth.js) | beta |
 | Package Manager | npm | latest |
 
@@ -329,8 +330,9 @@ These are project-wide reusable components. **Always use them instead of reimple
 | `AuthSuccessCard` | Success card with check icon for auth flows | 3+ duplicated CheckCircle2 + Card patterns |
 | `StatusBadge` / `StatusDot` / `ProviderBadge` | Mailbox status/provider display | Inline badge configs in mailbox components |
 | `ComingSoonGrid` | Placeholder page layout for unbuilt features | Duplicated analytics/settings page structure |
+| `ImageUpload` | Drag-and-drop / click image uploader (S3 presigned URL) | Manual photo URL text input fields |
 
-**Import via barrel:** `import { PageHeader, EmptyState, ConfirmDeleteDialog } from "@/components/shared";`
+**Import via barrel:** `import { PageHeader, EmptyState, ImageUpload } from "@/components/shared";`
 
 ### 8.5 Shared UI Constants (`src/lib/ui-constants.ts`)
 
@@ -366,6 +368,21 @@ Flat, serializable types for passing data from server pages to client components
 
 - Use `serializeForClient()` from `@/lib/utils` in server pages to strip Prisma metadata.
 - **Never** use `JSON.parse(JSON.stringify(...))` directly — always use the typed helper.
+
+### 8.10 File Uploads (S3 Presigned URLs)
+
+| Layer | File | Responsibility |
+|---|---|---|
+| Service | `services/s3.service.ts` | S3 client singleton, presigned URL generation, validation |
+| Action | `actions/upload.actions.ts` | `getPresignedUploadUrlAction()` — server action returning `{ uploadUrl, publicUrl }` |
+| Component | `components/shared/image-upload.tsx` | Drag-and-drop + click-to-browse uploader |
+
+**Flow:** Client selects file → calls server action for presigned URL → PUTs file directly to S3 → stores public URL.
+
+- Env vars: `AWS_ACCESS_KEY`, `AWS_ACCESS_SECRET`, `AWS_S3_BUCKET`
+- Bucket: `cold-birds` (publicly readable), region `us-east-1`
+- Allowed types: JPEG, PNG, WebP, GIF. Max 5MB.
+- Key pattern: `{folder}/{uuid}.{ext}`
 
 ---
 

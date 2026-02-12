@@ -27,6 +27,20 @@ export function generateSecurePassword(length = 14): string {
 }
 
 /**
+ * Convert a string to lowercase ASCII with underscores (non-ASCII stripped).
+ * e.g. "John Doe" → "john_doe", "José García" → "jos_garca"
+ */
+export function toAsciiUnderscore(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // strip diacritics
+    .replace(/[^a-zA-Z0-9\s]/g, "") // remove non-alphanumeric
+    .trim()
+    .replace(/\s+/g, "_")
+    .toLowerCase() || "unknown";
+}
+
+/**
  * Recursively replaces Date with string in a type,
  * matching what JSON.parse(JSON.stringify(...)) actually does.
  */
