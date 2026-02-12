@@ -101,3 +101,34 @@ export async function sendPasswordResetEmail(
     return { success: false, error: "Failed to send password reset email." };
   }
 }
+
+export async function sendPasswordResetConfirmationEmail(
+  email: string,
+): Promise<{ success: boolean; error?: string }> {
+  const loginLink = `${appUrl}${AUTH_ROUTES.LOGIN}`;
+
+  try {
+    await resend.emails.send({
+      from: fromEmail,
+      to: email,
+      subject: "Your password has been reset",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2>Password reset successful</h2>
+          <p>Your password has been successfully changed. You can now sign in with your new password.</p>
+          <a href="${loginLink}" 
+             style="display: inline-block; padding: 12px 24px; background-color: #0f172a; color: #ffffff; text-decoration: none; border-radius: 6px; margin: 16px 0;">
+            Sign In
+          </a>
+          <p style="color: #6b7280; font-size: 14px;">
+            If you didn't make this change, please reset your password immediately or contact support.
+          </p>
+        </div>
+      `,
+    });
+
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to send password reset confirmation email." };
+  }
+}

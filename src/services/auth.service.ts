@@ -16,7 +16,7 @@ import {
   createPasswordResetToken,
   deletePasswordResetTokensByEmail,
 } from "@/repositories/password-reset-token.repository";
-import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail } from "@/services/email.service";
+import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPasswordResetConfirmationEmail } from "@/services/email.service";
 import { generateToken, getTokenExpiry, isTokenExpired } from "@/services/token.service";
 
 const SALT_ROUNDS = 12;
@@ -134,6 +134,9 @@ export async function resetPassword(
   const hashedPassword = await bcrypt.hash(newPassword, SALT_ROUNDS);
   await updateUserPassword(tokenRecord.email, hashedPassword);
   await deletePasswordResetTokensByEmail(tokenRecord.email);
+
+  // Send confirmation email (fire-and-forget)
+  sendPasswordResetConfirmationEmail(tokenRecord.email).catch(() => {});
 
   return { success: true };
 }
