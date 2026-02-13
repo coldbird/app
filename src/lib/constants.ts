@@ -17,6 +17,7 @@ export const PUBLIC_ROUTES = [
   AUTH_ROUTES.RESET_PASSWORD,
   AUTH_ROUTES.VERIFY_EMAIL,
   "/admin",
+  "/api/webhooks",
 ] as const;
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
@@ -35,3 +36,12 @@ export const DASHBOARD_ROUTES = {
 } as const;
 
 export const ADMIN_ROUTE = "/admin" as const;
+
+// ─── Webhook Configuration ──────────────────────────────────────────────────
+
+export const WEBHOOK_BASE_URL =
+  process.env.WEBHOOK_BASE_URL ?? "https://app.coldbirds.com";
+
+export const WEBHOOK_ROUTES = {
+  INSTANTLY: "/api/webhooks/instantly",
+} as const;

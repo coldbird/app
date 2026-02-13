@@ -1,6 +1,7 @@
 "use server";
 
 import type { ActionResult } from "@/types";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import {
   createSequencerSchema,
   updateSequencerSchema,
@@ -14,6 +15,12 @@ import {
   revalidateSequencer,
   connectMailboxToSequencer,
   disconnectMailboxFromSequencer,
+  getMailboxProviderAccount,
+  enableMailboxWarmup,
+  disableMailboxWarmup,
+  getMailboxWarmupAnalytics,
+  updateMailboxWarmupConfig,
+  retryMailboxOnProvider,
 } from "@/services/sequencer.service";
 import { LINK_METHOD } from "@/types";
 import { withValidation } from "@/actions/helpers";
@@ -86,4 +93,45 @@ export async function disconnectMailboxFromSequencerAction(
     { mailboxId, sequencerId },
     (data) => disconnectMailboxFromSequencer(data.mailboxId, data.sequencerId),
   );
+}
+
+// ─── Instantly / Provider Account Actions ───────────────────────────────────
+
+export async function getMailboxProviderAccountAction(
+  mailboxId: string,
+): Promise<ActionResult<ProviderAccountInfo>> {
+  return getMailboxProviderAccount(mailboxId);
+}
+
+export async function enableMailboxWarmupAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return enableMailboxWarmup(mailboxId);
+}
+
+export async function disableMailboxWarmupAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return disableMailboxWarmup(mailboxId);
+}
+
+export async function getMailboxWarmupAnalyticsAction(
+  mailboxId: string,
+): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+  return getMailboxWarmupAnalytics(mailboxId);
+}
+
+export async function updateMailboxWarmupConfigAction(
+  mailboxId: string,
+  warmupData: Record<string, unknown>,
+): Promise<ActionResult> {
+  return updateMailboxWarmupConfig(mailboxId, warmupData);
+}
+
+// ─── Health / Retry Actions ─────────────────────────────────────────────────
+
+export async function retryMailboxOnProviderAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return retryMailboxOnProvider(mailboxId);
 }

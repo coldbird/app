@@ -40,3 +40,34 @@ export async function httpPost<T>(
     return null;
   }
 }
+
+/**
+ * Typed PATCH helper that returns `T | null`.
+ */
+export async function httpPatch<T>(
+  url: string,
+  data?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T | null> {
+  try {
+    const res = await http.patch<T>(url, data, config);
+    return res.data;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Typed DELETE helper that returns `T | null`.
+ */
+export async function httpDelete<T>(
+  url: string,
+  config?: AxiosRequestConfig,
+): Promise<T | null> {
+  try {
+    const res = await http.delete<T>(url, config);
+    return res.data;
+  } catch {
+    return null;
+  }
+}

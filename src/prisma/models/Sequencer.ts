@@ -33,6 +33,7 @@ export type SequencerMinAggregateOutputType = {
   customerId: string | null
   defaultDomain: string | null
   status: string | null
+  webhookId: string | null
   lastValidatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -47,6 +48,7 @@ export type SequencerMaxAggregateOutputType = {
   customerId: string | null
   defaultDomain: string | null
   status: string | null
+  webhookId: string | null
   lastValidatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -61,6 +63,7 @@ export type SequencerCountAggregateOutputType = {
   customerId: number
   defaultDomain: number
   status: number
+  webhookId: number
   lastValidatedAt: number
   createdAt: number
   updatedAt: number
@@ -77,6 +80,7 @@ export type SequencerMinAggregateInputType = {
   customerId?: true
   defaultDomain?: true
   status?: true
+  webhookId?: true
   lastValidatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -91,6 +95,7 @@ export type SequencerMaxAggregateInputType = {
   customerId?: true
   defaultDomain?: true
   status?: true
+  webhookId?: true
   lastValidatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -105,6 +110,7 @@ export type SequencerCountAggregateInputType = {
   customerId?: true
   defaultDomain?: true
   status?: true
+  webhookId?: true
   lastValidatedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -192,6 +198,7 @@ export type SequencerGroupByOutputType = {
   customerId: string | null
   defaultDomain: string | null
   status: string
+  webhookId: string | null
   lastValidatedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -227,6 +234,7 @@ export type SequencerWhereInput = {
   customerId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   defaultDomain?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   status?: Prisma.StringFilter<"Sequencer"> | string
+  webhookId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
@@ -243,6 +251,7 @@ export type SequencerOrderByWithRelationInput = {
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultDomain?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  webhookId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -263,6 +272,7 @@ export type SequencerWhereUniqueInput = Prisma.AtLeast<{
   customerId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   defaultDomain?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   status?: Prisma.StringFilter<"Sequencer"> | string
+  webhookId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
@@ -279,6 +289,7 @@ export type SequencerOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   defaultDomain?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  webhookId?: Prisma.SortOrderInput | Prisma.SortOrder
   lastValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -299,6 +310,7 @@ export type SequencerScalarWhereWithAggregatesInput = {
   customerId?: Prisma.StringNullableWithAggregatesFilter<"Sequencer"> | string | null
   defaultDomain?: Prisma.StringNullableWithAggregatesFilter<"Sequencer"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Sequencer"> | string
+  webhookId?: Prisma.StringNullableWithAggregatesFilter<"Sequencer"> | string | null
   lastValidatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Sequencer"> | Date | string
@@ -312,6 +324,7 @@ export type SequencerCreateInput = {
   isGlobal?: boolean
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -328,6 +341,7 @@ export type SequencerUncheckedCreateInput = {
   customerId?: string | null
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -342,6 +356,7 @@ export type SequencerUpdateInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,6 +373,7 @@ export type SequencerUncheckedUpdateInput = {
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -373,6 +389,7 @@ export type SequencerCreateManyInput = {
   customerId?: string | null
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -386,6 +403,7 @@ export type SequencerUpdateManyMutationInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -400,6 +418,7 @@ export type SequencerUncheckedUpdateManyInput = {
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -429,6 +448,7 @@ export type SequencerCountOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   defaultDomain?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  webhookId?: Prisma.SortOrder
   lastValidatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -443,6 +463,7 @@ export type SequencerMaxOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   defaultDomain?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  webhookId?: Prisma.SortOrder
   lastValidatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -457,6 +478,7 @@ export type SequencerMinOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   defaultDomain?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  webhookId?: Prisma.SortOrder
   lastValidatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -531,6 +553,7 @@ export type SequencerCreateWithoutCustomerInput = {
   isGlobal?: boolean
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -545,6 +568,7 @@ export type SequencerUncheckedCreateWithoutCustomerInput = {
   isGlobal?: boolean
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -589,6 +613,7 @@ export type SequencerScalarWhereInput = {
   customerId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   defaultDomain?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   status?: Prisma.StringFilter<"Sequencer"> | string
+  webhookId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
   lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
@@ -602,6 +627,7 @@ export type SequencerCreateWithoutSequencerMailboxesInput = {
   isGlobal?: boolean
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -617,6 +643,7 @@ export type SequencerUncheckedCreateWithoutSequencerMailboxesInput = {
   customerId?: string | null
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -646,6 +673,7 @@ export type SequencerUpdateWithoutSequencerMailboxesInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -661,6 +689,7 @@ export type SequencerUncheckedUpdateWithoutSequencerMailboxesInput = {
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,6 +703,7 @@ export type SequencerCreateManyCustomerInput = {
   isGlobal?: boolean
   defaultDomain?: string | null
   status?: string
+  webhookId?: string | null
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -687,6 +717,7 @@ export type SequencerUpdateWithoutCustomerInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -701,6 +732,7 @@ export type SequencerUncheckedUpdateWithoutCustomerInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -715,6 +747,7 @@ export type SequencerUncheckedUpdateManyWithoutCustomerInput = {
   isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -760,6 +793,7 @@ export type SequencerSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   customerId?: boolean
   defaultDomain?: boolean
   status?: boolean
+  webhookId?: boolean
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -777,6 +811,7 @@ export type SequencerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   customerId?: boolean
   defaultDomain?: boolean
   status?: boolean
+  webhookId?: boolean
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -792,6 +827,7 @@ export type SequencerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   customerId?: boolean
   defaultDomain?: boolean
   status?: boolean
+  webhookId?: boolean
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -807,12 +843,13 @@ export type SequencerSelectScalar = {
   customerId?: boolean
   defaultDomain?: boolean
   status?: boolean
+  webhookId?: boolean
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SequencerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "apiKey" | "isGlobal" | "customerId" | "defaultDomain" | "status" | "lastValidatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencer"]>
+export type SequencerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "apiKey" | "isGlobal" | "customerId" | "defaultDomain" | "status" | "webhookId" | "lastValidatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencer"]>
 export type SequencerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
   sequencerMailboxes?: boolean | Prisma.Sequencer$sequencerMailboxesArgs<ExtArgs>
@@ -840,6 +877,7 @@ export type $SequencerPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     customerId: string | null
     defaultDomain: string | null
     status: string
+    webhookId: string | null
     lastValidatedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1276,6 +1314,7 @@ export interface SequencerFieldRefs {
   readonly customerId: Prisma.FieldRef<"Sequencer", 'String'>
   readonly defaultDomain: Prisma.FieldRef<"Sequencer", 'String'>
   readonly status: Prisma.FieldRef<"Sequencer", 'String'>
+  readonly webhookId: Prisma.FieldRef<"Sequencer", 'String'>
   readonly lastValidatedAt: Prisma.FieldRef<"Sequencer", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Sequencer", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Sequencer", 'DateTime'>

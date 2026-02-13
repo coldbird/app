@@ -12,10 +12,16 @@ import {
   deleteSequencerMailboxByPair,
   updateSequencerMailboxStatus,
   findSequencerMailboxesBySequencer,
+  findSequencerMailboxesByMailbox,
+  updateSequencerMailboxHealth,
+  findSequencerMailboxByProviderAccountId,
 } from "@/repositories/sequencer.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { getProvider } from "@/services/sequencer-providers";
 import { resolveWarmupStrategy } from "@/services/warmup-strategy.service";
+import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
+import { WEBHOOK_BASE_URL, WEBHOOK_ROUTES } from "@/lib/constants";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 
 // ─── Sequencer CRUD ─────────────────────────────────────────────────────────
 
@@ -33,11 +39,32 @@ export async function addSequencer(data: {
     return { success: false, error: validation.error ?? "API key validation failed." };
   }
 
-  await createSequencer({
+  const sequencer = await createSequencer({
     ...data,
     status: "ACTIVE",
     lastValidatedAt: new Date(),
   });
+
+  // Register webhook for health monitoring (account_error events)
+  try {
+    const webhookUrl = `${WEBHOOK_BASE_URL}${WEBHOOK_ROUTES.INSTANTLY}`;
+    const webhookResult = await provider.registerWebhook(
+      data.apiKey,
+      webhookUrl,
+      "account_error",
+      `ColdBirds Monitor – ${data.name}`,
+    );
+    if (webhookResult.success && webhookResult.data?.id) {
+      await updateSequencer(sequencer.id, { webhookId: webhookResult.data.id });
+      console.log(`[sequencer] Webhook registered for ${data.name}: ${webhookResult.data.id}`);
+    } else {
+      console.warn(`[sequencer] Failed to register webhook for ${data.name}: ${webhookResult.error}`);
+    }
+  } catch (err) {
+    // Non-fatal — sequencer still works, just no auto health monitoring
+    console.warn("[sequencer] Webhook registration failed (non-fatal):", err);
+  }
+
   return { success: true };
 }
 
@@ -72,12 +99,23 @@ export async function removeSequencer(id: string): Promise<ActionResult> {
   const existing = await findSequencerById(id);
   if (!existing) return { success: false, error: "Sequencer not found." };
 
+  const provider = getProvider(existing.type);
+
   // Remove all linked mailboxes from provider
   const links = await findSequencerMailboxesBySequencer(id);
-  const provider = getProvider(existing.type);
   for (const link of links) {
     if (link.providerAccountId) {
       await provider.removeMailbox(existing.apiKey, link.providerAccountId);
+    }
+  }
+
+  // Cleanup the webhook on the provider
+  if (existing.webhookId) {
+    try {
+      await provider.deleteWebhook(existing.apiKey, existing.webhookId);
+      console.log(`[sequencer] Webhook ${existing.webhookId} deleted for ${existing.name}`);
+    } catch (err) {
+      console.warn("[sequencer] Webhook cleanup failed (non-fatal):", err);
     }
   }
 
@@ -116,11 +154,32 @@ export async function connectMailboxToSequencer(
   if (existing) return { success: false, error: "Mailbox is already connected to this sequencer." };
 
   const provider = getProvider(sequencer.type);
+
+  // Build SMTP/IMAP config for the provider
+  const providerConfig = PROVIDER_MAIL_CONFIG[mailbox.provider];
+  const mailPassword = getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
+  const providerCodeMap: Record<string, number> = { GSUITE: 2, MICROSOFT365: 3 };
+
+  const smtpConfig = providerConfig
+    ? {
+        smtpHost: mailbox.smtpHost ?? providerConfig.smtpHost,
+        smtpPort: mailbox.smtpPort ?? providerConfig.smtpPort,
+        smtpUsername: mailbox.smtpUsername ?? mailbox.emailAddress,
+        smtpPassword: mailbox.smtpPassword ?? mailPassword ?? "",
+        imapHost: mailbox.imapHost ?? providerConfig.imapHost,
+        imapPort: mailbox.imapPort ?? providerConfig.imapPort,
+        imapUsername: mailbox.imapUsername ?? mailbox.emailAddress,
+        imapPassword: mailbox.imapPassword ?? mailPassword ?? "",
+        providerCode: providerCodeMap[mailbox.provider] ?? 1,
+      }
+    : undefined;
+
   const addResult = await provider.addMailbox(
     sequencer.apiKey,
     mailbox.emailAddress,
     mailbox.virtualProfile.firstName,
     mailbox.virtualProfile.lastName,
+    smtpConfig,
   );
   if (!addResult.success) {
     return { success: false, error: addResult.error ?? "Failed to add mailbox to provider." };
@@ -212,4 +271,232 @@ async function startWarmupForLink(
     await updateSequencerMailboxStatus(linkId, "FAILED");
     console.warn(`[warmup] Failed to start warmup: ${result.error}`);
   }
+}
+
+// ─── Instantly Account / Warmup Operations ──────────────────────────────────
+
+/**
+ * Get provider account info for a connected mailbox.
+ * Finds the first active sequencer link and queries the provider.
+ */
+export async function getMailboxProviderAccount(
+  mailboxId: string,
+): Promise<ActionResult<ProviderAccountInfo>> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const provider = getProvider(link.sequencer.type);
+  const email = link.providerAccountId ?? link.mailboxId;
+  return provider.getAccount(link.sequencer.apiKey, email);
+}
+
+/**
+ * Enable warmup for a connected mailbox using its warmup strategy.
+ */
+export async function enableMailboxWarmup(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const sequencer = await findSequencerById(link.sequencer.id);
+  if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  const mailbox = await findMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+
+  const strategy = await resolveWarmupStrategy(mailboxId);
+  if (!strategy) {
+    return { success: false, error: "No warmup strategy found for this mailbox." };
+  }
+
+  const provider = getProvider(sequencer.type);
+  const providerAccountId = link.providerAccountId ?? mailbox.emailAddress;
+
+  const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, {
+    initialDays: strategy.initialDays,
+    initialDailyLimit: strategy.initialDailyLimit,
+    initialIncreasePerDay: strategy.initialIncreasePerDay,
+    postInitialDailyLimit: strategy.postInitialDailyLimit,
+    postInitialIncreasePerDay: strategy.postInitialIncreasePerDay,
+    weekdaysOnly: strategy.weekdaysOnly,
+    readEmulation: strategy.readEmulation,
+    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
+    openRate: strategy.openRate,
+    spamProtection: strategy.spamProtection,
+    markImportant: strategy.markImportant,
+  });
+
+  if (result.success) {
+    await updateSequencerMailboxStatus(link.id, "WARMING", new Date());
+  }
+  return result;
+}
+
+/**
+ * Disable/pause warmup for a connected mailbox.
+ */
+export async function disableMailboxWarmup(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const sequencer = await findSequencerById(link.sequencer.id);
+  if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  const provider = getProvider(sequencer.type);
+  const providerAccountId = link.providerAccountId ?? "";
+
+  const result = await provider.pauseWarmup(sequencer.apiKey, providerAccountId);
+  if (result.success) {
+    await updateSequencerMailboxStatus(link.id, "PAUSED");
+  }
+  return result;
+}
+
+/**
+ * Fetch warmup analytics for a connected mailbox.
+ */
+export async function getMailboxWarmupAnalytics(
+  mailboxId: string,
+): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const sequencer = await findSequencerById(link.sequencer.id);
+  if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  const provider = getProvider(sequencer.type);
+  const email = link.providerAccountId ?? "";
+
+  return provider.getWarmupAnalytics(sequencer.apiKey, [email]);
+}
+
+/**
+ * Update warmup config on the provider for a connected mailbox.
+ */
+export async function updateMailboxWarmupConfig(
+  mailboxId: string,
+  warmupData: Record<string, unknown>,
+): Promise<ActionResult> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const sequencer = await findSequencerById(link.sequencer.id);
+  if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  const provider = getProvider(sequencer.type);
+  const email = link.providerAccountId ?? "";
+
+  return provider.updateAccount(sequencer.apiKey, email, warmupData);
+}
+
+// ─── Health / Retry Operations ──────────────────────────────────────────────
+
+/**
+ * Retry a mailbox connection on the provider.
+ * Re-adds the mailbox to Instantly and resets health status.
+ * Called by admin when a mailbox shows UNHEALTHY.
+ */
+export async function retryMailboxOnProvider(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const sequencer = await findSequencerById(link.sequencer.id);
+  if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  const mailbox = await findMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+
+  const provider = getProvider(sequencer.type);
+
+  // Mark as CHECKING while we retry
+  await updateSequencerMailboxHealth(link.id, "CHECKING", null);
+
+  // First remove old account from provider (ignore errors)
+  if (link.providerAccountId) {
+    try {
+      await provider.removeMailbox(sequencer.apiKey, link.providerAccountId);
+    } catch {
+      // Ignore — may already be removed
+    }
+  }
+
+  // Re-add mailbox to the provider
+  const providerConfig = PROVIDER_MAIL_CONFIG[mailbox.provider];
+  const mailPassword = getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
+  const providerCodeMap: Record<string, number> = { GSUITE: 2, MICROSOFT365: 3 };
+
+  const smtpConfig = providerConfig
+    ? {
+        smtpHost: mailbox.smtpHost ?? providerConfig.smtpHost,
+        smtpPort: mailbox.smtpPort ?? providerConfig.smtpPort,
+        smtpUsername: mailbox.smtpUsername ?? mailbox.emailAddress,
+        smtpPassword: mailbox.smtpPassword ?? mailPassword ?? "",
+        imapHost: mailbox.imapHost ?? providerConfig.imapHost,
+        imapPort: mailbox.imapPort ?? providerConfig.imapPort,
+        imapUsername: mailbox.imapUsername ?? mailbox.emailAddress,
+        imapPassword: mailbox.imapPassword ?? mailPassword ?? "",
+        providerCode: providerCodeMap[mailbox.provider] ?? 1,
+      }
+    : undefined;
+
+  const addResult = await provider.addMailbox(
+    sequencer.apiKey,
+    mailbox.emailAddress,
+    mailbox.virtualProfile?.firstName ?? "",
+    mailbox.virtualProfile?.lastName ?? "",
+    smtpConfig,
+  );
+
+  if (!addResult.success) {
+    await updateSequencerMailboxHealth(
+      link.id,
+      "UNHEALTHY",
+      `Retry failed: ${addResult.error ?? "Unknown error"}`,
+    );
+    return { success: false, error: addResult.error ?? "Failed to re-add mailbox to provider." };
+  }
+
+  // Reset to healthy
+  await updateSequencerMailboxHealth(link.id, "HEALTHY", null);
+  return { success: true };
+}
+
+/**
+ * Mark a mailbox health status manually (admin action).
+ */
+export async function setMailboxHealthStatus(
+  mailboxId: string,
+  healthStatus: string,
+  reason?: string,
+): Promise<ActionResult> {
+  const links = await findSequencerMailboxesByMailbox(mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  await updateSequencerMailboxHealth(links[0].id, healthStatus, reason);
+  return { success: true };
 }

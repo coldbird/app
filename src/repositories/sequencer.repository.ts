@@ -67,6 +67,7 @@ export async function updateSequencer(
     defaultDomain?: string | null;
     status?: string;
     lastValidatedAt?: Date;
+    webhookId?: string | null;
   },
 ) {
   return prisma.sequencer.update({ where: { id }, data });
@@ -138,4 +139,50 @@ export async function deleteSequencerMailboxByPair(sequencerId: string, mailboxI
   return prisma.sequencerMailbox.delete({
     where: { sequencerId_mailboxId: { sequencerId, mailboxId } },
   });
+}
+
+// ─── Health Tracking ────────────────────────────────────────────────────────
+
+export async function updateSequencerMailboxHealth(
+  id: string,
+  healthStatus: string,
+  healthReason?: string | null,
+) {
+  return prisma.sequencerMailbox.update({
+    where: { id },
+    data: { healthStatus, healthReason, healthCheckedAt: new Date() },
+  });
+}
+
+/**
+ * Find a SequencerMailbox by its providerAccountId (email on Instantly).
+ * Used by webhook handler to locate the row for a given provider account.
+ */
+export async function findSequencerMailboxByProviderAccountId(providerAccountId: string) {
+  return prisma.sequencerMailbox.findFirst({
+    where: { providerAccountId },
+    include: {
+      sequencer: { select: { id: true, name: true, type: true, apiKey: true } },
+      mailbox: {
+        select: {
+          id: true,
+          emailAddress: true,
+          status: true,
+          domainId: true,
+          domain: { select: { id: true, name: true } },
+          virtualProfile: { select: { firstName: true, lastName: true } },
+        },
+      },
+    },
+  });
+}
+
+/** Find all sequencers that have a specific webhookId */
+export async function findSequencerByWebhookId(webhookId: string) {
+  return prisma.sequencer.findFirst({ where: { webhookId } });
+}
+
+/** Find sequencer by type and apiKey */
+export async function findSequencerByTypeAndApiKey(type: string, apiKey: string) {
+  return prisma.sequencer.findFirst({ where: { type, apiKey } });
 }

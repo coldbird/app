@@ -36,6 +36,9 @@ export interface AdminMailboxRow {
   readonly sequencerMailboxes: ReadonlyArray<{
     readonly id: string;
     readonly warmupStatus: string;
+    readonly healthStatus: string;
+    readonly healthReason: string | null;
+    readonly healthCheckedAt: string | null;
     readonly sequencer: {
       readonly id: string;
       readonly name: string;

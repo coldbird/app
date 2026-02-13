@@ -32,6 +32,9 @@ export type SequencerMailboxMinAggregateOutputType = {
   providerAccountId: string | null
   warmupStatus: string | null
   warmupStartedAt: Date | null
+  healthStatus: string | null
+  healthReason: string | null
+  healthCheckedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +47,9 @@ export type SequencerMailboxMaxAggregateOutputType = {
   providerAccountId: string | null
   warmupStatus: string | null
   warmupStartedAt: Date | null
+  healthStatus: string | null
+  healthReason: string | null
+  healthCheckedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +62,9 @@ export type SequencerMailboxCountAggregateOutputType = {
   providerAccountId: number
   warmupStatus: number
   warmupStartedAt: number
+  healthStatus: number
+  healthReason: number
+  healthCheckedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -70,6 +79,9 @@ export type SequencerMailboxMinAggregateInputType = {
   providerAccountId?: true
   warmupStatus?: true
   warmupStartedAt?: true
+  healthStatus?: true
+  healthReason?: true
+  healthCheckedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +94,9 @@ export type SequencerMailboxMaxAggregateInputType = {
   providerAccountId?: true
   warmupStatus?: true
   warmupStartedAt?: true
+  healthStatus?: true
+  healthReason?: true
+  healthCheckedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +109,9 @@ export type SequencerMailboxCountAggregateInputType = {
   providerAccountId?: true
   warmupStatus?: true
   warmupStartedAt?: true
+  healthStatus?: true
+  healthReason?: true
+  healthCheckedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -179,6 +197,9 @@ export type SequencerMailboxGroupByOutputType = {
   providerAccountId: string | null
   warmupStatus: string
   warmupStartedAt: Date | null
+  healthStatus: string
+  healthReason: string | null
+  healthCheckedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: SequencerMailboxCountAggregateOutputType | null
@@ -212,6 +233,9 @@ export type SequencerMailboxWhereInput = {
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
+  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
+  healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
   sequencer?: Prisma.XOR<Prisma.SequencerScalarRelationFilter, Prisma.SequencerWhereInput>
@@ -226,6 +250,9 @@ export type SequencerMailboxOrderByWithRelationInput = {
   providerAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupStatus?: Prisma.SortOrder
   warmupStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthStatus?: Prisma.SortOrder
+  healthReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   sequencer?: Prisma.SequencerOrderByWithRelationInput
@@ -244,6 +271,9 @@ export type SequencerMailboxWhereUniqueInput = Prisma.AtLeast<{
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
+  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
+  healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
   sequencer?: Prisma.XOR<Prisma.SequencerScalarRelationFilter, Prisma.SequencerWhereInput>
@@ -258,6 +288,9 @@ export type SequencerMailboxOrderByWithAggregationInput = {
   providerAccountId?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupStatus?: Prisma.SortOrder
   warmupStartedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthStatus?: Prisma.SortOrder
+  healthReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  healthCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SequencerMailboxCountOrderByAggregateInput
@@ -276,6 +309,9 @@ export type SequencerMailboxScalarWhereWithAggregatesInput = {
   providerAccountId?: Prisma.StringNullableWithAggregatesFilter<"SequencerMailbox"> | string | null
   warmupStatus?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
   warmupStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SequencerMailbox"> | Date | string | null
+  healthStatus?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
+  healthReason?: Prisma.StringNullableWithAggregatesFilter<"SequencerMailbox"> | string | null
+  healthCheckedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SequencerMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SequencerMailbox"> | Date | string
 }
@@ -286,6 +322,9 @@ export type SequencerMailboxCreateInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencer: Prisma.SequencerCreateNestedOneWithoutSequencerMailboxesInput
@@ -300,6 +339,9 @@ export type SequencerMailboxUncheckedCreateInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -310,6 +352,9 @@ export type SequencerMailboxUpdateInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencer?: Prisma.SequencerUpdateOneRequiredWithoutSequencerMailboxesNestedInput
@@ -324,6 +369,9 @@ export type SequencerMailboxUncheckedUpdateInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -336,6 +384,9 @@ export type SequencerMailboxCreateManyInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -346,6 +397,9 @@ export type SequencerMailboxUpdateManyMutationInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -358,6 +412,9 @@ export type SequencerMailboxUncheckedUpdateManyInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -385,6 +442,9 @@ export type SequencerMailboxCountOrderByAggregateInput = {
   providerAccountId?: Prisma.SortOrder
   warmupStatus?: Prisma.SortOrder
   warmupStartedAt?: Prisma.SortOrder
+  healthStatus?: Prisma.SortOrder
+  healthReason?: Prisma.SortOrder
+  healthCheckedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -397,6 +457,9 @@ export type SequencerMailboxMaxOrderByAggregateInput = {
   providerAccountId?: Prisma.SortOrder
   warmupStatus?: Prisma.SortOrder
   warmupStartedAt?: Prisma.SortOrder
+  healthStatus?: Prisma.SortOrder
+  healthReason?: Prisma.SortOrder
+  healthCheckedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -409,6 +472,9 @@ export type SequencerMailboxMinOrderByAggregateInput = {
   providerAccountId?: Prisma.SortOrder
   warmupStatus?: Prisma.SortOrder
   warmupStartedAt?: Prisma.SortOrder
+  healthStatus?: Prisma.SortOrder
+  healthReason?: Prisma.SortOrder
+  healthCheckedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -503,6 +569,9 @@ export type SequencerMailboxCreateWithoutMailboxInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   sequencer: Prisma.SequencerCreateNestedOneWithoutSequencerMailboxesInput
@@ -515,6 +584,9 @@ export type SequencerMailboxUncheckedCreateWithoutMailboxInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -556,6 +628,9 @@ export type SequencerMailboxScalarWhereInput = {
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
+  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
+  healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
 }
@@ -566,6 +641,9 @@ export type SequencerMailboxCreateWithoutSequencerInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   mailbox: Prisma.MailboxCreateNestedOneWithoutSequencerMailboxesInput
@@ -578,6 +656,9 @@ export type SequencerMailboxUncheckedCreateWithoutSequencerInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -615,6 +696,9 @@ export type SequencerMailboxCreateManyMailboxInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -625,6 +709,9 @@ export type SequencerMailboxUpdateWithoutMailboxInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sequencer?: Prisma.SequencerUpdateOneRequiredWithoutSequencerMailboxesNestedInput
@@ -637,6 +724,9 @@ export type SequencerMailboxUncheckedUpdateWithoutMailboxInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -648,6 +738,9 @@ export type SequencerMailboxUncheckedUpdateManyWithoutMailboxInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -659,6 +752,9 @@ export type SequencerMailboxCreateManySequencerInput = {
   providerAccountId?: string | null
   warmupStatus?: string
   warmupStartedAt?: Date | string | null
+  healthStatus?: string
+  healthReason?: string | null
+  healthCheckedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -669,6 +765,9 @@ export type SequencerMailboxUpdateWithoutSequencerInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mailbox?: Prisma.MailboxUpdateOneRequiredWithoutSequencerMailboxesNestedInput
@@ -681,6 +780,9 @@ export type SequencerMailboxUncheckedUpdateWithoutSequencerInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -692,6 +794,9 @@ export type SequencerMailboxUncheckedUpdateManyWithoutSequencerInput = {
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -706,6 +811,9 @@ export type SequencerMailboxSelect<ExtArgs extends runtime.Types.Extensions.Inte
   providerAccountId?: boolean
   warmupStatus?: boolean
   warmupStartedAt?: boolean
+  healthStatus?: boolean
+  healthReason?: boolean
+  healthCheckedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sequencer?: boolean | Prisma.SequencerDefaultArgs<ExtArgs>
@@ -720,6 +828,9 @@ export type SequencerMailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   providerAccountId?: boolean
   warmupStatus?: boolean
   warmupStartedAt?: boolean
+  healthStatus?: boolean
+  healthReason?: boolean
+  healthCheckedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sequencer?: boolean | Prisma.SequencerDefaultArgs<ExtArgs>
@@ -734,6 +845,9 @@ export type SequencerMailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   providerAccountId?: boolean
   warmupStatus?: boolean
   warmupStartedAt?: boolean
+  healthStatus?: boolean
+  healthReason?: boolean
+  healthCheckedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   sequencer?: boolean | Prisma.SequencerDefaultArgs<ExtArgs>
@@ -748,11 +862,14 @@ export type SequencerMailboxSelectScalar = {
   providerAccountId?: boolean
   warmupStatus?: boolean
   warmupStartedAt?: boolean
+  healthStatus?: boolean
+  healthReason?: boolean
+  healthCheckedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SequencerMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sequencerId" | "mailboxId" | "linkMethod" | "providerAccountId" | "warmupStatus" | "warmupStartedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencerMailbox"]>
+export type SequencerMailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "sequencerId" | "mailboxId" | "linkMethod" | "providerAccountId" | "warmupStatus" | "warmupStartedAt" | "healthStatus" | "healthReason" | "healthCheckedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencerMailbox"]>
 export type SequencerMailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sequencer?: boolean | Prisma.SequencerDefaultArgs<ExtArgs>
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
@@ -780,6 +897,9 @@ export type $SequencerMailboxPayload<ExtArgs extends runtime.Types.Extensions.In
     providerAccountId: string | null
     warmupStatus: string
     warmupStartedAt: Date | null
+    healthStatus: string
+    healthReason: string | null
+    healthCheckedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["sequencerMailbox"]>
@@ -1214,6 +1334,9 @@ export interface SequencerMailboxFieldRefs {
   readonly providerAccountId: Prisma.FieldRef<"SequencerMailbox", 'String'>
   readonly warmupStatus: Prisma.FieldRef<"SequencerMailbox", 'String'>
   readonly warmupStartedAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
+  readonly healthStatus: Prisma.FieldRef<"SequencerMailbox", 'String'>
+  readonly healthReason: Prisma.FieldRef<"SequencerMailbox", 'String'>
+  readonly healthCheckedAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
 }

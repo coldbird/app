@@ -33,6 +33,7 @@ import { AdminMailboxWizard } from "./admin-mailbox-wizard";
 import { AdminTotpDisplay } from "./admin-totp-display";
 import { AdminNotesCard } from "./admin-notes-card";
 import { AdminConfirmDialog } from "./admin-confirm-dialog";
+import { AdminSequencerPanel } from "./admin-sequencer-panel";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import downloadFileATag from "@/lib/download-file";
 
@@ -240,8 +241,13 @@ export function AdminMailboxDetail({
         />
       )}
 
-      {/* Sequencer Info */}
-      {mailbox.sequencerMailboxes.length > 0 && (
+      {/* Sequencer & Warmup Panel */}
+      {mailbox.adminConfirmed && (
+        <AdminSequencerPanel mailbox={mailbox} sequencers={sequencers} />
+      )}
+
+      {/* Legacy: show old list if not confirmed but has sequencers */}
+      {!mailbox.adminConfirmed && mailbox.sequencerMailboxes.length > 0 && (
         <Card className="overflow-hidden">
           <CardHeader className="border-b bg-muted/30">
             <div className="flex items-center gap-2">

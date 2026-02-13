@@ -14,7 +14,7 @@ export async function findMailboxesWithActiveNs(statusFilter?: string) {
   return prisma.mailbox.findMany({
     where,
     include: {
-      domain: { select: { id: true, name: true, nameserverStatus: true } },
+      domain: { select: { id: true, name: true, nameserverStatus: true, cloudflareZoneId: true } },
       virtualProfile: {
         select: { id: true, firstName: true, lastName: true, photoUrl: true },
       },

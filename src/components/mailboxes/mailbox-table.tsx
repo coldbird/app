@@ -178,6 +178,33 @@ export function MailboxTable({
                       {mb.sequencerMailboxes.map((sm) => {
                         const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
                         const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
+                        const isUnhealthy = (sm as { healthStatus?: string }).healthStatus === "UNHEALTHY";
+                        const isChecking = (sm as { healthStatus?: string }).healthStatus === "CHECKING";
+
+                        if (isUnhealthy || isChecking) {
+                          return (
+                            <Tooltip key={sm.id}>
+                              <TooltipTrigger asChild>
+                                <Badge
+                                  variant="outline"
+                                  className={`text-[10px] px-1.5 py-0 ${
+                                    isUnhealthy
+                                      ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
+                                      : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                                  }`}
+                                >
+                                  {isUnhealthy ? "⚠ Unhealthy" : "🔍 Checking"}
+                                </Badge>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {isUnhealthy
+                                  ? "Admin is investigating this mailbox"
+                                  : "Admin is checking this mailbox"}
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        }
+
                         return (
                           <Tooltip key={sm.id}>
                             <TooltipTrigger asChild>

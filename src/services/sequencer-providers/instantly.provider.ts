@@ -1,27 +1,95 @@
 import type { ActionResult } from "@/types";
-import { httpGet, httpPost } from "@/lib/http";
+import { httpGet, httpPost, httpPatch, httpDelete } from "@/lib/http";
 import type {
   SequencerProvider,
   AddMailboxResult,
   WarmupConfig,
   ProviderWarmupStatus,
+  ProviderAccountInfo,
+  WarmupAnalyticsEntry,
+  ProviderWebhook,
 } from "./types";
 
-const BASE_URL = "https://api.instantly.ai/api/v1";
+// ─── Instantly API v2 ───────────────────────────────────────────────────────
+
+const BASE_URL = "https://api.instantly.ai/api/v2";
+
+/** Build `Authorization: Bearer <key>` headers */
+function authHeaders(apiKey: string) {
+  return { headers: { Authorization: `Bearer ${apiKey}` } };
+}
+
+/** Map our mailbox provider to Instantly provider_code */
+function toProviderCode(provider?: string): number {
+  switch (provider) {
+    case "GSUITE": return 2;       // Google
+    case "MICROSOFT365": return 3; // Microsoft
+    default: return 1;             // Custom IMAP/SMTP
+  }
+}
+
+// ─── Instantly Response Types ───────────────────────────────────────────────
 
 interface InstantlyAccount {
   readonly email?: string;
+  readonly status?: number;
+  readonly warmup_status?: number;
+  readonly stat_warmup_score?: number | null;
+  readonly daily_limit?: number | null;
+  readonly warmup?: {
+    readonly limit?: number;
+    readonly reply_rate?: number;
+    readonly increment?: string;
+    readonly advanced?: {
+      readonly open_rate?: number;
+      readonly spam_protection_rate?: number;
+      readonly mark_important_rate?: number;
+      readonly warm_custom_tracking_domain?: boolean;
+      readonly weekday_only?: boolean;
+      readonly read_emulation?: boolean;
+    };
+  };
 }
 
 interface InstantlyAccountList {
-  readonly accounts?: InstantlyAccount[];
+  readonly items?: InstantlyAccount[];
+  readonly next_starting_after?: string;
 }
 
+interface InstantlyWarmupAnalytics {
+  readonly email?: string;
+  readonly data?: Array<{
+    readonly date?: string;
+    readonly sent?: number;
+    readonly landed_inbox?: number;
+    readonly landed_spam?: number;
+    readonly replied?: number;
+    readonly health_score?: number;
+  }>;
+}
+
+interface InstantlyWebhook {
+  readonly id?: string;
+  readonly target_hook_url?: string;
+  readonly event_type?: string | null;
+  readonly name?: string | null;
+  readonly status?: number | null;
+}
+
+interface InstantlyWebhookList {
+  readonly items?: InstantlyWebhook[];
+  readonly next_starting_after?: string;
+}
+
+// ─── Provider Implementation ────────────────────────────────────────────────
+
 export const instantlyProvider: SequencerProvider = {
+
+  // ── Validate API Key ──
   async validateApiKey(apiKey: string): Promise<ActionResult> {
     const result = await httpGet<InstantlyAccountList>(
-      `${BASE_URL}/account/list`,
-      { params: { api_key: apiKey, limit: 1 } },
+      `${BASE_URL}/accounts`,
+      { params: { limit: 1 }, ...authHeaders(apiKey) },
     );
     if (!result) {
       return { success: false, error: "Invalid API key or Instantly is unreachable." };
@@ -29,20 +97,37 @@ export const instantlyProvider: SequencerProvider = {
     return { success: true };
   },
 
+  // ── Add Mailbox (Create Account) ──
   async addMailbox(
     apiKey: string,
     email: string,
     firstName: string,
     lastName: string,
+    smtpConfig?: {
+      smtpHost: string; smtpPort: number; smtpUsername: string; smtpPassword: string;
+      imapHost: string; imapPort: number; imapUsername: string; imapPassword: string;
+      providerCode: number;
+    },
   ): Promise<ActionResult<AddMailboxResult>> {
-    const result = await httpPost<{ email?: string }>(
-      `${BASE_URL}/account/add`,
-      {
-        api_key: apiKey,
-        email,
-        first_name: firstName,
-        last_name: lastName,
-      },
+    const body: Record<string, unknown> = {
+      email,
+      first_name: firstName,
+      last_name: lastName,
+      provider_code: smtpConfig?.providerCode ?? 1,
+      imap_username: smtpConfig?.imapUsername ?? email,
+      imap_password: smtpConfig?.imapPassword ?? "",
+      imap_host: smtpConfig?.imapHost ?? "",
+      imap_port: smtpConfig?.imapPort ?? 993,
+      smtp_username: smtpConfig?.smtpUsername ?? email,
+      smtp_password: smtpConfig?.smtpPassword ?? "",
+      smtp_host: smtpConfig?.smtpHost ?? "",
+      smtp_port: smtpConfig?.smtpPort ?? 587,
+    };
+
+    const result = await httpPost<InstantlyAccount>(
+      `${BASE_URL}/accounts`,
+      body,
+      authHeaders(apiKey),
     );
     if (!result?.email) {
       return { success: false, error: "Failed to add mailbox to Instantly." };
@@ -50,69 +135,236 @@ export const instantlyProvider: SequencerProvider = {
     return { success: true, data: { providerAccountId: result.email } };
   },
 
+  // ── Remove Mailbox (Delete Account) ──
   async removeMailbox(apiKey: string, providerAccountId: string): Promise<ActionResult> {
-    const result = await httpPost<{ status?: string }>(
-      `${BASE_URL}/account/remove`,
-      { api_key: apiKey, email: providerAccountId },
+    const result = await httpDelete<{ email?: string }>(
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      authHeaders(apiKey),
     );
-    if (!result) {
+    if (result === null) {
       return { success: false, error: "Failed to remove mailbox from Instantly." };
     }
     return { success: true };
   },
 
+  // ── Get Account ──
+  async getAccount(
+    apiKey: string,
+    email: string,
+  ): Promise<ActionResult<ProviderAccountInfo>> {
+    const result = await httpGet<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+      authHeaders(apiKey),
+    );
+    if (!result?.email) {
+      return { success: false, error: "Account not found on Instantly." };
+    }
+    return {
+      success: true,
+      data: {
+        email: result.email,
+        status: result.status ?? 0,
+        warmup_status: result.warmup_status ?? 0,
+        warmup_score: result.stat_warmup_score ?? null,
+        daily_limit: result.daily_limit ?? null,
+        warmup: result.warmup,
+      },
+    };
+  },
+
+  // ── Update Account ──
+  async updateAccount(
+    apiKey: string,
+    email: string,
+    data: Record<string, unknown>,
+  ): Promise<ActionResult> {
+    const result = await httpPatch<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+      data,
+      authHeaders(apiKey),
+    );
+    if (result === null) {
+      return { success: false, error: "Failed to update account on Instantly." };
+    }
+    return { success: true };
+  },
+
+  // ── Enable Warmup ──
   async startWarmup(
     apiKey: string,
     providerAccountId: string,
     config: WarmupConfig,
   ): Promise<ActionResult> {
-    const result = await httpPost<{ status?: string }>(
-      `${BASE_URL}/account/warmup/enable`,
-      {
-        api_key: apiKey,
-        email: providerAccountId,
-        daily_limit: config.initialDailyLimit,
-        read_emulation: config.readEmulation,
-        warmup_increment: config.initialIncreasePerDay ? 1 : 0,
-        open_rate: config.openRate,
+    // First update warmup settings on the account
+    const warmupPayload = {
+      warmup: {
+        limit: config.initialDailyLimit,
+        reply_rate: config.openRate / 100,
+        increment: config.initialIncreasePerDay ? "enabled" : "disabled",
+        advanced: {
+          open_rate: config.openRate / 100,
+          spam_protection_rate: config.spamProtection / 100,
+          mark_important_rate: config.markImportant / 100,
+          warm_custom_tracking_domain: config.warmCustomTrackingDomain,
+          weekday_only: config.weekdaysOnly,
+          read_emulation: config.readEmulation,
+        },
       },
+      daily_limit: config.postInitialDailyLimit,
+    };
+
+    await httpPatch<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      warmupPayload,
+      authHeaders(apiKey),
     );
-    if (!result) {
+
+    // Then enable warmup
+    const result = await httpPost<{ status?: string }>(
+      `${BASE_URL}/accounts/warmup/enable`,
+      { email: providerAccountId },
+      authHeaders(apiKey),
+    );
+    if (result === null) {
       return { success: false, error: "Failed to start warmup on Instantly." };
     }
     return { success: true };
   },
 
+  // ── Disable Warmup (Pause) ──
   async pauseWarmup(apiKey: string, providerAccountId: string): Promise<ActionResult> {
     const result = await httpPost<{ status?: string }>(
-      `${BASE_URL}/account/warmup/pause`,
-      { api_key: apiKey, email: providerAccountId },
+      `${BASE_URL}/accounts/warmup/disable`,
+      { email: providerAccountId },
+      authHeaders(apiKey),
     );
-    if (!result) {
+    if (result === null) {
       return { success: false, error: "Failed to pause warmup on Instantly." };
     }
     return { success: true };
   },
 
+  // ── Get Warmup Status ──
   async getWarmupStatus(
     apiKey: string,
     providerAccountId: string,
   ): Promise<ActionResult<ProviderWarmupStatus>> {
-    const result = await httpGet<{ warmup_status?: string }>(
-      `${BASE_URL}/account/status`,
-      { params: { api_key: apiKey, email: providerAccountId } },
+    const result = await httpGet<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      authHeaders(apiKey),
     );
     if (!result) {
       return { success: false, error: "Failed to get warmup status from Instantly." };
     }
-    const raw = result.warmup_status?.toUpperCase() ?? "PENDING";
-    const statusMap: Record<string, ProviderWarmupStatus["status"]> = {
-      ACTIVE: "WARMING",
-      COMPLETED: "WARMED",
-      PAUSED: "PAUSED",
-      FAILED: "FAILED",
+
+    // Instantly v2 warmup_status: 0=Paused, 1=Active, -1=Banned, -2=SpamFolderUnknown, -3=PermanentSuspension
+    const ws = result.warmup_status ?? 0;
+    const statusMap: Record<number, ProviderWarmupStatus["status"]> = {
+      0: "PAUSED",
+      1: "WARMING",
+      [-1]: "FAILED",
+      [-2]: "FAILED",
+      [-3]: "FAILED",
     };
-    const status = statusMap[raw] ?? "WARMING";
+    const status = statusMap[ws] ?? "PAUSED";
     return { success: true, data: { status } };
+  },
+
+  // ── Warmup Analytics ──
+  async getWarmupAnalytics(
+    apiKey: string,
+    emails: string[],
+  ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+    const result = await httpPost<InstantlyWarmupAnalytics[]>(
+      `${BASE_URL}/accounts/warmup-analytics`,
+      { emails },
+      authHeaders(apiKey),
+    );
+    if (!result) {
+      return { success: false, error: "Failed to fetch warmup analytics from Instantly." };
+    }
+
+    const entries: WarmupAnalyticsEntry[] = [];
+    for (const account of result) {
+      for (const day of account.data ?? []) {
+        entries.push({
+          date: day.date ?? "",
+          sent: day.sent ?? 0,
+          landed_inbox: day.landed_inbox ?? 0,
+          landed_spam: day.landed_spam ?? 0,
+          replied: day.replied ?? 0,
+          health_score: day.health_score ?? 0,
+        });
+      }
+    }
+
+    return { success: true, data: entries };
+  },
+
+  // ── Register Webhook ──
+  async registerWebhook(
+    apiKey: string,
+    webhookUrl: string,
+    eventType: string,
+    name: string,
+  ): Promise<ActionResult<ProviderWebhook>> {
+    const result = await httpPost<InstantlyWebhook>(
+      `${BASE_URL}/webhooks`,
+      {
+        target_hook_url: webhookUrl,
+        event_type: eventType,
+        name,
+      },
+      authHeaders(apiKey),
+    );
+    if (!result?.id) {
+      return { success: false, error: "Failed to register webhook on Instantly." };
+    }
+    return {
+      success: true,
+      data: {
+        id: result.id,
+        target_hook_url: result.target_hook_url ?? webhookUrl,
+        event_type: result.event_type ?? null,
+        name: result.name ?? null,
+        status: result.status ?? null,
+      },
+    };
+  },
+
+  // ── List Webhooks ──
+  async listWebhooks(
+    apiKey: string,
+  ): Promise<ActionResult<ProviderWebhook[]>> {
+    const result = await httpGet<InstantlyWebhookList>(
+      `${BASE_URL}/webhooks`,
+      { params: { limit: 100 }, ...authHeaders(apiKey) },
+    );
+    if (!result) {
+      return { success: false, error: "Failed to list webhooks from Instantly." };
+    }
+    const webhooks: ProviderWebhook[] = (result.items ?? []).map((w) => ({
+      id: w.id ?? "",
+      target_hook_url: w.target_hook_url ?? "",
+      event_type: w.event_type ?? null,
+      name: w.name ?? null,
+      status: w.status ?? null,
+    }));
+    return { success: true, data: webhooks };
+  },
+
+  // ── Delete Webhook ──
+  async deleteWebhook(
+    apiKey: string,
+    webhookId: string,
+  ): Promise<ActionResult> {
+    const result = await httpDelete<InstantlyWebhook>(
+      `${BASE_URL}/webhooks/${webhookId}`,
+      authHeaders(apiKey),
+    );
+    if (result === null) {
+      return { success: false, error: "Failed to delete webhook from Instantly." };
+    }
+    return { success: true };
   },
 };

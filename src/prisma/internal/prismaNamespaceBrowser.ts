@@ -237,6 +237,7 @@ export const SequencerScalarFieldEnum = {
   customerId: 'customerId',
   defaultDomain: 'defaultDomain',
   status: 'status',
+  webhookId: 'webhookId',
   lastValidatedAt: 'lastValidatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -253,6 +254,9 @@ export const SequencerMailboxScalarFieldEnum = {
   providerAccountId: 'providerAccountId',
   warmupStatus: 'warmupStatus',
   warmupStartedAt: 'warmupStartedAt',
+  healthStatus: 'healthStatus',
+  healthReason: 'healthReason',
+  healthCheckedAt: 'healthCheckedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

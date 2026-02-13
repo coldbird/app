@@ -94,12 +94,28 @@ export function AdminMailboxTable({ mailboxes, onSelect }: AdminMailboxTableProp
                 </TableCell>
                 <TableCell>
                   {warmup ? (
-                    <Badge
-                      variant="outline"
-                      className={`text-xs font-medium ${WARMUP_STATUS_CONFIG[warmup.warmupStatus]?.bg ?? ""}`}
-                    >
-                      {warmup.sequencer.name}
-                    </Badge>
+                    warmup.healthStatus === "UNHEALTHY" ? (
+                      <Badge
+                        variant="outline"
+                        className="text-xs font-medium bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
+                      >
+                        ⚠ {warmup.sequencer.name}
+                      </Badge>
+                    ) : warmup.healthStatus === "CHECKING" ? (
+                      <Badge
+                        variant="outline"
+                        className="text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                      >
+                        🔍 {warmup.sequencer.name}
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className={`text-xs font-medium ${WARMUP_STATUS_CONFIG[warmup.warmupStatus]?.bg ?? ""}`}
+                      >
+                        {warmup.sequencer.name}
+                      </Badge>
+                    )
                   ) : (
                     <span className="text-xs text-muted-foreground/60">—</span>
                   )}

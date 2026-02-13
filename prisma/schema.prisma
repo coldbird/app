@@ -218,6 +218,7 @@ model Sequencer {
   customerId     String?                               // non-null = customer-level scope
   defaultDomain  String?                               // optional default domain override
   status         String   @default("ACTIVE")           // ACTIVE | INVALID | DISABLED
+  webhookId      String?                               // provider webhook ID (for cleanup on delete)
   lastValidatedAt DateTime?
 
   customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: Cascade)
@@ -241,6 +242,9 @@ model SequencerMailbox {
   providerAccountId String?                            // ID returned by provider API after adding
   warmupStatus      String   @default("PENDING")       // PENDING | WARMING | WARMED | PAUSED | FAILED
   warmupStartedAt   DateTime?
+  healthStatus      String   @default("HEALTHY")       // HEALTHY | UNHEALTHY | CHECKING
+  healthReason      String?  @db.Text                  // reason text from provider error
+  healthCheckedAt   DateTime?                          // when health status was last updated
 
   sequencer Sequencer @relation(fields: [sequencerId], references: [id], onDelete: Cascade)
   mailbox   Mailbox   @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
