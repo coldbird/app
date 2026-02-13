@@ -27,7 +27,6 @@ import {
   IconEye,
   IconEyeOff,
   IconServer,
-  IconFlame,
   IconUser,
   IconWorld,
   IconCalendar,
@@ -50,11 +49,8 @@ import {
 } from "@/components/ui/dialog";
 import { updateMailboxPasswordAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
-import {
-  WARMUP_STATUS_CONFIG,
-  SEQUENCER_TYPE_CONFIG,
-  MAILBOX_PROVIDER_CONFIG,
-} from "@/lib/ui-constants";
+import { MailboxWarmupPanel } from "./mailbox-warmup-panel";
+import { MAILBOX_PROVIDER_CONFIG } from "@/lib/ui-constants";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -527,108 +523,10 @@ export function MailboxDetailClient({
         </Card>
 
         {/* Sequencers & Warmup */}
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <IconFlame className="size-4" />
-              Sequencers & Warmup
-            </CardTitle>
-            <CardDescription>
-              Connected sequencers and warmup status.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {mailbox.sequencerMailboxes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No sequencers connected to this mailbox.
-              </p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {mailbox.sequencerMailboxes.map((sm) => {
-                  const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
-                  const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
-                  const isUnhealthy = sm.healthStatus === "UNHEALTHY";
-
-                  return (
-                    <Card
-                      key={sm.id}
-                      className={`overflow-hidden ${isUnhealthy ? "border-red-500/30" : ""}`}
-                    >
-                      <CardContent className="p-4 space-y-3">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="text-lg">{cfg?.icon ?? "?"}</span>
-                            <span className="font-semibold text-sm">
-                              {sm.sequencer.name}
-                            </span>
-                          </div>
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] px-1.5 py-0 ${cfg?.bg ?? ""}`}
-                          >
-                            {cfg?.label ?? sm.sequencer.type}
-                          </Badge>
-                        </div>
-                        <Separator />
-                        <div className="space-y-2 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">
-                              Warmup Status
-                            </span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] px-1.5 py-0 ${warmup?.bg ?? ""}`}
-                            >
-                              {warmup?.label ?? sm.warmupStatus}
-                            </Badge>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">
-                              Health
-                            </span>
-                            <Badge
-                              variant="outline"
-                              className={`text-[10px] px-1.5 py-0 ${
-                                isUnhealthy
-                                  ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
-                                  : sm.healthStatus === "CHECKING"
-                                    ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                    : "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20"
-                              }`}
-                            >
-                              {sm.healthStatus}
-                            </Badge>
-                          </div>
-                          {isUnhealthy && sm.healthReason && (
-                            <p className="text-xs text-red-600 dark:text-red-400 bg-red-500/5 rounded p-2">
-                              {sm.healthReason}
-                            </p>
-                          )}
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">
-                              Warmup Started
-                            </span>
-                            <span>
-                              {sm.warmupStartedAt
-                                ? formatDate(sm.warmupStartedAt)
-                                : "—"}
-                            </span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">
-                              Connected
-                            </span>
-                            <span>{formatDate(sm.createdAt)}</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <MailboxWarmupPanel
+          mailboxId={mailbox.id}
+          sequencerMailboxes={mailbox.sequencerMailboxes}
+        />
 
         {/* Timestamps & Notes */}
         <Card className="lg:col-span-2">
