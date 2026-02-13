@@ -6,7 +6,7 @@ import { serializeForClient } from "@/lib/utils";
 export default async function DomainsPage() {
   const [domains, customers] = await Promise.all([
     findAllDomains(),
-    findAllCustomers(),
+    findAllCustomers(), 
   ]);
 
   return (

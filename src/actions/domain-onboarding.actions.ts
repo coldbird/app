@@ -10,6 +10,8 @@ import {
   addSpfRecord,
   addDmarcRecord,
   setupDomainRedirect,
+  lookupExistingZone,
+  checkDomainDnsRecords,
 } from "@/services/cloudflare.service";
 import { validateDomainExistsAction } from "@/actions/domain-validation.actions";
 
@@ -18,6 +20,14 @@ import { validateDomainExistsAction } from "@/actions/domain-validation.actions"
 export interface OnboardingNameserverData {
   domainId: string;
   nameservers: string[];
+  /** True when the domain already exists on Cloudflare — skip NS assignment & polling */
+  alreadyOnCloudflare?: boolean;
+  /** Existing zone ID when domain is already on Cloudflare */
+  zoneId?: string;
+  /** Whether DKIM records were found (only set when alreadyOnCloudflare) */
+  dkim?: boolean;
+  /** Whether MX records were found (only set when alreadyOnCloudflare) */
+  mx?: boolean;
 }
 
 export interface NameserverCheckResult {
@@ -70,11 +80,55 @@ export async function onboardingStartAction(
 /**
  * Adds domain to Cloudflare to get assigned nameservers,
  * then immediately deletes the zone, and saves nameservers to DB.
+ *
+ * If the domain already exists on Cloudflare:
+ *  - Skips the zone delete (keep the existing zone)
+ *  - Checks for DKIM + MX records
+ *  - Returns alreadyOnCloudflare=true so the wizard can skip to finalization
  */
 export async function onboardingGetNameserversAction(
   domainId: string,
   domainName: string,
 ): Promise<ActionResult<OnboardingNameserverData>> {
+  // ── Check if the domain already exists on Cloudflare ──
+  const existingZone = await lookupExistingZone(domainName);
+
+  if (existingZone) {
+    // Domain is already on Cloudflare — skip the create / delete dance
+    const { zoneId, nameservers } = existingZone;
+
+    // Check for existing DKIM + MX records
+    let dkim = false;
+    let mx = false;
+    const dnsCheck = await checkDomainDnsRecords(zoneId);
+    if (dnsCheck.success && dnsCheck.data) {
+      dkim = dnsCheck.data.dkim;
+      mx = dnsCheck.data.mx;
+    }
+
+    // Save zone info to the domain record — mark as ACTIVE since NS is already on CF
+    await updateDomain(domainId, {
+      assignedNameservers: nameservers,
+      cloudflareZoneId: zoneId,
+      nameserverStatus: "ACTIVE",
+      dkimConfigured: dkim,
+    });
+
+    return {
+      success: true,
+      data: {
+        domainId,
+        nameservers,
+        alreadyOnCloudflare: true,
+        zoneId,
+        dkim,
+        mx,
+      },
+    };
+  }
+
+  // ── Domain NOT on Cloudflare — normal flow ──
+
   // Step A: Add to Cloudflare
   const addResult = await addZoneToCloudflare(domainName);
   if (!addResult.success || !addResult.data) {
@@ -125,6 +179,9 @@ export async function onboardingCheckNameserversAction(
  * Re-adds the domain to Cloudflare (permanently this time),
  * adds SPF record, sets up redirect to customer's primary domain,
  * saves the zone ID, and marks nameserver status as ACTIVE.
+ *
+ * When the domain already had a zone on Cloudflare (cloudflareZoneId already saved),
+ * skips zone creation and goes straight to adding SPF, DMARC, and redirect.
  */
 export async function onboardingFinalizeAction(
   domainId: string,
@@ -141,14 +198,20 @@ export async function onboardingFinalizeAction(
     return { success: false, error: "Customer not found." };
   }
 
-  // Add back to Cloudflare (permanently)
-  const addResult = await addZoneToCloudflare(domainName);
-  if (!addResult.success || !addResult.data) {
-    await updateDomain(domainId, { nameserverStatus: "FAILED" });
-    return { success: false, error: addResult.error ?? "Failed to re-add domain to Cloudflare." };
-  }
+  let zoneId: string;
 
-  const { zoneId } = addResult.data;
+  if (domain.cloudflareZoneId) {
+    // Domain already had a zone on Cloudflare (fast-path for existing CF domains)
+    zoneId = domain.cloudflareZoneId;
+  } else {
+    // Add back to Cloudflare (permanently)
+    const addResult = await addZoneToCloudflare(domainName);
+    if (!addResult.success || !addResult.data) {
+      await updateDomain(domainId, { nameserverStatus: "FAILED" });
+      return { success: false, error: addResult.error ?? "Failed to re-add domain to Cloudflare." };
+    }
+    zoneId = addResult.data.zoneId;
+  }
 
   // Add SPF record
   const spfResult = await addSpfRecord(zoneId, domainName);

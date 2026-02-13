@@ -129,7 +129,6 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                   <TableHead>Domain</TableHead>
                   <TableHead>Customer</TableHead>
                   <TableHead>NS Status</TableHead>
-                  <TableHead>DNS Status</TableHead>
                   <TableHead className="text-center">SPF</TableHead>
                   <TableHead className="text-center">DKIM</TableHead>
                   <TableHead className="text-center">DMARC</TableHead>
@@ -155,14 +154,6 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                         <NsStatusIcon status={domain.nameserverStatus} />
                         <Badge variant={NS_STATUS_VARIANT[domain.nameserverStatus] ?? "secondary"}>
                           {domain.nameserverStatus.replace("_", " ")}
-                        </Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <DnsIcon status={domain.dnsStatus} />
-                        <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
-                          {domain.dnsStatus}
                         </Badge>
                       </div>
                     </TableCell>

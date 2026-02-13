@@ -119,7 +119,27 @@ export function DomainOnboardingWizard({
 
     const status = resumeDomain.nameserverStatus;
 
-    if (status === "NS_ASSIGNED" && resumeDomain.assignedNameservers.length > 0) {
+    if (status === "ACTIVE") {
+      // Domain already fully onboarded or on Cloudflare — skip straight to finalize
+      setStep(2);
+      setNameservers(resumeDomain.assignedNameservers);
+      (async () => {
+        setLoading(true);
+        const finalResult = await onboardingFinalizeAction(
+          resumeDomain.id,
+          resumeDomain.name.trim().toLowerCase(),
+        );
+        setLoading(false);
+
+        if (!finalResult.success) {
+          setError(finalResult.error ?? "Failed to finalize domain.");
+          return;
+        }
+
+        setStep(5);
+        toast.success("Domain onboarded successfully!");
+      })();
+    } else if (status === "NS_ASSIGNED" && resumeDomain.assignedNameservers.length > 0) {
       // Nameservers already fetched – go straight to step 3
       setNameservers(resumeDomain.assignedNameservers);
       setStep(3);
@@ -232,14 +252,41 @@ export function DomainOnboardingWizard({
       result.data.domainId,
       domainName.trim().toLowerCase(),
     );
-    setLoading(false);
 
     if (!nsResult.success || !nsResult.data) {
+      setLoading(false);
       setError(nsResult.error ?? "Failed to get nameservers.");
       return;
     }
 
+    // ── Fast-path: domain already exists on Cloudflare ──
+    if (nsResult.data.alreadyOnCloudflare) {
+      const { dkim, mx } = nsResult.data;
+      // Domain is already on CF – skip NS assignment & polling, go straight to finalization
+      toast.info(
+        `Domain already on Cloudflare. DKIM: ${dkim ? "found" : "not found"}, MX: ${mx ? "found" : "not found"}. Finalizing...`,
+      );
+
+      // Finalize: add SPF, DMARC, redirect rule
+      const finalResult = await onboardingFinalizeAction(
+        result.data.domainId,
+        domainName.trim().toLowerCase(),
+      );
+      setLoading(false);
+
+      if (!finalResult.success) {
+        setError(finalResult.error ?? "Failed to finalize domain.");
+        return;
+      }
+
+      setStep(5);
+      toast.success("Domain onboarded successfully!");
+      return;
+    }
+
+    // ── Normal flow: domain NOT on Cloudflare ──
     setNameservers(nsResult.data.nameservers);
+    setLoading(false);
     setStep(3);
   }
 

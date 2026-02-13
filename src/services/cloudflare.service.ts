@@ -234,6 +234,32 @@ export async function lookupZoneId(domainName: string): Promise<string | null> {
   }
 }
 
+/**
+ * Looks up an existing Cloudflare zone for the domain (any status: active, pending, etc.).
+ * Returns zone ID, nameservers, and status — or null if the domain isn't on Cloudflare.
+ */
+export async function lookupExistingZone(
+  domainName: string,
+): Promise<{ zoneId: string; nameservers: string[]; status: string } | null> {
+  const cf = getClient();
+  if (!cf) return null;
+
+  try {
+    // Search without status filter to find zones in any state
+    const zones = await cf.zones.list({ name: domainName });
+    const first = zones.result?.[0];
+    if (!first?.id) return null;
+
+    return {
+      zoneId: first.id,
+      nameservers: first.name_servers ?? [],
+      status: first.status ?? "unknown",
+    };
+  } catch {
+    return null;
+  }
+}
+
 // ─── DNS Record Helpers ─────────────────────────────────────────────────────
 
 interface DnsRecord {
