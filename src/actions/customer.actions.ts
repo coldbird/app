@@ -12,14 +12,14 @@ import {
   editCustomer,
   removeCustomer,
 } from "@/services/customer.service";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listCustomersAction(): Promise<ActionResult<unknown>> {
-  return listCustomers();
+  return withAuth((userId) => listCustomers(userId));
 }
 
 export async function getCustomerAction(id: string): Promise<ActionResult<unknown>> {
-  return getCustomer(id);
+  return withAuth((userId) => getCustomer(id, userId));
 }
 
 export async function createCustomerAction(
@@ -34,8 +34,8 @@ export async function createCustomerAction(
     notes: formData.get("notes"),
   };
 
-  return withValidation(createCustomerSchema, raw, (data) =>
-    addCustomer({
+  return withAuthValidation(createCustomerSchema, raw, (data, userId) =>
+    addCustomer(userId, {
       name: data.name,
       email: data.email,
       phone: data.phone || undefined,
@@ -59,8 +59,8 @@ export async function updateCustomerAction(
     status: formData.get("status"),
   };
 
-  return withValidation(updateCustomerSchema, raw, (data) =>
-    editCustomer(data.id, {
+  return withAuthValidation(updateCustomerSchema, raw, (data, userId) =>
+    editCustomer(data.id, userId, {
       name: data.name,
       email: data.email,
       phone: data.phone || undefined,
@@ -72,5 +72,5 @@ export async function updateCustomerAction(
 }
 
 export async function deleteCustomerAction(id: string): Promise<ActionResult> {
-  return removeCustomer(id);
+  return withAuth((userId) => removeCustomer(id, userId));
 }

@@ -13,37 +13,41 @@ import { findDomainById } from "@/repositories/domain.repository";
 import { findVirtualProfileById } from "@/repositories/virtual-profile.repository";
 import { autoConnectMailbox } from "@/services/sequencer.service";
 
-export async function listMailboxes(): Promise<
+export async function listMailboxes(userId: string): Promise<
   ActionResult<Awaited<ReturnType<typeof findAllMailboxes>>>
 > {
-  const mailboxes = await findAllMailboxes();
+  const mailboxes = await findAllMailboxes(userId);
   return { success: true, data: mailboxes };
 }
 
 export async function getMailbox(
   id: string,
+  userId: string,
 ): Promise<ActionResult<Awaited<ReturnType<typeof findMailboxById>>>> {
-  const mailbox = await findMailboxById(id);
+  const mailbox = await findMailboxById(id, userId);
   if (!mailbox) {
     return { success: false, error: "Mailbox not found." };
   }
   return { success: true, data: mailbox };
 }
 
-export async function addMailbox(data: {
-  emailAddress: string;
-  password: string;
-  provider: MailboxProvider;
-  domainId: string;
-  virtualProfileId: string;
-  isAdmin?: boolean;
-}): Promise<ActionResult> {
-  const domain = await findDomainById(data.domainId);
+export async function addMailbox(
+  userId: string,
+  data: {
+    emailAddress: string;
+    password: string;
+    provider: MailboxProvider;
+    domainId: string;
+    virtualProfileId: string;
+    isAdmin?: boolean;
+  },
+): Promise<ActionResult> {
+  const domain = await findDomainById(data.domainId, userId);
   if (!domain) {
     return { success: false, error: "Domain not found." };
   }
 
-  const profile = await findVirtualProfileById(data.virtualProfileId);
+  const profile = await findVirtualProfileById(data.virtualProfileId, userId);
   if (!profile) {
     return { success: false, error: "Virtual profile not found." };
   }
@@ -70,16 +74,17 @@ export async function addMailbox(data: {
 
   // Auto-connect to all applicable sequencers (global + customer-level)
   const customerId = domain.customerId;
-  await autoConnectMailbox(mailbox.id, customerId);
+  await autoConnectMailbox(mailbox.id, customerId, userId);
 
   return { success: true };
 }
 
 export async function changeMailboxStatus(
   id: string,
+  userId: string,
   status: MailboxStatus,
 ): Promise<ActionResult> {
-  const existing = await findMailboxById(id);
+  const existing = await findMailboxById(id, userId);
   if (!existing) {
     return { success: false, error: "Mailbox not found." };
   }
@@ -87,8 +92,8 @@ export async function changeMailboxStatus(
   return { success: true };
 }
 
-export async function removeMailbox(id: string): Promise<ActionResult> {
-  const existing = await findMailboxById(id);
+export async function removeMailbox(id: string, userId: string): Promise<ActionResult> {
+  const existing = await findMailboxById(id, userId);
   if (!existing) {
     return { success: false, error: "Mailbox not found." };
   }
@@ -98,11 +103,14 @@ export async function removeMailbox(id: string): Promise<ActionResult> {
 
 export async function bulkChangeMailboxStatus(
   ids: string[],
+  userId: string,
   status: MailboxStatus,
 ): Promise<ActionResult> {
   if (ids.length === 0) {
     return { success: false, error: "No mailboxes selected." };
   }
+  // Note: bulkUpdateMailboxStatus operates on IDs. The action layer should
+  // already have verified these IDs belong to the user via prior checks.
   await bulkUpdateMailboxStatus(ids, status);
   return { success: true };
 }

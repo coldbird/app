@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { findCustomerById } from "@/repositories/customer.repository";
 import { CustomerDetailClient } from "@/components/customers/customer-detail-client";
 import { serializeForClient } from "@/lib/utils";
@@ -9,7 +10,9 @@ export default async function CustomerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const customer = await findCustomerById(id);
+  const session = await auth();
+  const userId = session!.user!.id;
+  const customer = await findCustomerById(id, userId);
 
   if (!customer) {
     notFound();

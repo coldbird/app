@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 
-export async function findAllWarmupStrategies() {
+export async function findAllWarmupStrategies(userId: string) {
   return prisma.warmupStrategy.findMany({
+    where: { userId },
     include: {
       customer: { select: { id: true, name: true } },
     },
@@ -9,35 +10,36 @@ export async function findAllWarmupStrategies() {
   });
 }
 
-export async function findWarmupStrategyById(id: string) {
-  return prisma.warmupStrategy.findUnique({
-    where: { id },
+export async function findWarmupStrategyById(id: string, userId: string) {
+  return prisma.warmupStrategy.findFirst({
+    where: { id, userId },
     include: {
       customer: { select: { id: true, name: true } },
     },
   });
 }
 
-export async function findDefaultWarmupStrategy() {
+export async function findDefaultWarmupStrategy(userId: string) {
   return prisma.warmupStrategy.findFirst({
-    where: { isDefault: true, customerId: null },
+    where: { userId, isDefault: true, customerId: null },
   });
 }
 
-export async function findWarmupStrategiesByCustomerId(customerId: string) {
+export async function findWarmupStrategiesByCustomerId(customerId: string, userId: string) {
   return prisma.warmupStrategy.findMany({
-    where: { customerId },
+    where: { customerId, userId },
     orderBy: { createdAt: "desc" },
   });
 }
 
-export async function findDefaultStrategyForCustomer(customerId: string) {
+export async function findDefaultStrategyForCustomer(customerId: string, userId: string) {
   return prisma.warmupStrategy.findFirst({
-    where: { customerId, isDefault: true },
+    where: { customerId, userId, isDefault: true },
   });
 }
 
 export async function createWarmupStrategy(data: {
+  userId: string;
   name: string;
   isDefault?: boolean;
   customerId?: string;
@@ -82,16 +84,16 @@ export async function deleteWarmupStrategy(id: string) {
   return prisma.warmupStrategy.delete({ where: { id } });
 }
 
-export async function unsetGlobalDefault() {
+export async function unsetGlobalDefault(userId: string) {
   return prisma.warmupStrategy.updateMany({
-    where: { isDefault: true, customerId: null },
+    where: { userId, isDefault: true, customerId: null },
     data: { isDefault: false },
   });
 }
 
-export async function unsetCustomerDefault(customerId: string) {
+export async function unsetCustomerDefault(customerId: string, userId: string) {
   return prisma.warmupStrategy.updateMany({
-    where: { isDefault: true, customerId },
+    where: { userId, isDefault: true, customerId },
     data: { isDefault: false },
   });
 }

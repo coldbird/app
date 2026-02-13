@@ -1,12 +1,12 @@
 import { findMailboxesWithActiveNs } from "@/repositories/admin.repository";
-import { findAllSequencers } from "@/repositories/sequencer.repository";
+import { findAllSequencersAdmin } from "@/repositories/admin.repository";
 import { serializeForClient } from "@/lib/utils";
 import { AdminPageClient } from "@/components/admin/admin-page-client";
 
 export default async function AdminMailboxesPage() {
   const [mailboxes, sequencers] = await Promise.all([
     findMailboxesWithActiveNs(),
-    findAllSequencers(),
+    findAllSequencersAdmin(),
   ]);
 
   return (

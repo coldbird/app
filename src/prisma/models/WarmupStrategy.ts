@@ -46,6 +46,7 @@ export type WarmupStrategySumAggregateOutputType = {
 
 export type WarmupStrategyMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   isDefault: boolean | null
   customerId: string | null
@@ -66,6 +67,7 @@ export type WarmupStrategyMinAggregateOutputType = {
 
 export type WarmupStrategyMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   isDefault: boolean | null
   customerId: string | null
@@ -86,6 +88,7 @@ export type WarmupStrategyMaxAggregateOutputType = {
 
 export type WarmupStrategyCountAggregateOutputType = {
   id: number
+  userId: number
   name: number
   isDefault: number
   customerId: number
@@ -126,6 +129,7 @@ export type WarmupStrategySumAggregateInputType = {
 
 export type WarmupStrategyMinAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   isDefault?: true
   customerId?: true
@@ -146,6 +150,7 @@ export type WarmupStrategyMinAggregateInputType = {
 
 export type WarmupStrategyMaxAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   isDefault?: true
   customerId?: true
@@ -166,6 +171,7 @@ export type WarmupStrategyMaxAggregateInputType = {
 
 export type WarmupStrategyCountAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   isDefault?: true
   customerId?: true
@@ -273,6 +279,7 @@ export type WarmupStrategyGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type WarmupStrategyGroupByOutputType = {
   id: string
+  userId: string
   name: string
   isDefault: boolean
   customerId: string | null
@@ -316,6 +323,7 @@ export type WarmupStrategyWhereInput = {
   OR?: Prisma.WarmupStrategyWhereInput[]
   NOT?: Prisma.WarmupStrategyWhereInput | Prisma.WarmupStrategyWhereInput[]
   id?: Prisma.StringFilter<"WarmupStrategy"> | string
+  userId?: Prisma.StringFilter<"WarmupStrategy"> | string
   name?: Prisma.StringFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
@@ -332,12 +340,14 @@ export type WarmupStrategyWhereInput = {
   markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   mailboxes?: Prisma.MailboxListRelationFilter
 }
 
 export type WarmupStrategyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +364,7 @@ export type WarmupStrategyOrderByWithRelationInput = {
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   mailboxes?: Prisma.MailboxOrderByRelationAggregateInput
 }
@@ -363,6 +374,7 @@ export type WarmupStrategyWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.WarmupStrategyWhereInput | Prisma.WarmupStrategyWhereInput[]
   OR?: Prisma.WarmupStrategyWhereInput[]
   NOT?: Prisma.WarmupStrategyWhereInput | Prisma.WarmupStrategyWhereInput[]
+  userId?: Prisma.StringFilter<"WarmupStrategy"> | string
   name?: Prisma.StringFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
@@ -379,12 +391,14 @@ export type WarmupStrategyWhereUniqueInput = Prisma.AtLeast<{
   markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   mailboxes?: Prisma.MailboxListRelationFilter
 }, "id">
 
 export type WarmupStrategyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -413,6 +427,7 @@ export type WarmupStrategyScalarWhereWithAggregatesInput = {
   OR?: Prisma.WarmupStrategyScalarWhereWithAggregatesInput[]
   NOT?: Prisma.WarmupStrategyScalarWhereWithAggregatesInput | Prisma.WarmupStrategyScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"WarmupStrategy"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"WarmupStrategy"> | string
   name?: Prisma.StringWithAggregatesFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableWithAggregatesFilter<"WarmupStrategy"> | string | null
@@ -448,12 +463,14 @@ export type WarmupStrategyCreateInput = {
   markImportant?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
 }
 
 export type WarmupStrategyUncheckedCreateInput = {
   id?: string
+  userId: string
   name: string
   isDefault?: boolean
   customerId?: string | null
@@ -490,12 +507,14 @@ export type WarmupStrategyUpdateInput = {
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -517,6 +536,7 @@ export type WarmupStrategyUncheckedUpdateInput = {
 
 export type WarmupStrategyCreateManyInput = {
   id?: string
+  userId: string
   name: string
   isDefault?: boolean
   customerId?: string | null
@@ -556,6 +576,7 @@ export type WarmupStrategyUpdateManyMutationInput = {
 
 export type WarmupStrategyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -591,6 +612,7 @@ export type WarmupStrategyNullableScalarRelationFilter = {
 
 export type WarmupStrategyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
@@ -620,6 +642,7 @@ export type WarmupStrategyAvgOrderByAggregateInput = {
 
 export type WarmupStrategyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
@@ -640,6 +663,7 @@ export type WarmupStrategyMaxOrderByAggregateInput = {
 
 export type WarmupStrategyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
@@ -665,6 +689,48 @@ export type WarmupStrategySumOrderByAggregateInput = {
   openRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
+}
+
+export type WarmupStrategyCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput> | Prisma.WarmupStrategyCreateWithoutUserInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutUserInput | Prisma.WarmupStrategyCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.WarmupStrategyCreateManyUserInputEnvelope
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+}
+
+export type WarmupStrategyUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput> | Prisma.WarmupStrategyCreateWithoutUserInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutUserInput | Prisma.WarmupStrategyCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.WarmupStrategyCreateManyUserInputEnvelope
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+}
+
+export type WarmupStrategyUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput> | Prisma.WarmupStrategyCreateWithoutUserInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutUserInput | Prisma.WarmupStrategyCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutUserInput | Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.WarmupStrategyCreateManyUserInputEnvelope
+  set?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  disconnect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  delete?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  update?: Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutUserInput | Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.WarmupStrategyUpdateManyWithWhereWithoutUserInput | Prisma.WarmupStrategyUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
+}
+
+export type WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput> | Prisma.WarmupStrategyCreateWithoutUserInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutUserInput | Prisma.WarmupStrategyCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutUserInput | Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.WarmupStrategyCreateManyUserInputEnvelope
+  set?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  disconnect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  delete?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  update?: Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutUserInput | Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.WarmupStrategyUpdateManyWithWhereWithoutUserInput | Prisma.WarmupStrategyUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
 }
 
 export type WarmupStrategyCreateNestedManyWithoutCustomerInput = {
@@ -733,6 +799,98 @@ export type IntFieldUpdateOperationsInput = {
   divide?: number
 }
 
+export type WarmupStrategyCreateWithoutUserInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  initialDays?: number
+  initialDailyLimit?: number
+  initialIncreasePerDay?: boolean
+  postInitialDailyLimit?: number
+  postInitialIncreasePerDay?: boolean
+  weekdaysOnly?: boolean
+  readEmulation?: boolean
+  warmCustomTrackingDomain?: boolean
+  openRate?: number
+  spamProtection?: number
+  markImportant?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
+  mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
+}
+
+export type WarmupStrategyUncheckedCreateWithoutUserInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  customerId?: string | null
+  initialDays?: number
+  initialDailyLimit?: number
+  initialIncreasePerDay?: boolean
+  postInitialDailyLimit?: number
+  postInitialIncreasePerDay?: boolean
+  weekdaysOnly?: boolean
+  readEmulation?: boolean
+  warmCustomTrackingDomain?: boolean
+  openRate?: number
+  spamProtection?: number
+  markImportant?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutWarmupStrategyInput
+}
+
+export type WarmupStrategyCreateOrConnectWithoutUserInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput>
+}
+
+export type WarmupStrategyCreateManyUserInputEnvelope = {
+  data: Prisma.WarmupStrategyCreateManyUserInput | Prisma.WarmupStrategyCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type WarmupStrategyUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  update: Prisma.XOR<Prisma.WarmupStrategyUpdateWithoutUserInput, Prisma.WarmupStrategyUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutUserInput, Prisma.WarmupStrategyUncheckedCreateWithoutUserInput>
+}
+
+export type WarmupStrategyUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  data: Prisma.XOR<Prisma.WarmupStrategyUpdateWithoutUserInput, Prisma.WarmupStrategyUncheckedUpdateWithoutUserInput>
+}
+
+export type WarmupStrategyUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.WarmupStrategyScalarWhereInput
+  data: Prisma.XOR<Prisma.WarmupStrategyUpdateManyMutationInput, Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserInput>
+}
+
+export type WarmupStrategyScalarWhereInput = {
+  AND?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
+  OR?: Prisma.WarmupStrategyScalarWhereInput[]
+  NOT?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
+  id?: Prisma.StringFilter<"WarmupStrategy"> | string
+  userId?: Prisma.StringFilter<"WarmupStrategy"> | string
+  name?: Prisma.StringFilter<"WarmupStrategy"> | string
+  isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
+  initialDays?: Prisma.IntFilter<"WarmupStrategy"> | number
+  initialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
+  initialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  postInitialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
+  postInitialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  weekdaysOnly?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  readEmulation?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  openRate?: Prisma.IntFilter<"WarmupStrategy"> | number
+  spamProtection?: Prisma.IntFilter<"WarmupStrategy"> | number
+  markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
+  createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
+}
+
 export type WarmupStrategyCreateWithoutCustomerInput = {
   id?: string
   name: string
@@ -750,11 +908,13 @@ export type WarmupStrategyCreateWithoutCustomerInput = {
   markImportant?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
 }
 
 export type WarmupStrategyUncheckedCreateWithoutCustomerInput = {
   id?: string
+  userId: string
   name: string
   isDefault?: boolean
   initialDays?: number
@@ -799,29 +959,6 @@ export type WarmupStrategyUpdateManyWithWhereWithoutCustomerInput = {
   data: Prisma.XOR<Prisma.WarmupStrategyUpdateManyMutationInput, Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerInput>
 }
 
-export type WarmupStrategyScalarWhereInput = {
-  AND?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
-  OR?: Prisma.WarmupStrategyScalarWhereInput[]
-  NOT?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
-  id?: Prisma.StringFilter<"WarmupStrategy"> | string
-  name?: Prisma.StringFilter<"WarmupStrategy"> | string
-  isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
-  initialDays?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  postInitialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  postInitialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  weekdaysOnly?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  readEmulation?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  warmCustomTrackingDomain?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  openRate?: Prisma.IntFilter<"WarmupStrategy"> | number
-  spamProtection?: Prisma.IntFilter<"WarmupStrategy"> | number
-  markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
-  createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
-}
-
 export type WarmupStrategyCreateWithoutMailboxesInput = {
   id?: string
   name: string
@@ -839,11 +976,13 @@ export type WarmupStrategyCreateWithoutMailboxesInput = {
   markImportant?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUncheckedCreateWithoutMailboxesInput = {
   id?: string
+  userId: string
   name: string
   isDefault?: boolean
   customerId?: string | null
@@ -895,10 +1034,94 @@ export type WarmupStrategyUpdateWithoutMailboxesInput = {
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateWithoutMailboxesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type WarmupStrategyCreateManyUserInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  customerId?: string | null
+  initialDays?: number
+  initialDailyLimit?: number
+  initialIncreasePerDay?: boolean
+  postInitialDailyLimit?: number
+  postInitialIncreasePerDay?: boolean
+  weekdaysOnly?: boolean
+  readEmulation?: boolean
+  warmCustomTrackingDomain?: boolean
+  openRate?: number
+  spamProtection?: number
+  markImportant?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type WarmupStrategyUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
+  mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
+}
+
+export type WarmupStrategyUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
+  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutWarmupStrategyNestedInput
+}
+
+export type WarmupStrategyUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -920,6 +1143,7 @@ export type WarmupStrategyUncheckedUpdateWithoutMailboxesInput = {
 
 export type WarmupStrategyCreateManyCustomerInput = {
   id?: string
+  userId: string
   name: string
   isDefault?: boolean
   initialDays?: number
@@ -954,11 +1178,13 @@ export type WarmupStrategyUpdateWithoutCustomerInput = {
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   initialDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -979,6 +1205,7 @@ export type WarmupStrategyUncheckedUpdateWithoutCustomerInput = {
 
 export type WarmupStrategyUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   initialDays?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1029,6 +1256,7 @@ export type WarmupStrategyCountOutputTypeCountMailboxesArgs<ExtArgs extends runt
 
 export type WarmupStrategySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
@@ -1045,6 +1273,7 @@ export type WarmupStrategySelect<ExtArgs extends runtime.Types.Extensions.Intern
   markImportant?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
   mailboxes?: boolean | Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>
   _count?: boolean | Prisma.WarmupStrategyCountOutputTypeDefaultArgs<ExtArgs>
@@ -1052,6 +1281,7 @@ export type WarmupStrategySelect<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type WarmupStrategySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
@@ -1068,11 +1298,13 @@ export type WarmupStrategySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   markImportant?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
 }, ExtArgs["result"]["warmupStrategy"]>
 
 export type WarmupStrategySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
@@ -1089,11 +1321,13 @@ export type WarmupStrategySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   markImportant?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
 }, ExtArgs["result"]["warmupStrategy"]>
 
 export type WarmupStrategySelectScalar = {
   id?: boolean
+  userId?: boolean
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
@@ -1112,27 +1346,32 @@ export type WarmupStrategySelectScalar = {
   updatedAt?: boolean
 }
 
-export type WarmupStrategyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "isDefault" | "customerId" | "initialDays" | "initialDailyLimit" | "initialIncreasePerDay" | "postInitialDailyLimit" | "postInitialIncreasePerDay" | "weekdaysOnly" | "readEmulation" | "warmCustomTrackingDomain" | "openRate" | "spamProtection" | "markImportant" | "createdAt" | "updatedAt", ExtArgs["result"]["warmupStrategy"]>
+export type WarmupStrategyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "isDefault" | "customerId" | "initialDays" | "initialDailyLimit" | "initialIncreasePerDay" | "postInitialDailyLimit" | "postInitialIncreasePerDay" | "weekdaysOnly" | "readEmulation" | "warmCustomTrackingDomain" | "openRate" | "spamProtection" | "markImportant" | "createdAt" | "updatedAt", ExtArgs["result"]["warmupStrategy"]>
 export type WarmupStrategyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
   mailboxes?: boolean | Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>
   _count?: boolean | Prisma.WarmupStrategyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WarmupStrategyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
 }
 export type WarmupStrategyIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
 }
 
 export type $WarmupStrategyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WarmupStrategy"
   objects: {
+    user: Prisma.$UserPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     mailboxes: Prisma.$MailboxPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string
     name: string
     isDefault: boolean
     customerId: string | null
@@ -1543,6 +1782,7 @@ readonly fields: WarmupStrategyFieldRefs;
  */
 export interface Prisma__WarmupStrategyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.WarmupStrategy$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarmupStrategy$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mailboxes<T extends Prisma.WarmupStrategy$mailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1575,6 +1815,7 @@ export interface Prisma__WarmupStrategyClient<T, Null = never, ExtArgs extends r
  */
 export interface WarmupStrategyFieldRefs {
   readonly id: Prisma.FieldRef<"WarmupStrategy", 'String'>
+  readonly userId: Prisma.FieldRef<"WarmupStrategy", 'String'>
   readonly name: Prisma.FieldRef<"WarmupStrategy", 'String'>
   readonly isDefault: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly customerId: Prisma.FieldRef<"WarmupStrategy", 'String'>

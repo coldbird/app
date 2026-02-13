@@ -2,6 +2,30 @@ import { prisma } from "@/lib/db";
 import type { MailboxStatus } from "@/prisma/enums";
 
 /**
+ * Find all sequencers (admin-level, unscoped — no user filter).
+ */
+export async function findAllSequencersAdmin() {
+  return prisma.sequencer.findMany({
+    include: {
+      customer: { select: { id: true, name: true } },
+      _count: { select: { sequencerMailboxes: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+/**
+ * Resolve the userId for a given customer ID (admin helper).
+ */
+export async function findUserIdByCustomerId(customerId: string): Promise<string | null> {
+  const customer = await prisma.customer.findUnique({
+    where: { id: customerId },
+    select: { userId: true },
+  });
+  return customer?.userId ?? null;
+}
+
+/**
  * Find all mailboxes whose domain nameserverStatus is ACTIVE.
  * Includes domain, profile, and sequencer link data.
  */

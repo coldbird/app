@@ -9,8 +9,9 @@ import type {
 
 // ─── Sequencer CRUD ─────────────────────────────────────────────────────────
 
-export async function findAllSequencers() {
+export async function findAllSequencers(userId: string) {
   return prisma.sequencer.findMany({
+    where: { userId },
     include: {
       customer: { select: { id: true, name: true } },
       _count: { select: { sequencerMailboxes: true } },
@@ -19,9 +20,9 @@ export async function findAllSequencers() {
   });
 }
 
-export async function findSequencerById(id: string) {
-  return prisma.sequencer.findUnique({
-    where: { id },
+export async function findSequencerById(id: string, userId: string) {
+  return prisma.sequencer.findFirst({
+    where: { id, userId },
     include: {
       customer: { select: { id: true, name: true } },
       _count: { select: { sequencerMailboxes: true } },
@@ -29,29 +30,30 @@ export async function findSequencerById(id: string) {
   });
 }
 
-export async function findSequencersByCustomerId(customerId: string) {
+export async function findSequencersByCustomerId(customerId: string, userId: string) {
   return prisma.sequencer.findMany({
-    where: { customerId },
+    where: { customerId, userId },
     include: { _count: { select: { sequencerMailboxes: true } } },
     orderBy: { createdAt: "desc" },
   });
 }
 
-export async function findGlobalSequencers() {
+export async function findGlobalSequencers(userId: string) {
   return prisma.sequencer.findMany({
-    where: { isGlobal: true, status: "ACTIVE" as const },
+    where: { userId, isGlobal: true, status: "ACTIVE" as const },
     orderBy: { createdAt: "desc" },
   });
 }
 
-export async function findActiveSequencersForCustomer(customerId: string) {
+export async function findActiveSequencersForCustomer(customerId: string, userId: string) {
   return prisma.sequencer.findMany({
-    where: { customerId, status: "ACTIVE" as const },
+    where: { customerId, userId, status: "ACTIVE" as const },
     orderBy: { createdAt: "desc" },
   });
 }
 
 export async function createSequencer(data: {
+  userId: string;
   name: string;
   type: SequencerType;
   apiKey: string;

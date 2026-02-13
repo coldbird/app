@@ -2,8 +2,7 @@ import Cloudflare from "cloudflare";
 import dns from "dns/promises";
 import type { ActionResult } from "@/types";
 import { DNS_STATUS } from "@/types";
-import { findDomainById } from "@/repositories/domain.repository";
-import { findCustomerById } from "@/repositories/customer.repository";
+import { prisma } from "@/lib/db";
 import { updateDomainDnsStatus } from "@/services/domain.service";
 
 // ─── Cloudflare Client (singleton) ──────────────────────────────────────────
@@ -317,7 +316,10 @@ export async function checkDomainDnsRecords(
 // ─── Domain DNS Verification ────────────────────────────────────────────────
 
 export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
-  const domain = await findDomainById(domainId);
+  const domain = await prisma.domain.findUnique({
+    where: { id: domainId },
+    include: { customer: { select: { id: true, primaryDomain: true } } },
+  });
   if (!domain) {
     return { success: false, error: "Domain not found." };
   }
@@ -356,7 +358,7 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
     }
 
     // Set up redirect if customer has a primary domain and this isn't the primary
-    const customer = await findCustomerById(domain.customer.id);
+    const customer = domain.customer;
     if (customer?.primaryDomain && customer.primaryDomain !== domain.name) {
       const redirectResult = await setupDomainRedirect(zoneId, domain.name, customer.primaryDomain);
       if (!redirectResult.success) {

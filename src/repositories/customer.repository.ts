@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/db";
 import type { CustomerStatus } from "@/prisma/enums";
 
-export async function findAllCustomers() {
+export async function findAllCustomers(userId: string) {
   return prisma.customer.findMany({
+    where: { userId },
     include: {
       _count: { select: { domains: { where: { deletedAt: null } }, virtualProfiles: true } },
       domains: {
@@ -16,9 +17,9 @@ export async function findAllCustomers() {
   });
 }
 
-export async function findCustomerById(id: string) {
-  return prisma.customer.findUnique({
-    where: { id },
+export async function findCustomerById(id: string, userId: string) {
+  return prisma.customer.findFirst({
+    where: { id, userId },
     include: {
       domains: {
         where: { deletedAt: null },
@@ -44,6 +45,7 @@ export async function findCustomerById(id: string) {
 }
 
 export async function createCustomer(data: {
+  userId: string;
   name: string;
   email: string;
   phone?: string;
@@ -55,6 +57,7 @@ export async function createCustomer(data: {
 
 export async function updateCustomer(
   id: string,
+  userId: string,
   data: {
     name?: string;
     email?: string;
@@ -64,17 +67,17 @@ export async function updateCustomer(
     status?: CustomerStatus;
   },
 ) {
-  return prisma.customer.update({ where: { id }, data });
+  return prisma.customer.updateMany({ where: { id, userId }, data });
 }
 
-export async function deleteCustomer(id: string) {
-  return prisma.customer.delete({ where: { id } });
+export async function deleteCustomer(id: string, userId: string) {
+  return prisma.customer.deleteMany({ where: { id, userId } });
 }
 
-export async function countCustomers() {
-  return prisma.customer.count();
+export async function countCustomers(userId: string) {
+  return prisma.customer.count({ where: { userId } });
 }
 
-export async function countCustomersByStatus(status: CustomerStatus) {
-  return prisma.customer.count({ where: { status } });
+export async function countCustomersByStatus(userId: string, status: CustomerStatus) {
+  return prisma.customer.count({ where: { userId, status } });
 }

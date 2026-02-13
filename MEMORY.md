@@ -24,6 +24,10 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 | 2026-02-13 | String fields converted to Prisma enums | Type safety at DB level |
 | 2026-02-13 | Sequencer webhook + health monitoring fields added | Real-time mailbox health tracking from providers |
 | 2026-02-13 | Warmup strategies model added | Configurable per-customer and global warmup plans |
+| 2026-02-13 | Multi-tenancy: userId on Customer, Sequencer, WarmupStrategy | User-scoped data isolation — users only see their own resources |
+| 2026-02-13 | withAuth() / withAuthValidation() action helpers | DRY auth guard + validation for all server actions |
+| 2026-02-13 | Admin uses unscoped repo functions (admin.repository.ts) | Admin panel is intentionally cross-tenant |
+| 2026-02-13 | cloudflare.service uses prisma directly (not scoped repos) | System-level DNS ops are not user-scoped |
 
 ---
 
@@ -41,6 +45,7 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 - [x] Admin panel with mailbox management, user management, trash views
 - [x] Shared component library (PageHeader, EmptyState, ConfirmDeleteDialog, ImageUpload, etc.)
 - [x] Shared UI constants for status configs, badge variants, dropdown options
+- [x] Multi-tenancy: all resources scoped to authenticated user (Customer, Domain, Mailbox, VirtualProfile, Sequencer, WarmupStrategy)
 
 ---
 
@@ -58,6 +63,7 @@ _(Updated each session)_
 | Date | Summary |
 |------|---------|
 | 2026-02-13 | Initial MEMORY.md created. Full codebase review completed. Agent aligned with AGENT.md standards. |
+| 2026-02-13 | Multi-tenancy implementation completed. userId added to Customer/Sequencer/WarmupStrategy schema. All 6 repos, 6 services, 7 actions, 10 pages updated. Admin/system code uses unscoped variants. Zero tsc errors. |
 
 ---
 
@@ -69,6 +75,10 @@ _(Updated each session)_
 - Domain validation is split: `domain.actions.ts` for CRUD, `domain-validation.actions.ts` for DNS checks, `domain-onboarding.actions.ts` for onboarding flow
 - Mail verification uses `imapflow` package for IMAP connectivity checks
 - TOTP support via `otpauth` package, QR code scanning via `jsqr`
+- **Multi-tenancy scoping**: userId is on Customer/Sequencer/WarmupStrategy directly; Domain/Mailbox/VirtualProfile scoped via join through customer.userId
+- **Admin/system code** must NOT use scoped repo functions — use `admin.repository.ts` functions or prisma directly
+- **Webhook routes** are system-level and don't need user scoping
+- `withAuth()` returns `ActionResult<T>`, `withAuthValidation()` combines auth + Zod parsing
 
 ---
 

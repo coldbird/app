@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { findAllSequencers } from "@/repositories/sequencer.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { findAllDomains } from "@/repositories/domain.repository";
@@ -5,10 +6,12 @@ import { SequencerListClient } from "@/components/sequencers/sequencer-list-clie
 import { serializeForClient } from "@/lib/utils";
 
 export default async function SequencersPage() {
+  const session = await auth();
+  const userId = session!.user!.id;
   const [sequencers, customers, domains] = await Promise.all([
-    findAllSequencers(),
-    findAllCustomers(),
-    findAllDomains(),
+    findAllSequencers(userId),
+    findAllCustomers(userId),
+    findAllDomains(userId),
   ]);
 
   return (

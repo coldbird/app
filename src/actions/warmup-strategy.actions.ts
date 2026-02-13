@@ -10,7 +10,7 @@ import {
   editWarmupStrategy,
   removeWarmupStrategy,
 } from "@/services/warmup-strategy.service";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function createWarmupStrategyAction(
   _prev: ActionResult,
@@ -33,7 +33,9 @@ export async function createWarmupStrategyAction(
     markImportant: formData.get("markImportant"),
   };
 
-  return withValidation(createWarmupStrategySchema, raw, (data) => addWarmupStrategy(data));
+  return withAuthValidation(createWarmupStrategySchema, raw, (data, userId) =>
+    addWarmupStrategy(userId, data),
+  );
 }
 
 export async function updateWarmupStrategyAction(
@@ -68,8 +70,8 @@ export async function updateWarmupStrategyAction(
     markImportant: formData.get("markImportant") || undefined,
   };
 
-  return withValidation(updateWarmupStrategySchema, raw, (data) =>
-    editWarmupStrategy(data.id, {
+  return withAuthValidation(updateWarmupStrategySchema, raw, (data, userId) =>
+    editWarmupStrategy(data.id, userId, {
       name: data.name,
       isDefault: data.isDefault,
       customerId: data.customerId,
@@ -89,5 +91,5 @@ export async function updateWarmupStrategyAction(
 }
 
 export async function deleteWarmupStrategyAction(id: string): Promise<ActionResult> {
-  return removeWarmupStrategy(id);
+  return withAuth((userId) => removeWarmupStrategy(id, userId));
 }

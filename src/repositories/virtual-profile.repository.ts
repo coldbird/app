@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/db";
 import type { Gender } from "@/prisma/enums";
 
-export async function findAllVirtualProfiles() {
+export async function findAllVirtualProfiles(userId: string) {
   return prisma.virtualProfile.findMany({
+    where: { customer: { userId } },
     include: {
       customer: { select: { id: true, name: true } },
       _count: { select: { mailboxes: { where: { deletedAt: null } } } },
@@ -11,17 +12,17 @@ export async function findAllVirtualProfiles() {
   });
 }
 
-export async function findVirtualProfilesByCustomerId(customerId: string) {
+export async function findVirtualProfilesByCustomerId(customerId: string, userId: string) {
   return prisma.virtualProfile.findMany({
-    where: { customerId },
+    where: { customerId, customer: { userId } },
     include: { _count: { select: { mailboxes: { where: { deletedAt: null } } } } },
     orderBy: { createdAt: "desc" },
   });
 }
 
-export async function findVirtualProfileById(id: string) {
-  return prisma.virtualProfile.findUnique({
-    where: { id },
+export async function findVirtualProfileById(id: string, userId: string) {
+  return prisma.virtualProfile.findFirst({
+    where: { id, customer: { userId } },
     include: {
       customer: { select: { id: true, name: true } },
       _count: { select: { mailboxes: { where: { deletedAt: null } } } },
@@ -57,6 +58,6 @@ export async function deleteVirtualProfile(id: string) {
   return prisma.virtualProfile.delete({ where: { id } });
 }
 
-export async function countVirtualProfiles() {
-  return prisma.virtualProfile.count();
+export async function countVirtualProfiles(userId: string) {
+  return prisma.virtualProfile.count({ where: { customer: { userId } } });
 }

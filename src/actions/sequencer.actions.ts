@@ -23,7 +23,7 @@ import {
   retryMailboxOnProvider,
 } from "@/services/sequencer.service";
 import { LINK_METHOD } from "@/types";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function createSequencerAction(
   _prev: ActionResult,
@@ -38,7 +38,9 @@ export async function createSequencerAction(
     defaultDomain: formData.get("defaultDomain") || undefined,
   };
 
-  return withValidation(createSequencerSchema, raw, (data) => addSequencer(data));
+  return withAuthValidation(createSequencerSchema, raw, (data, userId) =>
+    addSequencer(userId, data),
+  );
 }
 
 export async function updateSequencerAction(
@@ -54,8 +56,8 @@ export async function updateSequencerAction(
     defaultDomain: formData.get("defaultDomain") || undefined,
   };
 
-  return withValidation(updateSequencerSchema, raw, (data) =>
-    editSequencer(data.id, {
+  return withAuthValidation(updateSequencerSchema, raw, (data, userId) =>
+    editSequencer(data.id, userId, {
       name: data.name,
       apiKey: data.apiKey,
       isGlobal: data.isGlobal,
@@ -66,21 +68,21 @@ export async function updateSequencerAction(
 }
 
 export async function deleteSequencerAction(id: string): Promise<ActionResult> {
-  return removeSequencer(id);
+  return withAuth((userId) => removeSequencer(id, userId));
 }
 
 export async function revalidateSequencerAction(id: string): Promise<ActionResult> {
-  return revalidateSequencer(id);
+  return withAuth((userId) => revalidateSequencer(id, userId));
 }
 
 export async function connectMailboxToSequencerAction(
   mailboxId: string,
   sequencerId: string,
 ): Promise<ActionResult> {
-  return withValidation(
+  return withAuthValidation(
     connectMailboxSchema,
     { mailboxId, sequencerId },
-    (data) => connectMailboxToSequencer(data.mailboxId, data.sequencerId, LINK_METHOD.MANUAL),
+    (data, userId) => connectMailboxToSequencer(data.mailboxId, data.sequencerId, LINK_METHOD.MANUAL, userId),
   );
 }
 
@@ -88,10 +90,10 @@ export async function disconnectMailboxFromSequencerAction(
   mailboxId: string,
   sequencerId: string,
 ): Promise<ActionResult> {
-  return withValidation(
+  return withAuthValidation(
     disconnectMailboxSchema,
     { mailboxId, sequencerId },
-    (data) => disconnectMailboxFromSequencer(data.mailboxId, data.sequencerId),
+    (data, userId) => disconnectMailboxFromSequencer(data.mailboxId, data.sequencerId, userId),
   );
 }
 
@@ -100,32 +102,32 @@ export async function disconnectMailboxFromSequencerAction(
 export async function getMailboxProviderAccountAction(
   mailboxId: string,
 ): Promise<ActionResult<ProviderAccountInfo>> {
-  return getMailboxProviderAccount(mailboxId);
+  return withAuth((userId) => getMailboxProviderAccount(mailboxId, userId));
 }
 
 export async function enableMailboxWarmupAction(
   mailboxId: string,
 ): Promise<ActionResult> {
-  return enableMailboxWarmup(mailboxId);
+  return withAuth((userId) => enableMailboxWarmup(mailboxId, userId));
 }
 
 export async function disableMailboxWarmupAction(
   mailboxId: string,
 ): Promise<ActionResult> {
-  return disableMailboxWarmup(mailboxId);
+  return withAuth((userId) => disableMailboxWarmup(mailboxId, userId));
 }
 
 export async function getMailboxWarmupAnalyticsAction(
   mailboxId: string,
 ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
-  return getMailboxWarmupAnalytics(mailboxId);
+  return withAuth((userId) => getMailboxWarmupAnalytics(mailboxId, userId));
 }
 
 export async function updateMailboxWarmupConfigAction(
   mailboxId: string,
   warmupData: Record<string, unknown>,
 ): Promise<ActionResult> {
-  return updateMailboxWarmupConfig(mailboxId, warmupData);
+  return withAuth((userId) => updateMailboxWarmupConfig(mailboxId, userId, warmupData));
 }
 
 // ─── Health / Retry Actions ─────────────────────────────────────────────────
@@ -133,5 +135,5 @@ export async function updateMailboxWarmupConfigAction(
 export async function retryMailboxOnProviderAction(
   mailboxId: string,
 ): Promise<ActionResult> {
-  return retryMailboxOnProvider(mailboxId);
+  return withAuth((userId) => retryMailboxOnProvider(mailboxId, userId));
 }

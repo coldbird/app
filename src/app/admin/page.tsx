@@ -1,5 +1,4 @@
-import { findMailboxesWithActiveNs } from "@/repositories/admin.repository";
-import { findAllSequencers } from "@/repositories/sequencer.repository";
+import { findMailboxesWithActiveNs, findAllSequencersAdmin } from "@/repositories/admin.repository";
 import {
   Card,
   CardContent,
@@ -21,7 +20,7 @@ import Link from "next/link";
 export default async function AdminOverviewPage() {
   const [mailboxes, sequencers] = await Promise.all([
     findMailboxesWithActiveNs(),
-    findAllSequencers(),
+    findAllSequencersAdmin(),
   ]);
 
   const pending = mailboxes.filter((m) => m.status === "PENDING").length;

@@ -17,6 +17,7 @@ export default async function DashboardPage() {
   // Layout already ensures auth — we just need session for the greeting
   const session = await auth();
   const userName = session?.user?.name ?? "there";
+  const userId = session!.user!.id;
 
   const [
     totalCustomers,
@@ -31,17 +32,17 @@ export default async function DashboardPage() {
     microsoft365Count,
     smtpCount,
   ] = await Promise.all([
-    countCustomers(),
-    countCustomersByStatus("ACTIVE"),
-    countDomains(),
-    countDomainsByStatus("VERIFIED"),
-    countMailboxes(),
-    countMailboxesByStatus("WARMING"),
-    countMailboxesByStatus("ACTIVE"),
-    countMailboxesByStatus("PAUSED"),
-    countMailboxesByProvider("GSUITE"),
-    countMailboxesByProvider("MICROSOFT365"),
-    countMailboxesByProvider("SMTP"),
+    countCustomers(userId),
+    countCustomersByStatus(userId, "ACTIVE"),
+    countDomains(userId),
+    countDomainsByStatus(userId, "VERIFIED"),
+    countMailboxes(userId),
+    countMailboxesByStatus(userId, "WARMING"),
+    countMailboxesByStatus(userId, "ACTIVE"),
+    countMailboxesByStatus(userId, "PAUSED"),
+    countMailboxesByProvider(userId, "GSUITE"),
+    countMailboxesByProvider(userId, "MICROSOFT365"),
+    countMailboxesByProvider(userId, "SMTP"),
   ]);
 
   const stats = [

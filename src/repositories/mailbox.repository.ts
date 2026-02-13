@@ -4,9 +4,14 @@ import type { MailboxProvider, MailboxStatus } from "@/prisma/enums";
 /** Shared filter to exclude soft-deleted mailboxes */
 const notDeleted = { deletedAt: null } as const;
 
-export async function findAllMailboxes() {
+/** Join filter to scope mailboxes to a user via domain → customer */
+function userScope(userId: string) {
+  return { domain: { customer: { userId } } } as const;
+}
+
+export async function findAllMailboxes(userId: string) {
   return prisma.mailbox.findMany({
-    where: notDeleted,
+    where: { ...notDeleted, ...userScope(userId) },
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -20,9 +25,9 @@ export async function findAllMailboxes() {
   });
 }
 
-export async function findMailboxesByDomainId(domainId: string) {
+export async function findMailboxesByDomainId(domainId: string, userId: string) {
   return prisma.mailbox.findMany({
-    where: { domainId, ...notDeleted },
+    where: { domainId, ...notDeleted, ...userScope(userId) },
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -36,9 +41,9 @@ export async function findMailboxesByDomainId(domainId: string) {
   });
 }
 
-export async function findMailboxesByProfileId(virtualProfileId: string) {
+export async function findMailboxesByProfileId(virtualProfileId: string, userId: string) {
   return prisma.mailbox.findMany({
-    where: { virtualProfileId, ...notDeleted },
+    where: { virtualProfileId, ...notDeleted, ...userScope(userId) },
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -52,9 +57,9 @@ export async function findMailboxesByProfileId(virtualProfileId: string) {
   });
 }
 
-export async function findMailboxById(id: string) {
+export async function findMailboxById(id: string, userId: string) {
   return prisma.mailbox.findFirst({
-    where: { id, ...notDeleted },
+    where: { id, ...notDeleted, ...userScope(userId) },
     include: {
       domain: {
         select: {
@@ -83,6 +88,7 @@ export async function findMailboxById(id: string) {
   });
 }
 
+/** Global uniqueness check — email addresses are @unique across all users */
 export async function findMailboxByEmail(emailAddress: string) {
   return prisma.mailbox.findFirst({ where: { emailAddress, ...notDeleted } });
 }
@@ -117,14 +123,14 @@ export async function bulkUpdateMailboxStatus(ids: string[], status: MailboxStat
   });
 }
 
-export async function countMailboxes() {
-  return prisma.mailbox.count({ where: notDeleted });
+export async function countMailboxes(userId: string) {
+  return prisma.mailbox.count({ where: { ...notDeleted, ...userScope(userId) } });
 }
 
-export async function countMailboxesByStatus(status: MailboxStatus) {
-  return prisma.mailbox.count({ where: { status, ...notDeleted } });
+export async function countMailboxesByStatus(userId: string, status: MailboxStatus) {
+  return prisma.mailbox.count({ where: { status, ...notDeleted, ...userScope(userId) } });
 }
 
-export async function countMailboxesByProvider(provider: MailboxProvider) {
-  return prisma.mailbox.count({ where: { provider, ...notDeleted } });
+export async function countMailboxesByProvider(userId: string, provider: MailboxProvider) {
+  return prisma.mailbox.count({ where: { provider, ...notDeleted, ...userScope(userId) } });
 }

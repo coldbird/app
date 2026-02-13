@@ -15,14 +15,14 @@ import {
   bulkChangeMailboxStatus,
 } from "@/services/mailbox.service";
 import { findMailboxByEmail } from "@/repositories/mailbox.repository";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listMailboxesAction(): Promise<ActionResult<unknown>> {
-  return listMailboxes();
+  return withAuth((userId) => listMailboxes(userId));
 }
 
 export async function getMailboxAction(id: string): Promise<ActionResult<unknown>> {
-  return getMailbox(id);
+  return withAuth((userId) => getMailbox(id, userId));
 }
 
 export async function createMailboxAction(
@@ -38,8 +38,8 @@ export async function createMailboxAction(
     isAdmin: formData.get("isAdmin") === "true",
   };
 
-  return withValidation(createMailboxSchema, raw, (data) =>
-    addMailbox({
+  return withAuthValidation(createMailboxSchema, raw, (data, userId) =>
+    addMailbox(userId, {
       emailAddress: data.emailAddress,
       password: data.password,
       provider: data.provider,
@@ -54,13 +54,13 @@ export async function updateMailboxStatusAction(
   id: string,
   status: string,
 ): Promise<ActionResult> {
-  return withValidation(updateMailboxStatusSchema, { id, status }, (data) =>
-    changeMailboxStatus(data.id, data.status),
+  return withAuthValidation(updateMailboxStatusSchema, { id, status }, (data, userId) =>
+    changeMailboxStatus(data.id, userId, data.status),
   );
 }
 
 export async function deleteMailboxAction(id: string): Promise<ActionResult> {
-  return removeMailbox(id);
+  return withAuth((userId) => removeMailbox(id, userId));
 }
 
 export async function bulkUpdateMailboxStatusAction(
@@ -74,7 +74,7 @@ export async function bulkUpdateMailboxStatusAction(
   if (!validStatuses.includes(status as MailboxStatus)) {
     return { success: false, error: "Invalid mailbox status." };
   }
-  return bulkChangeMailboxStatus(ids, status as MailboxStatus);
+  return withAuth((userId) => bulkChangeMailboxStatus(ids, userId, status as MailboxStatus));
 }
 
 export async function checkMailboxUsernameAction(

@@ -10,24 +10,27 @@ import {
 } from "@/repositories/domain.repository";
 import { findCustomerById } from "@/repositories/customer.repository";
 
-export async function listDomains(): Promise<ActionResult<Awaited<ReturnType<typeof findAllDomains>>>> {
-  const domains = await findAllDomains();
+export async function listDomains(userId: string): Promise<ActionResult<Awaited<ReturnType<typeof findAllDomains>>>> {
+  const domains = await findAllDomains(userId);
   return { success: true, data: domains };
 }
 
-export async function getDomain(id: string): Promise<ActionResult<Awaited<ReturnType<typeof findDomainById>>>> {
-  const domain = await findDomainById(id);
+export async function getDomain(id: string, userId: string): Promise<ActionResult<Awaited<ReturnType<typeof findDomainById>>>> {
+  const domain = await findDomainById(id, userId);
   if (!domain) {
     return { success: false, error: "Domain not found." };
   }
   return { success: true, data: domain };
 }
 
-export async function addDomain(data: {
-  name: string;
-  customerId: string;
-}): Promise<ActionResult> {
-  const customer = await findCustomerById(data.customerId);
+export async function addDomain(
+  userId: string,
+  data: {
+    name: string;
+    customerId: string;
+  },
+): Promise<ActionResult> {
+  const customer = await findCustomerById(data.customerId, userId);
   if (!customer) {
     return { success: false, error: "Customer not found." };
   }
@@ -47,9 +50,10 @@ export async function addDomain(data: {
 
 export async function editDomain(
   id: string,
+  userId: string,
   data: { cloudflareZoneId?: string },
 ): Promise<ActionResult> {
-  const existing = await findDomainById(id);
+  const existing = await findDomainById(id, userId);
   if (!existing) {
     return { success: false, error: "Domain not found." };
   }
@@ -57,8 +61,8 @@ export async function editDomain(
   return { success: true };
 }
 
-export async function removeDomain(id: string): Promise<ActionResult> {
-  const existing = await findDomainById(id);
+export async function removeDomain(id: string, userId: string): Promise<ActionResult> {
+  const existing = await findDomainById(id, userId);
   if (!existing) {
     return { success: false, error: "Domain not found." };
   }

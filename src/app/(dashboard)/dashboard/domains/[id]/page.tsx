@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { findDomainById } from "@/repositories/domain.repository";
 import { DomainDetailClient } from "@/components/domains/domain-detail-client";
 import { serializeForClient } from "@/lib/utils";
@@ -9,7 +10,9 @@ export default async function DomainDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const domain = await findDomainById(id);
+  const session = await auth();
+  const userId = session!.user!.id;
+  const domain = await findDomainById(id, userId);
 
   if (!domain) {
     notFound();

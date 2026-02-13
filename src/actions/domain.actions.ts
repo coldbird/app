@@ -13,14 +13,14 @@ import {
   removeDomain,
 } from "@/services/domain.service";
 import { verifyDomainDns } from "@/services/cloudflare.service";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listDomainsAction(): Promise<ActionResult<unknown>> {
-  return listDomains();
+  return withAuth((userId) => listDomains(userId));
 }
 
 export async function getDomainAction(id: string): Promise<ActionResult<unknown>> {
-  return getDomain(id);
+  return withAuth((userId) => getDomain(id, userId));
 }
 
 export async function createDomainAction(
@@ -32,7 +32,9 @@ export async function createDomainAction(
     customerId: formData.get("customerId"),
   };
 
-  return withValidation(createDomainSchema, raw, (data) => addDomain(data));
+  return withAuthValidation(createDomainSchema, raw, (data, userId) =>
+    addDomain(userId, data),
+  );
 }
 
 export async function updateDomainAction(
@@ -44,15 +46,15 @@ export async function updateDomainAction(
     cloudflareZoneId: formData.get("cloudflareZoneId"),
   };
 
-  return withValidation(updateDomainSchema, raw, (data) =>
-    editDomain(data.id, {
+  return withAuthValidation(updateDomainSchema, raw, (data, userId) =>
+    editDomain(data.id, userId, {
       cloudflareZoneId: data.cloudflareZoneId || undefined,
     }),
   );
 }
 
 export async function deleteDomainAction(id: string): Promise<ActionResult> {
-  return removeDomain(id);
+  return withAuth((userId) => removeDomain(id, userId));
 }
 
 export async function verifyDomainDnsAction(domainId: string): Promise<ActionResult> {

@@ -151,6 +151,7 @@ export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalar
 
 export const CustomerScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   email: 'email',
   phone: 'phone',
@@ -231,6 +232,7 @@ export type MailboxScalarFieldEnum = (typeof MailboxScalarFieldEnum)[keyof typeo
 
 export const SequencerScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   type: 'type',
   apiKey: 'apiKey',
@@ -267,6 +269,7 @@ export type SequencerMailboxScalarFieldEnum = (typeof SequencerMailboxScalarFiel
 
 export const WarmupStrategyScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   isDefault: 'isDefault',
   customerId: 'customerId',

@@ -14,6 +14,7 @@ import {
   checkDomainDnsRecords,
 } from "@/services/cloudflare.service";
 import { validateDomainExistsAction } from "@/actions/domain-validation.actions";
+import { withAuth } from "@/actions/helpers";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -45,34 +46,36 @@ export async function onboardingStartAction(
   customerId: string,
   domainName: string,
 ): Promise<ActionResult<{ domainId: string }>> {
-  // Validate customer exists
-  const customer = await findCustomerById(customerId);
-  if (!customer) {
-    return { success: false, error: "Customer not found." };
-  }
+  return withAuth(async (userId) => {
+    // Validate customer exists and belongs to user
+    const customer = await findCustomerById(customerId, userId);
+    if (!customer) {
+      return { success: false, error: "Customer not found." };
+    }
 
-  // Clean domain
-  const cleaned = domainName.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  if (!cleaned) {
-    return { success: false, error: "Domain name is required." };
-  }
+    // Clean domain
+    const cleaned = domainName.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    if (!cleaned) {
+      return { success: false, error: "Domain name is required." };
+    }
 
-  // Check domain not already in our DB
-  const existing = await findDomainByName(cleaned);
-  if (existing) {
-    return { success: false, error: "This domain is already registered in the system." };
-  }
+    // Check domain not already in our DB
+    const existing = await findDomainByName(cleaned);
+    if (existing) {
+      return { success: false, error: "This domain is already registered in the system." };
+    }
 
-  // Validate domain actually exists (DNS)
-  const dnsCheck = await validateDomainExistsAction(cleaned);
-  if (!dnsCheck.success) {
-    return { success: false, error: dnsCheck.error ?? "Domain does not exist." };
-  }
+    // Validate domain actually exists (DNS)
+    const dnsCheck = await validateDomainExistsAction(cleaned);
+    if (!dnsCheck.success) {
+      return { success: false, error: dnsCheck.error ?? "Domain does not exist." };
+    }
 
-  // Create domain record in DB
-  const domain = await createDomain({ name: cleaned, customerId });
+    // Create domain record in DB
+    const domain = await createDomain({ name: cleaned, customerId });
 
-  return { success: true, data: { domainId: domain.id } };
+    return { success: true, data: { domainId: domain.id } };
+  });
 }
 
 // ─── Step 2: Get nameservers from Cloudflare ───────────────────────────────
@@ -187,63 +190,65 @@ export async function onboardingFinalizeAction(
   domainId: string,
   domainName: string,
 ): Promise<ActionResult> {
-  // Look up the domain to get customerId → customer's primaryDomain
-  const domain = await findDomainById(domainId);
-  if (!domain) {
-    return { success: false, error: "Domain not found." };
-  }
-
-  const customer = await findCustomerById(domain.customerId);
-  if (!customer) {
-    return { success: false, error: "Customer not found." };
-  }
-
-  let zoneId: string;
-
-  if (domain.cloudflareZoneId) {
-    // Domain already had a zone on Cloudflare (fast-path for existing CF domains)
-    zoneId = domain.cloudflareZoneId;
-  } else {
-    // Add back to Cloudflare (permanently)
-    const addResult = await addZoneToCloudflare(domainName);
-    if (!addResult.success || !addResult.data) {
-      await updateDomain(domainId, { nameserverStatus: "FAILED" as const });
-      return { success: false, error: addResult.error ?? "Failed to re-add domain to Cloudflare." };
+  return withAuth(async (userId) => {
+    // Look up the domain to get customerId → customer's primaryDomain
+    const domain = await findDomainById(domainId, userId);
+    if (!domain) {
+      return { success: false, error: "Domain not found." };
     }
-    zoneId = addResult.data.zoneId;
-  }
 
-  // Add SPF record
-  const spfResult = await addSpfRecord(zoneId, domainName);
-  if (!spfResult.success) {
-    // Non-fatal — log but continue
-    console.warn(`[onboarding] SPF record failed for ${domainName}: ${spfResult.error}`);
-  }
+    const customer = await findCustomerById(domain.customerId, userId);
+    if (!customer) {
+      return { success: false, error: "Customer not found." };
+    }
 
-  // Add DMARC record
-  const dmarcResult = await addDmarcRecord(zoneId, domainName);
-  if (!dmarcResult.success) {
-    // Non-fatal — log but continue
-    console.warn(`[onboarding] DMARC record failed for ${domainName}: ${dmarcResult.error}`);
-  }
+    let zoneId: string;
 
-  // Set up redirect to customer's primary domain (if they have one)
-  if (customer.primaryDomain) {
-    const redirectResult = await setupDomainRedirect(zoneId, domainName, customer.primaryDomain);
-    if (!redirectResult.success) {
+    if (domain.cloudflareZoneId) {
+      // Domain already had a zone on Cloudflare (fast-path for existing CF domains)
+      zoneId = domain.cloudflareZoneId;
+    } else {
+      // Add back to Cloudflare (permanently)
+      const addResult = await addZoneToCloudflare(domainName);
+      if (!addResult.success || !addResult.data) {
+        await updateDomain(domainId, { nameserverStatus: "FAILED" as const });
+        return { success: false, error: addResult.error ?? "Failed to re-add domain to Cloudflare." };
+      }
+      zoneId = addResult.data.zoneId;
+    }
+
+    // Add SPF record
+    const spfResult = await addSpfRecord(zoneId, domainName);
+    if (!spfResult.success) {
       // Non-fatal — log but continue
-      console.warn(`[onboarding] Redirect setup failed for ${domainName}: ${redirectResult.error}`);
+      console.warn(`[onboarding] SPF record failed for ${domainName}: ${spfResult.error}`);
     }
-  }
 
-  // Save zone ID, mark DNS records as configured, and set nameserver status
-  await updateDomain(domainId, {
-    cloudflareZoneId: zoneId,
-    nameserverStatus: "ACTIVE" as const,
-    dnsStatus: "VERIFIED" as const,
-    spfConfigured: spfResult.success,
-    dmarcConfigured: dmarcResult.success,
+    // Add DMARC record
+    const dmarcResult = await addDmarcRecord(zoneId, domainName);
+    if (!dmarcResult.success) {
+      // Non-fatal — log but continue
+      console.warn(`[onboarding] DMARC record failed for ${domainName}: ${dmarcResult.error}`);
+    }
+
+    // Set up redirect to customer's primary domain (if they have one)
+    if (customer.primaryDomain) {
+      const redirectResult = await setupDomainRedirect(zoneId, domainName, customer.primaryDomain);
+      if (!redirectResult.success) {
+        // Non-fatal — log but continue
+        console.warn(`[onboarding] Redirect setup failed for ${domainName}: ${redirectResult.error}`);
+      }
+    }
+
+    // Save zone ID, mark DNS records as configured, and set nameserver status
+    await updateDomain(domainId, {
+      cloudflareZoneId: zoneId,
+      nameserverStatus: "ACTIVE" as const,
+      dnsStatus: "VERIFIED" as const,
+      spfConfigured: spfResult.success,
+      dmarcConfigured: dmarcResult.success,
+    });
+
+    return { success: true };
   });
-
-  return { success: true };
 }

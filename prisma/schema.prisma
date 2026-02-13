@@ -98,6 +98,10 @@ model User {
   accounts Account[]
   sessions Session[]
 
+  customers        Customer[]
+  sequencers       Sequencer[]
+  warmupStrategies WarmupStrategy[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -175,6 +179,7 @@ model PasswordResetToken {
 
 model Customer {
   id            String   @id @default(cuid())
+  userId        String
   name          String
   email         String
   phone         String?
@@ -182,6 +187,7 @@ model Customer {
   primaryDomain String?
   status        CustomerStatus @default(ACTIVE)
 
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   domains         Domain[]
   virtualProfiles VirtualProfile[]
   sequencers      Sequencer[]
@@ -190,6 +196,7 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([status])
   @@index([email])
 }
@@ -288,6 +295,7 @@ model Mailbox {
 
 model Sequencer {
   id             String   @id @default(cuid())
+  userId         String                                // owner user
   name           String                                // user-friendly label
   type           SequencerType                         // INSTANTLY | SMARTLEAD | PLUSVIBE | EMAIL_BISON
   apiKey         String                                // provider API key
@@ -298,6 +306,7 @@ model Sequencer {
   webhookId      String?                               // provider webhook ID (for cleanup on delete)
   lastValidatedAt DateTime?
 
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: Cascade)
   sequencerMailboxes SequencerMailbox[]
 
@@ -305,6 +314,7 @@ model Sequencer {
   updatedAt DateTime @updatedAt
 
   @@unique([type, apiKey])
+  @@index([userId])
   @@index([isGlobal])
   @@index([customerId])
   @@index([type])
@@ -337,6 +347,7 @@ model SequencerMailbox {
 
 model WarmupStrategy {
   id                       String  @id @default(cuid())
+  userId                   String                      // owner user
   name                     String
   isDefault                Boolean @default(false)
   customerId               String?                     // null = global strategy
@@ -358,12 +369,14 @@ model WarmupStrategy {
   spamProtection           Int     @default(100)
   markImportant            Int     @default(36)
 
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   mailboxes Mailbox[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
   @@index([customerId])
   @@index([isDefault])
 }

@@ -12,14 +12,14 @@ import {
   editVirtualProfile,
   removeVirtualProfile,
 } from "@/services/virtual-profile.service";
-import { withValidation } from "@/actions/helpers";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listVirtualProfilesAction(): Promise<ActionResult<unknown>> {
-  return listVirtualProfiles();
+  return withAuth((userId) => listVirtualProfiles(userId));
 }
 
 export async function getVirtualProfileAction(id: string): Promise<ActionResult<unknown>> {
-  return getVirtualProfile(id);
+  return withAuth((userId) => getVirtualProfile(id, userId));
 }
 
 export async function createVirtualProfileAction(
@@ -35,8 +35,8 @@ export async function createVirtualProfileAction(
     customerId: formData.get("customerId"),
   };
 
-  return withValidation(createVirtualProfileSchema, raw, (data) =>
-    addVirtualProfile({
+  return withAuthValidation(createVirtualProfileSchema, raw, (data, userId) =>
+    addVirtualProfile(userId, {
       firstName: data.firstName,
       lastName: data.lastName,
       photoUrl: data.photoUrl || undefined,
@@ -60,8 +60,8 @@ export async function updateVirtualProfileAction(
     age: formData.get("age") ? Number(formData.get("age")) : undefined,
   };
 
-  return withValidation(updateVirtualProfileSchema, raw, (data) =>
-    editVirtualProfile(data.id, {
+  return withAuthValidation(updateVirtualProfileSchema, raw, (data, userId) =>
+    editVirtualProfile(data.id, userId, {
       firstName: data.firstName,
       lastName: data.lastName,
       photoUrl: data.photoUrl || undefined,
@@ -72,5 +72,5 @@ export async function updateVirtualProfileAction(
 }
 
 export async function deleteVirtualProfileAction(id: string): Promise<ActionResult> {
-  return removeVirtualProfile(id);
+  return withAuth((userId) => removeVirtualProfile(id, userId));
 }

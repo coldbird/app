@@ -26,6 +26,7 @@ export type AggregateSequencer = {
 
 export type SequencerMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   type: $Enums.SequencerType | null
   apiKey: string | null
@@ -41,6 +42,7 @@ export type SequencerMinAggregateOutputType = {
 
 export type SequencerMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   type: $Enums.SequencerType | null
   apiKey: string | null
@@ -56,6 +58,7 @@ export type SequencerMaxAggregateOutputType = {
 
 export type SequencerCountAggregateOutputType = {
   id: number
+  userId: number
   name: number
   type: number
   apiKey: number
@@ -73,6 +76,7 @@ export type SequencerCountAggregateOutputType = {
 
 export type SequencerMinAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   apiKey?: true
@@ -88,6 +92,7 @@ export type SequencerMinAggregateInputType = {
 
 export type SequencerMaxAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   apiKey?: true
@@ -103,6 +108,7 @@ export type SequencerMaxAggregateInputType = {
 
 export type SequencerCountAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   type?: true
   apiKey?: true
@@ -191,6 +197,7 @@ export type SequencerGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type SequencerGroupByOutputType = {
   id: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -227,6 +234,7 @@ export type SequencerWhereInput = {
   OR?: Prisma.SequencerWhereInput[]
   NOT?: Prisma.SequencerWhereInput | Prisma.SequencerWhereInput[]
   id?: Prisma.StringFilter<"Sequencer"> | string
+  userId?: Prisma.StringFilter<"Sequencer"> | string
   name?: Prisma.StringFilter<"Sequencer"> | string
   type?: Prisma.EnumSequencerTypeFilter<"Sequencer"> | $Enums.SequencerType
   apiKey?: Prisma.StringFilter<"Sequencer"> | string
@@ -238,12 +246,14 @@ export type SequencerWhereInput = {
   lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   sequencerMailboxes?: Prisma.SequencerMailboxListRelationFilter
 }
 
 export type SequencerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   apiKey?: Prisma.SortOrder
@@ -255,6 +265,7 @@ export type SequencerOrderByWithRelationInput = {
   lastValidatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.UserOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   sequencerMailboxes?: Prisma.SequencerMailboxOrderByRelationAggregateInput
 }
@@ -265,6 +276,7 @@ export type SequencerWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.SequencerWhereInput | Prisma.SequencerWhereInput[]
   OR?: Prisma.SequencerWhereInput[]
   NOT?: Prisma.SequencerWhereInput | Prisma.SequencerWhereInput[]
+  userId?: Prisma.StringFilter<"Sequencer"> | string
   name?: Prisma.StringFilter<"Sequencer"> | string
   type?: Prisma.EnumSequencerTypeFilter<"Sequencer"> | $Enums.SequencerType
   apiKey?: Prisma.StringFilter<"Sequencer"> | string
@@ -276,12 +288,14 @@ export type SequencerWhereUniqueInput = Prisma.AtLeast<{
   lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
+  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   sequencerMailboxes?: Prisma.SequencerMailboxListRelationFilter
 }, "id" | "type_apiKey">
 
 export type SequencerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   apiKey?: Prisma.SortOrder
@@ -303,6 +317,7 @@ export type SequencerScalarWhereWithAggregatesInput = {
   OR?: Prisma.SequencerScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SequencerScalarWhereWithAggregatesInput | Prisma.SequencerScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Sequencer"> | string
+  userId?: Prisma.StringWithAggregatesFilter<"Sequencer"> | string
   name?: Prisma.StringWithAggregatesFilter<"Sequencer"> | string
   type?: Prisma.EnumSequencerTypeWithAggregatesFilter<"Sequencer"> | $Enums.SequencerType
   apiKey?: Prisma.StringWithAggregatesFilter<"Sequencer"> | string
@@ -328,12 +343,14 @@ export type SequencerCreateInput = {
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSequencersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSequencersInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutSequencerInput
 }
 
 export type SequencerUncheckedCreateInput = {
   id?: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -360,12 +377,14 @@ export type SequencerUpdateInput = {
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSequencersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSequencersNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutSequencerNestedInput
 }
 
 export type SequencerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
   apiKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -382,6 +401,7 @@ export type SequencerUncheckedUpdateInput = {
 
 export type SequencerCreateManyInput = {
   id?: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -411,6 +431,7 @@ export type SequencerUpdateManyMutationInput = {
 
 export type SequencerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
   apiKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -441,6 +462,7 @@ export type SequencerTypeApiKeyCompoundUniqueInput = {
 
 export type SequencerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   apiKey?: Prisma.SortOrder
@@ -456,6 +478,7 @@ export type SequencerCountOrderByAggregateInput = {
 
 export type SequencerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   apiKey?: Prisma.SortOrder
@@ -471,6 +494,7 @@ export type SequencerMaxOrderByAggregateInput = {
 
 export type SequencerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   apiKey?: Prisma.SortOrder
@@ -487,6 +511,48 @@ export type SequencerMinOrderByAggregateInput = {
 export type SequencerScalarRelationFilter = {
   is?: Prisma.SequencerWhereInput
   isNot?: Prisma.SequencerWhereInput
+}
+
+export type SequencerCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput> | Prisma.SequencerCreateWithoutUserInput[] | Prisma.SequencerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.SequencerCreateOrConnectWithoutUserInput | Prisma.SequencerCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.SequencerCreateManyUserInputEnvelope
+  connect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+}
+
+export type SequencerUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput> | Prisma.SequencerCreateWithoutUserInput[] | Prisma.SequencerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.SequencerCreateOrConnectWithoutUserInput | Prisma.SequencerCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.SequencerCreateManyUserInputEnvelope
+  connect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+}
+
+export type SequencerUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput> | Prisma.SequencerCreateWithoutUserInput[] | Prisma.SequencerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.SequencerCreateOrConnectWithoutUserInput | Prisma.SequencerCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.SequencerUpsertWithWhereUniqueWithoutUserInput | Prisma.SequencerUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.SequencerCreateManyUserInputEnvelope
+  set?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  disconnect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  delete?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  connect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  update?: Prisma.SequencerUpdateWithWhereUniqueWithoutUserInput | Prisma.SequencerUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.SequencerUpdateManyWithWhereWithoutUserInput | Prisma.SequencerUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
+}
+
+export type SequencerUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput> | Prisma.SequencerCreateWithoutUserInput[] | Prisma.SequencerUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.SequencerCreateOrConnectWithoutUserInput | Prisma.SequencerCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.SequencerUpsertWithWhereUniqueWithoutUserInput | Prisma.SequencerUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.SequencerCreateManyUserInputEnvelope
+  set?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  disconnect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  delete?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  connect?: Prisma.SequencerWhereUniqueInput | Prisma.SequencerWhereUniqueInput[]
+  update?: Prisma.SequencerUpdateWithWhereUniqueWithoutUserInput | Prisma.SequencerUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.SequencerUpdateManyWithWhereWithoutUserInput | Prisma.SequencerUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
 }
 
 export type SequencerCreateNestedManyWithoutCustomerInput = {
@@ -553,6 +619,83 @@ export type SequencerUpdateOneRequiredWithoutSequencerMailboxesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SequencerUpdateToOneWithWhereWithoutSequencerMailboxesInput, Prisma.SequencerUpdateWithoutSequencerMailboxesInput>, Prisma.SequencerUncheckedUpdateWithoutSequencerMailboxesInput>
 }
 
+export type SequencerCreateWithoutUserInput = {
+  id?: string
+  name: string
+  type: $Enums.SequencerType
+  apiKey: string
+  isGlobal?: boolean
+  defaultDomain?: string | null
+  status?: $Enums.SequencerStatus
+  webhookId?: string | null
+  lastValidatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer?: Prisma.CustomerCreateNestedOneWithoutSequencersInput
+  sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutSequencerInput
+}
+
+export type SequencerUncheckedCreateWithoutUserInput = {
+  id?: string
+  name: string
+  type: $Enums.SequencerType
+  apiKey: string
+  isGlobal?: boolean
+  customerId?: string | null
+  defaultDomain?: string | null
+  status?: $Enums.SequencerStatus
+  webhookId?: string | null
+  lastValidatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutSequencerInput
+}
+
+export type SequencerCreateOrConnectWithoutUserInput = {
+  where: Prisma.SequencerWhereUniqueInput
+  create: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput>
+}
+
+export type SequencerCreateManyUserInputEnvelope = {
+  data: Prisma.SequencerCreateManyUserInput | Prisma.SequencerCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type SequencerUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.SequencerWhereUniqueInput
+  update: Prisma.XOR<Prisma.SequencerUpdateWithoutUserInput, Prisma.SequencerUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.SequencerCreateWithoutUserInput, Prisma.SequencerUncheckedCreateWithoutUserInput>
+}
+
+export type SequencerUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.SequencerWhereUniqueInput
+  data: Prisma.XOR<Prisma.SequencerUpdateWithoutUserInput, Prisma.SequencerUncheckedUpdateWithoutUserInput>
+}
+
+export type SequencerUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.SequencerScalarWhereInput
+  data: Prisma.XOR<Prisma.SequencerUpdateManyMutationInput, Prisma.SequencerUncheckedUpdateManyWithoutUserInput>
+}
+
+export type SequencerScalarWhereInput = {
+  AND?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
+  OR?: Prisma.SequencerScalarWhereInput[]
+  NOT?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
+  id?: Prisma.StringFilter<"Sequencer"> | string
+  userId?: Prisma.StringFilter<"Sequencer"> | string
+  name?: Prisma.StringFilter<"Sequencer"> | string
+  type?: Prisma.EnumSequencerTypeFilter<"Sequencer"> | $Enums.SequencerType
+  apiKey?: Prisma.StringFilter<"Sequencer"> | string
+  isGlobal?: Prisma.BoolFilter<"Sequencer"> | boolean
+  customerId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
+  defaultDomain?: Prisma.StringNullableFilter<"Sequencer"> | string | null
+  status?: Prisma.EnumSequencerStatusFilter<"Sequencer"> | $Enums.SequencerStatus
+  webhookId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
+  lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
+  createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
+}
+
 export type SequencerCreateWithoutCustomerInput = {
   id?: string
   name: string
@@ -565,11 +708,13 @@ export type SequencerCreateWithoutCustomerInput = {
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSequencersInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutSequencerInput
 }
 
 export type SequencerUncheckedCreateWithoutCustomerInput = {
   id?: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -609,24 +754,6 @@ export type SequencerUpdateManyWithWhereWithoutCustomerInput = {
   data: Prisma.XOR<Prisma.SequencerUpdateManyMutationInput, Prisma.SequencerUncheckedUpdateManyWithoutCustomerInput>
 }
 
-export type SequencerScalarWhereInput = {
-  AND?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
-  OR?: Prisma.SequencerScalarWhereInput[]
-  NOT?: Prisma.SequencerScalarWhereInput | Prisma.SequencerScalarWhereInput[]
-  id?: Prisma.StringFilter<"Sequencer"> | string
-  name?: Prisma.StringFilter<"Sequencer"> | string
-  type?: Prisma.EnumSequencerTypeFilter<"Sequencer"> | $Enums.SequencerType
-  apiKey?: Prisma.StringFilter<"Sequencer"> | string
-  isGlobal?: Prisma.BoolFilter<"Sequencer"> | boolean
-  customerId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
-  defaultDomain?: Prisma.StringNullableFilter<"Sequencer"> | string | null
-  status?: Prisma.EnumSequencerStatusFilter<"Sequencer"> | $Enums.SequencerStatus
-  webhookId?: Prisma.StringNullableFilter<"Sequencer"> | string | null
-  lastValidatedAt?: Prisma.DateTimeNullableFilter<"Sequencer"> | Date | string | null
-  createdAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Sequencer"> | Date | string
-}
-
 export type SequencerCreateWithoutSequencerMailboxesInput = {
   id?: string
   name: string
@@ -639,11 +766,13 @@ export type SequencerCreateWithoutSequencerMailboxesInput = {
   lastValidatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutSequencersInput
   customer?: Prisma.CustomerCreateNestedOneWithoutSequencersInput
 }
 
 export type SequencerUncheckedCreateWithoutSequencerMailboxesInput = {
   id?: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -685,10 +814,74 @@ export type SequencerUpdateWithoutSequencerMailboxesInput = {
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSequencersNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutSequencersNestedInput
 }
 
 export type SequencerUncheckedUpdateWithoutSequencerMailboxesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
+  apiKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumSequencerStatusFieldUpdateOperationsInput | $Enums.SequencerStatus
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SequencerCreateManyUserInput = {
+  id?: string
+  name: string
+  type: $Enums.SequencerType
+  apiKey: string
+  isGlobal?: boolean
+  customerId?: string | null
+  defaultDomain?: string | null
+  status?: $Enums.SequencerStatus
+  webhookId?: string | null
+  lastValidatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SequencerUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
+  apiKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumSequencerStatusFieldUpdateOperationsInput | $Enums.SequencerStatus
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneWithoutSequencersNestedInput
+  sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutSequencerNestedInput
+}
+
+export type SequencerUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
+  apiKey?: Prisma.StringFieldUpdateOperationsInput | string
+  isGlobal?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumSequencerStatusFieldUpdateOperationsInput | $Enums.SequencerStatus
+  webhookId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutSequencerNestedInput
+}
+
+export type SequencerUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
@@ -705,6 +898,7 @@ export type SequencerUncheckedUpdateWithoutSequencerMailboxesInput = {
 
 export type SequencerCreateManyCustomerInput = {
   id?: string
+  userId: string
   name: string
   type: $Enums.SequencerType
   apiKey: string
@@ -729,11 +923,13 @@ export type SequencerUpdateWithoutCustomerInput = {
   lastValidatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutSequencersNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutSequencerNestedInput
 }
 
 export type SequencerUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
   apiKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -749,6 +945,7 @@ export type SequencerUncheckedUpdateWithoutCustomerInput = {
 
 export type SequencerUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.EnumSequencerTypeFieldUpdateOperationsInput | $Enums.SequencerType
   apiKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -794,6 +991,7 @@ export type SequencerCountOutputTypeCountSequencerMailboxesArgs<ExtArgs extends 
 
 export type SequencerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   apiKey?: boolean
@@ -805,6 +1003,7 @@ export type SequencerSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
   sequencerMailboxes?: boolean | Prisma.Sequencer$sequencerMailboxesArgs<ExtArgs>
   _count?: boolean | Prisma.SequencerCountOutputTypeDefaultArgs<ExtArgs>
@@ -812,6 +1011,7 @@ export type SequencerSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type SequencerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   apiKey?: boolean
@@ -823,11 +1023,13 @@ export type SequencerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
 }, ExtArgs["result"]["sequencer"]>
 
 export type SequencerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   apiKey?: boolean
@@ -839,11 +1041,13 @@ export type SequencerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   lastValidatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
 }, ExtArgs["result"]["sequencer"]>
 
 export type SequencerSelectScalar = {
   id?: boolean
+  userId?: boolean
   name?: boolean
   type?: boolean
   apiKey?: boolean
@@ -857,27 +1061,32 @@ export type SequencerSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SequencerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "apiKey" | "isGlobal" | "customerId" | "defaultDomain" | "status" | "webhookId" | "lastValidatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencer"]>
+export type SequencerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "type" | "apiKey" | "isGlobal" | "customerId" | "defaultDomain" | "status" | "webhookId" | "lastValidatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["sequencer"]>
 export type SequencerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
   sequencerMailboxes?: boolean | Prisma.Sequencer$sequencerMailboxesArgs<ExtArgs>
   _count?: boolean | Prisma.SequencerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SequencerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
 }
 export type SequencerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.Sequencer$customerArgs<ExtArgs>
 }
 
 export type $SequencerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Sequencer"
   objects: {
+    user: Prisma.$UserPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     sequencerMailboxes: Prisma.$SequencerMailboxPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string
     name: string
     type: $Enums.SequencerType
     apiKey: string
@@ -1283,6 +1492,7 @@ readonly fields: SequencerFieldRefs;
  */
 export interface Prisma__SequencerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.Sequencer$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sequencer$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sequencerMailboxes<T extends Prisma.Sequencer$sequencerMailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Sequencer$sequencerMailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SequencerMailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1315,6 +1525,7 @@ export interface Prisma__SequencerClient<T, Null = never, ExtArgs extends runtim
  */
 export interface SequencerFieldRefs {
   readonly id: Prisma.FieldRef<"Sequencer", 'String'>
+  readonly userId: Prisma.FieldRef<"Sequencer", 'String'>
   readonly name: Prisma.FieldRef<"Sequencer", 'String'>
   readonly type: Prisma.FieldRef<"Sequencer", 'SequencerType'>
   readonly apiKey: Prisma.FieldRef<"Sequencer", 'String'>

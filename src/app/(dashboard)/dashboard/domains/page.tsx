@@ -1,12 +1,15 @@
+import { auth } from "@/lib/auth";
 import { findAllDomains } from "@/repositories/domain.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { DomainListClient } from "@/components/domains/domain-list-client";
 import { serializeForClient } from "@/lib/utils";
 
 export default async function DomainsPage() {
+  const session = await auth();
+  const userId = session!.user!.id;
   const [domains, customers] = await Promise.all([
-    findAllDomains(),
-    findAllCustomers(), 
+    findAllDomains(userId),
+    findAllCustomers(userId), 
   ]);
 
   return (

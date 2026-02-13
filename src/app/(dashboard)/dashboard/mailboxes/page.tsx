@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { findAllMailboxes } from "@/repositories/mailbox.repository";
 import { findAllDomains } from "@/repositories/domain.repository";
 import { findAllVirtualProfiles } from "@/repositories/virtual-profile.repository";
@@ -6,11 +7,13 @@ import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
 import { serializeForClient } from "@/lib/utils";
 
 export default async function MailboxesPage() {
+  const session = await auth();
+  const userId = session!.user!.id;
   const [mailboxes, domains, profiles, customers] = await Promise.all([
-    findAllMailboxes(),
-    findAllDomains(),
-    findAllVirtualProfiles(),
-    findAllCustomers(),
+    findAllMailboxes(userId),
+    findAllDomains(userId),
+    findAllVirtualProfiles(userId),
+    findAllCustomers(userId),
   ]);
 
   return (

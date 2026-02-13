@@ -6,6 +6,7 @@ import {
   confirmMailboxAdmin,
   saveMailboxTotpSecret,
   saveMailboxAppPassword,
+  findUserIdByCustomerId,
 } from "@/repositories/admin.repository";
 import { connectMailboxToSequencer } from "@/services/sequencer.service";
 import { verifyMailboxCredentials } from "@/services/mail-verify.service";
@@ -145,11 +146,18 @@ export async function confirmAndConnectMailbox(
   // Mark as confirmed with populated server details
   await confirmMailboxAdmin(mailboxId, serverConfig);
 
+  // Resolve the userId from the mailbox owner for user-scoped sequencer connection
+  const userId = await findUserIdByCustomerId(mailbox.domain.customerId);
+  if (!userId) {
+    return { success: false, error: "Confirmed, but could not resolve mailbox owner." };
+  }
+
   // Connect to sequencer & start warmup
   const connectResult = await connectMailboxToSequencer(
     mailboxId,
     sequencerId,
     LINK_METHOD.MANUAL,
+    userId,
   );
 
   if (!connectResult.success) {

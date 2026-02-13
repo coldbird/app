@@ -26,14 +26,17 @@ import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/seque
 
 // ─── Sequencer CRUD ─────────────────────────────────────────────────────────
 
-export async function addSequencer(data: {
-  name: string;
-  type: SequencerType;
-  apiKey: string;
-  isGlobal: boolean;
-  customerId?: string;
-  defaultDomain?: string;
-}): Promise<ActionResult> {
+export async function addSequencer(
+  userId: string,
+  data: {
+    name: string;
+    type: SequencerType;
+    apiKey: string;
+    isGlobal: boolean;
+    customerId?: string;
+    defaultDomain?: string;
+  },
+): Promise<ActionResult> {
   const provider = getProvider(data.type);
   const validation = await provider.validateApiKey(data.apiKey);
   if (!validation.success) {
@@ -42,6 +45,7 @@ export async function addSequencer(data: {
 
   const sequencer = await createSequencer({
     ...data,
+    userId,
     status: "ACTIVE" as const,
     lastValidatedAt: new Date(),
   });
@@ -71,6 +75,7 @@ export async function addSequencer(data: {
 
 export async function editSequencer(
   id: string,
+  userId: string,
   data: {
     name?: string;
     apiKey?: string;
@@ -79,7 +84,7 @@ export async function editSequencer(
     defaultDomain?: string | null;
   },
 ): Promise<ActionResult> {
-  const existing = await findSequencerById(id);
+  const existing = await findSequencerById(id, userId);
   if (!existing) return { success: false, error: "Sequencer not found." };
 
   // Re-validate API key if it changed
@@ -96,8 +101,8 @@ export async function editSequencer(
   return { success: true };
 }
 
-export async function removeSequencer(id: string): Promise<ActionResult> {
-  const existing = await findSequencerById(id);
+export async function removeSequencer(id: string, userId: string): Promise<ActionResult> {
+  const existing = await findSequencerById(id, userId);
   if (!existing) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(existing.type);
@@ -124,8 +129,8 @@ export async function removeSequencer(id: string): Promise<ActionResult> {
   return { success: true };
 }
 
-export async function revalidateSequencer(id: string): Promise<ActionResult> {
-  const existing = await findSequencerById(id);
+export async function revalidateSequencer(id: string, userId: string): Promise<ActionResult> {
+  const existing = await findSequencerById(id, userId);
   if (!existing) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(existing.type);
@@ -141,11 +146,12 @@ export async function connectMailboxToSequencer(
   mailboxId: string,
   sequencerId: string,
   method: LinkMethod,
+  userId: string,
 ): Promise<ActionResult> {
-  const mailbox = await findMailboxById(mailboxId);
+  const mailbox = await findMailboxById(mailboxId, userId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
-  const sequencer = await findSequencerById(sequencerId);
+  const sequencer = await findSequencerById(sequencerId, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
   if (sequencer.status !== "ACTIVE") {
     return { success: false, error: "Sequencer is not active." };
@@ -195,15 +201,16 @@ export async function connectMailboxToSequencer(
   });
 
   // Auto-start warmup
-  await startWarmupForLink(link.id, sequencer, mailbox, addResult.data?.providerAccountId);
+  await startWarmupForLink(link.id, sequencer, mailbox, addResult.data?.providerAccountId, userId);
   return { success: true };
 }
 
 export async function disconnectMailboxFromSequencer(
   mailboxId: string,
   sequencerId: string,
+  userId: string,
 ): Promise<ActionResult> {
-  const sequencer = await findSequencerById(sequencerId);
+  const sequencer = await findSequencerById(sequencerId, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
   const link = await findSequencerMailbox(sequencerId, mailboxId);
@@ -223,15 +230,16 @@ export async function disconnectMailboxFromSequencer(
 export async function autoConnectMailbox(
   mailboxId: string,
   customerId: string,
+  userId: string,
 ): Promise<void> {
-  const globalSequencers = await findGlobalSequencers();
-  const customerSequencers = await findActiveSequencersForCustomer(customerId);
+  const globalSequencers = await findGlobalSequencers(userId);
+  const customerSequencers = await findActiveSequencersForCustomer(customerId, userId);
 
   for (const seq of globalSequencers) {
-    await connectMailboxToSequencer(mailboxId, seq.id, LINK_METHOD.AUTO_GLOBAL);
+    await connectMailboxToSequencer(mailboxId, seq.id, LINK_METHOD.AUTO_GLOBAL, userId);
   }
   for (const seq of customerSequencers) {
-    await connectMailboxToSequencer(mailboxId, seq.id, LINK_METHOD.AUTO_CUSTOMER);
+    await connectMailboxToSequencer(mailboxId, seq.id, LINK_METHOD.AUTO_CUSTOMER, userId);
   }
 }
 
@@ -242,10 +250,11 @@ async function startWarmupForLink(
   sequencer: { type: SequencerType; apiKey: string },
   mailbox: { id: string; virtualProfile: { firstName: string; lastName: string } },
   providerAccountId: string | undefined,
+  userId: string,
 ): Promise<void> {
   if (!providerAccountId) return;
 
-  const strategy = await resolveWarmupStrategy(mailbox.id);
+  const strategy = await resolveWarmupStrategy(mailbox.id, userId);
   if (!strategy) {
     console.warn(`[warmup] No warmup strategy found for mailbox ${mailbox.id}`);
     return;
@@ -282,6 +291,7 @@ async function startWarmupForLink(
  */
 export async function getMailboxProviderAccount(
   mailboxId: string,
+  userId: string,
 ): Promise<ActionResult<ProviderAccountInfo>> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -299,6 +309,7 @@ export async function getMailboxProviderAccount(
  */
 export async function enableMailboxWarmup(
   mailboxId: string,
+  userId: string,
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -306,13 +317,13 @@ export async function enableMailboxWarmup(
   }
 
   const link = links[0];
-  const sequencer = await findSequencerById(link.sequencer.id);
+  const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
-  const mailbox = await findMailboxById(mailboxId);
+  const mailbox = await findMailboxById(mailboxId, userId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
-  const strategy = await resolveWarmupStrategy(mailboxId);
+  const strategy = await resolveWarmupStrategy(mailboxId, userId);
   if (!strategy) {
     return { success: false, error: "No warmup strategy found for this mailbox." };
   }
@@ -345,6 +356,7 @@ export async function enableMailboxWarmup(
  */
 export async function disableMailboxWarmup(
   mailboxId: string,
+  userId: string,
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -352,7 +364,7 @@ export async function disableMailboxWarmup(
   }
 
   const link = links[0];
-  const sequencer = await findSequencerById(link.sequencer.id);
+  const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(sequencer.type);
@@ -370,6 +382,7 @@ export async function disableMailboxWarmup(
  */
 export async function getMailboxWarmupAnalytics(
   mailboxId: string,
+  userId: string,
 ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -377,7 +390,7 @@ export async function getMailboxWarmupAnalytics(
   }
 
   const link = links[0];
-  const sequencer = await findSequencerById(link.sequencer.id);
+  const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(sequencer.type);
@@ -391,6 +404,7 @@ export async function getMailboxWarmupAnalytics(
  */
 export async function updateMailboxWarmupConfig(
   mailboxId: string,
+  userId: string,
   warmupData: Record<string, unknown>,
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
@@ -399,7 +413,7 @@ export async function updateMailboxWarmupConfig(
   }
 
   const link = links[0];
-  const sequencer = await findSequencerById(link.sequencer.id);
+  const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(sequencer.type);
@@ -417,6 +431,7 @@ export async function updateMailboxWarmupConfig(
  */
 export async function retryMailboxOnProvider(
   mailboxId: string,
+  userId: string,
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -424,10 +439,10 @@ export async function retryMailboxOnProvider(
   }
 
   const link = links[0];
-  const sequencer = await findSequencerById(link.sequencer.id);
+  const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
-  const mailbox = await findMailboxById(mailboxId);
+  const mailbox = await findMailboxById(mailboxId, userId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
   const provider = getProvider(sequencer.type);

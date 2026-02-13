@@ -1,12 +1,15 @@
+import { auth } from "@/lib/auth";
 import { findAllWarmupStrategies } from "@/repositories/warmup-strategy.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { WarmupStrategyListClient } from "@/components/sequencers/warmup-strategy-list-client";
 import { serializeForClient } from "@/lib/utils";
 
 export default async function WarmupStrategiesPage() {
+  const session = await auth();
+  const userId = session!.user!.id;
   const [strategies, customers] = await Promise.all([
-    findAllWarmupStrategies(),
-    findAllCustomers(),
+    findAllWarmupStrategies(userId),
+    findAllCustomers(userId),
   ]);
 
   return (

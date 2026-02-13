@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { MailboxDetailClient } from "@/components/mailboxes/mailbox-detail-client";
 import { serializeForClient } from "@/lib/utils";
@@ -9,7 +10,9 @@ export default async function MailboxDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const mailbox = await findMailboxById(id);
+  const session = await auth();
+  const userId = session!.user!.id;
+  const mailbox = await findMailboxById(id, userId);
 
   if (!mailbox) {
     notFound();
