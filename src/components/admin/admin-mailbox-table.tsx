@@ -17,7 +17,14 @@ import {
   IconCircleCheck,
   IconAlertTriangle,
   IconClock,
+  IconShieldCheck,
 } from "@tabler/icons-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
 import { WARMUP_STATUS_CONFIG } from "@/lib/ui-constants";
 import { getInitials } from "@/lib/utils";
@@ -26,9 +33,10 @@ import type { AdminMailboxRow } from "./admin-types";
 interface AdminMailboxTableProps {
   readonly mailboxes: AdminMailboxRow[];
   readonly onSelect: (id: string) => void;
+  readonly onToggleAdmin?: (id: string, isAdmin: boolean) => void;
 }
 
-export function AdminMailboxTable({ mailboxes, onSelect }: AdminMailboxTableProps) {
+export function AdminMailboxTable({ mailboxes, onSelect, onToggleAdmin }: AdminMailboxTableProps) {
   return (
     <Card className="overflow-hidden">
       <Table>
@@ -39,6 +47,7 @@ export function AdminMailboxTable({ mailboxes, onSelect }: AdminMailboxTableProp
             <TableHead>Domain</TableHead>
             <TableHead>Provider</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="text-center">Admin</TableHead>
             <TableHead className="text-center">Confirmed</TableHead>
             <TableHead>Sequencer</TableHead>
             <TableHead className="w-10" />
@@ -80,6 +89,25 @@ export function AdminMailboxTable({ mailboxes, onSelect }: AdminMailboxTableProp
                 </TableCell>
                 <TableCell>
                   <StatusBadge status={mb.status} />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div className="inline-flex items-center justify-center">
+                        <Checkbox
+                          checked={mb.isAdmin}
+                          onCheckedChange={(checked) => {
+                            onToggleAdmin?.(mb.id, !!checked);
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="size-5"
+                        />
+                      </div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {mb.isAdmin ? "Admin account" : "Mark as admin"} on {mb.provider === "GSUITE" ? "Google Workspace" : mb.provider === "MICROSOFT365" ? "Microsoft 365" : mb.provider}
+                    </TooltipContent>
+                  </Tooltip>
                 </TableCell>
                 <TableCell className="text-center">
                   {mb.adminConfirmed ? (

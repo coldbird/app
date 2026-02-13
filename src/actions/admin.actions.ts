@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/types";
 import {
   updateMailboxAdminSchema,
@@ -157,5 +158,66 @@ export async function generateTotpAction(
     return { success: true, data: result };
   } catch {
     return { success: false, error: "Invalid TOTP secret. Must be a valid base32 string." };
+  }
+}
+
+// ─── Toggle isAdmin ────────────────────────────────────────────────────────
+
+export async function toggleMailboxIsAdminAction(
+  mailboxId: string,
+  isAdmin: boolean,
+): Promise<ActionResult> {
+  try {
+    const { toggleMailboxIsAdmin } = await import("@/repositories/admin.repository");
+    await toggleMailboxIsAdmin(mailboxId, isAdmin);
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to update admin status." };
+  }
+}
+
+// ─── Trash management (hard delete / restore) ──────────────────────────────
+
+export async function hardDeleteDomainAction(id: string): Promise<ActionResult> {
+  try {
+    const { hardDeleteDomain } = await import("@/repositories/admin.repository");
+    await hardDeleteDomain(id);
+    revalidatePath("/admin/trash");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to permanently delete domain." };
+  }
+}
+
+export async function hardDeleteMailboxAction(id: string): Promise<ActionResult> {
+  try {
+    const { hardDeleteMailbox } = await import("@/repositories/admin.repository");
+    await hardDeleteMailbox(id);
+    revalidatePath("/admin/trash");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to permanently delete mailbox." };
+  }
+}
+
+export async function restoreDomainAction(id: string): Promise<ActionResult> {
+  try {
+    const { restoreDomain } = await import("@/repositories/admin.repository");
+    await restoreDomain(id);
+    revalidatePath("/admin/trash");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to restore domain." };
+  }
+}
+
+export async function restoreMailboxAction(id: string): Promise<ActionResult> {
+  try {
+    const { restoreMailbox } = await import("@/repositories/admin.repository");
+    await restoreMailbox(id);
+    revalidatePath("/admin/trash");
+    return { success: true };
+  } catch {
+    return { success: false, error: "Failed to restore mailbox." };
   }
 }

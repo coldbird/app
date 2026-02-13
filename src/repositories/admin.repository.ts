@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 export async function findMailboxesWithActiveNs(statusFilter?: string) {
   const where: Record<string, unknown> = {
     domain: { nameserverStatus: "ACTIVE", deletedAt: null },
+    deletedAt: null,
   };
   if (statusFilter && statusFilter !== "ALL") {
     where.status = statusFilter;
@@ -32,8 +33,8 @@ export async function findMailboxesWithActiveNs(statusFilter?: string) {
  * Find a single mailbox by ID with all admin-relevant fields.
  */
 export async function findAdminMailboxById(id: string) {
-  return prisma.mailbox.findUnique({
-    where: { id },
+  return prisma.mailbox.findFirst({
+    where: { id, deletedAt: null },
     select: {
       id: true,
       emailAddress: true,
@@ -112,6 +113,16 @@ export async function saveMailboxAppPassword(id: string, appPassword: string | n
 }
 
 /**
+ * Toggle the isAdmin flag on a mailbox.
+ */
+export async function toggleMailboxIsAdmin(id: string, isAdmin: boolean) {
+  return prisma.mailbox.update({
+    where: { id },
+    data: { isAdmin },
+  });
+}
+
+/**
  * Auto-populate server credentials and mark as admin-confirmed.
  */
 export async function confirmMailboxAdmin(
@@ -136,4 +147,62 @@ export async function confirmMailboxAdmin(
       ...serverConfig,
     },
   });
+}
+
+// ─── Soft-deleted (trash) queries ──────────────────────────────────────────
+
+/**
+ * Find all soft-deleted domains with customer info.
+ */
+export async function findDeletedDomains() {
+  return prisma.domain.findMany({
+    where: { deletedAt: { not: null } },
+    include: {
+      customer: { select: { id: true, name: true } },
+      _count: { select: { mailboxes: true } },
+    },
+    orderBy: { deletedAt: "desc" },
+  });
+}
+
+/**
+ * Find all soft-deleted mailboxes with domain & profile info.
+ */
+export async function findDeletedMailboxes() {
+  return prisma.mailbox.findMany({
+    where: { deletedAt: { not: null } },
+    include: {
+      domain: { select: { id: true, name: true } },
+      virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+    },
+    orderBy: { deletedAt: "desc" },
+  });
+}
+
+/**
+ * Permanently delete a domain (hard delete).
+ */
+export async function hardDeleteDomain(id: string) {
+  return prisma.domain.delete({ where: { id } });
+}
+
+/**
+ * Permanently delete a mailbox (hard delete).
+ */
+export async function hardDeleteMailbox(id: string) {
+  return prisma.mailbox.delete({ where: { id } });
+}
+
+/**
+ * Restore a soft-deleted domain.
+ */
+export async function restoreDomain(id: string) {
+  return prisma.domain.update({ where: { id }, data: { deletedAt: null } });
+}
+
+/**
+ * Restore a soft-deleted mailbox.
+ */
+export async function restoreMailbox(id: string) {
+  return prisma.mailbox.update({ where: { id }, data: { deletedAt: null } });
 }

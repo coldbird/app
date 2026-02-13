@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconEye } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton, ImageUpload } from "@/components/shared";
@@ -172,9 +173,17 @@ export function ProfileListClient({
                     <TableCell className="text-muted-foreground">{p.age ?? "—"}</TableCell>
                     <TableCell className="text-center">{p._count.mailboxes}</TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(p)}>
-                        <IconTrash className="size-4" />
-                      </Button>
+                      {p._count.mailboxes > 0 ? (
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link href={`/dashboard/customers/${p.customerId}`}>
+                            <IconEye className="size-4" />
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(p)}>
+                          <IconTrash className="size-4" />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

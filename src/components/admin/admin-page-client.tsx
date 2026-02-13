@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -21,6 +22,8 @@ import { AdminMailboxTable } from "./admin-mailbox-table";
 import { AdminMailboxDetail } from "./admin-mailbox-detail";
 import { AdminSearchBar } from "./admin-search-bar";
 import { AdminStatusPills } from "./admin-status-pills";
+import { toggleMailboxIsAdminAction } from "@/actions/admin.actions";
+import { toast } from "sonner";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 
 interface AdminPageClientProps {
@@ -29,6 +32,7 @@ interface AdminPageClientProps {
 }
 
 export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps) {
+  const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("PENDING");
@@ -59,6 +63,16 @@ export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps)
     () => mailboxes.find((mb) => mb.id === selectedId) ?? null,
     [mailboxes, selectedId],
   );
+
+  const handleToggleAdmin = useCallback(async (id: string, isAdmin: boolean) => {
+    const result = await toggleMailboxIsAdminAction(id, isAdmin);
+    if (result.success) {
+      toast.success(isAdmin ? "Marked as admin" : "Removed admin status");
+      router.refresh();
+    } else {
+      toast.error(result.error ?? "Failed to update");
+    }
+  }, [router]);
 
   // Quick stats
   const totalConfirmed = mailboxes.filter((m) => m.adminConfirmed).length;
@@ -158,6 +172,7 @@ export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps)
         <AdminMailboxTable
           mailboxes={filteredMailboxes}
           onSelect={setSelectedId}
+          onToggleAdmin={handleToggleAdmin}
         />
       )}
     </div>

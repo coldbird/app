@@ -39,7 +39,12 @@ import {
   IconTrash,
   IconDotsVertical,
   IconWorld,
+  IconEye,
+  IconEyeOff,
+  IconShieldCheck,
+  IconKey,
 } from "@tabler/icons-react";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import type { MailboxRow } from "@/types";
@@ -51,6 +56,48 @@ interface MailboxTableProps {
   onToggleAll: () => void;
   onStatusChange: (id: string, status: string) => void;
   onDelete: (mailbox: MailboxRow) => void;
+}
+
+/** Inline password cell with show/hide toggle */
+function PasswordCell({ password }: { password: string | null }) {
+  const [visible, setVisible] = useState(false);
+
+  if (!password) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <code className="text-xs font-mono truncate max-w-[100px]">
+        {visible ? password : "••••••••"}
+      </code>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={() => setVisible(!visible)}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {visible ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>{visible ? "Hide" : "Show"} password</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(password);
+              toast.success("Password copied");
+            }}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <IconCopy className="size-3.5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Copy password</TooltipContent>
+      </Tooltip>
+    </div>
+  );
 }
 
 /** Data table displaying mailbox rows with inline actions */
@@ -81,6 +128,8 @@ export function MailboxTable({
               <TableHead>Profile</TableHead>
               <TableHead className="min-w-[240px]">Email Address</TableHead>
               <TableHead className="w-20 text-center">Provider</TableHead>
+              <TableHead className="w-28">Password</TableHead>
+              <TableHead className="w-20 text-center">Admin</TableHead>
               <TableHead className="w-32">Status</TableHead>
               <TableHead>Domain</TableHead>
               <TableHead className="w-32 text-center">Sequencers</TableHead>
@@ -92,9 +141,10 @@ export function MailboxTable({
               <TableRow
                 key={mb.id}
                 data-state={selected.has(mb.id) ? "selected" : undefined}
-                className="group"
+                className="group cursor-pointer"
+                onClick={() => window.location.href = `/dashboard/mailboxes/${mb.id}`}
               >
-                <TableCell className="pl-4">
+                <TableCell className="pl-4" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={selected.has(mb.id)}
                     onCheckedChange={() => onToggleSelect(mb.id)}
@@ -129,7 +179,7 @@ export function MailboxTable({
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <button
-                              onClick={() => copyEmail(mb.emailAddress)}
+                              onClick={(e) => { e.stopPropagation(); copyEmail(mb.emailAddress); }}
                               className="opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
                             >
                               <IconCopy className="size-3.5" />
@@ -147,7 +197,25 @@ export function MailboxTable({
                 <TableCell className="text-center">
                   <ProviderBadge provider={mb.provider} />
                 </TableCell>
-                <TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
+                  <PasswordCell password={mb.password} />
+                </TableCell>
+                <TableCell className="text-center">
+                  {mb.isAdmin ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
+                          <IconShieldCheck className="mr-0.5 size-3" />
+                          Admin
+                        </Badge>
+                      </TooltipTrigger>
+                      <TooltipContent>Admin account on {mb.provider === "GSUITE" ? "Google Workspace" : mb.provider === "MICROSOFT365" ? "Microsoft 365" : mb.provider}</TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
+                </TableCell>
+                <TableCell onClick={(e) => e.stopPropagation()}>
                   <Select value={mb.status} onValueChange={(val) => onStatusChange(mb.id, val)}>
                     <SelectTrigger className="h-7 w-[110px] border-none shadow-none px-0 focus:ring-0">
                       <StatusBadge status={mb.status} />
@@ -221,7 +289,7 @@ export function MailboxTable({
                     </div>
                   )}
                 </TableCell>
-                <TableCell className="pr-4">
+                <TableCell className="pr-4" onClick={(e) => e.stopPropagation()}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button

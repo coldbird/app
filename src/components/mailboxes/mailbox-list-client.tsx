@@ -57,6 +57,7 @@ export function MailboxListClient({
   const [bulkStatus, setBulkStatus] = useState("ACTIVE");
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [domainFilter, setDomainFilter] = useState("ALL");
   const [deleteTarget, setDeleteTarget] = useState<MailboxRow | null>(null);
   const [createdEmail, setCreatedEmail] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -75,9 +76,21 @@ export function MailboxListClient({
           .toLowerCase()
           .includes(searchQuery.toLowerCase());
       const matchStatus = statusFilter === "ALL" || mb.status === statusFilter;
-      return matchSearch && matchStatus;
+      const matchDomain = domainFilter === "ALL" || mb.domainId === domainFilter;
+      return matchSearch && matchStatus && matchDomain;
     });
-  }, [mailboxes, searchQuery, statusFilter]);
+  }, [mailboxes, searchQuery, statusFilter, domainFilter]);
+
+  // Unique domains that actually have mailboxes
+  const domainOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    mailboxes.forEach((mb) => {
+      if (!seen.has(mb.domainId)) seen.set(mb.domainId, mb.domain.name);
+    });
+    return Array.from(seen.entries())
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [mailboxes]);
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -177,7 +190,7 @@ export function MailboxListClient({
 
   return (
     <TooltipProvider>
-      <div className="space-y-4 px-4 lg:px-6">
+      <div className="space-y-4">
         {/* Header Card */}
         <Card>
           <CardHeader>
@@ -192,12 +205,7 @@ export function MailboxListClient({
             </div>
             <CardAction>
               <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
-                <DialogTrigger asChild>
-                  <Button size="sm">
-                    <IconPlus className="mr-2 size-4" />
-                    Add Mailbox
-                  </Button>
-                </DialogTrigger>
+                
                 <DialogContent className="max-w-lg">
                   {createdEmail ? (
                     <CreateMailboxSuccess
@@ -243,13 +251,16 @@ export function MailboxListClient({
           )}
         </Card>
 
-        {/* Search */}
+        {/* Search + Domain Filter */}
         {mailboxes.length > 0 && (
           <MailboxSearchBar
             value={searchQuery}
             onChange={setSearchQuery}
             totalCount={mailboxes.length}
             filteredCount={filteredMailboxes.length}
+            domainFilter={domainFilter}
+            onDomainFilterChange={setDomainFilter}
+            domainOptions={domainOptions}
           />
         )}
 
@@ -278,7 +289,7 @@ export function MailboxListClient({
             title="No results found"
             description="Try adjusting your search or filter criteria."
             actionLabel="Clear all filters"
-            onAction={() => { setSearchQuery(""); setStatusFilter("ALL"); }}
+            onAction={() => { setSearchQuery(""); setStatusFilter("ALL"); setDomainFilter("ALL"); }}
           />
         ) : (
           <MailboxTable

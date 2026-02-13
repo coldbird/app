@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/db";
 
+/** Shared filter to exclude soft-deleted mailboxes */
+const notDeleted = { deletedAt: null } as const;
+
 export async function findAllMailboxes() {
   return prisma.mailbox.findMany({
+    where: notDeleted,
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -17,7 +21,7 @@ export async function findAllMailboxes() {
 
 export async function findMailboxesByDomainId(domainId: string) {
   return prisma.mailbox.findMany({
-    where: { domainId },
+    where: { domainId, ...notDeleted },
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -33,7 +37,7 @@ export async function findMailboxesByDomainId(domainId: string) {
 
 export async function findMailboxesByProfileId(virtualProfileId: string) {
   return prisma.mailbox.findMany({
-    where: { virtualProfileId },
+    where: { virtualProfileId, ...notDeleted },
     include: {
       domain: { select: { id: true, name: true } },
       virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
@@ -48,11 +52,27 @@ export async function findMailboxesByProfileId(virtualProfileId: string) {
 }
 
 export async function findMailboxById(id: string) {
-  return prisma.mailbox.findUnique({
-    where: { id },
+  return prisma.mailbox.findFirst({
+    where: { id, ...notDeleted },
     include: {
-      domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+      domain: {
+        select: {
+          id: true,
+          name: true,
+          customerId: true,
+          customer: { select: { id: true, name: true } },
+        },
+      },
+      virtualProfile: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          photoUrl: true,
+          gender: true,
+          age: true,
+        },
+      },
       sequencerMailboxes: {
         include: {
           sequencer: { select: { id: true, name: true, type: true } },
@@ -63,7 +83,7 @@ export async function findMailboxById(id: string) {
 }
 
 export async function findMailboxByEmail(emailAddress: string) {
-  return prisma.mailbox.findUnique({ where: { emailAddress } });
+  return prisma.mailbox.findFirst({ where: { emailAddress, ...notDeleted } });
 }
 
 export async function createMailbox(data: {
@@ -86,7 +106,7 @@ export async function updateMailboxStatus(id: string, status: string) {
 }
 
 export async function deleteMailbox(id: string) {
-  return prisma.mailbox.delete({ where: { id } });
+  return prisma.mailbox.update({ where: { id }, data: { deletedAt: new Date() } });
 }
 
 export async function bulkUpdateMailboxStatus(ids: string[], status: string) {
@@ -97,13 +117,13 @@ export async function bulkUpdateMailboxStatus(ids: string[], status: string) {
 }
 
 export async function countMailboxes() {
-  return prisma.mailbox.count();
+  return prisma.mailbox.count({ where: notDeleted });
 }
 
 export async function countMailboxesByStatus(status: string) {
-  return prisma.mailbox.count({ where: { status } });
+  return prisma.mailbox.count({ where: { status, ...notDeleted } });
 }
 
 export async function countMailboxesByProvider(provider: string) {
-  return prisma.mailbox.count({ where: { provider } });
+  return prisma.mailbox.count({ where: { provider, ...notDeleted } });
 }

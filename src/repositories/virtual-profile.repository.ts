@@ -4,7 +4,7 @@ export async function findAllVirtualProfiles() {
   return prisma.virtualProfile.findMany({
     include: {
       customer: { select: { id: true, name: true } },
-      _count: { select: { mailboxes: true } },
+      _count: { select: { mailboxes: { where: { deletedAt: null } } } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -13,7 +13,7 @@ export async function findAllVirtualProfiles() {
 export async function findVirtualProfilesByCustomerId(customerId: string) {
   return prisma.virtualProfile.findMany({
     where: { customerId },
-    include: { _count: { select: { mailboxes: true } } },
+    include: { _count: { select: { mailboxes: { where: { deletedAt: null } } } } },
     orderBy: { createdAt: "desc" },
   });
 }
@@ -23,7 +23,7 @@ export async function findVirtualProfileById(id: string) {
     where: { id },
     include: {
       customer: { select: { id: true, name: true } },
-      _count: { select: { mailboxes: true } },
+      _count: { select: { mailboxes: { where: { deletedAt: null } } } },
     },
   });
 }

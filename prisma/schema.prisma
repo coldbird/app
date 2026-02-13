@@ -199,12 +199,14 @@ model Mailbox {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime?
 
   @@index([domainId])
   @@index([virtualProfileId])
   @@index([warmupStrategyId])
   @@index([provider])
   @@index([status])
+  @@index([deletedAt])
 }
 
 // ─── Sequencer Models ───────────────────────────────────────────────────────

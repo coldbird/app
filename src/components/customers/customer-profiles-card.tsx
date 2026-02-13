@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconEye } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { ConfirmDeleteDialog, SubmitButton, ImageUpload } from "@/components/shared";
 import { GENDER_OPTIONS } from "@/lib/ui-constants";
@@ -74,9 +74,7 @@ export function CustomerProfilesCard({ customerId, profiles }: { customerId: str
           <CardDescription>Personas used for mailboxes.</CardDescription>
         </div>
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setPhotoUrl(null); }}>
-          <DialogTrigger asChild>
-            <Button size="sm"><IconPlus className="mr-2 size-4" />Add Profile</Button>
-          </DialogTrigger>
+          
           <DialogContent>
             <DialogHeader><DialogTitle>Add Virtual Profile</DialogTitle></DialogHeader>
             <form ref={formRef} action={handleCreate} className="space-y-4">
@@ -132,7 +130,7 @@ export function CustomerProfilesCard({ customerId, profiles }: { customerId: str
                 <TableHead>Gender</TableHead>
                 <TableHead>Age</TableHead>
                 <TableHead className="text-center">Mailboxes</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -152,11 +150,7 @@ export function CustomerProfilesCard({ customerId, profiles }: { customerId: str
                   <TableCell className="text-muted-foreground">{profile.gender ?? "—"}</TableCell>
                   <TableCell className="text-muted-foreground">{profile.age ?? "—"}</TableCell>
                   <TableCell className="text-center">{profile._count.mailboxes}</TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(profile)}>
-                      <IconTrash className="size-4" />
-                    </Button>
-                  </TableCell>
+                 
                 </TableRow>
               ))}
             </TableBody>

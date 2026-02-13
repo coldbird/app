@@ -129,6 +129,7 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                   <TableHead>Domain</TableHead>
                   <TableHead>Customer</TableHead>
                   <TableHead>NS Status</TableHead>
+                  <TableHead>DNS Status</TableHead>
                   <TableHead className="text-center">SPF</TableHead>
                   <TableHead className="text-center">DKIM</TableHead>
                   <TableHead className="text-center">DMARC</TableHead>
@@ -157,6 +158,11 @@ export function DomainListClient({ domains, customers }: { domains: DomainRow[];
                         </Badge>
                       </div>
                     </TableCell>
+                    <TableCell>
+                    <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
+                      {domain.dnsStatus}
+                    </Badge>
+                  </TableCell>
                     <TableCell className="text-center">{domain.spfConfigured ? "✓" : "—"}</TableCell>
                     <TableCell className="text-center">{domain.dkimConfigured ? "✓" : "—"}</TableCell>
                     <TableCell className="text-center">{domain.dmarcConfigured ? "✓" : "—"}</TableCell>

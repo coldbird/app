@@ -58,9 +58,6 @@ export function CustomerDomainsCard({ customerId, domains }: { customerId: strin
           <CardDescription>Domains associated with this customer.</CardDescription>
         </div>
         <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm"><IconPlus className="mr-2 size-4" />Add Domain</Button>
-          </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Add Domain</DialogTitle></DialogHeader>
             <form action={handleCreate} className="space-y-4">
@@ -82,8 +79,6 @@ export function CustomerDomainsCard({ customerId, domains }: { customerId: strin
               <TableRow>
                 <TableHead>Domain</TableHead>
                 <TableHead>DNS</TableHead>
-                <TableHead className="text-center">Mailboxes</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -100,16 +95,6 @@ export function CustomerDomainsCard({ customerId, domains }: { customerId: strin
                     </Badge>
                   </TableCell>
                   <TableCell className="text-center">{domain._count.mailboxes}</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying} title="Verify DNS">
-                        <IconShieldCheck className="size-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(domain)}>
-                        <IconTrash className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

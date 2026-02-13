@@ -61,6 +61,7 @@ export type MailboxMinAggregateOutputType = {
   adminConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type MailboxMaxAggregateOutputType = {
@@ -88,6 +89,7 @@ export type MailboxMaxAggregateOutputType = {
   adminConfirmedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
+  deletedAt: Date | null
 }
 
 export type MailboxCountAggregateOutputType = {
@@ -115,6 +117,7 @@ export type MailboxCountAggregateOutputType = {
   adminConfirmedAt: number
   createdAt: number
   updatedAt: number
+  deletedAt: number
   _all: number
 }
 
@@ -154,6 +157,7 @@ export type MailboxMinAggregateInputType = {
   adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type MailboxMaxAggregateInputType = {
@@ -181,6 +185,7 @@ export type MailboxMaxAggregateInputType = {
   adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
 }
 
 export type MailboxCountAggregateInputType = {
@@ -208,6 +213,7 @@ export type MailboxCountAggregateInputType = {
   adminConfirmedAt?: true
   createdAt?: true
   updatedAt?: true
+  deletedAt?: true
   _all?: true
 }
 
@@ -322,6 +328,7 @@ export type MailboxGroupByOutputType = {
   adminConfirmedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  deletedAt: Date | null
   _count: MailboxCountAggregateOutputType | null
   _avg: MailboxAvgAggregateOutputType | null
   _sum: MailboxSumAggregateOutputType | null
@@ -372,6 +379,7 @@ export type MailboxWhereInput = {
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   domain?: Prisma.XOR<Prisma.DomainScalarRelationFilter, Prisma.DomainWhereInput>
   virtualProfile?: Prisma.XOR<Prisma.VirtualProfileScalarRelationFilter, Prisma.VirtualProfileWhereInput>
   warmupStrategy?: Prisma.XOR<Prisma.WarmupStrategyNullableScalarRelationFilter, Prisma.WarmupStrategyWhereInput> | null
@@ -403,6 +411,7 @@ export type MailboxOrderByWithRelationInput = {
   adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   domain?: Prisma.DomainOrderByWithRelationInput
   virtualProfile?: Prisma.VirtualProfileOrderByWithRelationInput
   warmupStrategy?: Prisma.WarmupStrategyOrderByWithRelationInput
@@ -437,6 +446,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   domain?: Prisma.XOR<Prisma.DomainScalarRelationFilter, Prisma.DomainWhereInput>
   virtualProfile?: Prisma.XOR<Prisma.VirtualProfileScalarRelationFilter, Prisma.VirtualProfileWhereInput>
   warmupStrategy?: Prisma.XOR<Prisma.WarmupStrategyNullableScalarRelationFilter, Prisma.WarmupStrategyWhereInput> | null
@@ -468,6 +478,7 @@ export type MailboxOrderByWithAggregationInput = {
   adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MailboxCountOrderByAggregateInput
   _avg?: Prisma.MailboxAvgOrderByAggregateInput
   _max?: Prisma.MailboxMaxOrderByAggregateInput
@@ -503,6 +514,7 @@ export type MailboxScalarWhereWithAggregatesInput = {
   adminConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
 }
 
 export type MailboxCreateInput = {
@@ -527,6 +539,7 @@ export type MailboxCreateInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
   virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
@@ -558,6 +571,7 @@ export type MailboxUncheckedCreateInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
 }
 
@@ -583,6 +597,7 @@ export type MailboxUpdateInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
   virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
@@ -614,6 +629,7 @@ export type MailboxUncheckedUpdateInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
@@ -642,6 +658,7 @@ export type MailboxCreateManyInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type MailboxUpdateManyMutationInput = {
@@ -666,6 +683,7 @@ export type MailboxUpdateManyMutationInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MailboxUncheckedUpdateManyInput = {
@@ -693,6 +711,7 @@ export type MailboxUncheckedUpdateManyInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MailboxListRelationFilter = {
@@ -730,6 +749,7 @@ export type MailboxCountOrderByAggregateInput = {
   adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MailboxAvgOrderByAggregateInput = {
@@ -762,6 +782,7 @@ export type MailboxMaxOrderByAggregateInput = {
   adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MailboxMinOrderByAggregateInput = {
@@ -789,6 +810,7 @@ export type MailboxMinOrderByAggregateInput = {
   adminConfirmedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deletedAt?: Prisma.SortOrder
 }
 
 export type MailboxSumOrderByAggregateInput = {
@@ -963,6 +985,7 @@ export type MailboxCreateWithoutDomainInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
@@ -992,6 +1015,7 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
 }
 
@@ -1049,6 +1073,7 @@ export type MailboxScalarWhereInput = {
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
+  deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
 }
 
 export type MailboxCreateWithoutVirtualProfileInput = {
@@ -1073,6 +1098,7 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
@@ -1102,6 +1128,7 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
 }
 
@@ -1153,6 +1180,7 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
   virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
@@ -1183,6 +1211,7 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type MailboxCreateOrConnectWithoutSequencerMailboxesInput = {
@@ -1223,6 +1252,7 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
   virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
@@ -1253,6 +1283,7 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MailboxCreateWithoutWarmupStrategyInput = {
@@ -1277,6 +1308,7 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
   virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
@@ -1306,6 +1338,7 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
 }
 
@@ -1359,6 +1392,7 @@ export type MailboxCreateManyDomainInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type MailboxUpdateWithoutDomainInput = {
@@ -1383,6 +1417,7 @@ export type MailboxUpdateWithoutDomainInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
@@ -1412,6 +1447,7 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
@@ -1439,6 +1475,7 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MailboxCreateManyVirtualProfileInput = {
@@ -1465,6 +1502,7 @@ export type MailboxCreateManyVirtualProfileInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type MailboxUpdateWithoutVirtualProfileInput = {
@@ -1489,6 +1527,7 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
@@ -1518,6 +1557,7 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
@@ -1545,6 +1585,7 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MailboxCreateManyWarmupStrategyInput = {
@@ -1571,6 +1612,7 @@ export type MailboxCreateManyWarmupStrategyInput = {
   adminConfirmedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deletedAt?: Date | string | null
 }
 
 export type MailboxUpdateWithoutWarmupStrategyInput = {
@@ -1595,6 +1637,7 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
   virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
@@ -1624,6 +1667,7 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
@@ -1651,6 +1695,7 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1709,6 +1754,7 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
   warmupStrategy?: boolean | Prisma.Mailbox$warmupStrategyArgs<ExtArgs>
@@ -1741,6 +1787,7 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
   warmupStrategy?: boolean | Prisma.Mailbox$warmupStrategyArgs<ExtArgs>
@@ -1771,6 +1818,7 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
   warmupStrategy?: boolean | Prisma.Mailbox$warmupStrategyArgs<ExtArgs>
@@ -1801,9 +1849,10 @@ export type MailboxSelectScalar = {
   adminConfirmedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deletedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -1855,6 +1904,7 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     adminConfirmedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    deletedAt: Date | null
   }, ExtArgs["result"]["mailbox"]>
   composites: {}
 }
@@ -2306,6 +2356,7 @@ export interface MailboxFieldRefs {
   readonly adminConfirmedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
+  readonly deletedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
 }
     
 

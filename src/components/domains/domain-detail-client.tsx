@@ -8,19 +8,33 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { IconArrowLeft, IconTrash, IconRefresh } from "@tabler/icons-react";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  IconArrowLeft,
+  IconTrash,
+  IconRefresh,
+  IconShieldCheck,
+  IconEye,
+  IconEyeOff,
+  IconCopy,
+} from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
-import { ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
-import { DNS_STATUS_VARIANT } from "@/lib/ui-constants";
+import { ConfirmDeleteDialog, SubmitButton, StatusBadge, ProviderBadge } from "@/components/shared";
+import { DNS_STATUS_VARIANT, WARMUP_STATUS_CONFIG, SEQUENCER_TYPE_CONFIG } from "@/lib/ui-constants";
 import { updateDomainAction, deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
+import { toast } from "sonner";
 import type { ActionResult } from "@/types";
 
 interface Mailbox {
   id: string;
   emailAddress: string;
+  password: string | null;
   provider: string;
   status: string;
-  virtualProfile: { id: string; firstName: string; lastName: string };
+  isAdmin: boolean;
+  createdAt: string;
+  virtualProfile: { id: string; firstName: string; lastName: string; photoUrl: string | null };
   sequencerMailboxes: { id: string; warmupStatus: string; sequencer: { id: string; name: string; type: string } }[];
 }
 
@@ -45,6 +59,34 @@ function DnsCheckItem({ label, passed }: { label: string; passed: boolean }) {
       <Badge variant={passed ? "default" : "secondary"}>
         {passed ? "Configured" : "Not Found"}
       </Badge>
+    </div>
+  );
+}
+
+function PasswordInlineCell({ password }: { password: string | null }) {
+  const [visible, setVisible] = useState(false);
+  if (!password) return <span className="text-xs text-muted-foreground">—</span>;
+  return (
+    <div className="flex items-center gap-1">
+      <code className="text-xs font-mono truncate max-w-[100px]">
+        {visible ? password : "••••••••"}
+      </code>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button onClick={(e) => { e.stopPropagation(); setVisible(!visible); }} className="text-muted-foreground hover:text-foreground">
+            {visible ? <IconEyeOff className="size-3.5" /> : <IconEye className="size-3.5" />}
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>{visible ? "Hide" : "Show"} password</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(password); toast.success("Password copied"); }} className="text-muted-foreground hover:text-foreground">
+            <IconCopy className="size-3.5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Copy password</TooltipContent>
+      </Tooltip>
     </div>
   );
 }
@@ -139,40 +181,95 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Mailboxes ({domain.mailboxes.length})</CardTitle>
-            <CardDescription>Mailboxes using this domain.</CardDescription>
+            <CardDescription>Mailboxes using this domain. Click to view details.</CardDescription>
           </CardHeader>
           <CardContent>
             {domain.mailboxes.length === 0 ? (
               <p className="text-muted-foreground text-sm">No mailboxes on this domain yet.</p>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Provider</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Profile</TableHead>
-                    <TableHead className="text-center">Sequencers</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {domain.mailboxes.map((mb) => (
-                    <TableRow key={mb.id}>
-                      <TableCell className="font-medium">{mb.emailAddress}</TableCell>
-                      <TableCell><Badge variant="outline">{mb.provider}</Badge></TableCell>
-                      <TableCell>
-                        <Badge variant={mb.status === "ACTIVE" ? "default" : "secondary"}>{mb.status}</Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {mb.virtualProfile.firstName} {mb.virtualProfile.lastName}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {mb.sequencerMailboxes.length === 0 ? "—" : mb.sequencerMailboxes.map((sm) => sm.sequencer.name).join(", ")}
-                      </TableCell>
+              <TooltipProvider>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Profile</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Provider</TableHead>
+                      <TableHead>Password</TableHead>
+                      <TableHead className="text-center">Admin</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Sequencers</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {domain.mailboxes.map((mb) => (
+                      <TableRow
+                        key={mb.id}
+                        className="cursor-pointer hover:bg-muted/50"
+                        onClick={() => window.location.href = `/dashboard/mailboxes/${mb.id}`}
+                      >
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <Avatar className="size-7">
+                              {mb.virtualProfile.photoUrl && (
+                                <AvatarImage src={mb.virtualProfile.photoUrl} />
+                              )}
+                              <AvatarFallback className="text-[10px] bg-primary/10 text-primary">
+                                {mb.virtualProfile.firstName[0]}{mb.virtualProfile.lastName[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="text-sm">
+                              {mb.virtualProfile.firstName} {mb.virtualProfile.lastName}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="font-medium font-mono text-sm">{mb.emailAddress}</TableCell>
+                        <TableCell><ProviderBadge provider={mb.provider} /></TableCell>
+                        <TableCell>
+                          <PasswordInlineCell password={mb.password} />
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {mb.isAdmin ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
+                                  <IconShieldCheck className="mr-0.5 size-3" />
+                                  Admin
+                                </Badge>
+                              </TooltipTrigger>
+                              <TooltipContent>Admin account on {mb.provider === "GSUITE" ? "Google Workspace" : mb.provider === "MICROSOFT365" ? "Microsoft 365" : mb.provider}</TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell><StatusBadge status={mb.status} /></TableCell>
+                        <TableCell>
+                          {mb.sequencerMailboxes.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          ) : (
+                            <div className="flex flex-wrap gap-1">
+                              {mb.sequencerMailboxes.map((sm) => {
+                                const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
+                                const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
+                                return (
+                                  <Tooltip key={sm.id}>
+                                    <TooltipTrigger asChild>
+                                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${warmup?.bg ?? ""}`}>
+                                        {cfg?.icon ?? "?"} {sm.sequencer.name}
+                                      </Badge>
+                                    </TooltipTrigger>
+                                    <TooltipContent>{cfg?.label ?? sm.sequencer.type} — {warmup?.label ?? sm.warmupStatus}</TooltipContent>
+                                  </Tooltip>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TooltipProvider>
             )}
           </CardContent>
         </Card>

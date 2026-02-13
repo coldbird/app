@@ -3,10 +3,11 @@ import { prisma } from "@/lib/db";
 export async function findAllCustomers() {
   return prisma.customer.findMany({
     include: {
-      _count: { select: { domains: true, virtualProfiles: true } },
+      _count: { select: { domains: { where: { deletedAt: null } }, virtualProfiles: true } },
       domains: {
+        where: { deletedAt: null },
         select: {
-          _count: { select: { mailboxes: true } },
+          _count: { select: { mailboxes: { where: { deletedAt: null } } } },
         },
       },
     },
@@ -19,9 +20,11 @@ export async function findCustomerById(id: string) {
     where: { id },
     include: {
       domains: {
+        where: { deletedAt: null },
         include: {
-          _count: { select: { mailboxes: true } },
+          _count: { select: { mailboxes: { where: { deletedAt: null } } } },
           mailboxes: {
+            where: { deletedAt: null },
             include: {
               virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
               sequencerMailboxes: { include: { sequencer: { select: { id: true, name: true, type: true } } } },
@@ -32,7 +35,7 @@ export async function findCustomerById(id: string) {
         orderBy: { createdAt: "desc" },
       },
       virtualProfiles: {
-        include: { _count: { select: { mailboxes: true } } },
+        include: { _count: { select: { mailboxes: { where: { deletedAt: null } } } } },
         orderBy: { createdAt: "desc" },
       },
     },

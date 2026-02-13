@@ -240,6 +240,7 @@ export async function onboardingFinalizeAction(
   await updateDomain(domainId, {
     cloudflareZoneId: zoneId,
     nameserverStatus: "ACTIVE",
+    dnsStatus: "VERIFIED",
     spfConfigured: spfResult.success,
     dmarcConfigured: dmarcResult.success,
   });

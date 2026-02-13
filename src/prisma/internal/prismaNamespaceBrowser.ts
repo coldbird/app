@@ -222,7 +222,8 @@ export const MailboxScalarFieldEnum = {
   adminConfirmed: 'adminConfirmed',
   adminConfirmedAt: 'adminConfirmedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 } as const
 
 export type MailboxScalarFieldEnum = (typeof MailboxScalarFieldEnum)[keyof typeof MailboxScalarFieldEnum]

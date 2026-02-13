@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { IconPlus, IconTrash, IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconCircleCheck, IconLoader2, IconEye } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PageHeader, EmptyState, ConfirmDeleteDialog, SubmitButton } from "@/components/shared";
 import { createCustomerAction, deleteCustomerAction } from "@/actions/customer.actions";
@@ -190,9 +190,17 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
                     </TableCell>
                     <TableCell className="text-center">{customer._count.virtualProfiles}</TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(customer)}>
-                        <IconTrash className="size-4" />
-                      </Button>
+                      {customer._count.domains > 0 || customer.domains.reduce((sum, d) => sum + d._count.mailboxes, 0) > 0 || customer._count.virtualProfiles > 0 ? (
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link href={`/dashboard/customers/${customer.id}`}>
+                            <IconEye className="size-4" />
+                          </Link>
+                        </Button>
+                      ) : (
+                        <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(customer)}>
+                          <IconTrash className="size-4" />
+                        </Button>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}

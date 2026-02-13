@@ -24,8 +24,10 @@ export interface ProfileOption {
 export interface MailboxRow {
   readonly id: string;
   readonly emailAddress: string;
+  readonly password: string | null;
   readonly provider: string;
   readonly status: string;
+  readonly isAdmin: boolean;
   readonly domainId: string;
   readonly virtualProfileId: string;
   readonly smtpHost: string | null;

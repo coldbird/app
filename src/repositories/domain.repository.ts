@@ -8,7 +8,7 @@ export async function findAllDomains() {
     where: notDeleted,
     include: {
       customer: { select: { id: true, name: true } },
-      _count: { select: { mailboxes: true } },
+      _count: { select: { mailboxes: { where: { deletedAt: null } } } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -17,7 +17,7 @@ export async function findAllDomains() {
 export async function findDomainsByCustomerId(customerId: string) {
   return prisma.domain.findMany({
     where: { customerId, ...notDeleted },
-    include: { _count: { select: { mailboxes: true } } },
+    include: { _count: { select: { mailboxes: { where: { deletedAt: null } } } } },
     orderBy: { createdAt: "desc" },
   });
 }
@@ -28,10 +28,15 @@ export async function findDomainById(id: string) {
     include: {
       customer: { select: { id: true, name: true } },
       mailboxes: {
+        where: { deletedAt: null },
         include: {
-          virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+          virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
           domain: { select: { id: true, name: true } },
-          sequencerMailboxes: { include: { sequencer: { select: { id: true, name: true, type: true } } } },
+          sequencerMailboxes: {
+            include: {
+              sequencer: { select: { id: true, name: true, type: true } },
+            },
+          },
         },
         orderBy: { createdAt: "desc" },
       },
