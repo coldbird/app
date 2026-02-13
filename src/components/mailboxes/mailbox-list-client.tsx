@@ -45,11 +45,14 @@ export function MailboxListClient({
   customers,
   domains,
   profiles,
+  defaultCustomerId,
 }: {
   mailboxes: MailboxRow[];
   customers: CustomerOption[];
   domains: DomainOption[];
   profiles: ProfileOption[];
+  /** When set, pre-selects and locks the customer (hides customer dropdown). */
+  defaultCustomerId?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -220,6 +223,7 @@ export function MailboxListClient({
                       onDifferentProfile={() => { setCreatedEmail(null); setFormKey((k) => k + 1); }}
                       onSameProfile={() => { setCreatedEmail(null); setFormKey((k) => k + 1); }}
                       onClose={resetAndClose}
+                      hideCustomerAction={!!defaultCustomerId}
                     />
                   ) : (
                     <>
@@ -236,6 +240,7 @@ export function MailboxListClient({
                         profiles={profiles}
                         isPending={isPending}
                         onSubmit={handleCreate}
+                        defaultCustomerId={defaultCustomerId}
                       />
                     </>
                   )}

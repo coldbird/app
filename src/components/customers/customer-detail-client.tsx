@@ -267,6 +267,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
             customers={customerOption}
             domains={domainOptions}
             profiles={profileOptions}
+            defaultCustomerId={customer.id}
           />
         </div>
       </div>

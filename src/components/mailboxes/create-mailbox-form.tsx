@@ -42,6 +42,8 @@ interface CreateMailboxFormProps {
     domainId: string;
     virtualProfileId: string;
   }) => void;
+  /** When set, pre-selects and locks the customer (hides dropdown). */
+  defaultCustomerId?: string;
 }
 
 /**
@@ -55,9 +57,10 @@ export function CreateMailboxForm({
   profiles,
   isPending,
   onSubmit,
+  defaultCustomerId,
 }: CreateMailboxFormProps) {
   const [provider, setProvider] = useState("GSUITE");
-  const [customerId, setCustomerId] = useState("");
+  const [customerId, setCustomerId] = useState(defaultCustomerId ?? "");
   const [domainId, setDomainId] = useState("");
   const [profileId, setProfileId] = useState("");
   const [username, setUsername] = useState("");
@@ -143,22 +146,24 @@ export function CreateMailboxForm({
       <Separator />
 
       {/* Customer */}
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">
-          <IconUserCircle className="mr-1.5 inline size-4 text-muted-foreground" />
-          Customer
-        </Label>
-        <Select value={customerId} onValueChange={setCustomerId}>
-          <SelectTrigger>
-            <SelectValue placeholder="Select a customer..." />
-          </SelectTrigger>
-          <SelectContent>
-            {customers.map((c) => (
-              <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {!defaultCustomerId && (
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">
+            <IconUserCircle className="mr-1.5 inline size-4 text-muted-foreground" />
+            Customer
+          </Label>
+          <Select value={customerId} onValueChange={setCustomerId}>
+            <SelectTrigger>
+              <SelectValue placeholder="Select a customer..." />
+            </SelectTrigger>
+            <SelectContent>
+              {customers.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       {/* Virtual Profile */}
       <div className="space-y-2">

@@ -18,6 +18,8 @@ interface CreateMailboxSuccessProps {
   onDifferentProfile: () => void;
   onSameProfile: () => void;
   onClose: () => void;
+  /** When true, hides the "Different customer" action (used when customer is locked). */
+  hideCustomerAction?: boolean;
 }
 
 const NEXT_ACTIONS = [
@@ -62,6 +64,7 @@ export function CreateMailboxSuccess({
   onDifferentProfile,
   onSameProfile,
   onClose,
+  hideCustomerAction,
 }: CreateMailboxSuccessProps) {
   const handlers: Record<string, () => void> = {
     customer: onDifferentCustomer,
@@ -69,6 +72,10 @@ export function CreateMailboxSuccess({
     profile: onDifferentProfile,
     same: onSameProfile,
   };
+
+  const visibleActions = hideCustomerAction
+    ? NEXT_ACTIONS.filter((a) => a.key !== "customer")
+    : NEXT_ACTIONS;
 
   return (
     <div className="flex flex-col items-center py-2">
@@ -87,7 +94,7 @@ export function CreateMailboxSuccess({
         What would you like to do next?
       </p>
       <div className="grid w-full gap-2">
-        {NEXT_ACTIONS.map((action) => (
+        {visibleActions.map((action) => (
           <Button
             key={action.key}
             variant="outline"
