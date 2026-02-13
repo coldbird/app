@@ -205,7 +205,12 @@ export function MailboxListClient({
             </div>
             <CardAction>
               <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
-                
+                <DialogTrigger asChild>
+                  <Button size="sm">
+                    <IconPlus className="mr-1.5 size-4" />
+                    Add Mailbox
+                  </Button>
+                </DialogTrigger>
                 <DialogContent className="max-w-lg">
                   {createdEmail ? (
                     <CreateMailboxSuccess

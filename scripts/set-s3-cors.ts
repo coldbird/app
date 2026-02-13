@@ -18,7 +18,7 @@ async function main() {
           {
             AllowedHeaders: ["*"],
             AllowedMethods: ["PUT", "POST", "GET"],
-            AllowedOrigins: ["http://localhost:3000", "https://*.elitale.com"],
+            AllowedOrigins: ["http://localhost:3000", "https://*.elitale.com", "https://*.coldbirds.com", "https://app.coldbirds.com"],
             ExposeHeaders: ["ETag", "Access-Control-Allow-Origin"],
             MaxAgeSeconds: 3600,
           },
