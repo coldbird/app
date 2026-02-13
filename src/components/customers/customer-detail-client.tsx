@@ -257,6 +257,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
         <div className="lg:col-span-2">
           <CustomerProfilesCard
             customerId={customer.id}
+            customerName={customer.name}
             profiles={customer.virtualProfiles}
           />
         </div>
