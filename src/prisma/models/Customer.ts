@@ -181,7 +181,7 @@ export type CustomerGroupByOutputType = {
   id: string
   userId: string
   name: string
-  email: string
+  email: string | null
   phone: string | null
   notes: string | null
   primaryDomain: string | null
@@ -215,7 +215,7 @@ export type CustomerWhereInput = {
   id?: Prisma.StringFilter<"Customer"> | string
   userId?: Prisma.StringFilter<"Customer"> | string
   name?: Prisma.StringFilter<"Customer"> | string
-  email?: Prisma.StringFilter<"Customer"> | string
+  email?: Prisma.StringNullableFilter<"Customer"> | string | null
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -233,7 +233,7 @@ export type CustomerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryDomain?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -249,15 +249,15 @@ export type CustomerOrderByWithRelationInput = {
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  primaryDomain?: string
   AND?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   OR?: Prisma.CustomerWhereInput[]
   NOT?: Prisma.CustomerWhereInput | Prisma.CustomerWhereInput[]
   userId?: Prisma.StringFilter<"Customer"> | string
   name?: Prisma.StringFilter<"Customer"> | string
-  email?: Prisma.StringFilter<"Customer"> | string
+  email?: Prisma.StringNullableFilter<"Customer"> | string | null
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableFilter<"Customer"> | string | null
-  primaryDomain?: Prisma.StringNullableFilter<"Customer"> | string | null
   status?: Prisma.EnumCustomerStatusFilter<"Customer"> | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
@@ -266,13 +266,13 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   virtualProfiles?: Prisma.VirtualProfileListRelationFilter
   sequencers?: Prisma.SequencerListRelationFilter
   warmupStrategies?: Prisma.WarmupStrategyListRelationFilter
-}, "id">
+}, "id" | "primaryDomain">
 
 export type CustomerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
-  email?: Prisma.SortOrder
+  email?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryDomain?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -291,7 +291,7 @@ export type CustomerScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Customer"> | string
   name?: Prisma.StringWithAggregatesFilter<"Customer"> | string
-  email?: Prisma.StringWithAggregatesFilter<"Customer"> | string
+  email?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   phone?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
@@ -303,7 +303,7 @@ export type CustomerScalarWhereWithAggregatesInput = {
 export type CustomerCreateInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -321,7 +321,7 @@ export type CustomerUncheckedCreateInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -337,7 +337,7 @@ export type CustomerUncheckedCreateInput = {
 export type CustomerUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -355,7 +355,7 @@ export type CustomerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -372,7 +372,7 @@ export type CustomerCreateManyInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -384,7 +384,7 @@ export type CustomerCreateManyInput = {
 export type CustomerUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -397,7 +397,7 @@ export type CustomerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -574,7 +574,7 @@ export type CustomerUpdateOneWithoutWarmupStrategiesNestedInput = {
 export type CustomerCreateWithoutUserInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -590,7 +590,7 @@ export type CustomerCreateWithoutUserInput = {
 export type CustomerUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -636,7 +636,7 @@ export type CustomerScalarWhereInput = {
   id?: Prisma.StringFilter<"Customer"> | string
   userId?: Prisma.StringFilter<"Customer"> | string
   name?: Prisma.StringFilter<"Customer"> | string
-  email?: Prisma.StringFilter<"Customer"> | string
+  email?: Prisma.StringNullableFilter<"Customer"> | string | null
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableFilter<"Customer"> | string | null
@@ -648,7 +648,7 @@ export type CustomerScalarWhereInput = {
 export type CustomerCreateWithoutDomainsInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -665,7 +665,7 @@ export type CustomerUncheckedCreateWithoutDomainsInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -696,7 +696,7 @@ export type CustomerUpdateToOneWithWhereWithoutDomainsInput = {
 export type CustomerUpdateWithoutDomainsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -713,7 +713,7 @@ export type CustomerUncheckedUpdateWithoutDomainsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -728,7 +728,7 @@ export type CustomerUncheckedUpdateWithoutDomainsInput = {
 export type CustomerCreateWithoutVirtualProfilesInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -745,7 +745,7 @@ export type CustomerUncheckedCreateWithoutVirtualProfilesInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -776,7 +776,7 @@ export type CustomerUpdateToOneWithWhereWithoutVirtualProfilesInput = {
 export type CustomerUpdateWithoutVirtualProfilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -793,7 +793,7 @@ export type CustomerUncheckedUpdateWithoutVirtualProfilesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -808,7 +808,7 @@ export type CustomerUncheckedUpdateWithoutVirtualProfilesInput = {
 export type CustomerCreateWithoutSequencersInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -825,7 +825,7 @@ export type CustomerUncheckedCreateWithoutSequencersInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -856,7 +856,7 @@ export type CustomerUpdateToOneWithWhereWithoutSequencersInput = {
 export type CustomerUpdateWithoutSequencersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -873,7 +873,7 @@ export type CustomerUncheckedUpdateWithoutSequencersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -888,7 +888,7 @@ export type CustomerUncheckedUpdateWithoutSequencersInput = {
 export type CustomerCreateWithoutWarmupStrategiesInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -905,7 +905,7 @@ export type CustomerUncheckedCreateWithoutWarmupStrategiesInput = {
   id?: string
   userId: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -936,7 +936,7 @@ export type CustomerUpdateToOneWithWhereWithoutWarmupStrategiesInput = {
 export type CustomerUpdateWithoutWarmupStrategiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -953,7 +953,7 @@ export type CustomerUncheckedUpdateWithoutWarmupStrategiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -968,7 +968,7 @@ export type CustomerUncheckedUpdateWithoutWarmupStrategiesInput = {
 export type CustomerCreateManyUserInput = {
   id?: string
   name: string
-  email: string
+  email?: string | null
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
@@ -980,7 +980,7 @@ export type CustomerCreateManyUserInput = {
 export type CustomerUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -996,7 +996,7 @@ export type CustomerUpdateWithoutUserInput = {
 export type CustomerUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1012,7 +1012,7 @@ export type CustomerUncheckedUpdateWithoutUserInput = {
 export type CustomerUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  email?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1168,7 +1168,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     userId: string
     name: string
-    email: string
+    email: string | null
     phone: string | null
     notes: string | null
     primaryDomain: string | null

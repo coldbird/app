@@ -85,7 +85,7 @@ interface VirtualProfile {
 interface Customer {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   primaryDomain: string | null;
   notes: string | null;
@@ -170,9 +170,8 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
         <div className="flex-1">
           <h2 className="text-2xl font-bold tracking-tight">{customer.name}</h2>
           <p className="text-muted-foreground text-sm">
-            {customer.email}
             {customer.primaryDomain && (
-              <span className="ml-2">· {customer.primaryDomain}</span>
+              <span>{customer.primaryDomain}</span>
             )}
             <span className="ml-2">
               · {customer.domains.length} domains ·{" "}
@@ -211,24 +210,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
                   required
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  defaultValue={customer.email}
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input
-                  id="phone"
-                  name="phone"
-                  defaultValue={customer.phone ?? ""}
-                />
-              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="primaryDomain">Primary Domain</Label>
                 <Input

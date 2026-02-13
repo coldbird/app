@@ -1,22 +1,22 @@
 import { z } from "zod";
-import { emailSchema, idSchema, optionalString } from "./shared";
+import { idSchema, optionalString, domainSchema, optionalDomainSchema } from "./shared";
 
 // ─── Customer Validators ────────────────────────────────────────────────────
 
 export const createCustomerSchema = z.object({
   name: z.string().min(1, "Name is required.").max(200),
-  email: emailSchema,
+  email: z.string().email("Please enter a valid email address.").optional().or(z.literal("")),
   phone: optionalString(30),
-  primaryDomain: z.string().min(1, "Primary domain is required.").max(253),
+  primaryDomain: domainSchema(253),
   notes: optionalString(2000),
 });
 
 export const updateCustomerSchema = z.object({
   id: idSchema,
   name: z.string().min(1, "Name is required.").max(200),
-  email: emailSchema,
+  email: z.string().email("Please enter a valid email address.").optional().or(z.literal("")),
   phone: optionalString(30),
-  primaryDomain: optionalString(253),
+  primaryDomain: optionalDomainSchema(253),
   notes: optionalString(2000),
   status: z.enum(["ACTIVE", "INACTIVE"]),
 });

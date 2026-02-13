@@ -102,14 +102,7 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
                 <Label htmlFor="name">Name</Label>
                 <Input id="name" name="name" required />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" required />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input id="phone" name="phone" />
-              </div>
+
               <div className="space-y-2">
                 <Label htmlFor="primaryDomain">Primary Domain <span className="text-destructive">*</span></Label>
                 <div className="relative">
@@ -160,7 +153,6 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>Primary Domain</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-center">Domains</TableHead>
@@ -177,7 +169,6 @@ export function CustomerListClient({ customers }: { customers: CustomerRow[] }) 
                         {customer.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{customer.email}</TableCell>
                     <TableCell className="text-muted-foreground">{customer.primaryDomain ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={customer.status === "ACTIVE" ? "default" : "secondary"}>

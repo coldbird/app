@@ -28,8 +28,8 @@ export async function createCustomerAction(
 ): Promise<ActionResult> {
   const raw = {
     name: formData.get("name"),
-    email: formData.get("email"),
-    phone: formData.get("phone"),
+    email: formData.get("email") ?? undefined,
+    phone: formData.get("phone") ?? undefined,
     primaryDomain: formData.get("primaryDomain"),
     notes: formData.get("notes"),
   };
@@ -37,7 +37,7 @@ export async function createCustomerAction(
   return withAuthValidation(createCustomerSchema, raw, (data, userId) =>
     addCustomer(userId, {
       name: data.name,
-      email: data.email,
+      email: data.email || undefined,
       phone: data.phone || undefined,
       primaryDomain: data.primaryDomain || undefined,
       notes: data.notes || undefined,
@@ -52,8 +52,8 @@ export async function updateCustomerAction(
   const raw = {
     id: formData.get("id"),
     name: formData.get("name"),
-    email: formData.get("email"),
-    phone: formData.get("phone"),
+    email: formData.get("email") ?? undefined,
+    phone: formData.get("phone") ?? undefined,
     primaryDomain: formData.get("primaryDomain"),
     notes: formData.get("notes"),
     status: formData.get("status"),

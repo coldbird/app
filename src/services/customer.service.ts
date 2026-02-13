@@ -3,6 +3,7 @@ import type { CustomerStatus } from "@/prisma/enums";
 import {
   findAllCustomers,
   findCustomerById,
+  findCustomerByPrimaryDomain,
   createCustomer,
   updateCustomer,
   deleteCustomer,
@@ -25,12 +26,18 @@ export async function addCustomer(
   userId: string,
   data: {
     name: string;
-    email: string;
+    email?: string;
     phone?: string;
     notes?: string;
     primaryDomain?: string;
   },
 ): Promise<ActionResult> {
+  if (data.primaryDomain) {
+    const existing = await findCustomerByPrimaryDomain(data.primaryDomain);
+    if (existing) {
+      return { success: false, error: "A customer with this primary domain already exists." };
+    }
+  }
   await createCustomer({ userId, ...data });
   return { success: true };
 }
@@ -50,6 +57,12 @@ export async function editCustomer(
   const existing = await findCustomerById(id, userId);
   if (!existing) {
     return { success: false, error: "Customer not found." };
+  }
+  if (data.primaryDomain) {
+    const duplicate = await findCustomerByPrimaryDomain(data.primaryDomain, id);
+    if (duplicate) {
+      return { success: false, error: "A customer with this primary domain already exists." };
+    }
   }
   await updateCustomer(id, userId, { ...data, status: data.status as CustomerStatus });
   return { success: true };

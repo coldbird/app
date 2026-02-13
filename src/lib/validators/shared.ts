@@ -18,3 +18,15 @@ export const confirmPasswordSchema = z.string().min(1, "Please confirm your pass
 
 export const optionalString = (max: number) =>
   z.string().max(max).optional().or(z.literal(""));
+
+/** Strip protocol (http(s)://) and trailing slash from domain strings. */
+const stripProtocol = (v: string) =>
+  v.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+
+export const domainSchema = (max: number) =>
+  z.string().min(1, "Primary domain is required.").max(max).transform(stripProtocol);
+
+export const optionalDomainSchema = (max: number) =>
+  z.string().max(max).optional().or(z.literal("")).transform((v) =>
+    v ? stripProtocol(v) : v,
+  );

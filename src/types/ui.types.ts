@@ -130,7 +130,7 @@ export interface SequencerOption {
 export interface CustomerRow {
   readonly id: string;
   readonly name: string;
-  readonly email: string;
+  readonly email: string | null;
   readonly phone: string | null;
   readonly primaryDomain: string | null;
   readonly notes: string | null;

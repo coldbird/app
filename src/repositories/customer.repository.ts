@@ -47,7 +47,7 @@ export async function findCustomerById(id: string, userId: string) {
 export async function createCustomer(data: {
   userId: string;
   name: string;
-  email: string;
+  email?: string;
   phone?: string;
   notes?: string;
   primaryDomain?: string;
@@ -72,6 +72,16 @@ export async function updateCustomer(
 
 export async function deleteCustomer(id: string, userId: string) {
   return prisma.customer.deleteMany({ where: { id, userId } });
+}
+
+export async function findCustomerByPrimaryDomain(primaryDomain: string, excludeId?: string) {
+  return prisma.customer.findFirst({
+    where: {
+      primaryDomain,
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+    },
+    select: { id: true },
+  });
 }
 
 export async function countCustomers(userId: string) {
