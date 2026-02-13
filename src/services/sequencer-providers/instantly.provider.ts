@@ -56,16 +56,15 @@ interface InstantlyAccountList {
   readonly next_starting_after?: string;
 }
 
-interface InstantlyWarmupAnalytics {
-  readonly email?: string;
-  readonly data?: Array<{
-    readonly date?: string;
-    readonly sent?: number;
-    readonly landed_inbox?: number;
-    readonly landed_spam?: number;
-    readonly replied?: number;
+interface InstantlyWarmupAnalyticsResponse {
+  readonly email_date_data?: Record<string, Record<string, {
+    readonly sent_count?: number;
+    readonly inbox_count?: number;
+    readonly spam_count?: number;
+    readonly reply_count?: number;
     readonly health_score?: number;
-  }>;
+  }>>;
+  readonly aggregate_data?: Record<string, unknown>;
 }
 
 interface InstantlyWebhook {
@@ -130,6 +129,14 @@ export const instantlyProvider: SequencerProvider = {
       authHeaders(apiKey),
     );
     if (!result?.email) {
+      // Account may already exist on Instantly — check before failing
+      const existing = await httpGet<InstantlyAccount>(
+        `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+        authHeaders(apiKey),
+      );
+      if (existing?.email) {
+        return { success: true, data: { providerAccountId: existing.email } };
+      }
       return { success: false, error: "Failed to add mailbox to Instantly." };
     }
     return { success: true, data: { providerAccountId: result.email } };
@@ -213,20 +220,23 @@ export const instantlyProvider: SequencerProvider = {
       daily_limit: config.postInitialDailyLimit,
     };
 
-    await httpPatch<InstantlyAccount>(
+    const patchResult = await httpPatch<InstantlyAccount>(
       `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
       warmupPayload,
       authHeaders(apiKey),
     );
+    if (patchResult === null) {
+      return { success: false, error: "Failed to update warmup settings on Instantly — account may not be provisioned yet." };
+    }
 
     // Then enable warmup
     const result = await httpPost<{ status?: string }>(
       `${BASE_URL}/accounts/warmup/enable`,
-      { email: providerAccountId },
+      { emails: [providerAccountId] },
       authHeaders(apiKey),
     );
     if (result === null) {
-      return { success: false, error: "Failed to start warmup on Instantly." };
+      return { success: false, error: "Failed to enable warmup on Instantly." };
     }
     return { success: true };
   },
@@ -235,7 +245,7 @@ export const instantlyProvider: SequencerProvider = {
   async pauseWarmup(apiKey: string, providerAccountId: string): Promise<ActionResult> {
     const result = await httpPost<{ status?: string }>(
       `${BASE_URL}/accounts/warmup/disable`,
-      { email: providerAccountId },
+      { emails: [providerAccountId] },
       authHeaders(apiKey),
     );
     if (result === null) {
@@ -275,7 +285,7 @@ export const instantlyProvider: SequencerProvider = {
     apiKey: string,
     emails: string[],
   ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
-    const result = await httpPost<InstantlyWarmupAnalytics[]>(
+    const result = await httpPost<InstantlyWarmupAnalyticsResponse>(
       `${BASE_URL}/accounts/warmup-analytics`,
       { emails },
       authHeaders(apiKey),
@@ -285,15 +295,18 @@ export const instantlyProvider: SequencerProvider = {
     }
 
     const entries: WarmupAnalyticsEntry[] = [];
-    for (const account of result) {
-      for (const day of account.data ?? []) {
+    const emailDateData = result.email_date_data ?? {};
+
+    for (const email of Object.keys(emailDateData)) {
+      const dateMap = emailDateData[email] ?? {};
+      for (const [date, stats] of Object.entries(dateMap)) {
         entries.push({
-          date: day.date ?? "",
-          sent: day.sent ?? 0,
-          landed_inbox: day.landed_inbox ?? 0,
-          landed_spam: day.landed_spam ?? 0,
-          replied: day.replied ?? 0,
-          health_score: day.health_score ?? 0,
+          date,
+          sent: stats?.sent_count ?? 0,
+          landed_inbox: stats?.inbox_count ?? 0,
+          landed_spam: stats?.spam_count ?? 0,
+          replied: stats?.reply_count ?? 0,
+          health_score: stats?.health_score ?? 0,
         });
       }
     }

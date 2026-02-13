@@ -31,14 +31,15 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
-  connectMailboxToSequencerAction,
-  disconnectMailboxFromSequencerAction,
-  getMailboxProviderAccountAction,
-  enableMailboxWarmupAction,
-  disableMailboxWarmupAction,
-  getMailboxWarmupAnalyticsAction,
-  retryMailboxOnProviderAction,
-} from "@/actions/sequencer.actions";
+  confirmMailboxAction,
+  adminDisconnectMailboxFromSequencerAction,
+  adminConnectMailboxToSequencerAction,
+  adminGetMailboxProviderAccountAction,
+  adminEnableMailboxWarmupAction,
+  adminDisableMailboxWarmupAction,
+  adminGetMailboxWarmupAnalyticsAction,
+  adminRetryMailboxOnProviderAction,
+} from "@/actions/admin.actions";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 
@@ -100,7 +101,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
     if (!isConnected) return;
     setLoadingAccount(true);
     try {
-      const result = await getMailboxProviderAccountAction(mailbox.id);
+      const result = await adminGetMailboxProviderAccountAction(mailbox.id);
       if (result.success && result.data) {
         setAccountInfo(result.data as unknown as ProviderAccountInfo);
       }
@@ -120,7 +121,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
       return;
     }
     startTransition(async () => {
-      const result = await connectMailboxToSequencerAction(mailbox.id, selectedSequencerId);
+      const result = await adminConnectMailboxToSequencerAction(mailbox.id, selectedSequencerId);
       if (result.success) {
         toast.success("Connected to sequencer.");
         window.location.reload();
@@ -134,7 +135,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
   function handleDisconnect() {
     if (!currentLink) return;
     startTransition(async () => {
-      const result = await disconnectMailboxFromSequencerAction(mailbox.id, currentLink.sequencer.id);
+      const result = await adminDisconnectMailboxFromSequencerAction(mailbox.id, currentLink.sequencer.id);
       if (result.success) {
         toast.success("Disconnected from sequencer.");
         window.location.reload();
@@ -147,7 +148,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
   // ── Enable Warmup ──
   function handleEnableWarmup() {
     startTransition(async () => {
-      const result = await enableMailboxWarmupAction(mailbox.id);
+      const result = await adminEnableMailboxWarmupAction(mailbox.id);
       if (result.success) {
         toast.success("Warmup enabled.");
         loadAccountInfo();
@@ -160,7 +161,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
   // ── Disable Warmup ──
   function handleDisableWarmup() {
     startTransition(async () => {
-      const result = await disableMailboxWarmupAction(mailbox.id);
+      const result = await adminDisableMailboxWarmupAction(mailbox.id);
       if (result.success) {
         toast.success("Warmup paused.");
         loadAccountInfo();
@@ -174,7 +175,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
   async function handleLoadAnalytics() {
     setLoadingAnalytics(true);
     try {
-      const result = await getMailboxWarmupAnalyticsAction(mailbox.id);
+      const result = await adminGetMailboxWarmupAnalyticsAction(mailbox.id);
       if (result.success && result.data) {
         setAnalytics(result.data as unknown as WarmupAnalyticsEntry[]);
       } else {
@@ -189,7 +190,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
   async function handleRetry() {
     setRetrying(true);
     try {
-      const result = await retryMailboxOnProviderAction(mailbox.id);
+      const result = await adminRetryMailboxOnProviderAction(mailbox.id);
       if (result.success) {
         toast.success("Mailbox re-added to provider successfully.");
         window.location.reload();

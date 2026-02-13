@@ -9,13 +9,22 @@ import {
   updateMailboxPasswordAdmin,
   findUserIdByCustomerId,
 } from "@/repositories/admin.repository";
-import { connectMailboxToSequencer } from "@/services/sequencer.service";
+import {
+  connectMailboxToSequencer,
+  disconnectMailboxFromSequencer,
+  getMailboxProviderAccount,
+  enableMailboxWarmup,
+  disableMailboxWarmup,
+  getMailboxWarmupAnalytics,
+  retryMailboxOnProvider,
+} from "@/services/sequencer.service";
 import { verifyMailboxCredentials } from "@/services/mail-verify.service";
 import {
   PROVIDER_MAIL_CONFIG,
   getMailPassword,
 } from "@/lib/mail-server-config";
 import { LINK_METHOD } from "@/types";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 
 // ─── List ───────────────────────────────────────────────────────────────────
 
@@ -184,4 +193,112 @@ export async function confirmAndConnectMailbox(
   }
 
   return { success: true };
+}
+
+// ─── Admin Helper: Resolve userId from mailboxId ────────────────────────────
+
+async function resolveUserIdForMailbox(mailboxId: string): Promise<ActionResult<string>> {
+  const mailbox = await findAdminMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+
+  const userId = await findUserIdByCustomerId(mailbox.domain.customerId);
+  if (!userId) return { success: false, error: "Could not resolve mailbox owner." };
+
+  return { success: true, data: userId };
+}
+
+// ─── Admin Sequencer / Warmup Operations ────────────────────────────────────
+
+/**
+ * Admin: Get provider account info (no user session needed).
+ */
+export async function adminGetMailboxProviderAccount(
+  mailboxId: string,
+): Promise<ActionResult<ProviderAccountInfo>> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return getMailboxProviderAccount(mailboxId, userResult.data);
+}
+
+/**
+ * Admin: Disconnect mailbox from a sequencer (no user session needed).
+ */
+export async function adminDisconnectMailboxFromSequencer(
+  mailboxId: string,
+  sequencerId: string,
+): Promise<ActionResult> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return disconnectMailboxFromSequencer(mailboxId, sequencerId, userResult.data);
+}
+
+/**
+ * Admin: Connect mailbox to a sequencer (no user session needed).
+ * Unlike confirmAndConnectMailbox, this does not check adminConfirmed status.
+ */
+export async function adminConnectMailboxToSequencer(
+  mailboxId: string,
+  sequencerId: string,
+): Promise<ActionResult> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return connectMailboxToSequencer(mailboxId, sequencerId, LINK_METHOD.MANUAL, userResult.data);
+}
+
+/**
+ * Admin: Enable warmup for a connected mailbox (no user session needed).
+ */
+export async function adminEnableMailboxWarmup(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return enableMailboxWarmup(mailboxId, userResult.data);
+}
+
+/**
+ * Admin: Disable warmup for a connected mailbox (no user session needed).
+ */
+export async function adminDisableMailboxWarmup(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return disableMailboxWarmup(mailboxId, userResult.data);
+}
+
+/**
+ * Admin: Get warmup analytics for a connected mailbox (no user session needed).
+ */
+export async function adminGetMailboxWarmupAnalytics(
+  mailboxId: string,
+): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return getMailboxWarmupAnalytics(mailboxId, userResult.data);
+}
+
+/**
+ * Admin: Retry a mailbox connection on the provider (no user session needed).
+ */
+export async function adminRetryMailboxOnProvider(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const userResult = await resolveUserIdForMailbox(mailboxId);
+  if (!userResult.success || !userResult.data) {
+    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  }
+  return retryMailboxOnProvider(mailboxId, userResult.data);
 }

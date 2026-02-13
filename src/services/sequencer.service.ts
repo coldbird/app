@@ -200,8 +200,11 @@ export async function connectMailboxToSequencer(
     warmupStatus: "PENDING" as const,
   });
 
-  // Auto-start warmup
-  await startWarmupForLink(link.id, sequencer, mailbox, addResult.data?.providerAccountId, userId);
+  // Auto-start warmup in the background (non-blocking).
+  // Instantly needs time to provision the account, so the retry logic inside
+  // startWarmupForLink handles the delay. We don't await here so the connect
+  // action returns immediately to the user.
+  void startWarmupForLink(link.id, sequencer, mailbox, addResult.data?.providerAccountId, userId);
   return { success: true };
 }
 
@@ -245,6 +248,18 @@ export async function autoConnectMailbox(
 
 // ─── Warmup Helpers ─────────────────────────────────────────────────────────
 
+/** Wait for the given number of milliseconds */
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Maximum number of retry attempts for warmup enable.
+ * Instantly needs time to fully provision the account before warmup can be enabled.
+ */
+const WARMUP_MAX_RETRIES = 3;
+const WARMUP_RETRY_DELAYS = [5_000, 10_000, 20_000]; // 5s, 10s, 20s
+
 async function startWarmupForLink(
   linkId: string,
   sequencer: { type: SequencerType; apiKey: string },
@@ -261,7 +276,7 @@ async function startWarmupForLink(
   }
 
   const provider = getProvider(sequencer.type);
-  const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, {
+  const warmupConfig = {
     initialDays: strategy.initialDays,
     initialDailyLimit: strategy.initialDailyLimit,
     initialIncreasePerDay: strategy.initialIncreasePerDay,
@@ -273,14 +288,29 @@ async function startWarmupForLink(
     openRate: strategy.openRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
-  });
+  };
 
-  if (result.success) {
-    await updateSequencerMailboxStatus(linkId, "WARMING" as const, new Date());
-  } else {
-    await updateSequencerMailboxStatus(linkId, "FAILED" as const);
-    console.warn(`[warmup] Failed to start warmup: ${result.error}`);
+  // Instantly needs time to provision the account before warmup can be enabled.
+  // Retry with increasing delays to handle the race condition.
+  for (let attempt = 0; attempt <= WARMUP_MAX_RETRIES; attempt++) {
+    const waitMs = WARMUP_RETRY_DELAYS[attempt] ?? WARMUP_RETRY_DELAYS[0];
+    console.log(`[warmup] Waiting ${waitMs}ms before enabling warmup for ${providerAccountId} (attempt ${attempt + 1}/${WARMUP_MAX_RETRIES + 1})`);
+    await delay(waitMs);
+
+    const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, warmupConfig);
+
+    if (result.success) {
+      await updateSequencerMailboxStatus(linkId, "WARMING" as const, new Date());
+      console.log(`[warmup] Warmup enabled for ${providerAccountId} on attempt ${attempt + 1}`);
+      return;
+    }
+
+    console.warn(`[warmup] Attempt ${attempt + 1} failed for ${providerAccountId}: ${result.error}`);
   }
+
+  // All retries exhausted
+  await updateSequencerMailboxStatus(linkId, "FAILED" as const);
+  console.error(`[warmup] All ${WARMUP_MAX_RETRIES + 1} attempts to enable warmup failed for ${providerAccountId}`);
 }
 
 // ─── Instantly Account / Warmup Operations ──────────────────────────────────

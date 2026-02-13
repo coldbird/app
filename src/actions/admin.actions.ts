@@ -19,7 +19,15 @@ import {
   saveAppPassword,
   verifyCredentials,
   updateMailboxPasswordAsAdmin,
+  adminGetMailboxProviderAccount,
+  adminDisconnectMailboxFromSequencer,
+  adminConnectMailboxToSequencer,
+  adminEnableMailboxWarmup,
+  adminDisableMailboxWarmup,
+  adminGetMailboxWarmupAnalytics,
+  adminRetryMailboxOnProvider,
 } from "@/services/admin.service";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { withValidation } from "@/actions/helpers";
 import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
@@ -233,4 +241,50 @@ export async function restoreMailboxAction(id: string): Promise<ActionResult> {
   } catch {
     return { success: false, error: "Failed to restore mailbox." };
   }
+}
+
+// ─── Admin Sequencer / Warmup Actions ───────────────────────────────────────
+
+export async function adminGetMailboxProviderAccountAction(
+  mailboxId: string,
+): Promise<ActionResult<ProviderAccountInfo>> {
+  return adminGetMailboxProviderAccount(mailboxId);
+}
+
+export async function adminDisconnectMailboxFromSequencerAction(
+  mailboxId: string,
+  sequencerId: string,
+): Promise<ActionResult> {
+  return adminDisconnectMailboxFromSequencer(mailboxId, sequencerId);
+}
+
+export async function adminConnectMailboxToSequencerAction(
+  mailboxId: string,
+  sequencerId: string,
+): Promise<ActionResult> {
+  return adminConnectMailboxToSequencer(mailboxId, sequencerId);
+}
+
+export async function adminEnableMailboxWarmupAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return adminEnableMailboxWarmup(mailboxId);
+}
+
+export async function adminDisableMailboxWarmupAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return adminDisableMailboxWarmup(mailboxId);
+}
+
+export async function adminGetMailboxWarmupAnalyticsAction(
+  mailboxId: string,
+): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+  return adminGetMailboxWarmupAnalytics(mailboxId);
+}
+
+export async function adminRetryMailboxOnProviderAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return adminRetryMailboxOnProvider(mailboxId);
 }
