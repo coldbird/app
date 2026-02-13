@@ -6,6 +6,7 @@ import {
   confirmMailboxAdmin,
   saveMailboxTotpSecret,
   saveMailboxAppPassword,
+  updateMailboxPasswordAdmin,
   findUserIdByCustomerId,
 } from "@/repositories/admin.repository";
 import { connectMailboxToSequencer } from "@/services/sequencer.service";
@@ -81,6 +82,21 @@ export async function saveAppPassword(
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
   await saveMailboxAppPassword(mailboxId, appPassword || null);
+  return { success: true };
+}
+
+// ─── Update Mailbox Password (admin) ────────────────────────────────────────
+
+export async function updateMailboxPasswordAsAdmin(
+  mailboxId: string,
+  password: string,
+): Promise<ActionResult> {
+  const mailbox = await findAdminMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+  if (mailbox.status !== "PENDING") {
+    return { success: false, error: "Password can only be updated for mailboxes with PENDING status." };
+  }
+  await updateMailboxPasswordAdmin(mailboxId, password);
   return { success: true };
 }
 

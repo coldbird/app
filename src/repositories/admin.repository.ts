@@ -138,6 +138,16 @@ export async function saveMailboxAppPassword(id: string, appPassword: string | n
 }
 
 /**
+ * Update the login password for a mailbox (admin-level, no user scope).
+ */
+export async function updateMailboxPasswordAdmin(id: string, password: string) {
+  return prisma.mailbox.update({
+    where: { id },
+    data: { password },
+  });
+}
+
+/**
  * Toggle the isAdmin flag on a mailbox.
  */
 export async function toggleMailboxIsAdmin(id: string, isAdmin: boolean) {

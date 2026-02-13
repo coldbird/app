@@ -17,5 +17,11 @@ export const updateMailboxStatusSchema = z.object({
   status: z.enum(["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "DISABLED"]),
 });
 
+export const updateMailboxPasswordSchema = z.object({
+  id: idSchema,
+  password: z.string().min(1, "Password is required.").max(100),
+});
+
 export type CreateMailboxInput = z.infer<typeof createMailboxSchema>;
 export type UpdateMailboxStatusInput = z.infer<typeof updateMailboxStatusSchema>;
+export type UpdateMailboxPasswordInput = z.infer<typeof updateMailboxPasswordSchema>;

@@ -18,6 +18,7 @@ import {
   saveTotpSecret,
   saveAppPassword,
   verifyCredentials,
+  updateMailboxPasswordAsAdmin,
 } from "@/services/admin.service";
 import { withValidation } from "@/actions/helpers";
 import { validateAdminCredentials } from "@/lib/admin-auth";
@@ -112,6 +113,18 @@ export async function saveAppPasswordAction(
   return withValidation(saveAppPasswordSchema, data, (validated) =>
     saveAppPassword(validated.mailboxId, validated.appPassword),
   );
+}
+
+// ─── Update Mailbox Password (admin) ───────────────────────────────────────
+
+export async function updateMailboxPasswordAdminAction(
+  mailboxId: string,
+  password: string,
+): Promise<ActionResult> {
+  if (!mailboxId || !password) {
+    return { success: false, error: "Mailbox ID and password are required." };
+  }
+  return updateMailboxPasswordAsAdmin(mailboxId, password);
 }
 
 // ─── Verify Credentials ────────────────────────────────────────────────────

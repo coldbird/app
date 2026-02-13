@@ -6,6 +6,7 @@ import {
   findMailboxByEmail,
   createMailbox,
   updateMailboxStatus,
+  updateMailboxPassword,
   deleteMailbox,
   bulkUpdateMailboxStatus,
 } from "@/repositories/mailbox.repository";
@@ -76,6 +77,22 @@ export async function addMailbox(
   const customerId = domain.customerId;
   await autoConnectMailbox(mailbox.id, customerId, userId);
 
+  return { success: true };
+}
+
+export async function changeMailboxPassword(
+  id: string,
+  userId: string,
+  password: string,
+): Promise<ActionResult> {
+  const existing = await findMailboxById(id, userId);
+  if (!existing) {
+    return { success: false, error: "Mailbox not found." };
+  }
+  if (existing.status !== "PENDING") {
+    return { success: false, error: "Password can only be updated for mailboxes with PENDING status." };
+  }
+  await updateMailboxPassword(id, password);
   return { success: true };
 }
 

@@ -112,6 +112,10 @@ export async function updateMailboxStatus(id: string, status: MailboxStatus) {
   return prisma.mailbox.update({ where: { id }, data: { status } });
 }
 
+export async function updateMailboxPassword(id: string, password: string) {
+  return prisma.mailbox.update({ where: { id }, data: { password } });
+}
+
 export async function deleteMailbox(id: string) {
   return prisma.mailbox.update({ where: { id }, data: { deletedAt: new Date() } });
 }

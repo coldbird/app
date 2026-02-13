@@ -24,10 +24,24 @@ import {
   IconWorld,
   IconLock,
   IconCopy,
+  IconPencil,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { getInitials } from "@/lib/utils";
+import { updateMailboxPasswordAdminAction } from "@/actions/admin.actions";
+import { useServerAction } from "@/hooks/use-server-action";
 import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 import { AdminMailboxWizard } from "./admin-mailbox-wizard";
 import { AdminTotpDisplay } from "./admin-totp-display";
@@ -52,6 +66,17 @@ export function AdminMailboxDetail({
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [wizardComplete, setWizardComplete] = useState(false);
+  const isPending = mailbox.status === "PENDING";
+
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const { execute: executePasswordUpdate, isPending: isUpdatingPassword } = useServerAction({
+    successMessage: "Password updated.",
+    onSuccess: () => {
+      setPasswordDialogOpen(false);
+      setNewPassword("");
+    },
+  });
 
   const providerConfig = PROVIDER_MAIL_CONFIG[mailbox.provider];
 
@@ -141,13 +166,70 @@ export function AdminMailboxDetail({
                 Credentials
               </div>
               <div className="space-y-3">
-                <InfoRow
-                  label="Password"
-                  value={mailbox.password}
-                  mono
-                  copyable
-                  onCopy={copyToClipboard}
-                />
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Password</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-medium font-mono">
+                      {mailbox.password ?? "—"}
+                    </span>
+                    {mailbox.password && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-6"
+                        onClick={() => copyToClipboard(mailbox.password!, "Password")}
+                      >
+                        <IconCopy className="size-3 text-muted-foreground" />
+                      </Button>
+                    )}
+                    {isPending && (
+                      <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-6" title="Edit password">
+                            <IconPencil className="size-3 text-muted-foreground" />
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle>Update Mailbox Password</DialogTitle>
+                            <DialogDescription>
+                              Update the login password for {mailbox.emailAddress}.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-2 py-2">
+                            <Label htmlFor="admin-new-password">New Password</Label>
+                            <Input
+                              id="admin-new-password"
+                              type="text"
+                              value={newPassword}
+                              onChange={(e) => setNewPassword(e.target.value)}
+                              placeholder="Enter new password"
+                              autoFocus
+                            />
+                          </div>
+                          <DialogFooter>
+                            <Button
+                              variant="outline"
+                              onClick={() => setPasswordDialogOpen(false)}
+                            >
+                              Cancel
+                            </Button>
+                            <Button
+                              disabled={!newPassword.trim() || isUpdatingPassword}
+                              onClick={() =>
+                                executePasswordUpdate(() =>
+                                  updateMailboxPasswordAdminAction(mailbox.id, newPassword.trim()),
+                                )
+                              }
+                            >
+                              {isUpdatingPassword ? "Saving..." : "Update Password"}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    )}
+                  </div>
+                </div>
                 {mailbox.appPassword && (
                   <InfoRow
                     label="App Password"

@@ -5,11 +5,13 @@ import { MailboxStatus } from "@/prisma/enums";
 import {
   createMailboxSchema,
   updateMailboxStatusSchema,
+  updateMailboxPasswordSchema,
 } from "@/lib/validators/mailbox";
 import {
   listMailboxes,
   getMailbox,
   addMailbox,
+  changeMailboxPassword,
   changeMailboxStatus,
   removeMailbox,
   bulkChangeMailboxStatus,
@@ -47,6 +49,15 @@ export async function createMailboxAction(
       virtualProfileId: data.virtualProfileId,
       isAdmin: data.isAdmin,
     }),
+  );
+}
+
+export async function updateMailboxPasswordAction(
+  id: string,
+  password: string,
+): Promise<ActionResult> {
+  return withAuthValidation(updateMailboxPasswordSchema, { id, password }, (data, userId) =>
+    changeMailboxPassword(data.id, userId, data.password),
   );
 }
 
