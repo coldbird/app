@@ -37,6 +37,7 @@ import {
   onboardingGetNameserversAction,
   onboardingCheckNameserversAction,
   onboardingFinalizeAction,
+  onboardingAutoUpdateNameserversAction,
 } from "@/actions/domain-onboarding.actions";
 import { validateDomainExistsAction } from "@/actions/domain-validation.actions";
 import type { CustomerOption } from "@/types";
@@ -102,6 +103,9 @@ export function DomainOnboardingWizard({
   const [currentNs, setCurrentNs] = useState<string[]>([]);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Auto-NS tracking
+  const [autoNsProvider, setAutoNsProvider] = useState<string | null>(null);
+
   // Domain debounce
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -143,9 +147,46 @@ export function DomainOnboardingWizard({
         toast.success("Domain onboarded successfully!");
       })();
     } else if (status === "NS_ASSIGNED" && resumeDomain.assignedNameservers.length > 0) {
-      // Nameservers already fetched – go straight to step 3
+      // Nameservers already fetched – attempt auto-NS, else fall back to manual step 3
       setNameservers(resumeDomain.assignedNameservers);
-      setStep(3);
+      setStep(2);
+      (async () => {
+        setLoading(true);
+        const autoResult = await onboardingAutoUpdateNameserversAction(
+          resumeDomain.name.trim().toLowerCase(),
+          resumeDomain.assignedNameservers,
+        );
+
+        if (autoResult.success && autoResult.data) {
+          setAutoNsProvider(autoResult.data.providerName);
+          toast.success(`Nameservers auto-updated via ${autoResult.data.providerName}!`);
+          setLoading(false);
+          setStep(4);
+          setPollCount(0);
+          setNsUpdated(false);
+          setCurrentNs([]);
+
+          pollRef.current = setInterval(async () => {
+            setPollCount((c) => c + 1);
+            const checkResult = await onboardingCheckNameserversAction(
+              resumeDomain.name.trim().toLowerCase(),
+              resumeDomain.assignedNameservers,
+            );
+            if (checkResult.success && checkResult.data) {
+              setCurrentNs(checkResult.data.currentNameservers);
+              if (checkResult.data.updated) {
+                setNsUpdated(true);
+                stopPolling();
+              }
+            }
+          }, 10000);
+          return;
+        }
+
+        // Auto-NS not available — fall back to manual step 3
+        setLoading(false);
+        setStep(3);
+      })();
     } else {
       // PENDING or FAILED – need to (re-)fetch nameservers via CF
       setStep(2);
@@ -157,14 +198,49 @@ export function DomainOnboardingWizard({
           resumeDomain.id,
           resumeDomain.name.trim().toLowerCase(),
         );
-        setLoading(false);
 
         if (!nsResult.success || !nsResult.data) {
+          setLoading(false);
           setError(nsResult.error ?? "Failed to get nameservers.");
           return;
         }
 
         setNameservers(nsResult.data.nameservers);
+
+        // Attempt auto-NS update before falling back to manual step 3
+        const autoResult = await onboardingAutoUpdateNameserversAction(
+          resumeDomain.name.trim().toLowerCase(),
+          nsResult.data.nameservers,
+        );
+
+        if (autoResult.success && autoResult.data) {
+          setAutoNsProvider(autoResult.data.providerName);
+          toast.success(`Nameservers auto-updated via ${autoResult.data.providerName}!`);
+          setLoading(false);
+          setStep(4);
+          setPollCount(0);
+          setNsUpdated(false);
+          setCurrentNs([]);
+
+          pollRef.current = setInterval(async () => {
+            setPollCount((c) => c + 1);
+            const checkResult = await onboardingCheckNameserversAction(
+              resumeDomain.name.trim().toLowerCase(),
+              nsResult.data!.nameservers,
+            );
+            if (checkResult.success && checkResult.data) {
+              setCurrentNs(checkResult.data.currentNameservers);
+              if (checkResult.data.updated) {
+                setNsUpdated(true);
+                stopPolling();
+              }
+            }
+          }, 10000);
+          return;
+        }
+
+        // Auto-NS not available — fall back to manual step 3
+        setLoading(false);
         setStep(3);
       })();
     }
@@ -191,6 +267,7 @@ export function DomainOnboardingWizard({
     setPollCount(0);
     setNsUpdated(false);
     setCurrentNs([]);
+    setAutoNsProvider(null);
     resumedIdRef.current = null;
     stopPolling();
   }
@@ -289,6 +366,42 @@ export function DomainOnboardingWizard({
 
     // ── Normal flow: domain NOT on Cloudflare ──
     setNameservers(nsResult.data.nameservers);
+
+    // ── Attempt auto-NS update via connected domain providers ──
+    const autoNsResult = await onboardingAutoUpdateNameserversAction(
+      domainName.trim().toLowerCase(),
+      nsResult.data.nameservers,
+    );
+
+    if (autoNsResult.success && autoNsResult.data) {
+      // NS auto-updated — skip step 3 (manual), go straight to step 4 (polling)
+      setAutoNsProvider(autoNsResult.data.providerName);
+      toast.success(`Nameservers auto-updated via ${autoNsResult.data.providerName}!`);
+      setLoading(false);
+      setStep(4);
+      setPollCount(0);
+      setNsUpdated(false);
+      setCurrentNs([]);
+
+      // Start polling for NS propagation
+      pollRef.current = setInterval(async () => {
+        setPollCount((c) => c + 1);
+        const checkResult = await onboardingCheckNameserversAction(
+          domainName.trim().toLowerCase(),
+          nsResult.data!.nameservers,
+        );
+        if (checkResult.success && checkResult.data) {
+          setCurrentNs(checkResult.data.currentNameservers);
+          if (checkResult.data.updated) {
+            setNsUpdated(true);
+            stopPolling();
+          }
+        }
+      }, 10000);
+      return;
+    }
+
+    // Auto-NS failed or no provider found — fall through to manual step 3
     setLoading(false);
     setStep(3);
   }
@@ -556,6 +669,11 @@ export function DomainOnboardingWizard({
                     ? "Finalizing domain setup with Cloudflare..."
                     : `Checked ${pollCount} time${pollCount !== 1 ? "s" : ""}. DNS propagation can take up to 48 hours.`}
                 </p>
+                {autoNsProvider && !nsUpdated && (
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    Nameservers were auto-updated via <span className="font-medium">{autoNsProvider}</span>.
+                  </p>
+                )}
               </div>
             </div>
 

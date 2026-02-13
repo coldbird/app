@@ -26,6 +26,7 @@ export const DASHBOARD_ROUTES = {
   HOME: "/dashboard",
   CUSTOMERS: "/dashboard/customers",
   DOMAINS: "/dashboard/domains",
+  DOMAIN_PROVIDERS: "/dashboard/domain-providers",
   PROFILES: "/dashboard/profiles",
   MAILBOXES: "/dashboard/mailboxes",
   SEQUENCERS: "/dashboard/sequencers",

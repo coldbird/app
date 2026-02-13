@@ -28,6 +28,9 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 | 2026-02-13 | withAuth() / withAuthValidation() action helpers | DRY auth guard + validation for all server actions |
 | 2026-02-13 | Admin uses unscoped repo functions (admin.repository.ts) | Admin panel is intentionally cross-tenant |
 | 2026-02-13 | cloudflare.service uses prisma directly (not scoped repos) | System-level DNS ops are not user-scoped |
+| 2026-02-13 | Domain providers follow Sequencer pattern (provider interface) | Consistent abstraction for registrar APIs (GoDaddy, future Porkbun/Spaceship) |
+| 2026-02-13 | Domain provider stores apiKey + apiSecret separately | Supports GoDaddy sso-key format and similar provider auth patterns |
+| 2026-02-13 | Auto-NS update during onboarding (immediate, no confirmation) | Loops all active providers, first match wins, falls back to manual step 3 |
 
 ---
 
@@ -46,6 +49,8 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 - [x] Shared component library (PageHeader, EmptyState, ConfirmDeleteDialog, ImageUpload, etc.)
 - [x] Shared UI constants for status configs, badge variants, dropdown options
 - [x] Multi-tenancy: all resources scoped to authenticated user (Customer, Domain, Mailbox, VirtualProfile, Sequencer, WarmupStrategy)
+- [x] Domain provider management (CRUD, API credential validation, revalidation) — GoDaddy supported
+- [x] Auto-NS update during domain onboarding via connected domain providers
 
 ---
 
@@ -64,6 +69,7 @@ _(Updated each session)_
 |------|---------|
 | 2026-02-13 | Initial MEMORY.md created. Full codebase review completed. Agent aligned with AGENT.md standards. |
 | 2026-02-13 | Multi-tenancy implementation completed. userId added to Customer/Sequencer/WarmupStrategy schema. All 6 repos, 6 services, 7 actions, 10 pages updated. Admin/system code uses unscoped variants. Zero tsc errors. |
+| 2026-02-13 | Domain Providers feature implemented. New model DomainProvider with DomainProviderType/Status enums. Full stack: schema → repo → provider interface → GoDaddy provider → service → actions → UI (table, form, list) → page. Sidebar entry added. Onboarding wizard auto-updates NS via connected providers (skips manual step 3). Zero tsc errors. |
 
 ---
 
@@ -79,6 +85,11 @@ _(Updated each session)_
 - **Admin/system code** must NOT use scoped repo functions — use `admin.repository.ts` functions or prisma directly
 - **Webhook routes** are system-level and don't need user scoping
 - `withAuth()` returns `ActionResult<T>`, `withAuthValidation()` combines auth + Zod parsing
+
+- **Domain providers** follow the sequencer pattern: `src/services/domain-providers/` with `DomainRegistrarProvider` interface, factory via `getRegistrarProvider(type)`
+- Domain onboarding wizard auto-NS: after getting Cloudflare NS (step 2), calls `onboardingAutoUpdateNameserversAction` → loops active providers → if domain found, updates NS and skips to step 4 polling → falls back to manual step 3 if no provider match
+- GoDaddy API uses `sso-key {apiKey}:{apiSecret}` auth header, production URL `https://api.godaddy.com`
+- GoDaddy 409 response = domain is 2FA-protected, gracefully falls back to manual NS update
 
 ---
 

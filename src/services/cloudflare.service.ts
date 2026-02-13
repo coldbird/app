@@ -4,6 +4,7 @@ import type { ActionResult } from "@/types";
 import { DNS_STATUS } from "@/types";
 import { prisma } from "@/lib/db";
 import { updateDomainDnsStatus } from "@/services/domain.service";
+import { updateDomain } from "@/repositories/domain.repository";
 
 // ─── Cloudflare Client (singleton) ──────────────────────────────────────────
 
@@ -322,6 +323,19 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
   });
   if (!domain) {
     return { success: false, error: "Domain not found." };
+  }
+
+  // ── Pre-check: verify nameservers are still pointing to Cloudflare ──
+  if (domain.assignedNameservers && domain.assignedNameservers.length > 0) {
+    const nsCheck = await checkNameserversUpdated(domain.name, domain.assignedNameservers);
+    if (nsCheck.success && nsCheck.data && !nsCheck.data.updated) {
+      // NS no longer correct — revert status so user can resume onboarding
+      await updateDomain(domainId, { nameserverStatus: "NS_ASSIGNED" as const });
+      return {
+        success: false,
+        error: "Nameservers are no longer pointing to Cloudflare. Please resume onboarding to fix nameservers.",
+      };
+    }
   }
 
   const cf = getClient();

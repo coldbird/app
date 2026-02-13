@@ -15,6 +15,7 @@ import {
 } from "@/services/cloudflare.service";
 import { validateDomainExistsAction } from "@/actions/domain-validation.actions";
 import { withAuth } from "@/actions/helpers";
+import { autoUpdateNameservers } from "@/services/domain-provider.service";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -250,5 +251,24 @@ export async function onboardingFinalizeAction(
     });
 
     return { success: true };
+  });
+}
+
+// ─── Auto-update Nameservers via Domain Provider ────────────────────────────
+
+/**
+ * Attempts to automatically update nameservers for a domain via a connected
+ * domain registrar provider (e.g. GoDaddy). Loops through all active providers,
+ * finds the domain, and updates nameservers if found.
+ *
+ * Returns the provider info on success, or an error if the domain
+ * was not found at any provider or the update failed.
+ */
+export async function onboardingAutoUpdateNameserversAction(
+  domainName: string,
+  nameservers: string[],
+): Promise<ActionResult<{ providerType: string; providerName: string }>> {
+  return withAuth(async (userId) => {
+    return autoUpdateNameservers(userId, domainName, nameservers);
   });
 }

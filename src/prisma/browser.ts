@@ -77,3 +77,8 @@ export type SequencerMailbox = Prisma.SequencerMailboxModel
  * 
  */
 export type WarmupStrategy = Prisma.WarmupStrategyModel
+/**
+ * Model DomainProvider
+ * 
+ */
+export type DomainProvider = Prisma.DomainProviderModel

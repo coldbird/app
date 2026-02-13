@@ -8,6 +8,8 @@ import {
   SequencerType,
   SequencerStatus,
   WarmupStatus,
+  DomainProviderType,
+  DomainProviderStatus,
 } from "@/prisma/enums";
 
 /** Mailbox status visual configuration */
@@ -85,3 +87,21 @@ export const WARMUP_STATUS_CONFIG: Record<string, { color: string; bg: string; l
 
 /** Warmup status values for iteration */
 export const WARMUP_STATUS_OPTIONS = ["PENDING", "WARMING", "WARMED", "PAUSED", "FAILED"] as const;
+
+/** Domain provider type visual configuration */
+export const DOMAIN_PROVIDER_TYPE_CONFIG: Record<string, { icon: string; label: string; color: string; bg: string }> = {
+  GODADDY: { icon: "🌐", label: "GoDaddy", color: "text-teal-600", bg: "bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/20" },
+} satisfies Record<DomainProviderType, { icon: string; label: string; color: string; bg: string }>;
+
+/** Domain provider type values for iteration */
+export const DOMAIN_PROVIDER_TYPE_OPTIONS = ["GODADDY"] as const;
+
+/** Domain provider status visual configuration */
+export const DOMAIN_PROVIDER_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  ACTIVE: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Active" },
+  INVALID: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Invalid" },
+  DISABLED: { color: "text-gray-500", bg: "bg-gray-500/15 text-gray-600 dark:text-gray-400 border-gray-500/20", label: "Disabled" },
+} satisfies Record<DomainProviderStatus, { color: string; bg: string; label: string }>;
+
+/** Domain provider status values for iteration */
+export const DOMAIN_PROVIDER_STATUS_OPTIONS = ["ACTIVE", "INVALID", "DISABLED"] as const;

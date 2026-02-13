@@ -395,7 +395,8 @@ export const ModelName = {
   Mailbox: 'Mailbox',
   Sequencer: 'Sequencer',
   SequencerMailbox: 'SequencerMailbox',
-  WarmupStrategy: 'WarmupStrategy'
+  WarmupStrategy: 'WarmupStrategy',
+  DomainProvider: 'DomainProvider'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -411,7 +412,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1303,6 +1304,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DomainProvider: {
+      payload: Prisma.$DomainProviderPayload<ExtArgs>
+      fields: Prisma.DomainProviderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DomainProviderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DomainProviderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        findFirst: {
+          args: Prisma.DomainProviderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DomainProviderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        findMany: {
+          args: Prisma.DomainProviderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>[]
+        }
+        create: {
+          args: Prisma.DomainProviderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        createMany: {
+          args: Prisma.DomainProviderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DomainProviderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>[]
+        }
+        delete: {
+          args: Prisma.DomainProviderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        update: {
+          args: Prisma.DomainProviderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        deleteMany: {
+          args: Prisma.DomainProviderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DomainProviderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DomainProviderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>[]
+        }
+        upsert: {
+          args: Prisma.DomainProviderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DomainProviderPayload>
+        }
+        aggregate: {
+          args: Prisma.DomainProviderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDomainProvider>
+        }
+        groupBy: {
+          args: Prisma.DomainProviderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DomainProviderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DomainProviderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DomainProviderCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1552,6 +1627,22 @@ export const WarmupStrategyScalarFieldEnum = {
 export type WarmupStrategyScalarFieldEnum = (typeof WarmupStrategyScalarFieldEnum)[keyof typeof WarmupStrategyScalarFieldEnum]
 
 
+export const DomainProviderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  apiKey: 'apiKey',
+  apiSecret: 'apiSecret',
+  status: 'status',
+  lastValidatedAt: 'lastValidatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DomainProviderScalarFieldEnum = (typeof DomainProviderScalarFieldEnum)[keyof typeof DomainProviderScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1786,6 +1877,34 @@ export type ListEnumHealthStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'DomainProviderType'
+ */
+export type EnumDomainProviderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderType'>
+    
+
+
+/**
+ * Reference to a field of type 'DomainProviderType[]'
+ */
+export type ListEnumDomainProviderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DomainProviderStatus'
+ */
+export type EnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DomainProviderStatus[]'
+ */
+export type ListEnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1905,6 +2024,7 @@ export type GlobalOmitConfig = {
   sequencer?: Prisma.SequencerOmit
   sequencerMailbox?: Prisma.SequencerMailboxOmit
   warmupStrategy?: Prisma.WarmupStrategyOmit
+  domainProvider?: Prisma.DomainProviderOmit
 }
 
 /* Types for Logging */

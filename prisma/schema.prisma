@@ -85,6 +85,16 @@ enum HealthStatus {
   CHECKING
 }
 
+enum DomainProviderType {
+  GODADDY
+}
+
+enum DomainProviderStatus {
+  ACTIVE
+  INVALID
+  DISABLED
+}
+
 // ─── Auth Models (NextAuth / Auth.js v5) ────────────────────────────────────
 
 model User {
@@ -101,6 +111,7 @@ model User {
   customers        Customer[]
   sequencers       Sequencer[]
   warmupStrategies WarmupStrategy[]
+  domainProviders  DomainProvider[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -380,4 +391,27 @@ model WarmupStrategy {
   @@index([userId])
   @@index([customerId])
   @@index([isDefault])
+}
+
+// ─── Domain Provider Models ─────────────────────────────────────────────────
+
+model DomainProvider {
+  id              String               @id @default(cuid())
+  userId          String                                         // owner user
+  name            String                                         // user-friendly label
+  type            DomainProviderType                             // GODADDY (future: PORKBUN, SPACESHIP)
+  apiKey          String                                         // provider API key
+  apiSecret       String                                         // provider API secret
+  status          DomainProviderStatus @default(ACTIVE)
+  lastValidatedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, type, apiKey])
+  @@index([userId])
+  @@index([type])
+  @@index([status])
 }

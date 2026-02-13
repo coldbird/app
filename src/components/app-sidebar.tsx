@@ -12,6 +12,7 @@ import {
   IconUserCircle,
   IconPlugConnected,
   IconFlame,
+  IconCloudDataConnection,
 } from "@tabler/icons-react"
 import { Bird } from "lucide-react"
 
@@ -44,6 +45,11 @@ const data = {
       title: "Domains",
       url: "/dashboard/domains",
       icon: IconWorld,
+    },
+    {
+      title: "Domain Providers",
+      url: "/dashboard/domain-providers",
+      icon: IconCloudDataConnection,
     },
     {
       title: "Profiles",

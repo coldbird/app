@@ -113,3 +113,19 @@ export const HealthStatus = {
 } as const
 
 export type HealthStatus = (typeof HealthStatus)[keyof typeof HealthStatus]
+
+
+export const DomainProviderType = {
+  GODADDY: 'GODADDY'
+} as const
+
+export type DomainProviderType = (typeof DomainProviderType)[keyof typeof DomainProviderType]
+
+
+export const DomainProviderStatus = {
+  ACTIVE: 'ACTIVE',
+  INVALID: 'INVALID',
+  DISABLED: 'DISABLED'
+} as const
+
+export type DomainProviderStatus = (typeof DomainProviderStatus)[keyof typeof DomainProviderStatus]

@@ -62,7 +62,8 @@ export const ModelName = {
   Mailbox: 'Mailbox',
   Sequencer: 'Sequencer',
   SequencerMailbox: 'SequencerMailbox',
-  WarmupStrategy: 'WarmupStrategy'
+  WarmupStrategy: 'WarmupStrategy',
+  DomainProvider: 'DomainProvider'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -289,6 +290,22 @@ export const WarmupStrategyScalarFieldEnum = {
 } as const
 
 export type WarmupStrategyScalarFieldEnum = (typeof WarmupStrategyScalarFieldEnum)[keyof typeof WarmupStrategyScalarFieldEnum]
+
+
+export const DomainProviderScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  apiKey: 'apiKey',
+  apiSecret: 'apiSecret',
+  status: 'status',
+  lastValidatedAt: 'lastValidatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DomainProviderScalarFieldEnum = (typeof DomainProviderScalarFieldEnum)[keyof typeof DomainProviderScalarFieldEnum]
 
 
 export const SortOrder = {

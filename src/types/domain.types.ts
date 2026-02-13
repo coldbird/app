@@ -13,6 +13,8 @@ export {
   LinkMethod,
   WarmupStatus,
   HealthStatus,
+  DomainProviderType,
+  DomainProviderStatus,
 } from "@/prisma/enums";
 
 export type {
@@ -27,6 +29,8 @@ export type {
   LinkMethod as LinkMethodType,
   WarmupStatus as WarmupStatusType,
   HealthStatus as HealthStatusType,
+  DomainProviderType as DomainProviderTypeType,
+  DomainProviderStatus as DomainProviderStatusType,
 } from "@/prisma/enums";
 
 // ─── Backward-compatible aliases ────────────────────────────────────────────
@@ -44,6 +48,8 @@ import {
   LinkMethod,
   WarmupStatus,
   HealthStatus,
+  DomainProviderType,
+  DomainProviderStatus,
 } from "@/prisma/enums";
 
 export const CUSTOMER_STATUS = CustomerStatus;
@@ -57,6 +63,8 @@ export const SEQUENCER_STATUS = SequencerStatus;
 export const LINK_METHOD = LinkMethod;
 export const WARMUP_STATUS = WarmupStatus;
 export const HEALTH_STATUS = HealthStatus;
+export const DOMAIN_PROVIDER_TYPE = DomainProviderType;
+export const DOMAIN_PROVIDER_STATUS = DomainProviderStatus;
 
 // ─── Domain Interfaces ──────────────────────────────────────────────────────
 
@@ -181,6 +189,16 @@ export interface SequencerMailboxSummary {
   readonly providerAccountId: string | null;
   readonly warmupStatus: WarmupStatus;
   readonly warmupStartedAt: Date | null;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
+}
+
+export interface DomainProviderSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly type: DomainProviderType;
+  readonly status: DomainProviderStatus;
+  readonly lastValidatedAt: Date | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }

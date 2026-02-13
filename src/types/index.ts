@@ -20,6 +20,7 @@ export type {
   SequencerSummary,
   WarmupStrategySummary,
   SequencerMailboxSummary,
+  DomainProviderSummary,
 } from "./domain.types";
 export {
   CUSTOMER_STATUS,
@@ -33,6 +34,8 @@ export {
   LINK_METHOD,
   WARMUP_STATUS,
   HEALTH_STATUS,
+  DOMAIN_PROVIDER_TYPE,
+  DOMAIN_PROVIDER_STATUS,
 } from "./domain.types";
 
 export type {
@@ -46,4 +49,5 @@ export type {
   SequencerRow,
   WarmupStrategyRow,
   SequencerOption,
+  DomainProviderRow,
 } from "./ui.types";

@@ -126,6 +126,17 @@ export interface SequencerOption {
   readonly type: string;
 }
 
+/** Domain provider row used in domain provider list views */
+export interface DomainProviderRow {
+  readonly id: string;
+  readonly name: string;
+  readonly type: string;
+  readonly status: string;
+  readonly apiKey: string;
+  readonly lastValidatedAt: string | null;
+  readonly createdAt: string;
+}
+
 /** Customer row used in customer list views */
 export interface CustomerRow {
   readonly id: string;

@@ -389,6 +389,40 @@ export type IntWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntFilter<$PrismaModel>
 }
 
+export type EnumDomainProviderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderType | Prisma.EnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel> | $Enums.DomainProviderType
+}
+
+export type EnumDomainProviderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderStatus | Prisma.EnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel> | $Enums.DomainProviderStatus
+}
+
+export type EnumDomainProviderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderType | Prisma.EnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderTypeWithAggregatesFilter<$PrismaModel> | $Enums.DomainProviderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel>
+}
+
+export type EnumDomainProviderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderStatus | Prisma.EnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderStatusWithAggregatesFilter<$PrismaModel> | $Enums.DomainProviderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -775,6 +809,40 @@ export type NestedFloatFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatFilter<$PrismaModel> | number
+}
+
+export type NestedEnumDomainProviderTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderType | Prisma.EnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel> | $Enums.DomainProviderType
+}
+
+export type NestedEnumDomainProviderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderStatus | Prisma.EnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel> | $Enums.DomainProviderStatus
+}
+
+export type NestedEnumDomainProviderTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderType | Prisma.EnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderType[] | Prisma.ListEnumDomainProviderTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderTypeWithAggregatesFilter<$PrismaModel> | $Enums.DomainProviderType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDomainProviderTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumDomainProviderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DomainProviderStatus | Prisma.EnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DomainProviderStatus[] | Prisma.ListEnumDomainProviderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDomainProviderStatusWithAggregatesFilter<$PrismaModel> | $Enums.DomainProviderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDomainProviderStatusFilter<$PrismaModel>
 }
 
 
