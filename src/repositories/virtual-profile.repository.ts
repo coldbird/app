@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { Gender } from "@/prisma/enums";
 
 export async function findAllVirtualProfiles() {
   return prisma.virtualProfile.findMany({
@@ -32,7 +33,7 @@ export async function createVirtualProfile(data: {
   firstName: string;
   lastName: string;
   photoUrl?: string;
-  gender?: string;
+  gender?: Gender | null;
   age?: number;
   customerId: string;
 }) {
@@ -45,7 +46,7 @@ export async function updateVirtualProfile(
     firstName?: string;
     lastName?: string;
     photoUrl?: string;
-    gender?: string;
+    gender?: Gender | null;
     age?: number;
   },
 ) {

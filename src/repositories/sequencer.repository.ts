@@ -1,4 +1,11 @@
 import { prisma } from "@/lib/db";
+import type {
+  HealthStatus,
+  LinkMethod,
+  SequencerStatus,
+  SequencerType,
+  WarmupStatus,
+} from "@/prisma/enums";
 
 // ─── Sequencer CRUD ─────────────────────────────────────────────────────────
 
@@ -32,26 +39,26 @@ export async function findSequencersByCustomerId(customerId: string) {
 
 export async function findGlobalSequencers() {
   return prisma.sequencer.findMany({
-    where: { isGlobal: true, status: "ACTIVE" },
+    where: { isGlobal: true, status: "ACTIVE" as const },
     orderBy: { createdAt: "desc" },
   });
 }
 
 export async function findActiveSequencersForCustomer(customerId: string) {
   return prisma.sequencer.findMany({
-    where: { customerId, status: "ACTIVE" },
+    where: { customerId, status: "ACTIVE" as const },
     orderBy: { createdAt: "desc" },
   });
 }
 
 export async function createSequencer(data: {
   name: string;
-  type: string;
+  type: SequencerType;
   apiKey: string;
   isGlobal: boolean;
   customerId?: string;
   defaultDomain?: string;
-  status?: string;
+  status?: SequencerStatus;
   lastValidatedAt?: Date;
 }) {
   return prisma.sequencer.create({ data });
@@ -65,7 +72,7 @@ export async function updateSequencer(
     isGlobal?: boolean;
     customerId?: string | null;
     defaultDomain?: string | null;
-    status?: string;
+    status?: SequencerStatus;
     lastValidatedAt?: Date;
     webhookId?: string | null;
   },
@@ -112,9 +119,9 @@ export async function findSequencerMailboxesBySequencer(sequencerId: string) {
 export async function createSequencerMailbox(data: {
   sequencerId: string;
   mailboxId: string;
-  linkMethod: string;
+  linkMethod: LinkMethod;
   providerAccountId?: string;
-  warmupStatus?: string;
+  warmupStatus?: WarmupStatus;
   warmupStartedAt?: Date;
 }) {
   return prisma.sequencerMailbox.create({ data });
@@ -122,7 +129,7 @@ export async function createSequencerMailbox(data: {
 
 export async function updateSequencerMailboxStatus(
   id: string,
-  warmupStatus: string,
+  warmupStatus: WarmupStatus,
   warmupStartedAt?: Date,
 ) {
   return prisma.sequencerMailbox.update({
@@ -145,7 +152,7 @@ export async function deleteSequencerMailboxByPair(sequencerId: string, mailboxI
 
 export async function updateSequencerMailboxHealth(
   id: string,
-  healthStatus: string,
+  healthStatus: HealthStatus,
   healthReason?: string | null,
 ) {
   return prisma.sequencerMailbox.update({
@@ -183,6 +190,6 @@ export async function findSequencerByWebhookId(webhookId: string) {
 }
 
 /** Find sequencer by type and apiKey */
-export async function findSequencerByTypeAndApiKey(type: string, apiKey: string) {
+export async function findSequencerByTypeAndApiKey(type: SequencerType, apiKey: string) {
   return prisma.sequencer.findFirst({ where: { type, apiKey } });
 }

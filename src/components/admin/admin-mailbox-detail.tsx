@@ -35,7 +35,7 @@ import { AdminNotesCard } from "./admin-notes-card";
 import { AdminConfirmDialog } from "./admin-confirm-dialog";
 import { AdminSequencerPanel } from "./admin-sequencer-panel";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
-import downloadFileATag from "@/lib/download-file";
+import { downloadFileATag } from "@/lib/download-file";
 
 interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;

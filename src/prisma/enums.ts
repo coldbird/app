@@ -9,7 +9,107 @@
 * 🟢 You can import this file directly.
 */
 
+export const CustomerStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+} as const
+
+export type CustomerStatus = (typeof CustomerStatus)[keyof typeof CustomerStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const DnsStatus = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  FAILED: 'FAILED'
+} as const
+
+export type DnsStatus = (typeof DnsStatus)[keyof typeof DnsStatus]
+
+
+export const NameserverStatus = {
+  PENDING: 'PENDING',
+  NS_ASSIGNED: 'NS_ASSIGNED',
+  NS_VERIFIED: 'NS_VERIFIED',
+  ACTIVE: 'ACTIVE',
+  FAILED: 'FAILED'
+} as const
+
+export type NameserverStatus = (typeof NameserverStatus)[keyof typeof NameserverStatus]
+
+
+export const Gender = {
+  MALE: 'MALE',
+  FEMALE: 'FEMALE',
+  OTHER: 'OTHER'
+} as const
+
+export type Gender = (typeof Gender)[keyof typeof Gender]
+
+
+export const MailboxProvider = {
+  GSUITE: 'GSUITE',
+  MICROSOFT365: 'MICROSOFT365',
+  SMTP: 'SMTP'
+} as const
+
+export type MailboxProvider = (typeof MailboxProvider)[keyof typeof MailboxProvider]
+
+
+export const MailboxStatus = {
+  PENDING: 'PENDING',
+  CREATED: 'CREATED',
+  ACTIVE: 'ACTIVE',
+  WARMING: 'WARMING',
+  PAUSED: 'PAUSED',
+  DISABLED: 'DISABLED'
+} as const
+
+export type MailboxStatus = (typeof MailboxStatus)[keyof typeof MailboxStatus]
+
+
+export const SequencerType = {
+  INSTANTLY: 'INSTANTLY',
+  SMARTLEAD: 'SMARTLEAD',
+  PLUSVIBE: 'PLUSVIBE',
+  EMAIL_BISON: 'EMAIL_BISON'
+} as const
+
+export type SequencerType = (typeof SequencerType)[keyof typeof SequencerType]
+
+
+export const SequencerStatus = {
+  ACTIVE: 'ACTIVE',
+  INVALID: 'INVALID',
+  DISABLED: 'DISABLED'
+} as const
+
+export type SequencerStatus = (typeof SequencerStatus)[keyof typeof SequencerStatus]
+
+
+export const LinkMethod = {
+  AUTO_GLOBAL: 'AUTO_GLOBAL',
+  AUTO_CUSTOMER: 'AUTO_CUSTOMER',
+  MANUAL: 'MANUAL'
+} as const
+
+export type LinkMethod = (typeof LinkMethod)[keyof typeof LinkMethod]
+
+
+export const WarmupStatus = {
+  PENDING: 'PENDING',
+  WARMING: 'WARMING',
+  WARMED: 'WARMED',
+  PAUSED: 'PAUSED',
+  FAILED: 'FAILED'
+} as const
+
+export type WarmupStatus = (typeof WarmupStatus)[keyof typeof WarmupStatus]
+
+
+export const HealthStatus = {
+  HEALTHY: 'HEALTHY',
+  UNHEALTHY: 'UNHEALTHY',
+  CHECKING: 'CHECKING'
+} as const
+
+export type HealthStatus = (typeof HealthStatus)[keyof typeof HealthStatus]

@@ -10,6 +10,81 @@ datasource db {
   provider = "postgresql"
 }
 
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum DnsStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
+enum NameserverStatus {
+  PENDING
+  NS_ASSIGNED
+  NS_VERIFIED
+  ACTIVE
+  FAILED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum MailboxProvider {
+  GSUITE
+  MICROSOFT365
+  SMTP
+}
+
+enum MailboxStatus {
+  PENDING
+  CREATED
+  ACTIVE
+  WARMING
+  PAUSED
+  DISABLED
+}
+
+enum SequencerType {
+  INSTANTLY
+  SMARTLEAD
+  PLUSVIBE
+  EMAIL_BISON
+}
+
+enum SequencerStatus {
+  ACTIVE
+  INVALID
+  DISABLED
+}
+
+enum LinkMethod {
+  AUTO_GLOBAL
+  AUTO_CUSTOMER
+  MANUAL
+}
+
+enum WarmupStatus {
+  PENDING
+  WARMING
+  WARMED
+  PAUSED
+  FAILED
+}
+
+enum HealthStatus {
+  HEALTHY
+  UNHEALTHY
+  CHECKING
+}
+
 // ─── Auth Models (NextAuth / Auth.js v5) ────────────────────────────────────
 
 model User {
@@ -105,7 +180,7 @@ model Customer {
   phone         String?
   notes         String?  @db.Text
   primaryDomain String?
-  status        String   @default("ACTIVE") // ACTIVE | INACTIVE
+  status        CustomerStatus @default(ACTIVE)
 
   domains         Domain[]
   virtualProfiles VirtualProfile[]
@@ -123,8 +198,8 @@ model Domain {
   id               String   @id @default(cuid())
   name             String   @unique
   customerId       String
-  dnsStatus        String   @default("PENDING") // PENDING | VERIFIED | FAILED
-  nameserverStatus String   @default("PENDING") // PENDING | NS_ASSIGNED | NS_VERIFIED | ACTIVE | FAILED
+  dnsStatus        DnsStatus        @default(PENDING)
+  nameserverStatus NameserverStatus @default(PENDING)
   assignedNameservers String[] @default([])      // Cloudflare nameservers to set at registrar
   spfConfigured    Boolean  @default(false)
   dkimConfigured   Boolean  @default(false)
@@ -149,7 +224,7 @@ model VirtualProfile {
   firstName  String
   lastName   String
   photoUrl   String?
-  gender     String? // MALE | FEMALE | OTHER
+  gender     Gender?
   age        Int?
   customerId String
 
@@ -166,8 +241,8 @@ model Mailbox {
   id               String  @id @default(cuid())
   emailAddress     String  @unique
   password         String?
-  provider         String  // GSUITE | MICROSOFT365 | SMTP
-  status           String  @default("PENDING") // PENDING | CREATED | ACTIVE | WARMING | PAUSED | DISABLED
+  provider         MailboxProvider
+  status           MailboxStatus @default(PENDING)
   domainId         String
   virtualProfileId String
   warmupStrategyId String? // per-mailbox strategy override
@@ -214,12 +289,12 @@ model Mailbox {
 model Sequencer {
   id             String   @id @default(cuid())
   name           String                                // user-friendly label
-  type           String                                // INSTANTLY | SMARTLEAD | PLUSVIBE | EMAIL_BISON
+  type           SequencerType                         // INSTANTLY | SMARTLEAD | PLUSVIBE | EMAIL_BISON
   apiKey         String                                // provider API key
   isGlobal       Boolean  @default(false)              // true = all mailboxes auto-connect
   customerId     String?                               // non-null = customer-level scope
   defaultDomain  String?                               // optional default domain override
-  status         String   @default("ACTIVE")           // ACTIVE | INVALID | DISABLED
+  status         SequencerStatus @default(ACTIVE)
   webhookId      String?                               // provider webhook ID (for cleanup on delete)
   lastValidatedAt DateTime?
 
@@ -240,11 +315,11 @@ model SequencerMailbox {
   id                String   @id @default(cuid())
   sequencerId       String
   mailboxId         String
-  linkMethod        String                             // AUTO_GLOBAL | AUTO_CUSTOMER | MANUAL
+  linkMethod        LinkMethod                         // AUTO_GLOBAL | AUTO_CUSTOMER | MANUAL
   providerAccountId String?                            // ID returned by provider API after adding
-  warmupStatus      String   @default("PENDING")       // PENDING | WARMING | WARMED | PAUSED | FAILED
+  warmupStatus      WarmupStatus   @default(PENDING)
   warmupStartedAt   DateTime?
-  healthStatus      String   @default("HEALTHY")       // HEALTHY | UNHEALTHY | CHECKING
+  healthStatus      HealthStatus   @default(HEALTHY)
   healthReason      String?  @db.Text                  // reason text from provider error
   healthCheckedAt   DateTime?                          // when health status was last updated
 

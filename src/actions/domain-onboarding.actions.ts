@@ -110,7 +110,7 @@ export async function onboardingGetNameserversAction(
     await updateDomain(domainId, {
       assignedNameservers: nameservers,
       cloudflareZoneId: zoneId,
-      nameserverStatus: "ACTIVE",
+      nameserverStatus: "ACTIVE" as const,
       dkimConfigured: dkim,
     });
 
@@ -143,7 +143,7 @@ export async function onboardingGetNameserversAction(
   // Step C: Save assigned nameservers to the domain record
   await updateDomain(domainId, {
     assignedNameservers: nameservers,
-    nameserverStatus: "NS_ASSIGNED",
+    nameserverStatus: "NS_ASSIGNED" as const,
   });
 
   return {
@@ -207,7 +207,7 @@ export async function onboardingFinalizeAction(
     // Add back to Cloudflare (permanently)
     const addResult = await addZoneToCloudflare(domainName);
     if (!addResult.success || !addResult.data) {
-      await updateDomain(domainId, { nameserverStatus: "FAILED" });
+      await updateDomain(domainId, { nameserverStatus: "FAILED" as const });
       return { success: false, error: addResult.error ?? "Failed to re-add domain to Cloudflare." };
     }
     zoneId = addResult.data.zoneId;
@@ -239,8 +239,8 @@ export async function onboardingFinalizeAction(
   // Save zone ID, mark DNS records as configured, and set nameserver status
   await updateDomain(domainId, {
     cloudflareZoneId: zoneId,
-    nameserverStatus: "ACTIVE",
-    dnsStatus: "VERIFIED",
+    nameserverStatus: "ACTIVE" as const,
+    dnsStatus: "VERIFIED" as const,
     spfConfigured: spfResult.success,
     dmarcConfigured: dmarcResult.success,
   });

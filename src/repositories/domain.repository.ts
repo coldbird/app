@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { DnsStatus, NameserverStatus } from "@/prisma/enums";
 
 /** Shared filter to exclude soft-deleted domains */
 const notDeleted = { deletedAt: null } as const;
@@ -58,8 +59,8 @@ export async function createDomain(data: {
 export async function updateDomain(
   id: string,
   data: {
-    dnsStatus?: string;
-    nameserverStatus?: string;
+    dnsStatus?: DnsStatus;
+    nameserverStatus?: NameserverStatus;
     assignedNameservers?: string[];
     spfConfigured?: boolean;
     dkimConfigured?: boolean;
@@ -78,6 +79,6 @@ export async function countDomains() {
   return prisma.domain.count({ where: notDeleted });
 }
 
-export async function countDomainsByStatus(dnsStatus: string) {
+export async function countDomainsByStatus(dnsStatus: DnsStatus) {
   return prisma.domain.count({ where: { dnsStatus, ...notDeleted } });
 }

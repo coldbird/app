@@ -28,8 +28,8 @@ export type DomainMinAggregateOutputType = {
   id: string | null
   name: string | null
   customerId: string | null
-  dnsStatus: string | null
-  nameserverStatus: string | null
+  dnsStatus: $Enums.DnsStatus | null
+  nameserverStatus: $Enums.NameserverStatus | null
   spfConfigured: boolean | null
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
@@ -43,8 +43,8 @@ export type DomainMaxAggregateOutputType = {
   id: string | null
   name: string | null
   customerId: string | null
-  dnsStatus: string | null
-  nameserverStatus: string | null
+  dnsStatus: $Enums.DnsStatus | null
+  nameserverStatus: $Enums.NameserverStatus | null
   spfConfigured: boolean | null
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
@@ -195,8 +195,8 @@ export type DomainGroupByOutputType = {
   id: string
   name: string
   customerId: string
-  dnsStatus: string
-  nameserverStatus: string
+  dnsStatus: $Enums.DnsStatus
+  nameserverStatus: $Enums.NameserverStatus
   assignedNameservers: string[]
   spfConfigured: boolean
   dkimConfigured: boolean
@@ -232,8 +232,8 @@ export type DomainWhereInput = {
   id?: Prisma.StringFilter<"Domain"> | string
   name?: Prisma.StringFilter<"Domain"> | string
   customerId?: Prisma.StringFilter<"Domain"> | string
-  dnsStatus?: Prisma.StringFilter<"Domain"> | string
-  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  dnsStatus?: Prisma.EnumDnsStatusFilter<"Domain"> | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFilter<"Domain"> | $Enums.NameserverStatus
   assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
@@ -271,8 +271,8 @@ export type DomainWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.DomainWhereInput[]
   NOT?: Prisma.DomainWhereInput | Prisma.DomainWhereInput[]
   customerId?: Prisma.StringFilter<"Domain"> | string
-  dnsStatus?: Prisma.StringFilter<"Domain"> | string
-  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  dnsStatus?: Prisma.EnumDnsStatusFilter<"Domain"> | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFilter<"Domain"> | $Enums.NameserverStatus
   assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
@@ -311,8 +311,8 @@ export type DomainScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Domain"> | string
   name?: Prisma.StringWithAggregatesFilter<"Domain"> | string
   customerId?: Prisma.StringWithAggregatesFilter<"Domain"> | string
-  dnsStatus?: Prisma.StringWithAggregatesFilter<"Domain"> | string
-  nameserverStatus?: Prisma.StringWithAggregatesFilter<"Domain"> | string
+  dnsStatus?: Prisma.EnumDnsStatusWithAggregatesFilter<"Domain"> | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusWithAggregatesFilter<"Domain"> | $Enums.NameserverStatus
   assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
@@ -326,8 +326,8 @@ export type DomainScalarWhereWithAggregatesInput = {
 export type DomainCreateInput = {
   id?: string
   name: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -344,8 +344,8 @@ export type DomainUncheckedCreateInput = {
   id?: string
   name: string
   customerId: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -360,8 +360,8 @@ export type DomainUncheckedCreateInput = {
 export type DomainUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -378,8 +378,8 @@ export type DomainUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -395,8 +395,8 @@ export type DomainCreateManyInput = {
   id?: string
   name: string
   customerId: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -410,8 +410,8 @@ export type DomainCreateManyInput = {
 export type DomainUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -426,8 +426,8 @@ export type DomainUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -553,6 +553,14 @@ export type DomainCreateassignedNameserversInput = {
   set: string[]
 }
 
+export type EnumDnsStatusFieldUpdateOperationsInput = {
+  set?: $Enums.DnsStatus
+}
+
+export type EnumNameserverStatusFieldUpdateOperationsInput = {
+  set?: $Enums.NameserverStatus
+}
+
 export type DomainUpdateassignedNameserversInput = {
   set?: string[]
   push?: string | string[]
@@ -579,8 +587,8 @@ export type DomainUpdateOneRequiredWithoutMailboxesNestedInput = {
 export type DomainCreateWithoutCustomerInput = {
   id?: string
   name: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -595,8 +603,8 @@ export type DomainCreateWithoutCustomerInput = {
 export type DomainUncheckedCreateWithoutCustomerInput = {
   id?: string
   name: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -641,8 +649,8 @@ export type DomainScalarWhereInput = {
   id?: Prisma.StringFilter<"Domain"> | string
   name?: Prisma.StringFilter<"Domain"> | string
   customerId?: Prisma.StringFilter<"Domain"> | string
-  dnsStatus?: Prisma.StringFilter<"Domain"> | string
-  nameserverStatus?: Prisma.StringFilter<"Domain"> | string
+  dnsStatus?: Prisma.EnumDnsStatusFilter<"Domain"> | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFilter<"Domain"> | $Enums.NameserverStatus
   assignedNameservers?: Prisma.StringNullableListFilter<"Domain">
   spfConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
@@ -656,8 +664,8 @@ export type DomainScalarWhereInput = {
 export type DomainCreateWithoutMailboxesInput = {
   id?: string
   name: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -673,8 +681,8 @@ export type DomainUncheckedCreateWithoutMailboxesInput = {
   id?: string
   name: string
   customerId: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -704,8 +712,8 @@ export type DomainUpdateToOneWithWhereWithoutMailboxesInput = {
 export type DomainUpdateWithoutMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -721,8 +729,8 @@ export type DomainUncheckedUpdateWithoutMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -736,8 +744,8 @@ export type DomainUncheckedUpdateWithoutMailboxesInput = {
 export type DomainCreateManyCustomerInput = {
   id?: string
   name: string
-  dnsStatus?: string
-  nameserverStatus?: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
   spfConfigured?: boolean
   dkimConfigured?: boolean
@@ -751,8 +759,8 @@ export type DomainCreateManyCustomerInput = {
 export type DomainUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -767,8 +775,8 @@ export type DomainUpdateWithoutCustomerInput = {
 export type DomainUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -783,8 +791,8 @@ export type DomainUncheckedUpdateWithoutCustomerInput = {
 export type DomainUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  dnsStatus?: Prisma.StringFieldUpdateOperationsInput | string
-  nameserverStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
   assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
   spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -918,8 +926,8 @@ export type $DomainPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     name: string
     customerId: string
-    dnsStatus: string
-    nameserverStatus: string
+    dnsStatus: $Enums.DnsStatus
+    nameserverStatus: $Enums.NameserverStatus
     assignedNameservers: string[]
     spfConfigured: boolean
     dkimConfigured: boolean
@@ -1356,8 +1364,8 @@ export interface DomainFieldRefs {
   readonly id: Prisma.FieldRef<"Domain", 'String'>
   readonly name: Prisma.FieldRef<"Domain", 'String'>
   readonly customerId: Prisma.FieldRef<"Domain", 'String'>
-  readonly dnsStatus: Prisma.FieldRef<"Domain", 'String'>
-  readonly nameserverStatus: Prisma.FieldRef<"Domain", 'String'>
+  readonly dnsStatus: Prisma.FieldRef<"Domain", 'DnsStatus'>
+  readonly nameserverStatus: Prisma.FieldRef<"Domain", 'NameserverStatus'>
   readonly assignedNameservers: Prisma.FieldRef<"Domain", 'String[]'>
   readonly spfConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly dkimConfigured: Prisma.FieldRef<"Domain", 'Boolean'>

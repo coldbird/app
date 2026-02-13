@@ -1,3 +1,5 @@
+import { MailboxProvider } from "@/prisma/enums";
+
 /**
  * Provider-based mail server configuration.
  * SMTP / IMAP host+port defaults per mailbox provider.
@@ -30,7 +32,7 @@ export const PROVIDER_MAIL_CONFIG: Record<string, MailServerConfig> = {
     imapHost: "imap.coldbirds.com",
     imapPort: 993,
   },
-};
+} satisfies Record<MailboxProvider, MailServerConfig>;
 
 /**
  * Get the IMAP/SMTP password for a mailbox based on its provider.

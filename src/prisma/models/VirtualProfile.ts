@@ -39,7 +39,7 @@ export type VirtualProfileMinAggregateOutputType = {
   firstName: string | null
   lastName: string | null
   photoUrl: string | null
-  gender: string | null
+  gender: $Enums.Gender | null
   age: number | null
   customerId: string | null
   createdAt: Date | null
@@ -51,7 +51,7 @@ export type VirtualProfileMaxAggregateOutputType = {
   firstName: string | null
   lastName: string | null
   photoUrl: string | null
-  gender: string | null
+  gender: $Enums.Gender | null
   age: number | null
   customerId: string | null
   createdAt: Date | null
@@ -208,7 +208,7 @@ export type VirtualProfileGroupByOutputType = {
   firstName: string
   lastName: string
   photoUrl: string | null
-  gender: string | null
+  gender: $Enums.Gender | null
   age: number | null
   customerId: string
   createdAt: Date
@@ -243,7 +243,7 @@ export type VirtualProfileWhereInput = {
   firstName?: Prisma.StringFilter<"VirtualProfile"> | string
   lastName?: Prisma.StringFilter<"VirtualProfile"> | string
   photoUrl?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
-  gender?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"VirtualProfile"> | $Enums.Gender | null
   age?: Prisma.IntNullableFilter<"VirtualProfile"> | number | null
   customerId?: Prisma.StringFilter<"VirtualProfile"> | string
   createdAt?: Prisma.DateTimeFilter<"VirtualProfile"> | Date | string
@@ -274,7 +274,7 @@ export type VirtualProfileWhereUniqueInput = Prisma.AtLeast<{
   firstName?: Prisma.StringFilter<"VirtualProfile"> | string
   lastName?: Prisma.StringFilter<"VirtualProfile"> | string
   photoUrl?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
-  gender?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"VirtualProfile"> | $Enums.Gender | null
   age?: Prisma.IntNullableFilter<"VirtualProfile"> | number | null
   customerId?: Prisma.StringFilter<"VirtualProfile"> | string
   createdAt?: Prisma.DateTimeFilter<"VirtualProfile"> | Date | string
@@ -308,7 +308,7 @@ export type VirtualProfileScalarWhereWithAggregatesInput = {
   firstName?: Prisma.StringWithAggregatesFilter<"VirtualProfile"> | string
   lastName?: Prisma.StringWithAggregatesFilter<"VirtualProfile"> | string
   photoUrl?: Prisma.StringNullableWithAggregatesFilter<"VirtualProfile"> | string | null
-  gender?: Prisma.StringNullableWithAggregatesFilter<"VirtualProfile"> | string | null
+  gender?: Prisma.EnumGenderNullableWithAggregatesFilter<"VirtualProfile"> | $Enums.Gender | null
   age?: Prisma.IntNullableWithAggregatesFilter<"VirtualProfile"> | number | null
   customerId?: Prisma.StringWithAggregatesFilter<"VirtualProfile"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"VirtualProfile"> | Date | string
@@ -320,7 +320,7 @@ export type VirtualProfileCreateInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -333,7 +333,7 @@ export type VirtualProfileUncheckedCreateInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   customerId: string
   createdAt?: Date | string
@@ -346,7 +346,7 @@ export type VirtualProfileUpdateInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -359,7 +359,7 @@ export type VirtualProfileUncheckedUpdateInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -372,7 +372,7 @@ export type VirtualProfileCreateManyInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   customerId: string
   createdAt?: Date | string
@@ -384,7 +384,7 @@ export type VirtualProfileUpdateManyMutationInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -395,7 +395,7 @@ export type VirtualProfileUncheckedUpdateManyInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -503,6 +503,10 @@ export type VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput = {
   deleteMany?: Prisma.VirtualProfileScalarWhereInput | Prisma.VirtualProfileScalarWhereInput[]
 }
 
+export type NullableEnumGenderFieldUpdateOperationsInput = {
+  set?: $Enums.Gender | null
+}
+
 export type VirtualProfileCreateNestedOneWithoutMailboxesInput = {
   create?: Prisma.XOR<Prisma.VirtualProfileCreateWithoutMailboxesInput, Prisma.VirtualProfileUncheckedCreateWithoutMailboxesInput>
   connectOrCreate?: Prisma.VirtualProfileCreateOrConnectWithoutMailboxesInput
@@ -522,7 +526,7 @@ export type VirtualProfileCreateWithoutCustomerInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -534,7 +538,7 @@ export type VirtualProfileUncheckedCreateWithoutCustomerInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -575,7 +579,7 @@ export type VirtualProfileScalarWhereInput = {
   firstName?: Prisma.StringFilter<"VirtualProfile"> | string
   lastName?: Prisma.StringFilter<"VirtualProfile"> | string
   photoUrl?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
-  gender?: Prisma.StringNullableFilter<"VirtualProfile"> | string | null
+  gender?: Prisma.EnumGenderNullableFilter<"VirtualProfile"> | $Enums.Gender | null
   age?: Prisma.IntNullableFilter<"VirtualProfile"> | number | null
   customerId?: Prisma.StringFilter<"VirtualProfile"> | string
   createdAt?: Prisma.DateTimeFilter<"VirtualProfile"> | Date | string
@@ -587,7 +591,7 @@ export type VirtualProfileCreateWithoutMailboxesInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -599,7 +603,7 @@ export type VirtualProfileUncheckedCreateWithoutMailboxesInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   customerId: string
   createdAt?: Date | string
@@ -627,7 +631,7 @@ export type VirtualProfileUpdateWithoutMailboxesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -639,7 +643,7 @@ export type VirtualProfileUncheckedUpdateWithoutMailboxesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -651,7 +655,7 @@ export type VirtualProfileCreateManyCustomerInput = {
   firstName: string
   lastName: string
   photoUrl?: string | null
-  gender?: string | null
+  gender?: $Enums.Gender | null
   age?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -662,7 +666,7 @@ export type VirtualProfileUpdateWithoutCustomerInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -674,7 +678,7 @@ export type VirtualProfileUncheckedUpdateWithoutCustomerInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -686,7 +690,7 @@ export type VirtualProfileUncheckedUpdateManyWithoutCustomerInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gender?: Prisma.NullableEnumGenderFieldUpdateOperationsInput | $Enums.Gender | null
   age?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -800,7 +804,7 @@ export type $VirtualProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
     firstName: string
     lastName: string
     photoUrl: string | null
-    gender: string | null
+    gender: $Enums.Gender | null
     age: number | null
     customerId: string
     createdAt: Date
@@ -1234,7 +1238,7 @@ export interface VirtualProfileFieldRefs {
   readonly firstName: Prisma.FieldRef<"VirtualProfile", 'String'>
   readonly lastName: Prisma.FieldRef<"VirtualProfile", 'String'>
   readonly photoUrl: Prisma.FieldRef<"VirtualProfile", 'String'>
-  readonly gender: Prisma.FieldRef<"VirtualProfile", 'String'>
+  readonly gender: Prisma.FieldRef<"VirtualProfile", 'Gender'>
   readonly age: Prisma.FieldRef<"VirtualProfile", 'Int'>
   readonly customerId: Prisma.FieldRef<"VirtualProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"VirtualProfile", 'DateTime'>

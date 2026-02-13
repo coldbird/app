@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/types";
+import type { MailboxProvider, MailboxStatus } from "@/prisma/enums";
 import {
   findAllMailboxes,
   findMailboxById,
@@ -32,7 +33,7 @@ export async function getMailbox(
 export async function addMailbox(data: {
   emailAddress: string;
   password: string;
-  provider: string;
+  provider: MailboxProvider;
   domainId: string;
   virtualProfileId: string;
   isAdmin?: boolean;
@@ -76,7 +77,7 @@ export async function addMailbox(data: {
 
 export async function changeMailboxStatus(
   id: string,
-  status: string,
+  status: MailboxStatus,
 ): Promise<ActionResult> {
   const existing = await findMailboxById(id);
   if (!existing) {
@@ -97,7 +98,7 @@ export async function removeMailbox(id: string): Promise<ActionResult> {
 
 export async function bulkChangeMailboxStatus(
   ids: string[],
-  status: string,
+  status: MailboxStatus,
 ): Promise<ActionResult> {
   if (ids.length === 0) {
     return { success: false, error: "No mailboxes selected." };

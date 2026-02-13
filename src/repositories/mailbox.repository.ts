@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { MailboxProvider, MailboxStatus } from "@/prisma/enums";
 
 /** Shared filter to exclude soft-deleted mailboxes */
 const notDeleted = { deletedAt: null } as const;
@@ -89,7 +90,7 @@ export async function findMailboxByEmail(emailAddress: string) {
 export async function createMailbox(data: {
   emailAddress: string;
   password: string;
-  provider: string;
+  provider: MailboxProvider;
   domainId: string;
   virtualProfileId: string;
   isAdmin?: boolean;
@@ -101,7 +102,7 @@ export async function createMailbox(data: {
   return prisma.mailbox.create({ data });
 }
 
-export async function updateMailboxStatus(id: string, status: string) {
+export async function updateMailboxStatus(id: string, status: MailboxStatus) {
   return prisma.mailbox.update({ where: { id }, data: { status } });
 }
 
@@ -109,7 +110,7 @@ export async function deleteMailbox(id: string) {
   return prisma.mailbox.update({ where: { id }, data: { deletedAt: new Date() } });
 }
 
-export async function bulkUpdateMailboxStatus(ids: string[], status: string) {
+export async function bulkUpdateMailboxStatus(ids: string[], status: MailboxStatus) {
   return prisma.mailbox.updateMany({
     where: { id: { in: ids } },
     data: { status },
@@ -120,10 +121,10 @@ export async function countMailboxes() {
   return prisma.mailbox.count({ where: notDeleted });
 }
 
-export async function countMailboxesByStatus(status: string) {
+export async function countMailboxesByStatus(status: MailboxStatus) {
   return prisma.mailbox.count({ where: { status, ...notDeleted } });
 }
 
-export async function countMailboxesByProvider(provider: string) {
+export async function countMailboxesByProvider(provider: MailboxProvider) {
   return prisma.mailbox.count({ where: { provider, ...notDeleted } });
 }

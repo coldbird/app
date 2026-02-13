@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import crypto from "crypto";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -16,12 +17,13 @@ export function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-/** Generate a secure random password */
+/** Generate a cryptographically secure random password */
 export function generateSecurePassword(length = 14): string {
   const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
+  const randomBytes = crypto.randomBytes(length);
   let password = "";
   for (let i = 0; i < length; i++) {
-    password += charset.charAt(Math.floor(Math.random() * charset.length));
+    password += charset.charAt(randomBytes[i] % charset.length);
   }
   return password;
 }

@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/types";
+import type { DnsStatus } from "@/prisma/enums";
 import {
   findAllDomains,
   findDomainById,
@@ -67,7 +68,7 @@ export async function removeDomain(id: string): Promise<ActionResult> {
 
 export async function updateDomainDnsStatus(
   id: string,
-  dnsStatus: string,
+  dnsStatus: DnsStatus,
   spf: boolean,
   dkim: boolean,
   dmarc: boolean,

@@ -1,4 +1,4 @@
-export default async function downloadFileATag(filePath: string, name?: string) {
+export async function downloadFileATag(filePath: string, name?: string): Promise<void> {
   const fileName = name ?? filePath.split("/").pop()?.split("?")[0] ?? "download";
 
   try {
@@ -14,7 +14,7 @@ export default async function downloadFileATag(filePath: string, name?: string) 
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(blobUrl);
-  } catch(e) {
+  } catch (_error: unknown) {
     // Fallback: open in new tab
     window.open(filePath, "_blank");
   }

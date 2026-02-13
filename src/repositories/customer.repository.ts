@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { CustomerStatus } from "@/prisma/enums";
 
 export async function findAllCustomers() {
   return prisma.customer.findMany({
@@ -60,7 +61,7 @@ export async function updateCustomer(
     phone?: string;
     notes?: string;
     primaryDomain?: string;
-    status?: string;
+    status?: CustomerStatus;
   },
 ) {
   return prisma.customer.update({ where: { id }, data });
@@ -74,6 +75,6 @@ export async function countCustomers() {
   return prisma.customer.count();
 }
 
-export async function countCustomersByStatus(status: string) {
+export async function countCustomersByStatus(status: CustomerStatus) {
   return prisma.customer.count({ where: { status } });
 }

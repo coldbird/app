@@ -114,7 +114,7 @@ export async function addSpfRecord(zoneId: string, domainName: string): Promise<
       zone_id: zoneId,
       type: "TXT",
       name: domainName,
-      content: `"v=spf1 include:_spf.google.com ~all"`,
+      content: "v=spf1 include:_spf.google.com ~all",
       ttl: 1, // automatic
     });
     return { success: true };
@@ -136,7 +136,7 @@ export async function addDmarcRecord(zoneId: string, domainName: string): Promis
       zone_id: zoneId,
       type: "TXT",
       name: `_dmarc.${domainName}`,
-      content: `"v=DMARC1; p=reject; pct=100; rua=mailto:rua@contoso.com; ruf=mailto:ruf@contoso.com"`,
+      content: `v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@${domainName}; ruf=mailto:dmarc@${domainName}`,
       ttl: 1, // automatic
     });
     return { success: true };
@@ -338,7 +338,7 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
     const records = (response.result ?? []) as unknown as DnsRecord[];
 
     let spf = hasSpf(records);
-    let dkim = hasDkim(records);
+    const dkim = hasDkim(records);
     let dmarc = hasDmarc(records);
 
     // Upsert SPF if missing

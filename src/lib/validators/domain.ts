@@ -22,27 +22,3 @@ export const updateDomainSchema = z.object({
 
 export type CreateDomainInput = z.infer<typeof createDomainSchema>;
 export type UpdateDomainInput = z.infer<typeof updateDomainSchema>;
-
-// ─── Re-exports for backward compatibility ──────────────────────────────────
-// New code should import from the specific validator file directly.
-
-export {
-  createCustomerSchema,
-  updateCustomerSchema,
-  type CreateCustomerInput,
-  type UpdateCustomerInput,
-} from "./customer";
-
-export {
-  createMailboxSchema,
-  updateMailboxStatusSchema,
-  type CreateMailboxInput,
-  type UpdateMailboxStatusInput,
-} from "./mailbox";
-
-export {
-  createVirtualProfileSchema,
-  updateVirtualProfileSchema,
-  type CreateVirtualProfileInput,
-  type UpdateVirtualProfileInput,
-} from "./virtual-profile";

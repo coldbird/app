@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/types";
+import type { CustomerStatus } from "@/prisma/enums";
 import {
   findAllCustomers,
   findCustomerById,
@@ -46,7 +47,7 @@ export async function editCustomer(
   if (!existing) {
     return { success: false, error: "Customer not found." };
   }
-  await updateCustomer(id, data);
+  await updateCustomer(id, { ...data, status: data.status as CustomerStatus });
   return { success: true };
 }
 

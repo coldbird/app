@@ -10,6 +10,7 @@ export type {
   SequencerStatus,
   LinkMethod,
   WarmupStatus,
+  HealthStatus,
   CustomerSummary,
   CustomerDetail,
   DomainSummary,
@@ -31,6 +32,7 @@ export {
   SEQUENCER_STATUS,
   LINK_METHOD,
   WARMUP_STATUS,
+  HEALTH_STATUS,
 } from "./domain.types";
 
 export type {

@@ -1,5 +1,6 @@
 import type { ActionResult } from "@/types";
 import { LINK_METHOD } from "@/types";
+import type { HealthStatus, LinkMethod, SequencerType } from "@/prisma/enums";
 import {
   findSequencerById,
   findGlobalSequencers,
@@ -27,7 +28,7 @@ import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/seque
 
 export async function addSequencer(data: {
   name: string;
-  type: string;
+  type: SequencerType;
   apiKey: string;
   isGlobal: boolean;
   customerId?: string;
@@ -41,7 +42,7 @@ export async function addSequencer(data: {
 
   const sequencer = await createSequencer({
     ...data,
-    status: "ACTIVE",
+    status: "ACTIVE" as const,
     lastValidatedAt: new Date(),
   });
 
@@ -88,7 +89,7 @@ export async function editSequencer(
     if (!validation.success) {
       return { success: false, error: validation.error ?? "API key validation failed." };
     }
-    await updateSequencer(id, { ...data, status: "ACTIVE", lastValidatedAt: new Date() });
+    await updateSequencer(id, { ...data, status: "ACTIVE" as const, lastValidatedAt: new Date() });
   } else {
     await updateSequencer(id, data);
   }
@@ -129,7 +130,7 @@ export async function revalidateSequencer(id: string): Promise<ActionResult> {
 
   const provider = getProvider(existing.type);
   const result = await provider.validateApiKey(existing.apiKey);
-  const status = result.success ? "ACTIVE" : "INVALID";
+  const status = result.success ? ("ACTIVE" as const) : ("INVALID" as const);
   await updateSequencer(id, { status, lastValidatedAt: new Date() });
   return { success: true, data: { status } as unknown as void };
 }
@@ -139,7 +140,7 @@ export async function revalidateSequencer(id: string): Promise<ActionResult> {
 export async function connectMailboxToSequencer(
   mailboxId: string,
   sequencerId: string,
-  method: string,
+  method: LinkMethod,
 ): Promise<ActionResult> {
   const mailbox = await findMailboxById(mailboxId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
@@ -190,11 +191,11 @@ export async function connectMailboxToSequencer(
     mailboxId,
     linkMethod: method,
     providerAccountId: addResult.data?.providerAccountId,
-    warmupStatus: "PENDING",
+    warmupStatus: "PENDING" as const,
   });
 
   // Auto-start warmup
-  await startWarmupForLink(link.id, sequencer, mailbox);
+  await startWarmupForLink(link.id, sequencer, mailbox, addResult.data?.providerAccountId);
   return { success: true };
 }
 
@@ -238,20 +239,20 @@ export async function autoConnectMailbox(
 
 async function startWarmupForLink(
   linkId: string,
-  sequencer: { type: string; apiKey: string },
+  sequencer: { type: SequencerType; apiKey: string },
   mailbox: { id: string; virtualProfile: { firstName: string; lastName: string } },
+  providerAccountId: string | undefined,
 ): Promise<void> {
+  if (!providerAccountId) return;
+
   const strategy = await resolveWarmupStrategy(mailbox.id);
   if (!strategy) {
     console.warn(`[warmup] No warmup strategy found for mailbox ${mailbox.id}`);
     return;
   }
 
-  const link = await findSequencerMailbox(sequencer.type, mailbox.id);
-  if (!link?.providerAccountId) return;
-
   const provider = getProvider(sequencer.type);
-  const result = await provider.startWarmup(sequencer.apiKey, link.providerAccountId, {
+  const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, {
     initialDays: strategy.initialDays,
     initialDailyLimit: strategy.initialDailyLimit,
     initialIncreasePerDay: strategy.initialIncreasePerDay,
@@ -266,9 +267,9 @@ async function startWarmupForLink(
   });
 
   if (result.success) {
-    await updateSequencerMailboxStatus(linkId, "WARMING", new Date());
+    await updateSequencerMailboxStatus(linkId, "WARMING" as const, new Date());
   } else {
-    await updateSequencerMailboxStatus(linkId, "FAILED");
+    await updateSequencerMailboxStatus(linkId, "FAILED" as const);
     console.warn(`[warmup] Failed to start warmup: ${result.error}`);
   }
 }
@@ -334,7 +335,7 @@ export async function enableMailboxWarmup(
   });
 
   if (result.success) {
-    await updateSequencerMailboxStatus(link.id, "WARMING", new Date());
+    await updateSequencerMailboxStatus(link.id, "WARMING" as const, new Date());
   }
   return result;
 }
@@ -359,7 +360,7 @@ export async function disableMailboxWarmup(
 
   const result = await provider.pauseWarmup(sequencer.apiKey, providerAccountId);
   if (result.success) {
-    await updateSequencerMailboxStatus(link.id, "PAUSED");
+    await updateSequencerMailboxStatus(link.id, "PAUSED" as const);
   }
   return result;
 }
@@ -432,7 +433,7 @@ export async function retryMailboxOnProvider(
   const provider = getProvider(sequencer.type);
 
   // Mark as CHECKING while we retry
-  await updateSequencerMailboxHealth(link.id, "CHECKING", null);
+  await updateSequencerMailboxHealth(link.id, "CHECKING" as const, null);
 
   // First remove old account from provider (ignore errors)
   if (link.providerAccountId) {
@@ -473,14 +474,14 @@ export async function retryMailboxOnProvider(
   if (!addResult.success) {
     await updateSequencerMailboxHealth(
       link.id,
-      "UNHEALTHY",
+      "UNHEALTHY" as const,
       `Retry failed: ${addResult.error ?? "Unknown error"}`,
     );
     return { success: false, error: addResult.error ?? "Failed to re-add mailbox to provider." };
   }
 
   // Reset to healthy
-  await updateSequencerMailboxHealth(link.id, "HEALTHY", null);
+  await updateSequencerMailboxHealth(link.id, "HEALTHY" as const, null);
   return { success: true };
 }
 
@@ -489,7 +490,7 @@ export async function retryMailboxOnProvider(
  */
 export async function setMailboxHealthStatus(
   mailboxId: string,
-  healthStatus: string,
+  healthStatus: HealthStatus,
   reason?: string,
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);

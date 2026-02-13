@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import type { MailboxStatus } from "@/prisma/enums";
 
 /**
  * Find all mailboxes whose domain nameserverStatus is ACTIVE.
@@ -10,7 +11,7 @@ export async function findMailboxesWithActiveNs(statusFilter?: string) {
     deletedAt: null,
   };
   if (statusFilter && statusFilter !== "ALL") {
-    where.status = statusFilter;
+    where.status = statusFilter as MailboxStatus;
   }
   return prisma.mailbox.findMany({
     where,
@@ -143,7 +144,7 @@ export async function confirmMailboxAdmin(
     data: {
       adminConfirmed: true,
       adminConfirmedAt: new Date(),
-      status: "ACTIVE",
+      status: "ACTIVE" as const,
       ...serverConfig,
     },
   });

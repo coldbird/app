@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { idSchema, optionalString } from "./shared";
+import { idSchema } from "./shared";
 
 // ─── Virtual Profile Validators ─────────────────────────────────────────────
 

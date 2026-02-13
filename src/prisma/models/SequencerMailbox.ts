@@ -28,11 +28,11 @@ export type SequencerMailboxMinAggregateOutputType = {
   id: string | null
   sequencerId: string | null
   mailboxId: string | null
-  linkMethod: string | null
+  linkMethod: $Enums.LinkMethod | null
   providerAccountId: string | null
-  warmupStatus: string | null
+  warmupStatus: $Enums.WarmupStatus | null
   warmupStartedAt: Date | null
-  healthStatus: string | null
+  healthStatus: $Enums.HealthStatus | null
   healthReason: string | null
   healthCheckedAt: Date | null
   createdAt: Date | null
@@ -43,11 +43,11 @@ export type SequencerMailboxMaxAggregateOutputType = {
   id: string | null
   sequencerId: string | null
   mailboxId: string | null
-  linkMethod: string | null
+  linkMethod: $Enums.LinkMethod | null
   providerAccountId: string | null
-  warmupStatus: string | null
+  warmupStatus: $Enums.WarmupStatus | null
   warmupStartedAt: Date | null
-  healthStatus: string | null
+  healthStatus: $Enums.HealthStatus | null
   healthReason: string | null
   healthCheckedAt: Date | null
   createdAt: Date | null
@@ -193,11 +193,11 @@ export type SequencerMailboxGroupByOutputType = {
   id: string
   sequencerId: string
   mailboxId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId: string | null
-  warmupStatus: string
+  warmupStatus: $Enums.WarmupStatus
   warmupStartedAt: Date | null
-  healthStatus: string
+  healthStatus: $Enums.HealthStatus
   healthReason: string | null
   healthCheckedAt: Date | null
   createdAt: Date
@@ -229,11 +229,11 @@ export type SequencerMailboxWhereInput = {
   id?: Prisma.StringFilter<"SequencerMailbox"> | string
   sequencerId?: Prisma.StringFilter<"SequencerMailbox"> | string
   mailboxId?: Prisma.StringFilter<"SequencerMailbox"> | string
-  linkMethod?: Prisma.StringFilter<"SequencerMailbox"> | string
+  linkMethod?: Prisma.EnumLinkMethodFilter<"SequencerMailbox"> | $Enums.LinkMethod
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
-  warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  warmupStatus?: Prisma.EnumWarmupStatusFilter<"SequencerMailbox"> | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
-  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthStatus?: Prisma.EnumHealthStatusFilter<"SequencerMailbox"> | $Enums.HealthStatus
   healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
@@ -267,11 +267,11 @@ export type SequencerMailboxWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.SequencerMailboxWhereInput | Prisma.SequencerMailboxWhereInput[]
   sequencerId?: Prisma.StringFilter<"SequencerMailbox"> | string
   mailboxId?: Prisma.StringFilter<"SequencerMailbox"> | string
-  linkMethod?: Prisma.StringFilter<"SequencerMailbox"> | string
+  linkMethod?: Prisma.EnumLinkMethodFilter<"SequencerMailbox"> | $Enums.LinkMethod
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
-  warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  warmupStatus?: Prisma.EnumWarmupStatusFilter<"SequencerMailbox"> | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
-  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthStatus?: Prisma.EnumHealthStatusFilter<"SequencerMailbox"> | $Enums.HealthStatus
   healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
@@ -305,11 +305,11 @@ export type SequencerMailboxScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
   sequencerId?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
   mailboxId?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
-  linkMethod?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
+  linkMethod?: Prisma.EnumLinkMethodWithAggregatesFilter<"SequencerMailbox"> | $Enums.LinkMethod
   providerAccountId?: Prisma.StringNullableWithAggregatesFilter<"SequencerMailbox"> | string | null
-  warmupStatus?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
+  warmupStatus?: Prisma.EnumWarmupStatusWithAggregatesFilter<"SequencerMailbox"> | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SequencerMailbox"> | Date | string | null
-  healthStatus?: Prisma.StringWithAggregatesFilter<"SequencerMailbox"> | string
+  healthStatus?: Prisma.EnumHealthStatusWithAggregatesFilter<"SequencerMailbox"> | $Enums.HealthStatus
   healthReason?: Prisma.StringNullableWithAggregatesFilter<"SequencerMailbox"> | string | null
   healthCheckedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SequencerMailbox"> | Date | string
@@ -318,11 +318,11 @@ export type SequencerMailboxScalarWhereWithAggregatesInput = {
 
 export type SequencerMailboxCreateInput = {
   id?: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -335,11 +335,11 @@ export type SequencerMailboxUncheckedCreateInput = {
   id?: string
   sequencerId: string
   mailboxId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -348,11 +348,11 @@ export type SequencerMailboxUncheckedCreateInput = {
 
 export type SequencerMailboxUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -365,11 +365,11 @@ export type SequencerMailboxUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequencerId?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,11 +380,11 @@ export type SequencerMailboxCreateManyInput = {
   id?: string
   sequencerId: string
   mailboxId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -393,11 +393,11 @@ export type SequencerMailboxCreateManyInput = {
 
 export type SequencerMailboxUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -408,11 +408,11 @@ export type SequencerMailboxUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequencerId?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -563,13 +563,25 @@ export type SequencerMailboxUncheckedUpdateManyWithoutSequencerNestedInput = {
   deleteMany?: Prisma.SequencerMailboxScalarWhereInput | Prisma.SequencerMailboxScalarWhereInput[]
 }
 
+export type EnumLinkMethodFieldUpdateOperationsInput = {
+  set?: $Enums.LinkMethod
+}
+
+export type EnumWarmupStatusFieldUpdateOperationsInput = {
+  set?: $Enums.WarmupStatus
+}
+
+export type EnumHealthStatusFieldUpdateOperationsInput = {
+  set?: $Enums.HealthStatus
+}
+
 export type SequencerMailboxCreateWithoutMailboxInput = {
   id?: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -580,11 +592,11 @@ export type SequencerMailboxCreateWithoutMailboxInput = {
 export type SequencerMailboxUncheckedCreateWithoutMailboxInput = {
   id?: string
   sequencerId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -624,11 +636,11 @@ export type SequencerMailboxScalarWhereInput = {
   id?: Prisma.StringFilter<"SequencerMailbox"> | string
   sequencerId?: Prisma.StringFilter<"SequencerMailbox"> | string
   mailboxId?: Prisma.StringFilter<"SequencerMailbox"> | string
-  linkMethod?: Prisma.StringFilter<"SequencerMailbox"> | string
+  linkMethod?: Prisma.EnumLinkMethodFilter<"SequencerMailbox"> | $Enums.LinkMethod
   providerAccountId?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
-  warmupStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  warmupStatus?: Prisma.EnumWarmupStatusFilter<"SequencerMailbox"> | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
-  healthStatus?: Prisma.StringFilter<"SequencerMailbox"> | string
+  healthStatus?: Prisma.EnumHealthStatusFilter<"SequencerMailbox"> | $Enums.HealthStatus
   healthReason?: Prisma.StringNullableFilter<"SequencerMailbox"> | string | null
   healthCheckedAt?: Prisma.DateTimeNullableFilter<"SequencerMailbox"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"SequencerMailbox"> | Date | string
@@ -637,11 +649,11 @@ export type SequencerMailboxScalarWhereInput = {
 
 export type SequencerMailboxCreateWithoutSequencerInput = {
   id?: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -652,11 +664,11 @@ export type SequencerMailboxCreateWithoutSequencerInput = {
 export type SequencerMailboxUncheckedCreateWithoutSequencerInput = {
   id?: string
   mailboxId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -692,11 +704,11 @@ export type SequencerMailboxUpdateManyWithWhereWithoutSequencerInput = {
 export type SequencerMailboxCreateManyMailboxInput = {
   id?: string
   sequencerId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -705,11 +717,11 @@ export type SequencerMailboxCreateManyMailboxInput = {
 
 export type SequencerMailboxUpdateWithoutMailboxInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -720,11 +732,11 @@ export type SequencerMailboxUpdateWithoutMailboxInput = {
 export type SequencerMailboxUncheckedUpdateWithoutMailboxInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequencerId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -734,11 +746,11 @@ export type SequencerMailboxUncheckedUpdateWithoutMailboxInput = {
 export type SequencerMailboxUncheckedUpdateManyWithoutMailboxInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   sequencerId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -748,11 +760,11 @@ export type SequencerMailboxUncheckedUpdateManyWithoutMailboxInput = {
 export type SequencerMailboxCreateManySequencerInput = {
   id?: string
   mailboxId: string
-  linkMethod: string
+  linkMethod: $Enums.LinkMethod
   providerAccountId?: string | null
-  warmupStatus?: string
+  warmupStatus?: $Enums.WarmupStatus
   warmupStartedAt?: Date | string | null
-  healthStatus?: string
+  healthStatus?: $Enums.HealthStatus
   healthReason?: string | null
   healthCheckedAt?: Date | string | null
   createdAt?: Date | string
@@ -761,11 +773,11 @@ export type SequencerMailboxCreateManySequencerInput = {
 
 export type SequencerMailboxUpdateWithoutSequencerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -776,11 +788,11 @@ export type SequencerMailboxUpdateWithoutSequencerInput = {
 export type SequencerMailboxUncheckedUpdateWithoutSequencerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -790,11 +802,11 @@ export type SequencerMailboxUncheckedUpdateWithoutSequencerInput = {
 export type SequencerMailboxUncheckedUpdateManyWithoutSequencerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   mailboxId?: Prisma.StringFieldUpdateOperationsInput | string
-  linkMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  linkMethod?: Prisma.EnumLinkMethodFieldUpdateOperationsInput | $Enums.LinkMethod
   providerAccountId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  warmupStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStatus?: Prisma.EnumWarmupStatusFieldUpdateOperationsInput | $Enums.WarmupStatus
   warmupStartedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  healthStatus?: Prisma.StringFieldUpdateOperationsInput | string
+  healthStatus?: Prisma.EnumHealthStatusFieldUpdateOperationsInput | $Enums.HealthStatus
   healthReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   healthCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -893,11 +905,11 @@ export type $SequencerMailboxPayload<ExtArgs extends runtime.Types.Extensions.In
     id: string
     sequencerId: string
     mailboxId: string
-    linkMethod: string
+    linkMethod: $Enums.LinkMethod
     providerAccountId: string | null
-    warmupStatus: string
+    warmupStatus: $Enums.WarmupStatus
     warmupStartedAt: Date | null
-    healthStatus: string
+    healthStatus: $Enums.HealthStatus
     healthReason: string | null
     healthCheckedAt: Date | null
     createdAt: Date
@@ -1330,11 +1342,11 @@ export interface SequencerMailboxFieldRefs {
   readonly id: Prisma.FieldRef<"SequencerMailbox", 'String'>
   readonly sequencerId: Prisma.FieldRef<"SequencerMailbox", 'String'>
   readonly mailboxId: Prisma.FieldRef<"SequencerMailbox", 'String'>
-  readonly linkMethod: Prisma.FieldRef<"SequencerMailbox", 'String'>
+  readonly linkMethod: Prisma.FieldRef<"SequencerMailbox", 'LinkMethod'>
   readonly providerAccountId: Prisma.FieldRef<"SequencerMailbox", 'String'>
-  readonly warmupStatus: Prisma.FieldRef<"SequencerMailbox", 'String'>
+  readonly warmupStatus: Prisma.FieldRef<"SequencerMailbox", 'WarmupStatus'>
   readonly warmupStartedAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
-  readonly healthStatus: Prisma.FieldRef<"SequencerMailbox", 'String'>
+  readonly healthStatus: Prisma.FieldRef<"SequencerMailbox", 'HealthStatus'>
   readonly healthReason: Prisma.FieldRef<"SequencerMailbox", 'String'>
   readonly healthCheckedAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"SequencerMailbox", 'DateTime'>

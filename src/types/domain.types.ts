@@ -1,83 +1,62 @@
 // Domain-related TypeScript types and interfaces
+// Re-export enums from Prisma-generated source (single source of truth)
 
-// ─── Enums as const ─────────────────────────────────────────────────────────
+export {
+  CustomerStatus,
+  DnsStatus,
+  NameserverStatus,
+  Gender,
+  MailboxProvider,
+  MailboxStatus,
+  SequencerType,
+  SequencerStatus,
+  LinkMethod,
+  WarmupStatus,
+  HealthStatus,
+} from "@/prisma/enums";
 
-export const CUSTOMER_STATUS = {
-  ACTIVE: "ACTIVE",
-  INACTIVE: "INACTIVE",
-} as const;
-export type CustomerStatus = (typeof CUSTOMER_STATUS)[keyof typeof CUSTOMER_STATUS];
+export type {
+  CustomerStatus as CustomerStatusType,
+  DnsStatus as DnsStatusType,
+  NameserverStatus as NameserverStatusType,
+  Gender as GenderType,
+  MailboxProvider as MailboxProviderType,
+  MailboxStatus as MailboxStatusType,
+  SequencerType as SequencerTypeType,
+  SequencerStatus as SequencerStatusType,
+  LinkMethod as LinkMethodType,
+  WarmupStatus as WarmupStatusType,
+  HealthStatus as HealthStatusType,
+} from "@/prisma/enums";
 
-export const DNS_STATUS = {
-  PENDING: "PENDING",
-  VERIFIED: "VERIFIED",
-  FAILED: "FAILED",
-} as const;
-export type DnsStatus = (typeof DNS_STATUS)[keyof typeof DNS_STATUS];
+// ─── Backward-compatible aliases ────────────────────────────────────────────
+// Keep these so existing imports like `CUSTOMER_STATUS.ACTIVE` still work.
 
-export const NAMESERVER_STATUS = {
-  PENDING: "PENDING",
-  NS_ASSIGNED: "NS_ASSIGNED",
-  NS_VERIFIED: "NS_VERIFIED",
-  ACTIVE: "ACTIVE",
-  FAILED: "FAILED",
-} as const;
-export type NameserverStatus = (typeof NAMESERVER_STATUS)[keyof typeof NAMESERVER_STATUS];
+import {
+  CustomerStatus,
+  DnsStatus,
+  NameserverStatus,
+  Gender,
+  MailboxProvider,
+  MailboxStatus,
+  SequencerType,
+  SequencerStatus,
+  LinkMethod,
+  WarmupStatus,
+  HealthStatus,
+} from "@/prisma/enums";
 
-export const GENDER = {
-  MALE: "MALE",
-  FEMALE: "FEMALE",
-  OTHER: "OTHER",
-} as const;
-export type Gender = (typeof GENDER)[keyof typeof GENDER];
-
-export const MAILBOX_PROVIDER = {
-  GSUITE: "GSUITE",
-  MICROSOFT365: "MICROSOFT365",
-  SMTP: "SMTP",
-} as const;
-export type MailboxProvider = (typeof MAILBOX_PROVIDER)[keyof typeof MAILBOX_PROVIDER];
-
-export const MAILBOX_STATUS = {
-  PENDING: "PENDING",
-  CREATED: "CREATED",
-  ACTIVE: "ACTIVE",
-  WARMING: "WARMING",
-  PAUSED: "PAUSED",
-  DISABLED: "DISABLED",
-} as const;
-export type MailboxStatus = (typeof MAILBOX_STATUS)[keyof typeof MAILBOX_STATUS];
-
-export const SEQUENCER_TYPE = {
-  INSTANTLY: "INSTANTLY",
-  SMARTLEAD: "SMARTLEAD",
-  PLUSVIBE: "PLUSVIBE",
-  EMAIL_BISON: "EMAIL_BISON",
-} as const;
-export type SequencerType = (typeof SEQUENCER_TYPE)[keyof typeof SEQUENCER_TYPE];
-
-export const SEQUENCER_STATUS = {
-  ACTIVE: "ACTIVE",
-  INVALID: "INVALID",
-  DISABLED: "DISABLED",
-} as const;
-export type SequencerStatus = (typeof SEQUENCER_STATUS)[keyof typeof SEQUENCER_STATUS];
-
-export const LINK_METHOD = {
-  AUTO_GLOBAL: "AUTO_GLOBAL",
-  AUTO_CUSTOMER: "AUTO_CUSTOMER",
-  MANUAL: "MANUAL",
-} as const;
-export type LinkMethod = (typeof LINK_METHOD)[keyof typeof LINK_METHOD];
-
-export const WARMUP_STATUS = {
-  PENDING: "PENDING",
-  WARMING: "WARMING",
-  WARMED: "WARMED",
-  PAUSED: "PAUSED",
-  FAILED: "FAILED",
-} as const;
-export type WarmupStatus = (typeof WARMUP_STATUS)[keyof typeof WARMUP_STATUS];
+export const CUSTOMER_STATUS = CustomerStatus;
+export const DNS_STATUS = DnsStatus;
+export const NAMESERVER_STATUS = NameserverStatus;
+export const GENDER = Gender;
+export const MAILBOX_PROVIDER = MailboxProvider;
+export const MAILBOX_STATUS = MailboxStatus;
+export const SEQUENCER_TYPE = SequencerType;
+export const SEQUENCER_STATUS = SequencerStatus;
+export const LINK_METHOD = LinkMethod;
+export const WARMUP_STATUS = WarmupStatus;
+export const HEALTH_STATUS = HealthStatus;
 
 // ─── Domain Interfaces ──────────────────────────────────────────────────────
 
@@ -106,7 +85,7 @@ export interface DomainSummary {
   readonly name: string;
   readonly customerId: string;
   readonly dnsStatus: DnsStatus;
-  readonly nameserverStatus: string;
+  readonly nameserverStatus: NameserverStatus;
   readonly assignedNameservers: string[];
   readonly spfConfigured: boolean;
   readonly dkimConfigured: boolean;
@@ -129,7 +108,7 @@ export interface VirtualProfileSummary {
   readonly firstName: string;
   readonly lastName: string;
   readonly photoUrl: string | null;
-  readonly gender: string | null;
+  readonly gender: Gender | null;
   readonly age: number | null;
   readonly customerId: string;
   readonly createdAt: Date;

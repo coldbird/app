@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/types";
+import type { Gender } from "@/prisma/enums";
 import {
   findAllVirtualProfiles,
   findVirtualProfileById,
@@ -37,7 +38,7 @@ export async function addVirtualProfile(data: {
   if (!customer) {
     return { success: false, error: "Customer not found." };
   }
-  await createVirtualProfile(data);
+  await createVirtualProfile({ ...data, gender: data.gender as Gender | undefined });
   return { success: true };
 }
 
@@ -55,7 +56,7 @@ export async function editVirtualProfile(
   if (!existing) {
     return { success: false, error: "Virtual profile not found." };
   }
-  await updateVirtualProfile(id, data);
+  await updateVirtualProfile(id, { ...data, gender: data.gender as Gender | undefined });
   return { success: true };
 }
 

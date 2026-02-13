@@ -1,6 +1,7 @@
 "use server";
 
 import type { ActionResult } from "@/types";
+import { MailboxStatus } from "@/prisma/enums";
 import {
   createMailboxSchema,
   updateMailboxStatusSchema,
@@ -66,7 +67,14 @@ export async function bulkUpdateMailboxStatusAction(
   ids: string[],
   status: string,
 ): Promise<ActionResult> {
-  return bulkChangeMailboxStatus(ids, status);
+  if (!ids.length) {
+    return { success: false, error: "No mailboxes selected." };
+  }
+  const validStatuses = Object.values(MailboxStatus);
+  if (!validStatuses.includes(status as MailboxStatus)) {
+    return { success: false, error: "Invalid mailbox status." };
+  }
+  return bulkChangeMailboxStatus(ids, status as MailboxStatus);
 }
 
 export async function checkMailboxUsernameAction(
@@ -83,7 +91,7 @@ export async function checkMailboxUsernameAction(
 
 export async function checkEmailExistsAction(
   emailAddress: string,
-): Promise<{ exists: boolean }> {
+): Promise<ActionResult<{ exists: boolean }>> {
   const existing = await findMailboxByEmail(emailAddress);
-  return { exists: !!existing };
+  return { success: true, data: { exists: !!existing } };
 }

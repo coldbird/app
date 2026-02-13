@@ -40,8 +40,8 @@ export type MailboxMinAggregateOutputType = {
   id: string | null
   emailAddress: string | null
   password: string | null
-  provider: string | null
-  status: string | null
+  provider: $Enums.MailboxProvider | null
+  status: $Enums.MailboxStatus | null
   domainId: string | null
   virtualProfileId: string | null
   warmupStrategyId: string | null
@@ -68,8 +68,8 @@ export type MailboxMaxAggregateOutputType = {
   id: string | null
   emailAddress: string | null
   password: string | null
-  provider: string | null
-  status: string | null
+  provider: $Enums.MailboxProvider | null
+  status: $Enums.MailboxStatus | null
   domainId: string | null
   virtualProfileId: string | null
   warmupStrategyId: string | null
@@ -307,8 +307,8 @@ export type MailboxGroupByOutputType = {
   id: string
   emailAddress: string
   password: string | null
-  provider: string
-  status: string
+  provider: $Enums.MailboxProvider
+  status: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   warmupStrategyId: string | null
@@ -358,8 +358,8 @@ export type MailboxWhereInput = {
   id?: Prisma.StringFilter<"Mailbox"> | string
   emailAddress?: Prisma.StringFilter<"Mailbox"> | string
   password?: Prisma.StringNullableFilter<"Mailbox"> | string | null
-  provider?: Prisma.StringFilter<"Mailbox"> | string
-  status?: Prisma.StringFilter<"Mailbox"> | string
+  provider?: Prisma.EnumMailboxProviderFilter<"Mailbox"> | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFilter<"Mailbox"> | $Enums.MailboxStatus
   domainId?: Prisma.StringFilter<"Mailbox"> | string
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -425,8 +425,8 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.MailboxWhereInput[]
   NOT?: Prisma.MailboxWhereInput | Prisma.MailboxWhereInput[]
   password?: Prisma.StringNullableFilter<"Mailbox"> | string | null
-  provider?: Prisma.StringFilter<"Mailbox"> | string
-  status?: Prisma.StringFilter<"Mailbox"> | string
+  provider?: Prisma.EnumMailboxProviderFilter<"Mailbox"> | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFilter<"Mailbox"> | $Enums.MailboxStatus
   domainId?: Prisma.StringFilter<"Mailbox"> | string
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -493,8 +493,8 @@ export type MailboxScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   emailAddress?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   password?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
-  provider?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
-  status?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
+  provider?: Prisma.EnumMailboxProviderWithAggregatesFilter<"Mailbox"> | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusWithAggregatesFilter<"Mailbox"> | $Enums.MailboxStatus
   domainId?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   virtualProfileId?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
@@ -521,8 +521,8 @@ export type MailboxCreateInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   isAdmin?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
@@ -550,8 +550,8 @@ export type MailboxUncheckedCreateInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   warmupStrategyId?: string | null
@@ -579,8 +579,8 @@ export type MailboxUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -608,8 +608,8 @@ export type MailboxUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -637,8 +637,8 @@ export type MailboxCreateManyInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   warmupStrategyId?: string | null
@@ -665,8 +665,8 @@ export type MailboxUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -690,8 +690,8 @@ export type MailboxUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -907,6 +907,14 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileNestedInput = {
   deleteMany?: Prisma.MailboxScalarWhereInput | Prisma.MailboxScalarWhereInput[]
 }
 
+export type EnumMailboxProviderFieldUpdateOperationsInput = {
+  set?: $Enums.MailboxProvider
+}
+
+export type EnumMailboxStatusFieldUpdateOperationsInput = {
+  set?: $Enums.MailboxStatus
+}
+
 export type MailboxCreateNestedOneWithoutSequencerMailboxesInput = {
   create?: Prisma.XOR<Prisma.MailboxCreateWithoutSequencerMailboxesInput, Prisma.MailboxUncheckedCreateWithoutSequencerMailboxesInput>
   connectOrCreate?: Prisma.MailboxCreateOrConnectWithoutSequencerMailboxesInput
@@ -967,8 +975,8 @@ export type MailboxCreateWithoutDomainInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   isAdmin?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
@@ -995,8 +1003,8 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
@@ -1052,8 +1060,8 @@ export type MailboxScalarWhereInput = {
   id?: Prisma.StringFilter<"Mailbox"> | string
   emailAddress?: Prisma.StringFilter<"Mailbox"> | string
   password?: Prisma.StringNullableFilter<"Mailbox"> | string | null
-  provider?: Prisma.StringFilter<"Mailbox"> | string
-  status?: Prisma.StringFilter<"Mailbox"> | string
+  provider?: Prisma.EnumMailboxProviderFilter<"Mailbox"> | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFilter<"Mailbox"> | $Enums.MailboxStatus
   domainId?: Prisma.StringFilter<"Mailbox"> | string
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -1080,8 +1088,8 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   isAdmin?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
@@ -1108,8 +1116,8 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
@@ -1162,8 +1170,8 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   isAdmin?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
@@ -1190,8 +1198,8 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   warmupStrategyId?: string | null
@@ -1234,8 +1242,8 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1262,8 +1270,8 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1290,8 +1298,8 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   isAdmin?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
@@ -1318,8 +1326,8 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   isAdmin?: boolean
@@ -1372,8 +1380,8 @@ export type MailboxCreateManyDomainInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
@@ -1399,8 +1407,8 @@ export type MailboxUpdateWithoutDomainInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1427,8 +1435,8 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1455,8 +1463,8 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1482,8 +1490,8 @@ export type MailboxCreateManyVirtualProfileInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
@@ -1509,8 +1517,8 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1537,8 +1545,8 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1565,8 +1573,8 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1592,8 +1600,8 @@ export type MailboxCreateManyWarmupStrategyInput = {
   id?: string
   emailAddress: string
   password?: string | null
-  provider: string
-  status?: string
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
   domainId: string
   virtualProfileId: string
   isAdmin?: boolean
@@ -1619,8 +1627,8 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1647,8 +1655,8 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1675,8 +1683,8 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  provider?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1883,8 +1891,8 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     emailAddress: string
     password: string | null
-    provider: string
-    status: string
+    provider: $Enums.MailboxProvider
+    status: $Enums.MailboxStatus
     domainId: string
     virtualProfileId: string
     warmupStrategyId: string | null
@@ -2335,8 +2343,8 @@ export interface MailboxFieldRefs {
   readonly id: Prisma.FieldRef<"Mailbox", 'String'>
   readonly emailAddress: Prisma.FieldRef<"Mailbox", 'String'>
   readonly password: Prisma.FieldRef<"Mailbox", 'String'>
-  readonly provider: Prisma.FieldRef<"Mailbox", 'String'>
-  readonly status: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly provider: Prisma.FieldRef<"Mailbox", 'MailboxProvider'>
+  readonly status: Prisma.FieldRef<"Mailbox", 'MailboxStatus'>
   readonly domainId: Prisma.FieldRef<"Mailbox", 'String'>
   readonly virtualProfileId: Prisma.FieldRef<"Mailbox", 'String'>
   readonly warmupStrategyId: Prisma.FieldRef<"Mailbox", 'String'>

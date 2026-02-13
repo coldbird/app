@@ -31,7 +31,7 @@ export type CustomerMinAggregateOutputType = {
   phone: string | null
   notes: string | null
   primaryDomain: string | null
-  status: string | null
+  status: $Enums.CustomerStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -43,7 +43,7 @@ export type CustomerMaxAggregateOutputType = {
   phone: string | null
   notes: string | null
   primaryDomain: string | null
-  status: string | null
+  status: $Enums.CustomerStatus | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -178,7 +178,7 @@ export type CustomerGroupByOutputType = {
   phone: string | null
   notes: string | null
   primaryDomain: string | null
-  status: string
+  status: $Enums.CustomerStatus
   createdAt: Date
   updatedAt: Date
   _count: CustomerCountAggregateOutputType | null
@@ -211,7 +211,7 @@ export type CustomerWhereInput = {
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableFilter<"Customer"> | string | null
-  status?: Prisma.StringFilter<"Customer"> | string
+  status?: Prisma.EnumCustomerStatusFilter<"Customer"> | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   domains?: Prisma.DomainListRelationFilter
@@ -246,7 +246,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableFilter<"Customer"> | string | null
-  status?: Prisma.StringFilter<"Customer"> | string
+  status?: Prisma.EnumCustomerStatusFilter<"Customer"> | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Customer"> | Date | string
   domains?: Prisma.DomainListRelationFilter
@@ -280,7 +280,7 @@ export type CustomerScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
   primaryDomain?: Prisma.StringNullableWithAggregatesFilter<"Customer"> | string | null
-  status?: Prisma.StringWithAggregatesFilter<"Customer"> | string
+  status?: Prisma.EnumCustomerStatusWithAggregatesFilter<"Customer"> | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Customer"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Customer"> | Date | string
 }
@@ -292,7 +292,7 @@ export type CustomerCreateInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
@@ -308,7 +308,7 @@ export type CustomerUncheckedCreateInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
@@ -324,7 +324,7 @@ export type CustomerUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
@@ -340,7 +340,7 @@ export type CustomerUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
@@ -356,7 +356,7 @@ export type CustomerCreateManyInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -368,7 +368,7 @@ export type CustomerUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -380,7 +380,7 @@ export type CustomerUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -429,6 +429,10 @@ export type CustomerScalarRelationFilter = {
 export type CustomerNullableScalarRelationFilter = {
   is?: Prisma.CustomerWhereInput | null
   isNot?: Prisma.CustomerWhereInput | null
+}
+
+export type EnumCustomerStatusFieldUpdateOperationsInput = {
+  set?: $Enums.CustomerStatus
 }
 
 export type CustomerCreateNestedOneWithoutDomainsInput = {
@@ -498,7 +502,7 @@ export type CustomerCreateWithoutDomainsInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
@@ -513,7 +517,7 @@ export type CustomerUncheckedCreateWithoutDomainsInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
@@ -544,7 +548,7 @@ export type CustomerUpdateWithoutDomainsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
@@ -559,7 +563,7 @@ export type CustomerUncheckedUpdateWithoutDomainsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
@@ -574,7 +578,7 @@ export type CustomerCreateWithoutVirtualProfilesInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
@@ -589,7 +593,7 @@ export type CustomerUncheckedCreateWithoutVirtualProfilesInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
@@ -620,7 +624,7 @@ export type CustomerUpdateWithoutVirtualProfilesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
@@ -635,7 +639,7 @@ export type CustomerUncheckedUpdateWithoutVirtualProfilesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
@@ -650,7 +654,7 @@ export type CustomerCreateWithoutSequencersInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
@@ -665,7 +669,7 @@ export type CustomerUncheckedCreateWithoutSequencersInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
@@ -696,7 +700,7 @@ export type CustomerUpdateWithoutSequencersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
@@ -711,7 +715,7 @@ export type CustomerUncheckedUpdateWithoutSequencersInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
@@ -726,7 +730,7 @@ export type CustomerCreateWithoutWarmupStrategiesInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
@@ -741,7 +745,7 @@ export type CustomerUncheckedCreateWithoutWarmupStrategiesInput = {
   phone?: string | null
   notes?: string | null
   primaryDomain?: string | null
-  status?: string
+  status?: $Enums.CustomerStatus
   createdAt?: Date | string
   updatedAt?: Date | string
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
@@ -772,7 +776,7 @@ export type CustomerUpdateWithoutWarmupStrategiesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
@@ -787,7 +791,7 @@ export type CustomerUncheckedUpdateWithoutWarmupStrategiesInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
@@ -932,7 +936,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     phone: string | null
     notes: string | null
     primaryDomain: string | null
-    status: string
+    status: $Enums.CustomerStatus
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["customer"]>
@@ -1368,7 +1372,7 @@ export interface CustomerFieldRefs {
   readonly phone: Prisma.FieldRef<"Customer", 'String'>
   readonly notes: Prisma.FieldRef<"Customer", 'String'>
   readonly primaryDomain: Prisma.FieldRef<"Customer", 'String'>
-  readonly status: Prisma.FieldRef<"Customer", 'String'>
+  readonly status: Prisma.FieldRef<"Customer", 'CustomerStatus'>
   readonly createdAt: Prisma.FieldRef<"Customer", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Customer", 'DateTime'>
 }

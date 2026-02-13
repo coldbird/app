@@ -1622,9 +1622,163 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'CustomerStatus'
+ */
+export type EnumCustomerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CustomerStatus[]'
+ */
+export type ListEnumCustomerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DnsStatus'
+ */
+export type EnumDnsStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DnsStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DnsStatus[]'
+ */
+export type ListEnumDnsStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DnsStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'NameserverStatus'
+ */
+export type EnumNameserverStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NameserverStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'NameserverStatus[]'
+ */
+export type ListEnumNameserverStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NameserverStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Boolean'
  */
 export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'Gender'
+ */
+export type EnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender'>
+    
+
+
+/**
+ * Reference to a field of type 'Gender[]'
+ */
+export type ListEnumGenderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Gender[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxProvider'
+ */
+export type EnumMailboxProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxProvider'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxProvider[]'
+ */
+export type ListEnumMailboxProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxProvider[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxStatus'
+ */
+export type EnumMailboxStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxStatus[]'
+ */
+export type ListEnumMailboxStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SequencerType'
+ */
+export type EnumSequencerTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequencerType'>
+    
+
+
+/**
+ * Reference to a field of type 'SequencerType[]'
+ */
+export type ListEnumSequencerTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequencerType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SequencerStatus'
+ */
+export type EnumSequencerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequencerStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SequencerStatus[]'
+ */
+export type ListEnumSequencerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequencerStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LinkMethod'
+ */
+export type EnumLinkMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'LinkMethod[]'
+ */
+export type ListEnumLinkMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinkMethod[]'>
+    
+
+
+/**
+ * Reference to a field of type 'WarmupStatus'
+ */
+export type EnumWarmupStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarmupStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'WarmupStatus[]'
+ */
+export type ListEnumWarmupStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarmupStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'HealthStatus'
+ */
+export type EnumHealthStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HealthStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'HealthStatus[]'
+ */
+export type ListEnumHealthStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'HealthStatus[]'>
     
 
 
