@@ -251,6 +251,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
 
         <CustomerDomainsCard
           customerId={customer.id}
+          customerName={customer.name}
           domains={customer.domains}
         />
         <div className="lg:col-span-2">

@@ -60,6 +60,8 @@ interface OnboardingWizardProps {
   onOpenChange: (open: boolean) => void;
   customers: CustomerOption[];
   resumeDomain?: ResumeDomain | null;
+  /** When set, pre-selects and locks the customer (hides dropdown). */
+  defaultCustomerId?: string;
 }
 
 // ─── Step Labels ────────────────────────────────────────────────────────────
@@ -79,10 +81,11 @@ export function DomainOnboardingWizard({
   onOpenChange,
   customers,
   resumeDomain,
+  defaultCustomerId,
 }: OnboardingWizardProps) {
   // ── State ──
   const [step, setStep] = useState<Step>(1);
-  const [customerId, setCustomerId] = useState("");
+  const [customerId, setCustomerId] = useState(defaultCustomerId ?? "");
   const [domainName, setDomainName] = useState("");
   const [domainCheckStatus, setDomainCheckStatus] = useState<DomainCheckStatus>("idle");
   const [domainCheckError, setDomainCheckError] = useState("");
@@ -177,7 +180,7 @@ export function DomainOnboardingWizard({
 
   function resetAll() {
     setStep(1);
-    setCustomerId("");
+    setCustomerId(defaultCustomerId ?? "");
     setDomainName("");
     setDomainCheckStatus("idle");
     setDomainCheckError("");
@@ -385,21 +388,23 @@ export function DomainOnboardingWizard({
         {/* ── Step 1: Select Customer + Domain ── */}
         {step === 1 && (
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Customer <span className="text-destructive">*</span></Label>
-              <Select value={customerId} onValueChange={setCustomerId}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select a customer" />
-                </SelectTrigger>
-                <SelectContent>
-                  {customers.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+            {!defaultCustomerId && (
+              <div className="space-y-2">
+                <Label>Customer <span className="text-destructive">*</span></Label>
+                <Select value={customerId} onValueChange={setCustomerId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a customer" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {customers.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label>Domain Name <span className="text-destructive">*</span></Label>
