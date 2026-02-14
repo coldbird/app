@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { countCustomers, countCustomersByStatus } from "@/repositories/customer.repository";
 import { countDomains, countDomainsByStatus } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider } from "@/repositories/mailbox.repository";
+import { countMailboxesByWarmupStatus } from "@/repositories/sequencer.repository";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   IconUsers,
@@ -37,9 +38,9 @@ export default async function DashboardPage() {
     countDomains(userId),
     countDomainsByStatus(userId, "VERIFIED"),
     countMailboxes(userId),
-    countMailboxesByStatus(userId, "WARMING"),
+    countMailboxesByWarmupStatus(userId, "WARMING"),
     countMailboxesByStatus(userId, "ACTIVE"),
-    countMailboxesByStatus(userId, "PAUSED"),
+    countMailboxesByWarmupStatus(userId, "PAUSED"),
     countMailboxesByProvider(userId, "GSUITE"),
     countMailboxesByProvider(userId, "MICROSOFT365"),
     countMailboxesByProvider(userId, "SMTP"),

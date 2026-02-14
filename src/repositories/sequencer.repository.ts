@@ -186,6 +186,19 @@ export async function findSequencerMailboxByProviderAccountId(providerAccountId:
   });
 }
 
+/**
+ * Count distinct mailboxes connected to sequencers with a given warmup status.
+ * Used by dashboard to show warming / paused / warmed counts.
+ */
+export async function countMailboxesByWarmupStatus(userId: string, warmupStatus: WarmupStatus) {
+  return prisma.sequencerMailbox.count({
+    where: {
+      warmupStatus,
+      mailbox: { deletedAt: null, domain: { deletedAt: null, customer: { userId } } },
+    },
+  });
+}
+
 /** Find all sequencers that have a specific webhookId */
 export async function findSequencerByWebhookId(webhookId: string) {
   return prisma.sequencer.findFirst({ where: { webhookId } });
