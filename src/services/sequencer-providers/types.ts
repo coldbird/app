@@ -18,6 +18,10 @@ export interface WarmupConfig {
 /** Standardized result from adding a mailbox to a provider */
 export interface AddMailboxResult {
   readonly providerAccountId: string;
+  /** True when the account already existed on the provider (was not newly created) */
+  readonly alreadyExisted?: boolean;
+  /** Warmup status of the existing account (0 = off, 1 = enabled) — only set when alreadyExisted */
+  readonly warmupStatus?: number;
 }
 
 /** Standardized warmup status from a provider */

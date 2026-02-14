@@ -192,13 +192,25 @@ export async function connectMailboxToSequencer(
     return { success: false, error: addResult.error ?? "Failed to add mailbox to provider." };
   }
 
+  const accountAlreadyExisted = addResult.data?.alreadyExisted === true;
+  const existingWarmupOn = accountAlreadyExisted && (addResult.data?.warmupStatus ?? 0) >= 1;
+
+  // If the account already existed with warmup enabled, mark as WARMING immediately
+  const initialWarmupStatus = existingWarmupOn ? ("WARMING" as const) : ("PENDING" as const);
+
   const link = await createSequencerMailbox({
     sequencerId,
     mailboxId,
     linkMethod: method,
     providerAccountId: addResult.data?.providerAccountId,
-    warmupStatus: "PENDING" as const,
+    warmupStatus: initialWarmupStatus,
+    ...(existingWarmupOn ? { warmupStartedAt: new Date() } : {}),
   });
+
+  if (existingWarmupOn) {
+    // Account already on the provider with warmup running — nothing else to do
+    return { success: true };
+  }
 
   // Auto-start warmup in the background (non-blocking).
   // Instantly needs time to provision the account, so the retry logic inside

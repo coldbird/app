@@ -1,5 +1,6 @@
 import type { ActionResult } from "@/types";
-import { httpGet, httpPost, httpPatch, httpDelete } from "@/lib/http";
+import { http, httpGet, httpPost, httpPatch, httpDelete } from "@/lib/http";
+import type { AxiosError } from "axios";
 import type {
   SequencerProvider,
   AddMailboxResult,
@@ -9,6 +10,16 @@ import type {
   WarmupAnalyticsEntry,
   ProviderWebhook,
 } from "./types";
+
+/** Extract a human-readable error message from an Axios error */
+function extractApiError(err: unknown, fallback: string): string {
+  const axErr = err as AxiosError<{ message?: string; error?: string }>;
+  const data = axErr?.response?.data;
+  if (data?.message) return data.message;
+  if (data?.error) return data.error;
+  if (axErr?.message) return axErr.message;
+  return fallback;
+}
 
 // ─── Instantly API v2 ───────────────────────────────────────────────────────
 
@@ -123,23 +134,61 @@ export const instantlyProvider: SequencerProvider = {
       smtp_port: smtpConfig?.smtpPort ?? 587,
     };
 
-    const result = await httpPost<InstantlyAccount>(
-      `${BASE_URL}/accounts`,
-      body,
-      authHeaders(apiKey),
-    );
-    if (!result?.email) {
-      // Account may already exist on Instantly — check before failing
-      const existing = await httpGet<InstantlyAccount>(
-        `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+    // Try creating the account — use http directly to capture error details
+    let createError: string | null = null;
+    let accountAlreadyAdded = false;
+    try {
+      const res = await http.post<InstantlyAccount>(
+        `${BASE_URL}/accounts`,
+        body,
         authHeaders(apiKey),
       );
-      if (existing?.email) {
-        return { success: true, data: { providerAccountId: existing.email } };
+      if (res.data?.email) {
+        return { success: true, data: { providerAccountId: res.data.email } };
       }
-      return { success: false, error: "Failed to add mailbox to Instantly." };
+    } catch (err) {
+      createError = extractApiError(err, "Failed to create account on Instantly.");
+      // Instantly returns this when the account exists on this or another workspace
+      accountAlreadyAdded = createError.toLowerCase().includes("already been added");
+      if (!accountAlreadyAdded) {
+        console.warn(`[instantly] POST /accounts failed for ${email}: ${createError}`);
+      }
     }
-    return { success: true, data: { providerAccountId: result.email } };
+
+    // Account may already exist on Instantly — check before failing
+    const existing = await httpGet<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+      authHeaders(apiKey),
+    );
+    if (existing?.email) {
+      return {
+        success: true,
+        data: {
+          providerAccountId: existing.email,
+          alreadyExisted: true,
+          warmupStatus: existing.warmup_status ?? 0,
+        },
+      };
+    }
+
+    // Account exists on Instantly (possibly different workspace) but GET can't access it.
+    // Still treat as success — use the email directly as the provider account ID.
+    if (accountAlreadyAdded) {
+      return {
+        success: true,
+        data: {
+          providerAccountId: email,
+          alreadyExisted: true,
+          warmupStatus: 0,
+        },
+      };
+    }
+
+    // Both create and lookup failed — return the specific Instantly error
+    return {
+      success: false,
+      error: createError ?? "Failed to add mailbox to Instantly.",
+    };
   },
 
   // ── Remove Mailbox (Delete Account) ──
