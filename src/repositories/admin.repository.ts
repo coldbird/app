@@ -1,5 +1,55 @@
 import { prisma } from "@/lib/db";
 import type { MailboxStatus } from "@/prisma/enums";
+import type { Prisma } from "@/prisma/client";
+
+const ADMIN_PAGE_SIZE = 20;
+
+// ─── Shared where clause for active-NS mailboxes ──────────────────────────
+
+interface AdminMailboxFilters {
+  readonly status?: string;
+  readonly search?: string;
+  readonly domainId?: string;
+}
+
+function buildAdminMailboxWhere(filters: AdminMailboxFilters): Prisma.MailboxWhereInput {
+  const where: Prisma.MailboxWhereInput = {
+    domain: { nameserverStatus: "ACTIVE", deletedAt: null },
+    deletedAt: null,
+  };
+
+  if (filters.status && filters.status !== "ALL") {
+    where.status = filters.status as MailboxStatus;
+  }
+
+  if (filters.domainId) {
+    where.domainId = filters.domainId;
+  }
+
+  if (filters.search) {
+    const term = filters.search;
+    where.OR = [
+      { emailAddress: { contains: term, mode: "insensitive" } },
+      { domain: { name: { contains: term, mode: "insensitive" } } },
+      { virtualProfile: { firstName: { contains: term, mode: "insensitive" } } },
+      { virtualProfile: { lastName: { contains: term, mode: "insensitive" } } },
+    ];
+  }
+
+  return where;
+}
+
+const ADMIN_MAILBOX_INCLUDE = {
+  domain: { select: { id: true, name: true, nameserverStatus: true, cloudflareZoneId: true } },
+  virtualProfile: {
+    select: { id: true, firstName: true, lastName: true, photoUrl: true },
+  },
+  sequencerMailboxes: {
+    include: {
+      sequencer: { select: { id: true, name: true, type: true } },
+    },
+  },
+} as const;
 
 /**
  * Find all sequencers (admin-level, unscoped — no user filter).
@@ -30,27 +80,65 @@ export async function findUserIdByCustomerId(customerId: string): Promise<string
  * Includes domain, profile, and sequencer link data.
  */
 export async function findMailboxesWithActiveNs(statusFilter?: string) {
-  const where: Record<string, unknown> = {
-    domain: { nameserverStatus: "ACTIVE", deletedAt: null },
-    deletedAt: null,
-  };
-  if (statusFilter && statusFilter !== "ALL") {
-    where.status = statusFilter as MailboxStatus;
-  }
+  const where = buildAdminMailboxWhere({ status: statusFilter });
   return prisma.mailbox.findMany({
     where,
-    include: {
-      domain: { select: { id: true, name: true, nameserverStatus: true, cloudflareZoneId: true } },
-      virtualProfile: {
-        select: { id: true, firstName: true, lastName: true, photoUrl: true },
-      },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, name: true, type: true } },
-        },
-      },
-    },
+    include: ADMIN_MAILBOX_INCLUDE,
     orderBy: { createdAt: "desc" },
+  });
+}
+
+/**
+ * Paginated mailbox listing with server-side search, status, and domain filters.
+ */
+export async function findAdminMailboxesPaginated(
+  filters: AdminMailboxFilters & { page?: number },
+) {
+  const page = Math.max(1, filters.page ?? 1);
+  const where = buildAdminMailboxWhere(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.mailbox.findMany({
+      where,
+      include: ADMIN_MAILBOX_INCLUDE,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * ADMIN_PAGE_SIZE,
+      take: ADMIN_PAGE_SIZE,
+    }),
+    prisma.mailbox.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize: ADMIN_PAGE_SIZE };
+}
+
+/**
+ * Count mailboxes grouped by status for filter pills.
+ * Applies search + domain filters but NOT status, so counts remain accurate across tabs.
+ */
+export async function countAdminMailboxesByStatus(
+  filters: Omit<AdminMailboxFilters, "status">,
+): Promise<Record<string, number>> {
+  const where = buildAdminMailboxWhere(filters);
+  const groups = await prisma.mailbox.groupBy({
+    by: ["status"],
+    where,
+    _count: { status: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const g of groups) {
+    counts[g.status] = g._count.status;
+  }
+  return counts;
+}
+
+/**
+ * All domains with active NS — lightweight list for the domain filter combobox.
+ */
+export async function findAdminDomainsForFilter() {
+  return prisma.domain.findMany({
+    where: { nameserverStatus: "ACTIVE", deletedAt: null },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
   });
 }
 

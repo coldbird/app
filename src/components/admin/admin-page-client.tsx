@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useRef, useState, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -13,84 +13,119 @@ import {
   IconShieldCheck,
   IconSearch,
   IconMailOff,
-  IconMail,
-  IconCircleCheck,
-  IconFlame,
 } from "@tabler/icons-react";
-import { EmptyState } from "@/components/shared";
+import { EmptyState, Pagination } from "@/components/shared";
 import { AdminMailboxTable } from "./admin-mailbox-table";
-import { AdminMailboxDetail } from "./admin-mailbox-detail";
 import { AdminSearchBar } from "./admin-search-bar";
 import { AdminStatusPills } from "./admin-status-pills";
+import { AdminDomainCombobox } from "./admin-domain-combobox";
 import { toggleMailboxIsAdminAction } from "@/actions/admin.actions";
 import { toast } from "sonner";
-import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
+import type { AdminMailboxRow } from "./admin-types";
+
+interface AdminDomain {
+  readonly id: string;
+  readonly name: string;
+}
 
 interface AdminPageClientProps {
   readonly mailboxes: AdminMailboxRow[];
-  readonly sequencers: AdminSequencerOption[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly statusCounts: Record<string, number>;
+  readonly domains: AdminDomain[];
+  readonly filters: {
+    readonly status: string;
+    readonly search: string;
+    readonly domainId: string;
+  };
 }
 
-export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps) {
+export function AdminPageClient({
+  mailboxes,
+  total,
+  page,
+  pageSize,
+  statusCounts,
+  domains,
+  filters,
+}: AdminPageClientProps) {
   const router = useRouter();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("PENDING");
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
 
-  const filteredMailboxes = useMemo(() => {
-    return mailboxes.filter((mb) => {
-      const matchSearch =
-        !searchQuery ||
-        mb.emailAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        mb.domain.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        `${mb.virtualProfile.firstName} ${mb.virtualProfile.lastName}`
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
-      const matchStatus = statusFilter === "ALL" || mb.status === statusFilter;
-      return matchSearch && matchStatus;
-    });
-  }, [mailboxes, searchQuery, statusFilter]);
+  // Local search state for debouncing
+  // Use filters.search as key to reset when server state changes (back/forward nav)
+  const [searchKey, setSearchKey] = useState(filters.search);
+  const [localSearch, setLocalSearch] = useState(filters.search);
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    mailboxes.forEach((mb) => {
-      counts[mb.status] = (counts[mb.status] || 0) + 1;
-    });
-    return counts;
-  }, [mailboxes]);
-
-  const selectedMailbox = useMemo(
-    () => mailboxes.find((mb) => mb.id === selectedId) ?? null,
-    [mailboxes, selectedId],
-  );
-
-  const handleToggleAdmin = useCallback(async (id: string, isAdmin: boolean) => {
-    const result = await toggleMailboxIsAdminAction(id, isAdmin);
-    if (result.success) {
-      toast.success(isAdmin ? "Marked as admin" : "Removed admin status");
-      router.refresh();
-    } else {
-      toast.error(result.error ?? "Failed to update");
-    }
-  }, [router]);
-
-  // Quick stats
-  const totalConfirmed = mailboxes.filter((m) => m.adminConfirmed).length;
-  const totalWarming = mailboxes.filter((m) => m.status === "WARMING").length;
-
-  if (selectedMailbox) {
-    return (
-      <AdminMailboxDetail
-        mailbox={selectedMailbox}
-        sequencers={sequencers}
-        onBack={() => setSelectedId(null)}
-      />
-    );
+  if (searchKey !== filters.search) {
+    setSearchKey(filters.search);
+    setLocalSearch(filters.search);
   }
 
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pushParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, val] of Object.entries(updates)) {
+        if (val === null || val === "" || val === "ALL" && key === "status") {
+          params.delete(key);
+        } else {
+          params.set(key, val);
+        }
+      }
+      startTransition(() => {
+        router.push(`/admin/mailboxes?${params.toString()}`);
+      });
+    },
+    [router, searchParams, startTransition],
+  );
+
+  function handleSearchChange(value: string) {
+    setLocalSearch(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      pushParams({ search: value || null, page: "1" });
+    }, 300);
+  }
+
+  function handleStatusChange(status: string) {
+    pushParams({ status: status === "ALL" ? null : status, page: "1" });
+  }
+
+  function handleDomainChange(domainId: string | null) {
+    pushParams({ domain: domainId, page: "1" });
+  }
+
+  function handlePageChange(newPage: number) {
+    pushParams({ page: String(newPage) });
+  }
+
+  const handleToggleAdmin = useCallback(
+    async (id: string, isAdmin: boolean) => {
+      const result = await toggleMailboxIsAdminAction(id, isAdmin);
+      if (result.success) {
+        toast.success(isAdmin ? "Marked as admin" : "Removed admin status");
+        router.refresh();
+      } else {
+        toast.error(result.error ?? "Failed to update");
+      }
+    },
+    [router],
+  );
+
+  function handleSelect(id: string) {
+    router.push(`/admin/mailboxes/${id}`);
+  }
+
+  const totalAll = Object.values(statusCounts).reduce((a, b) => a + b, 0);
+
   return (
-    <div className="space-y-6 px-4 lg:px-6">
-      {/* Header card with stats strip */}
+    <div className={`space-y-6 px-4 lg:px-6 ${isPending ? "opacity-70 pointer-events-none" : ""}`}>
+      {/* Header card */}
       <Card className="overflow-hidden">
         <CardHeader className="border-b bg-muted/30 pb-4">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -105,49 +140,36 @@ export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps)
                 Configure credentials, TOTP, and connect to sequencers for warmup.
               </CardDescription>
             </div>
-            {mailboxes.length > 0 && (
-              <div className="flex items-center gap-4 text-sm">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <IconMail className="size-4" />
-                  <span className="font-semibold text-foreground">{mailboxes.length}</span> total
-                </div>
-                <div className="h-4 w-px bg-border" />
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <IconCircleCheck className="size-4 text-emerald-500" />
-                  <span className="font-semibold text-foreground">{totalConfirmed}</span> confirmed
-                </div>
-                <div className="h-4 w-px bg-border" />
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <IconFlame className="size-4 text-orange-500" />
-                  <span className="font-semibold text-foreground">{totalWarming}</span> warming
-                </div>
-              </div>
-            )}
           </div>
         </CardHeader>
-        {mailboxes.length > 0 && (
+        {totalAll > 0 && (
           <CardContent className="py-3">
             <AdminStatusPills
               statusCounts={statusCounts}
-              activeFilter={statusFilter}
-              onFilterChange={setStatusFilter}
+              activeFilter={filters.status}
+              onFilterChange={handleStatusChange}
             />
           </CardContent>
         )}
       </Card>
 
-      {/* Search */}
-      {mailboxes.length > 0 && (
-        <AdminSearchBar
-          value={searchQuery}
-          onChange={setSearchQuery}
-          totalCount={mailboxes.length}
-          filteredCount={filteredMailboxes.length}
+      {/* Search + Domain filter */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1">
+          <AdminSearchBar
+            value={localSearch}
+            onChange={handleSearchChange}
+          />
+        </div>
+        <AdminDomainCombobox
+          domains={domains}
+          value={filters.domainId || null}
+          onChange={handleDomainChange}
         />
-      )}
+      </div>
 
       {/* Content */}
-      {mailboxes.length === 0 ? (
+      {total === 0 && totalAll === 0 && !filters.search && !filters.domainId ? (
         <Card className="flex items-center justify-center py-16">
           <EmptyState
             icon={<IconMailOff className="size-10 text-muted-foreground/50" />}
@@ -155,7 +177,7 @@ export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps)
             description="No mailboxes found with active nameserver domains. Mailboxes will appear here once their domain nameservers are verified."
           />
         </Card>
-      ) : filteredMailboxes.length === 0 ? (
+      ) : total === 0 ? (
         <Card className="flex items-center justify-center py-16">
           <EmptyState
             icon={<IconSearch className="size-8 text-muted-foreground/50" />}
@@ -163,17 +185,27 @@ export function AdminPageClient({ mailboxes, sequencers }: AdminPageClientProps)
             description="Try adjusting your search or filter criteria."
             actionLabel="Clear all filters"
             onAction={() => {
-              setSearchQuery("");
-              setStatusFilter("ALL");
+              setLocalSearch("");
+              pushParams({ search: null, status: null, domain: null, page: "1" });
             }}
           />
         </Card>
       ) : (
-        <AdminMailboxTable
-          mailboxes={filteredMailboxes}
-          onSelect={setSelectedId}
-          onToggleAdmin={handleToggleAdmin}
-        />
+        <>
+          <AdminMailboxTable
+            mailboxes={mailboxes}
+            onSelect={handleSelect}
+            onToggleAdmin={handleToggleAdmin}
+          />
+          {total > pageSize && (
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={handlePageChange}
+            />
+          )}
+        </>
       )}
     </div>
   );

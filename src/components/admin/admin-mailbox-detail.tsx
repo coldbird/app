@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Card,
   CardContent,
@@ -72,13 +73,11 @@ import { downloadFileATag } from "@/lib/download-file";
 interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
   readonly sequencers: AdminSequencerOption[];
-  readonly onBack: () => void;
 }
 
 export function AdminMailboxDetail({
   mailbox,
   sequencers,
-  onBack,
 }: AdminMailboxDetailProps) {
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
@@ -141,8 +140,10 @@ export function AdminMailboxDetail({
     <div className="space-y-6 px-4 lg:px-6">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="size-8" onClick={onBack}>
-          <IconArrowLeft className="size-4" />
+        <Button variant="ghost" size="icon" className="size-8" asChild>
+          <Link href="/admin/mailboxes">
+            <IconArrowLeft className="size-4" />
+          </Link>
         </Button>
         <div>
           <h2 className="text-lg font-semibold">Mailbox Details</h2>
