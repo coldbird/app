@@ -2,6 +2,7 @@
 // Single source of truth for status colors, provider config, gender options, etc.
 
 import {
+  CustomerStatus,
   MailboxStatus,
   MailboxProvider,
   DnsStatus,
@@ -55,6 +56,15 @@ export const CUSTOMER_STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Active" },
   { value: "INACTIVE", label: "Inactive" },
 ] as const;
+
+/** Customer status visual configuration */
+export const CUSTOMER_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  ACTIVE: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Active" },
+  INACTIVE: { color: "text-gray-500", bg: "bg-gray-500/15 text-gray-600 dark:text-gray-400 border-gray-500/20", label: "Inactive" },
+} satisfies Record<CustomerStatus, { color: string; bg: string; label: string }>;
+
+/** Customer status values as an array for iteration */
+export const CUSTOMER_STATUS_VALUES = ["ACTIVE", "INACTIVE"] as const;
 
 /** Sequencer type visual configuration */
 export const SEQUENCER_TYPE_CONFIG: Record<string, { icon: string; label: string; color: string; bg: string }> = {
