@@ -3,7 +3,7 @@ import { z } from "zod";
 // ─── Shared Zod Fragments ──────────────────────────────────────────────────
 // Compose these into domain-specific schemas to avoid duplication.
 
-export const emailSchema = z.string().email("Please enter a valid email address.");
+export const emailSchema = z.email("Please enter a valid email address.").transform((v) => v.toLowerCase());
 
 export const idSchema = z.string().min(1);
 
