@@ -1,8 +1,70 @@
 import { prisma } from "@/lib/db";
 import type { DnsStatus, NameserverStatus } from "@/prisma/enums";
+import type { Prisma } from "@/prisma/client";
 
 /** Shared filter to exclude soft-deleted domains */
 const notDeleted = { deletedAt: null } as const;
+
+const USER_PAGE_SIZE = 20;
+
+// ─── List filter types ──────────────────────────────────────────────────
+
+interface DomainListFilters {
+  readonly userId: string;
+  readonly nsStatuses?: readonly string[];
+  readonly dnsStatuses?: readonly string[];
+  readonly search?: string;
+  readonly customerId?: string;
+  readonly spfConfigured?: boolean;
+  readonly dkimConfigured?: boolean;
+  readonly dmarcConfigured?: boolean;
+}
+
+function buildDomainListWhere(filters: DomainListFilters): Prisma.DomainWhereInput {
+  const where: Prisma.DomainWhereInput = {
+    ...notDeleted,
+    customer: { userId: filters.userId },
+  };
+
+  if (filters.nsStatuses && filters.nsStatuses.length > 0) {
+    where.nameserverStatus = { in: filters.nsStatuses as NameserverStatus[] };
+  }
+
+  if (filters.dnsStatuses && filters.dnsStatuses.length > 0) {
+    where.dnsStatus = { in: filters.dnsStatuses as DnsStatus[] };
+  }
+
+  if (filters.customerId) {
+    where.customerId = filters.customerId;
+  }
+
+  if (filters.spfConfigured !== undefined) {
+    where.spfConfigured = filters.spfConfigured;
+  }
+
+  if (filters.dkimConfigured !== undefined) {
+    where.dkimConfigured = filters.dkimConfigured;
+  }
+
+  if (filters.dmarcConfigured !== undefined) {
+    where.dmarcConfigured = filters.dmarcConfigured;
+  }
+
+  if (filters.search) {
+    const term = filters.search;
+    where.OR = [
+      { name: { contains: term, mode: "insensitive" } },
+      { customer: { name: { contains: term, mode: "insensitive" }, userId: filters.userId } },
+    ];
+  }
+
+  return where;
+}
+
+const DOMAIN_LIST_INCLUDE = {
+  customer: { select: { id: true, name: true } },
+  _count: { select: { mailboxes: { where: { deletedAt: null } } } },
+} as const;
 
 export async function findAllDomains(userId: string) {
   return prisma.domain.findMany({
@@ -81,4 +143,69 @@ export async function countDomains(userId: string) {
 
 export async function countDomainsByStatus(userId: string, dnsStatus: DnsStatus) {
   return prisma.domain.count({ where: { dnsStatus, ...notDeleted, customer: { userId } } });
+}
+
+// ─── Paginated listing with server-side filters ─────────────────────────
+
+/**
+ * Paginated domain listing with multi-select NS status, DNS status, search, and customer filters.
+ */
+export async function findDomainsPaginated(
+  filters: DomainListFilters & { page?: number },
+) {
+  const page = Math.max(1, filters.page ?? 1);
+  const where = buildDomainListWhere(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.domain.findMany({
+      where,
+      include: DOMAIN_LIST_INCLUDE,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * USER_PAGE_SIZE,
+      take: USER_PAGE_SIZE,
+    }),
+    prisma.domain.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize: USER_PAGE_SIZE };
+}
+
+/**
+ * Count domains grouped by NS status for filter pills.
+ * Excludes nsStatuses from the where clause so counts remain accurate across status selections.
+ */
+export async function countDomainsByNsStatusGroup(
+  filters: Omit<DomainListFilters, "nsStatuses">,
+): Promise<Record<string, number>> {
+  const where = buildDomainListWhere({ ...filters, nsStatuses: undefined } as DomainListFilters);
+  const groups = await prisma.domain.groupBy({
+    by: ["nameserverStatus"],
+    where,
+    _count: { nameserverStatus: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const g of groups) {
+    counts[g.nameserverStatus] = g._count.nameserverStatus;
+  }
+  return counts;
+}
+
+/**
+ * Count domains grouped by DNS status for filter pills.
+ * Excludes dnsStatuses from the where clause so counts remain accurate across status selections.
+ */
+export async function countDomainsByDnsStatusGroup(
+  filters: Omit<DomainListFilters, "dnsStatuses">,
+): Promise<Record<string, number>> {
+  const where = buildDomainListWhere({ ...filters, dnsStatuses: undefined } as DomainListFilters);
+  const groups = await prisma.domain.groupBy({
+    by: ["dnsStatus"],
+    where,
+    _count: { dnsStatus: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const g of groups) {
+    counts[g.dnsStatus] = g._count.dnsStatus;
+  }
+  return counts;
 }

@@ -6,6 +6,7 @@ import {
   MailboxStatus,
   MailboxProvider,
   DnsStatus,
+  NameserverStatus,
   SequencerType,
   SequencerStatus,
   WarmupStatus,
@@ -43,6 +44,28 @@ export const DNS_STATUS_VARIANT: Record<string, "default" | "destructive" | "sec
   FAILED: "destructive",
   PENDING: "secondary",
 } satisfies Record<DnsStatus, "default" | "destructive" | "secondary">;
+
+/** DNS status visual configuration for domain filters */
+export const DNS_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  PENDING: { color: "text-yellow-600", bg: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/20", label: "Pending" },
+  VERIFIED: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Verified" },
+  FAILED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Failed" },
+} satisfies Record<DnsStatus, { color: string; bg: string; label: string }>;
+
+/** DNS status values for iteration */
+export const DNS_STATUS_OPTIONS = ["PENDING", "VERIFIED", "FAILED"] as const;
+
+/** Nameserver status visual configuration */
+export const NS_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  PENDING: { color: "text-yellow-600", bg: "bg-yellow-500/15 text-yellow-700 dark:text-yellow-400 border-yellow-500/20", label: "Pending" },
+  NS_ASSIGNED: { color: "text-blue-600", bg: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/20", label: "NS Assigned" },
+  NS_VERIFIED: { color: "text-cyan-600", bg: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/20", label: "NS Verified" },
+  ACTIVE: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Active" },
+  FAILED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Failed" },
+} satisfies Record<NameserverStatus, { color: string; bg: string; label: string }>;
+
+/** Nameserver status values for iteration */
+export const NS_STATUS_OPTIONS = ["PENDING", "NS_ASSIGNED", "NS_VERIFIED", "ACTIVE", "FAILED"] as const;
 
 /** Gender dropdown options */
 export const GENDER_OPTIONS = [
