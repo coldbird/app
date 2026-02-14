@@ -6,12 +6,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import {
   Tooltip,
   TooltipContent,
@@ -24,7 +30,9 @@ import {
   IconWorld,
   IconCheck,
   IconAlertTriangle,
+  IconSelector,
 } from "@tabler/icons-react";
+import { cn } from "@/lib/utils";
 import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
 import { generateSecurePassword } from "@/lib/utils";
 import { checkMailboxUsernameAction } from "@/actions/mailbox.actions";
@@ -68,6 +76,13 @@ export function CreateMailboxForm({
   const [usernameExists, setUsernameExists] = useState(false);
   const [checkingUsername, setCheckingUsername] = useState(false);
 
+  // Combobox open states
+  const [customerOpen, setCustomerOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [domainOpen, setDomainOpen] = useState(false);
+
+  const selectedCustomer = customers.find((c) => c.id === customerId);
+  const selectedProfile = profiles.find((p) => p.id === profileId);
   const selectedDomain = domains.find((d) => d.id === domainId);
 
   const filteredDomains = useMemo(
@@ -124,23 +139,32 @@ export function CreateMailboxForm({
       {/* Provider */}
       <div className="space-y-2">
         <Label className="text-sm font-medium">Provider</Label>
-        <Select value={provider} onValueChange={setProvider}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {MAILBOX_PROVIDER_OPTIONS.map((p) => (
-              <SelectItem key={p} value={p}>
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
-                    {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
-                  </span>
-                  {MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}
-                </div>
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap gap-3">
+          {MAILBOX_PROVIDER_OPTIONS.map((p) => (
+            <label
+              key={p}
+              className={cn(
+                "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors",
+                provider === p
+                  ? "border-primary bg-primary/5"
+                  : "border-input hover:bg-accent"
+              )}
+            >
+              <input
+                type="radio"
+                name="provider"
+                value={p}
+                checked={provider === p}
+                onChange={() => setProvider(p)}
+                className="sr-only"
+              />
+              <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
+                {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
+              </span>
+              <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}</span>
+            </label>
+          ))}
+        </div>
       </div>
 
       <Separator />
@@ -152,16 +176,39 @@ export function CreateMailboxForm({
             <IconUserCircle className="mr-1.5 inline size-4 text-muted-foreground" />
             Customer
           </Label>
-          <Select value={customerId} onValueChange={setCustomerId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select a customer..." />
-            </SelectTrigger>
-            <SelectContent>
-              {customers.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Popover open={customerOpen} onOpenChange={setCustomerOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                role="combobox"
+                aria-expanded={customerOpen}
+                className="w-full justify-between font-normal"
+              >
+                {selectedCustomer ? selectedCustomer.name : "Select a customer..."}
+                <IconSelector className="ml-2 size-4 shrink-0 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+              <Command>
+                <CommandInput placeholder="Search customers..." />
+                <CommandList>
+                  <CommandEmpty>No customer found.</CommandEmpty>
+                  <CommandGroup>
+                    {customers.map((c) => (
+                      <CommandItem
+                        key={c.id}
+                        value={c.name}
+                        onSelect={() => { setCustomerId(c.id); setCustomerOpen(false); }}
+                      >
+                        <IconCheck className={cn("mr-2 size-3.5", customerId === c.id ? "opacity-100" : "opacity-0")} />
+                        {c.name}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
       )}
 
@@ -171,30 +218,46 @@ export function CreateMailboxForm({
           <IconUserCircle className="mr-1.5 inline size-4 text-muted-foreground" />
           Virtual Profile
         </Label>
-        <Select value={profileId} onValueChange={setProfileId} disabled={!customerId}>
-          <SelectTrigger>
-            <SelectValue
-              placeholder={
-                !customerId
-                  ? "Select a customer first"
+        <Popover open={profileOpen} onOpenChange={setProfileOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={profileOpen}
+              className="w-full justify-between font-normal"
+              disabled={!customerId}
+            >
+              {!customerId
+                ? "Select a customer first"
+                : selectedProfile
+                  ? selectedProfile.name
                   : filteredProfiles.length === 0
                     ? "No profiles for this customer"
-                    : "Select a profile..."
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {filteredProfiles.length === 0 ? (
-              <div className="px-2 py-4 text-center text-sm text-muted-foreground">
-                No virtual profiles found for this customer.
-              </div>
-            ) : (
-              filteredProfiles.map((p) => (
-                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+                    : "Select a profile..."}
+              <IconSelector className="ml-2 size-4 shrink-0 text-muted-foreground" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+            <Command>
+              <CommandInput placeholder="Search profiles..." />
+              <CommandList>
+                <CommandEmpty>No profile found.</CommandEmpty>
+                <CommandGroup>
+                  {filteredProfiles.map((p) => (
+                    <CommandItem
+                      key={p.id}
+                      value={p.name}
+                      onSelect={() => { setProfileId(p.id); setProfileOpen(false); }}
+                    >
+                      <IconCheck className={cn("mr-2 size-3.5", profileId === p.id ? "opacity-100" : "opacity-0")} />
+                      {p.name}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Domain */}
@@ -203,30 +266,46 @@ export function CreateMailboxForm({
           <IconWorld className="mr-1.5 inline size-4 text-muted-foreground" />
           Domain
         </Label>
-        <Select value={domainId} onValueChange={setDomainId} disabled={!customerId}>
-          <SelectTrigger>
-            <SelectValue
-              placeholder={
-                !customerId
-                  ? "Select a customer first"
+        <Popover open={domainOpen} onOpenChange={setDomainOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              role="combobox"
+              aria-expanded={domainOpen}
+              className="w-full justify-between font-normal"
+              disabled={!customerId}
+            >
+              {!customerId
+                ? "Select a customer first"
+                : selectedDomain
+                  ? selectedDomain.name
                   : filteredDomains.length === 0
                     ? "No domains for this customer"
-                    : "Select a domain..."
-              }
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {filteredDomains.length === 0 ? (
-              <div className="px-2 py-4 text-center text-sm text-muted-foreground">
-                No domains found for this customer.
-              </div>
-            ) : (
-              filteredDomains.map((d) => (
-                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-              ))
-            )}
-          </SelectContent>
-        </Select>
+                    : "Select a domain..."}
+              <IconSelector className="ml-2 size-4 shrink-0 text-muted-foreground" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+            <Command>
+              <CommandInput placeholder="Search domains..." />
+              <CommandList>
+                <CommandEmpty>No domain found.</CommandEmpty>
+                <CommandGroup>
+                  {filteredDomains.map((d) => (
+                    <CommandItem
+                      key={d.id}
+                      value={d.name}
+                      onSelect={() => { setDomainId(d.id); setDomainOpen(false); }}
+                    >
+                      <IconCheck className={cn("mr-2 size-3.5", domainId === d.id ? "opacity-100" : "opacity-0")} />
+                      {d.name}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              </CommandList>
+            </Command>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <Separator />
