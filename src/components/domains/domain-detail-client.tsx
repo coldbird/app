@@ -5,8 +5,6 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,12 +18,11 @@ import {
   IconCopy,
 } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
-import { ConfirmDeleteDialog, SubmitButton, StatusBadge, ProviderBadge } from "@/components/shared";
+import { ConfirmDeleteDialog, StatusBadge, ProviderBadge } from "@/components/shared";
 import { DnsRecordsCard } from "@/components/domains/dns-records-card";
 import { DNS_STATUS_VARIANT, WARMUP_STATUS_CONFIG, SEQUENCER_TYPE_CONFIG } from "@/lib/ui-constants";
-import { updateDomainAction, deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
+import { deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
 import { toast } from "sonner";
-import type { ActionResult } from "@/types";
 
 interface Mailbox {
   id: string;
@@ -95,10 +92,6 @@ function PasswordInlineCell({ password }: { password: string | null }) {
 export function DomainDetailClient({ domain }: { domain: Domain }) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const { execute: executeUpdate, isPending: updating } = useServerAction({
-    successMessage: "Domain updated.",
-  });
-
   const { execute: executeVerify, isPending: verifying } = useServerAction({
     successMessage: "DNS verification complete.",
   });
@@ -107,12 +100,6 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
     successMessage: "Domain deleted.",
     redirectTo: "/dashboard/domains",
   });
-
-  function handleUpdate(formData: FormData) {
-    formData.set("id", domain.id);
-    const initial: ActionResult = { success: false };
-    executeUpdate(() => updateDomainAction(initial, formData));
-  }
 
   return (
     <>
@@ -130,51 +117,34 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
             </Link>
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying}>
-            <IconRefresh className="mr-2 size-4" />
-            {verifying ? "Verifying..." : "Verify DNS"}
-          </Button>
-          <Button variant="destructive" size="sm" onClick={() => setShowDeleteDialog(true)}>
-            <IconTrash className="mr-2 size-4" />
-            Delete
-          </Button>
-        </div>
+        <Button variant="destructive" size="sm" onClick={() => setShowDeleteDialog(true)}>
+          <IconTrash className="mr-2 size-4" />
+          Delete
+        </Button>
       </div>
 
       <div className="grid gap-6 px-4 lg:grid-cols-2 lg:px-6">
-        {/* DNS Status */}
-        <Card>
+        {/* DNS Verification */}
+        <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              DNS Verification
-              <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
-                {domain.dnsStatus}
-              </Badge>
-            </CardTitle>
-            <CardDescription>SPF, DKIM, and DMARC configuration status.</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  DNS Verification
+                  <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>{domain.dnsStatus}</Badge>
+                </CardTitle>
+                <CardDescription>SPF, DKIM, and DMARC configuration status.</CardDescription>
+              </div>
+              <Button variant="outline" size="sm" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying}>
+                <IconRefresh className="mr-1.5 size-4" />
+                {verifying ? "Verifying..." : "Verify DNS"}
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="grid gap-3 sm:grid-cols-3">
             <DnsCheckItem label="SPF Record" passed={domain.spfConfigured} />
             <DnsCheckItem label="DKIM Record" passed={domain.dkimConfigured} />
             <DnsCheckItem label="DMARC Record" passed={domain.dmarcConfigured} />
-          </CardContent>
-        </Card>
-
-        {/* Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Domain Settings</CardTitle>
-            <CardDescription>Cloudflare zone configuration.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form action={handleUpdate} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="cloudflareZoneId">Cloudflare Zone ID</Label>
-                <Input id="cloudflareZoneId" name="cloudflareZoneId" defaultValue={domain.cloudflareZoneId ?? ""} placeholder="Enter zone ID for auto-verification" />
-              </div>
-              <SubmitButton isPending={updating}>Save</SubmitButton>
-            </form>
           </CardContent>
         </Card>
 
