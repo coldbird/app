@@ -125,9 +125,20 @@ export async function getMailboxWarmupAnalyticsAction(
 
 export async function updateMailboxWarmupConfigAction(
   mailboxId: string,
-  warmupData: Record<string, unknown>,
+  data: {
+    dailyLimit: number;
+    increment: boolean;
+    postInitialDailyLimit: number;
+    openRate: number;
+    replyRate: number;
+    spamProtection: number;
+    markImportant: number;
+    weekdaysOnly: boolean;
+    readEmulation: boolean;
+    warmCustomTrackingDomain: boolean;
+  },
 ): Promise<ActionResult> {
-  return withAuth((userId) => updateMailboxWarmupConfig(mailboxId, userId, warmupData));
+  return withAuth((userId) => updateMailboxWarmupConfig(mailboxId, userId, data));
 }
 
 // ─── Health / Retry Actions ─────────────────────────────────────────────────

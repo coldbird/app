@@ -455,7 +455,18 @@ export async function getMailboxWarmupAnalytics(
 export async function updateMailboxWarmupConfig(
   mailboxId: string,
   userId: string,
-  warmupData: Record<string, unknown>,
+  data: {
+    dailyLimit: number;
+    increment: boolean;
+    postInitialDailyLimit: number;
+    openRate: number;
+    replyRate: number;
+    spamProtection: number;
+    markImportant: number;
+    weekdaysOnly: boolean;
+    readEmulation: boolean;
+    warmCustomTrackingDomain: boolean;
+  },
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {
@@ -467,9 +478,22 @@ export async function updateMailboxWarmupConfig(
   if (!sequencer) return { success: false, error: "Sequencer not found." };
 
   const provider = getProvider(sequencer.type);
-  const email = link.providerAccountId ?? "";
+  const providerAccountId = link.providerAccountId ?? "";
 
-  return provider.updateAccount(sequencer.apiKey, email, warmupData);
+  return provider.startWarmup(sequencer.apiKey, providerAccountId, {
+    initialDays: 28,
+    initialDailyLimit: data.dailyLimit,
+    initialIncreasePerDay: data.increment,
+    postInitialDailyLimit: data.postInitialDailyLimit,
+    postInitialIncreasePerDay: false,
+    weekdaysOnly: data.weekdaysOnly,
+    readEmulation: data.readEmulation,
+    warmCustomTrackingDomain: data.warmCustomTrackingDomain,
+    openRate: data.openRate,
+    replyRate: data.replyRate,
+    spamProtection: data.spamProtection,
+    markImportant: data.markImportant,
+  });
 }
 
 // ─── Health / Retry Operations ──────────────────────────────────────────────
