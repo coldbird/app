@@ -22,6 +22,8 @@ export interface AddMailboxResult {
   readonly alreadyExisted?: boolean;
   /** Warmup status of the existing account (0 = off, 1 = enabled) — only set when alreadyExisted */
   readonly warmupStatus?: number;
+  /** True when the account exists but on a different workspace — we cannot manage warmup for it */
+  readonly inaccessible?: boolean;
 }
 
 /** Standardized warmup status from a provider */

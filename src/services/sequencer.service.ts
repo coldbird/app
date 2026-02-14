@@ -193,10 +193,15 @@ export async function connectMailboxToSequencer(
   }
 
   const accountAlreadyExisted = addResult.data?.alreadyExisted === true;
+  const accountInaccessible = addResult.data?.inaccessible === true;
   const existingWarmupOn = accountAlreadyExisted && (addResult.data?.warmupStatus ?? 0) >= 1;
 
-  // If the account already existed with warmup enabled, mark as WARMING immediately
-  const initialWarmupStatus = existingWarmupOn ? ("WARMING" as const) : ("PENDING" as const);
+  // Determine initial warmup status:
+  // - Inaccessible (different workspace): mark WARMING — we can't manage it but it may be warming there
+  // - Already existed with warmup on: mark WARMING
+  // - Otherwise: PENDING (will be started below)
+  const skipWarmupStart = existingWarmupOn || accountInaccessible;
+  const initialWarmupStatus = skipWarmupStart ? ("WARMING" as const) : ("PENDING" as const);
 
   const link = await createSequencerMailbox({
     sequencerId,
@@ -204,11 +209,12 @@ export async function connectMailboxToSequencer(
     linkMethod: method,
     providerAccountId: addResult.data?.providerAccountId,
     warmupStatus: initialWarmupStatus,
-    ...(existingWarmupOn ? { warmupStartedAt: new Date() } : {}),
+    ...(skipWarmupStart ? { warmupStartedAt: new Date() } : {}),
   });
 
-  if (existingWarmupOn) {
-    // Account already on the provider with warmup running — nothing else to do
+  if (skipWarmupStart) {
+    // Account already on the provider with warmup running, or on a different workspace
+    // — we cannot or do not need to start warmup
     return { success: true };
   }
 

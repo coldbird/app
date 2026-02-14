@@ -110,7 +110,7 @@ export const instantlyProvider: SequencerProvider = {
   // ── Add Mailbox (Create Account) ──
   async addMailbox(
     apiKey: string,
-    email: string,
+    rawEmail: string,
     firstName: string,
     lastName: string,
     smtpConfig?: {
@@ -119,6 +119,7 @@ export const instantlyProvider: SequencerProvider = {
       providerCode: number;
     },
   ): Promise<ActionResult<AddMailboxResult>> {
+    const email = rawEmail.toLowerCase();
     const body: Record<string, unknown> = {
       email,
       first_name: firstName,
@@ -180,6 +181,7 @@ export const instantlyProvider: SequencerProvider = {
           providerAccountId: email,
           alreadyExisted: true,
           warmupStatus: 0,
+          inaccessible: true,
         },
       };
     }
@@ -194,7 +196,7 @@ export const instantlyProvider: SequencerProvider = {
   // ── Remove Mailbox (Delete Account) ──
   async removeMailbox(apiKey: string, providerAccountId: string): Promise<ActionResult> {
     const result = await httpDelete<{ email?: string }>(
-      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId.toLowerCase())}`,
       authHeaders(apiKey),
     );
     if (result === null) {
@@ -209,7 +211,7 @@ export const instantlyProvider: SequencerProvider = {
     email: string,
   ): Promise<ActionResult<ProviderAccountInfo>> {
     const result = await httpGet<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+      `${BASE_URL}/accounts/${encodeURIComponent(email.toLowerCase())}`,
       authHeaders(apiKey),
     );
     if (!result?.email) {
@@ -235,7 +237,7 @@ export const instantlyProvider: SequencerProvider = {
     data: Record<string, unknown>,
   ): Promise<ActionResult> {
     const result = await httpPatch<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(email)}`,
+      `${BASE_URL}/accounts/${encodeURIComponent(email.toLowerCase())}`,
       data,
       authHeaders(apiKey),
     );
@@ -270,18 +272,18 @@ export const instantlyProvider: SequencerProvider = {
     };
 
     const patchResult = await httpPatch<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId.toLowerCase())}`,
       warmupPayload,
       authHeaders(apiKey),
     );
     if (patchResult === null) {
-      return { success: false, error: "Failed to update warmup settings on Instantly — account may not be provisioned yet." };
+      return { success: false, error: "Failed to update warmup settings on Instantly \u2014 account may not be provisioned yet." };
     }
 
     // Then enable warmup
     const result = await httpPost<{ status?: string }>(
       `${BASE_URL}/accounts/warmup/enable`,
-      { emails: [providerAccountId] },
+      { emails: [providerAccountId.toLowerCase()] },
       authHeaders(apiKey),
     );
     if (result === null) {
@@ -294,7 +296,7 @@ export const instantlyProvider: SequencerProvider = {
   async pauseWarmup(apiKey: string, providerAccountId: string): Promise<ActionResult> {
     const result = await httpPost<{ status?: string }>(
       `${BASE_URL}/accounts/warmup/disable`,
-      { emails: [providerAccountId] },
+      { emails: [providerAccountId.toLowerCase()] },
       authHeaders(apiKey),
     );
     if (result === null) {
@@ -309,7 +311,7 @@ export const instantlyProvider: SequencerProvider = {
     providerAccountId: string,
   ): Promise<ActionResult<ProviderWarmupStatus>> {
     const result = await httpGet<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId)}`,
+      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId.toLowerCase())}`,
       authHeaders(apiKey),
     );
     if (!result) {
@@ -334,9 +336,10 @@ export const instantlyProvider: SequencerProvider = {
     apiKey: string,
     emails: string[],
   ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
+    const lowercasedEmails = emails.map((e) => e.toLowerCase());
     const result = await httpPost<InstantlyWarmupAnalyticsResponse>(
       `${BASE_URL}/accounts/warmup-analytics`,
-      { emails },
+      { emails: lowercasedEmails },
       authHeaders(apiKey),
     );
     if (!result) {
