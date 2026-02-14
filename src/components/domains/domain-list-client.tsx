@@ -11,17 +11,18 @@ import {
   CardTitle,
   CardAction,
 } from "@/components/ui/card";
-import { IconPlus, IconWorldWww, IconRefresh, IconSearch, IconShieldCheck } from "@tabler/icons-react";
+import { IconPlus, IconWorldWww, IconRefresh, IconSearch, IconShieldCheck, IconPlayerPlay } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { toast } from "sonner";
 import { EmptyState, ConfirmDeleteDialog, Pagination } from "@/components/shared";
-import { deleteDomainAction, verifyDomainDnsAction, getVerifiableDomainsAction } from "@/actions/domain.actions";
+import { deleteDomainAction, verifyDomainDnsAction, getVerifiableDomainsAction, getResumableDomainsAction } from "@/actions/domain.actions";
 import { DomainOnboardingWizard, type ResumeDomain } from "@/components/domains/domain-onboarding-wizard";
 import { DomainFilterBar, type DomainFilters } from "./domain-filter-bar";
 import { DomainSearchBar } from "./domain-search-bar";
 import { DomainCustomerCombobox } from "./domain-customer-combobox";
 import { DomainTable } from "./domain-table";
 import { DomainBulkVerifyDialog } from "./domain-bulk-verify-dialog";
+import { DomainBulkResumeDialog } from "./domain-bulk-resume-dialog";
 import type { DomainRow, CustomerOption } from "@/types";
 
 interface DomainListClientProps {
@@ -62,6 +63,9 @@ export function DomainListClient({
   const [bulkVerifyOpen, setBulkVerifyOpen] = useState(false);
   const [bulkDomains, setBulkDomains] = useState<{ id: string; name: string }[]>([]);
   const [bulkLoading, setBulkLoading] = useState(false);
+  const [bulkResumeOpen, setBulkResumeOpen] = useState(false);
+  const [bulkResumeDomains, setBulkResumeDomains] = useState<{ id: string; name: string; assignedNameservers: string[] }[]>([]);
+  const [bulkResumeLoading, setBulkResumeLoading] = useState(false);
 
   const [searchKey, setSearchKey] = useState(filters.search);
   const [localSearch, setLocalSearch] = useState(filters.search);
@@ -127,6 +131,17 @@ export function DomainListClient({
     setBulkLoading(false);
   }
 
+  async function handleBulkResumeOpen() {
+    setBulkResumeOpen(true);
+    setBulkResumeLoading(true);
+    setBulkResumeDomains([]);
+    const result = await getResumableDomainsAction();
+    if (result.success && result.data) {
+      setBulkResumeDomains(result.data);
+    }
+    setBulkResumeLoading(false);
+  }
+
   function handleResume(domain: DomainRow) {
     setResumeTarget({
       id: domain.id,
@@ -167,6 +182,10 @@ export function DomainListClient({
                 <Button variant="outline" onClick={handleBulkVerifyOpen}>
                   <IconShieldCheck className="mr-2 size-4" />
                   Verify All
+                </Button>
+                <Button variant="outline" onClick={handleBulkResumeOpen}>
+                  <IconPlayerPlay className="mr-2 size-4" />
+                  Resume All
                 </Button>
                 <Button onClick={() => setWizardOpen(true)}>
                   <IconWorldWww className="mr-2 size-4" />
@@ -249,6 +268,13 @@ export function DomainListClient({
         onOpenChange={setBulkVerifyOpen}
         domains={bulkDomains}
         loading={bulkLoading}
+      />
+
+      <DomainBulkResumeDialog
+        open={bulkResumeOpen}
+        onOpenChange={setBulkResumeOpen}
+        domains={bulkResumeDomains}
+        loading={bulkResumeLoading}
       />
     </>
   );

@@ -13,7 +13,7 @@ import {
   removeDomain,
 } from "@/services/domain.service";
 import { verifyDomainDns } from "@/services/cloudflare.service";
-import { findVerifiableDomains } from "@/repositories/domain.repository";
+import { findVerifiableDomains, findResumableDomains } from "@/repositories/domain.repository";
 import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listDomainsAction(): Promise<ActionResult<unknown>> {
@@ -67,6 +67,15 @@ export async function getVerifiableDomainsAction(): Promise<
 > {
   return withAuth(async (userId) => {
     const data = await findVerifiableDomains(userId);
+    return { success: true, data };
+  });
+}
+
+export async function getResumableDomainsAction(): Promise<
+  ActionResult<{ id: string; name: string; assignedNameservers: string[] }[]>
+> {
+  return withAuth(async (userId) => {
+    const data = await findResumableDomains(userId);
     return { success: true, data };
   });
 }

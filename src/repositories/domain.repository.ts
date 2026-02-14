@@ -223,3 +223,22 @@ export async function findVerifiableDomains(
     orderBy: { createdAt: "desc" },
   });
 }
+
+/**
+ * Find all non-deleted domains with NS_ASSIGNED status that have
+ * assigned nameservers — candidates for bulk resume onboarding.
+ */
+export async function findResumableDomains(
+  userId: string,
+): Promise<{ id: string; name: string; assignedNameservers: string[] }[]> {
+  return prisma.domain.findMany({
+    where: {
+      ...notDeleted,
+      customer: { userId },
+      nameserverStatus: "NS_ASSIGNED",
+      assignedNameservers: { isEmpty: false },
+    },
+    select: { id: true, name: true, assignedNameservers: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
