@@ -201,13 +201,35 @@ export function MailboxWarmupPanel({
   return (
     <Card className="lg:col-span-2">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <IconFlame className="size-4" />
-          Sequencers & Warmup
-        </CardTitle>
-        <CardDescription>
-          Connected sequencers, warmup status, and controls.
-        </CardDescription>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <IconFlame className="size-4" />
+              Email Warmup
+            </CardTitle>
+            <CardDescription>
+              {isConnected ? "Warming up your mailbox to improve deliverability." : "Connect a sequencer to start warming up this mailbox."}
+            </CardDescription>
+          </div>
+          {isConnected && (
+            <div className="flex items-center gap-2">
+              {accountInfo?.warmup_status === 1 ? (
+                <Button size="sm" variant="outline" onClick={handleDisableWarmup} disabled={isPending}>
+                  <IconPlayerPause className="mr-1.5 size-4" />
+                  {isPending ? "Pausing…" : "Pause"}
+                </Button>
+              ) : (
+                <Button size="sm" onClick={handleEnableWarmup} disabled={isPending}>
+                  <IconFlame className="mr-1.5 size-4" />
+                  {isPending ? "Enabling…" : "Enable Warmup"}
+                </Button>
+              )}
+              <Button size="sm" variant="ghost" onClick={loadAccountInfo} disabled={loadingAccount}>
+                <IconRefresh className={`size-4 ${loadingAccount ? "animate-spin" : ""}`} />
+              </Button>
+            </div>
+          )}
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {!isConnected ? (
@@ -216,173 +238,118 @@ export function MailboxWarmupPanel({
           </p>
         ) : (
           <>
-            {/* Sequencer Link Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {sequencerMailboxes.map((sm) => {
-                const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
-                const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
-                const isUnhealthy = sm.healthStatus === "UNHEALTHY";
-
-                return (
-                  <Card
-                    key={sm.id}
-                    className={`overflow-hidden ${isUnhealthy ? "border-red-500/30" : ""}`}
-                  >
-                    <CardContent className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-lg">{cfg?.icon ?? "?"}</span>
-                          <span className="font-semibold text-sm">
-                            {sm.sequencer.name}
-                          </span>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] px-1.5 py-0 ${cfg?.bg ?? ""}`}
-                        >
-                          {cfg?.label ?? sm.sequencer.type}
-                        </Badge>
-                      </div>
-                      <Separator />
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Warmup Status</span>
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] px-1.5 py-0 ${warmup?.bg ?? ""}`}
-                          >
-                            {warmup?.label ?? sm.warmupStatus}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Health</span>
-                          <Badge
-                            variant="outline"
-                            className={`text-[10px] px-1.5 py-0 ${
-                              isUnhealthy
-                                ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
-                                : sm.healthStatus === "CHECKING"
-                                  ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
-                                  : "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20"
-                            }`}
-                          >
-                            {sm.healthStatus}
-                          </Badge>
-                        </div>
-                        {isUnhealthy && sm.healthReason && (
-                          <p className="text-xs text-red-600 dark:text-red-400 bg-red-500/5 rounded p-2">
-                            {sm.healthReason}
-                          </p>
-                        )}
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Warmup Started</span>
-                          <span>{sm.warmupStartedAt ? formatDate(sm.warmupStartedAt) : "—"}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Connected</span>
-                          <span>{formatDate(sm.createdAt)}</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-
-            {/* Provider Account Status */}
+            {/* At-a-Glance Status */}
             {accountInfo && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  <StatusCard
-                    label="Account"
-                    value={ACCOUNT_STATUS_LABELS[accountInfo.status] ?? "Unknown"}
-                    badgeClass={accountStatusColor(accountInfo.status)}
-                  />
-                  <StatusCard
-                    label="Warmup"
-                    value={WARMUP_STATUS_LABELS[accountInfo.warmup_status] ?? "Unknown"}
-                    badgeClass={warmupStatusColor(accountInfo.warmup_status)}
-                  />
-                  <StatusCard
-                    label="Warmup Score"
-                    value={accountInfo.warmup_score != null ? `${accountInfo.warmup_score}%` : "—"}
-                  />
-                  <StatusCard
-                    label="Daily Limit"
-                    value={accountInfo.daily_limit != null ? String(accountInfo.daily_limit) : "—"}
-                  />
-                </div>
-
-                {/* Warmup Config Summary */}
-                {accountInfo.warmup && (
-                  <div className="rounded-xl border bg-muted/20 p-4">
-                    <div className="mb-2 flex items-center justify-between">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        Warmup Config
-                      </p>
-                      <WarmupConfigDialog
-                        mailboxId={mailboxId}
-                        accountInfo={accountInfo}
-                        onSuccess={loadAccountInfo}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
-                      <ConfigItem label="Limit" value={accountInfo.warmup.limit} />
-                      <ConfigItem label="Reply Rate" value={formatRate(accountInfo.warmup.reply_rate)} />
-                      <ConfigItem label="Increment" value={accountInfo.warmup.increment} />
-                      {accountInfo.warmup.advanced && (
-                        <>
-                          <ConfigItem label="Open Rate" value={formatRate(accountInfo.warmup.advanced.open_rate)} />
-                          <ConfigItem label="Spam Prot." value={formatRate(accountInfo.warmup.advanced.spam_protection_rate)} />
-                          <ConfigItem label="Mark Important" value={formatRate(accountInfo.warmup.advanced.mark_important_rate)} />
-                          <ConfigItem label="Weekdays Only" value={accountInfo.warmup.advanced.weekday_only ? "Yes" : "No"} />
-                          <ConfigItem label="Read Emulation" value={accountInfo.warmup.advanced.read_emulation ? "Yes" : "No"} />
-                        </>
-                      )}
-                    </div>
-                  </div>
-                )}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <StatusCard
+                  label="Warmup"
+                  value={WARMUP_STATUS_LABELS[accountInfo.warmup_status] ?? "Unknown"}
+                  badgeClass={warmupStatusColor(accountInfo.warmup_status)}
+                />
+                <StatusCard
+                  label="Health Score"
+                  value={accountInfo.warmup_score != null ? `${accountInfo.warmup_score}%` : "—"}
+                />
+                <StatusCard
+                  label="Daily Limit"
+                  value={accountInfo.daily_limit != null ? String(accountInfo.daily_limit) : "—"}
+                />
+                <StatusCard
+                  label="Account"
+                  value={ACCOUNT_STATUS_LABELS[accountInfo.status] ?? "Unknown"}
+                  badgeClass={accountStatusColor(accountInfo.status)}
+                />
               </div>
             )}
 
             {loadingAccount && !accountInfo && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <IconLoader2 className="size-4 animate-spin" />
-                Loading account info…
+                Loading warmup status…
+              </div>
+            )}
+
+            {/* Connected Sequencers */}
+            <div>
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Connected Sequencers</p>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {sequencerMailboxes.map((sm) => {
+                const cfg = SEQUENCER_TYPE_CONFIG[sm.sequencer.type];
+                const warmup = WARMUP_STATUS_CONFIG[sm.warmupStatus];
+                const isUnhealthy = sm.healthStatus === "UNHEALTHY";
+
+                return (
+                  <Card key={sm.id} className={`overflow-hidden ${isUnhealthy ? "border-red-500/30" : ""}`}>
+                    <CardContent className="p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-lg">{cfg?.icon ?? "?"}</span>
+                          <span className="font-semibold text-sm">{sm.sequencer.name}</span>
+                        </div>
+                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${warmup?.bg ?? ""}`}>
+                          {warmup?.label ?? sm.warmupStatus}
+                        </Badge>
+                      </div>
+                      <div className="space-y-1 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Health</span>
+                          <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${
+                            isUnhealthy ? "bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20"
+                              : sm.healthStatus === "CHECKING" ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+                              : "bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20"
+                          }`}>{sm.healthStatus}</Badge>
+                        </div>
+                        {isUnhealthy && sm.healthReason && (
+                          <p className="text-xs text-red-600 dark:text-red-400 bg-red-500/5 rounded p-2">{sm.healthReason}</p>
+                        )}
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Since</span>
+                          <span className="text-xs">{sm.warmupStartedAt ? formatDate(sm.warmupStartedAt) : "—"}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+              </div>
+            </div>
+
+            {/* Warmup Config */}
+            {accountInfo?.warmup && (
+              <div className="rounded-xl border bg-muted/20 p-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Warmup Settings
+                  </p>
+                  <WarmupConfigDialog mailboxId={mailboxId} accountInfo={accountInfo} onSuccess={loadAccountInfo} />
+                </div>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
+                  <ConfigItem label="Daily Limit" value={accountInfo.warmup.limit} />
+                  <ConfigItem label="Reply Rate" value={formatRate(accountInfo.warmup.reply_rate)} />
+                  <ConfigItem label="Auto Increment" value={accountInfo.warmup.increment === "enabled" ? "On" : "Off"} />
+                  {accountInfo.warmup.advanced && (
+                    <>
+                      <ConfigItem label="Open Rate" value={formatRate(accountInfo.warmup.advanced.open_rate)} />
+                      <ConfigItem label="Spam Protection" value={formatRate(accountInfo.warmup.advanced.spam_protection_rate)} />
+                      <ConfigItem label="Mark Important" value={formatRate(accountInfo.warmup.advanced.mark_important_rate)} />
+                      <ConfigItem label="Weekdays Only" value={accountInfo.warmup.advanced.weekday_only ? "Yes" : "No"} />
+                      <ConfigItem label="Read Emulation" value={accountInfo.warmup.advanced.read_emulation ? "Yes" : "No"} />
+                    </>
+                  )}
+                </div>
               </div>
             )}
 
             <Separator />
 
-            {/* Warmup Controls */}
+            {/* Secondary Actions */}
             <div className="flex flex-wrap items-center gap-2">
-              {accountInfo?.warmup_status !== 1 && (
-                <Button size="sm" onClick={handleEnableWarmup} disabled={isPending}>
-                  <IconFlame className="mr-1.5 size-4" />
-                  {isPending ? "Enabling…" : "Enable Warmup"}
-                </Button>
-              )}
-              {accountInfo?.warmup_status === 1 && (
-                <Button size="sm" variant="outline" onClick={handleDisableWarmup} disabled={isPending}>
-                  <IconPlayerPause className="mr-1.5 size-4" />
-                  {isPending ? "Pausing…" : "Pause Warmup"}
-                </Button>
-              )}
               {accountInfo && (
-                <WarmupConfigDialog
-                  mailboxId={mailboxId}
-                  accountInfo={accountInfo}
-                  onSuccess={loadAccountInfo}
-                  triggerVariant="toolbar"
-                />
+                <WarmupConfigDialog mailboxId={mailboxId} accountInfo={accountInfo} onSuccess={loadAccountInfo} triggerVariant="toolbar" />
               )}
               <Button size="sm" variant="outline" onClick={handleLoadAnalytics} disabled={loadingAnalytics}>
                 <IconChartBar className="mr-1.5 size-4" />
-                {loadingAnalytics ? "Loading…" : "Warmup Analytics"}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={loadAccountInfo} disabled={loadingAccount}>
-                <IconRefresh className={`mr-1.5 size-4 ${loadingAccount ? "animate-spin" : ""}`} />
-                Refresh
+                {loadingAnalytics ? "Loading…" : "View Analytics"}
               </Button>
             </div>
 

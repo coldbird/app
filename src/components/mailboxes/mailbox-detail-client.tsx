@@ -21,15 +21,12 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import {
   IconArrowLeft,
-  IconMail,
   IconShieldCheck,
   IconCopy,
   IconEye,
   IconEyeOff,
   IconServer,
   IconUser,
-  IconWorld,
-  IconCalendar,
   IconLock,
   IconKey,
   IconPencil,
@@ -37,7 +34,6 @@ import {
   IconLoader2,
   IconCircleCheck,
   IconCircleX,
-  IconRefresh,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
@@ -57,7 +53,6 @@ import { verifyMailboxConnectionAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { MailboxWarmupPanel } from "./mailbox-warmup-panel";
 import { MAILBOX_PROVIDER_CONFIG } from "@/lib/ui-constants";
-import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 import { generateTotpCode } from "@/lib/totp";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -256,120 +251,6 @@ function TotpDisplay({ secret }: { secret: string }) {
   );
 }
 
-function ConnectionTestCard({
-  mailboxId,
-  provider,
-  emailAddress,
-}: {
-  mailboxId: string;
-  provider: string;
-  emailAddress: string;
-}) {
-  const [verifying, setVerifying] = useState(false);
-  const [imapResult, setImapResult] = useState<{ success: boolean; error?: string } | null>(null);
-  const [smtpResult, setSmtpResult] = useState<{ success: boolean; error?: string } | null>(null);
-
-  const config = PROVIDER_MAIL_CONFIG[provider];
-
-  async function handleVerify() {
-    setVerifying(true);
-    setImapResult(null);
-    setSmtpResult(null);
-    const result = await verifyMailboxConnectionAction(mailboxId);
-    setVerifying(false);
-
-    if (result.data) {
-      setImapResult(result.data.imap);
-      setSmtpResult(result.data.smtp);
-    } else {
-      // Pre-validation error (missing password, unknown provider)
-      setImapResult({ success: false, error: result.error });
-      setSmtpResult({ success: false, error: result.error });
-    }
-  }
-
-  const hasResults = imapResult !== null || smtpResult !== null;
-  const allPassed = imapResult?.success && smtpResult?.success;
-
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <IconPlugConnected className="size-4" />
-          Connection Test
-        </CardTitle>
-        <CardDescription>
-          Test IMAP and SMTP connectivity to verify credentials are working.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {config && (
-          <div className="rounded-lg border bg-muted/20 p-4">
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div>
-                <span className="text-muted-foreground">IMAP Server</span>
-                <p className="font-mono font-medium">
-                  {config.imapHost}:{config.imapPort}
-                </p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">SMTP Server</span>
-                <p className="font-mono font-medium">
-                  {config.smtpHost}:{config.smtpPort}
-                </p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Username</span>
-                <p className="font-mono font-medium">{emailAddress}</p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">Password</span>
-                <p className="font-mono font-medium text-muted-foreground">
-                  {provider === "GSUITE" ? "App Password" : "Mailbox Password"}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {hasResults && (
-          <div className="space-y-2">
-            <ConnectionResultRow label="IMAP" result={imapResult} />
-            <ConnectionResultRow label="SMTP" result={smtpResult} />
-          </div>
-        )}
-
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={handleVerify}
-            disabled={verifying}
-            variant={allPassed ? "outline" : "default"}
-            size="sm"
-          >
-            {verifying ? (
-              <IconLoader2 className="mr-1.5 size-4 animate-spin" />
-            ) : hasResults ? (
-              <IconRefresh className="mr-1.5 size-4" />
-            ) : (
-              <IconPlugConnected className="mr-1.5 size-4" />
-            )}
-            {verifying
-              ? "Verifying..."
-              : hasResults
-                ? "Re-verify"
-                : "Test Connection"}
-          </Button>
-          {verifying && (
-            <span className="text-xs text-muted-foreground">
-              Testing IMAP & SMTP...
-            </span>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
 function ConnectionResultRow({
   label,
   result,
@@ -409,6 +290,9 @@ export function MailboxDetailClient({
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [connVerifying, setConnVerifying] = useState(false);
+  const [imapResult, setImapResult] = useState<{ success: boolean; error?: string } | null>(null);
+  const [smtpResult, setSmtpResult] = useState<{ success: boolean; error?: string } | null>(null);
   const { execute: executePasswordUpdate, isPending: isUpdatingPassword } = useServerAction({
     successMessage: "Password updated.",
     onSuccess: () => {
@@ -416,6 +300,23 @@ export function MailboxDetailClient({
       setNewPassword("");
     },
   });
+
+  async function handleTestConnection() {
+    setConnVerifying(true);
+    setImapResult(null);
+    setSmtpResult(null);
+    const result = await verifyMailboxConnectionAction(mailbox.id);
+    setConnVerifying(false);
+    if (result.data) {
+      setImapResult(result.data.imap);
+      setSmtpResult(result.data.smtp);
+    } else {
+      setImapResult({ success: false, error: result.error });
+      setSmtpResult({ success: false, error: result.error });
+    }
+  }
+
+  const hasConnResults = imapResult !== null || smtpResult !== null;
 
   return (
     <TooltipProvider>
@@ -488,103 +389,59 @@ export function MailboxDetailClient({
       </div>
 
       <div className="grid gap-6 px-4 lg:grid-cols-2 lg:px-6">
-        {/* Profile & Account Info */}
+        {/* Account Details */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <IconUser className="size-4" />
-              Profile & Account
+              Account Details
             </CardTitle>
-            <CardDescription>Virtual profile and account details.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-0 divide-y">
-            <DetailRow label="Full Name">{fullName}</DetailRow>
-            <DetailRow label="Email">
-              <div className="flex items-center gap-1.5">
-                <code className="text-sm">{mailbox.emailAddress}</code>
-                <button
-                  onClick={() => copy(mailbox.emailAddress, "Email")}
-                  className="text-muted-foreground hover:text-foreground"
-                >
-                  <IconCopy className="size-3.5" />
-                </button>
-              </div>
-            </DetailRow>
             <DetailRow label="Provider">{providerLabel}</DetailRow>
             <DetailRow label="Domain">
-              <Link
-                href={`/dashboard/domains/${mailbox.domain.id}`}
-                className="text-primary hover:underline"
-              >
+              <Link href={`/dashboard/domains/${mailbox.domain.id}`} className="text-primary hover:underline">
                 {mailbox.domain.name}
               </Link>
             </DetailRow>
             <DetailRow label="Customer">
-              <Link
-                href={`/dashboard/customers/${mailbox.domain.customer.id}`}
-                className="text-primary hover:underline"
-              >
+              <Link href={`/dashboard/customers/${mailbox.domain.customer.id}`} className="text-primary hover:underline">
                 {mailbox.domain.customer.name}
               </Link>
             </DetailRow>
             <DetailRow label="Admin Account">
               {mailbox.isAdmin ? (
-                <Badge
-                  variant="outline"
-                  className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
-                >
-                  <IconShieldCheck className="mr-0.5 size-3" />
-                  Yes — {providerLabel}
+                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20">
+                  <IconShieldCheck className="mr-0.5 size-3" /> Yes
                 </Badge>
               ) : (
                 <span className="text-muted-foreground">No</span>
               )}
             </DetailRow>
-            {mailbox.virtualProfile.gender && (
-              <DetailRow label="Gender">
-                {mailbox.virtualProfile.gender}
+            <DetailRow label="Created">{formatDate(mailbox.createdAt)}</DetailRow>
+            <DetailRow label="Last Updated">{formatDate(mailbox.updatedAt)}</DetailRow>
+            {mailbox.adminConfirmed && (
+              <DetailRow label="Confirmed">
+                <Badge variant="default">{formatDate(mailbox.adminConfirmedAt)}</Badge>
               </DetailRow>
             )}
-            {mailbox.virtualProfile.age && (
-              <DetailRow label="Age">
-                {mailbox.virtualProfile.age}
-              </DetailRow>
+            {mailbox.adminNotes && (
+              <div className="py-3">
+                <p className="text-sm text-muted-foreground mb-1">Notes</p>
+                <div className="text-sm bg-muted/50 rounded-lg p-3 whitespace-pre-wrap">{mailbox.adminNotes}</div>
+              </div>
             )}
-            <DetailRow label="Profile Photo">
-              {mailbox.virtualProfile.photoUrl ? (
-                <Avatar className="size-8">
-                  <AvatarImage src={mailbox.virtualProfile.photoUrl} />
-                  <AvatarFallback className="text-[10px] bg-primary/10 text-primary">
-                    {mailbox.virtualProfile.firstName[0]}
-                    {mailbox.virtualProfile.lastName[0]}
-                  </AvatarFallback>
-                </Avatar>
-              ) : (
-                <span className="text-muted-foreground">Not set</span>
-              )}
-            </DetailRow>
-            <DetailRow label="Admin Confirmed">
-              {mailbox.adminConfirmed ? (
-                <Badge variant="default">
-                  Confirmed {formatDate(mailbox.adminConfirmedAt)}
-                </Badge>
-              ) : (
-                <Badge variant="secondary">Not confirmed</Badge>
-              )}
-            </DetailRow>
           </CardContent>
         </Card>
 
-        {/* Credentials */}
+        {/* Passwords & Security */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <IconLock className="size-4" />
-              Credentials
+              Passwords & Security
             </CardTitle>
-            <CardDescription>
-              Login password, app password, and server credentials.
-            </CardDescription>
+            <CardDescription>Login credentials for this mailbox.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-0 divide-y">
             <div className="flex items-center justify-between py-2">
@@ -594,46 +451,22 @@ export function MailboxDetailClient({
                 {isPending && (
                   <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
                     <DialogTrigger asChild>
-                      <button
-                        className="text-muted-foreground hover:text-foreground transition-colors"
-                        title="Edit password"
-                      >
+                      <button className="text-muted-foreground hover:text-foreground transition-colors" title="Edit password">
                         <IconPencil className="size-4" />
                       </button>
                     </DialogTrigger>
                     <DialogContent className="sm:max-w-md">
                       <DialogHeader>
                         <DialogTitle>Update Mailbox Password</DialogTitle>
-                        <DialogDescription>
-                          Update the login password for {mailbox.emailAddress}.
-                        </DialogDescription>
+                        <DialogDescription>Update the login password for {mailbox.emailAddress}.</DialogDescription>
                       </DialogHeader>
                       <div className="space-y-2 py-2">
                         <Label htmlFor="new-password">New Password</Label>
-                        <Input
-                          id="new-password"
-                          type="text"
-                          value={newPassword}
-                          onChange={(e) => setNewPassword(e.target.value)}
-                          placeholder="Enter new password"
-                          autoFocus
-                        />
+                        <Input id="new-password" type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="Enter new password" autoFocus />
                       </div>
                       <DialogFooter>
-                        <Button
-                          variant="outline"
-                          onClick={() => setPasswordDialogOpen(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          disabled={!newPassword.trim() || isUpdatingPassword}
-                          onClick={() =>
-                            executePasswordUpdate(() =>
-                              updateMailboxPasswordAction(mailbox.id, newPassword.trim()),
-                            )
-                          }
-                        >
+                        <Button variant="outline" onClick={() => setPasswordDialogOpen(false)}>Cancel</Button>
+                        <Button disabled={!newPassword.trim() || isUpdatingPassword} onClick={() => executePasswordUpdate(() => updateMailboxPasswordAction(mailbox.id, newPassword.trim()))}>
                           {isUpdatingPassword ? "Saving..." : "Update Password"}
                         </Button>
                       </DialogFooter>
@@ -649,125 +482,81 @@ export function MailboxDetailClient({
                 <div className="pt-2 pb-1">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                     <IconKey className="size-3.5" />
-                    TOTP (2FA)
+                    Two-Factor Authentication
                   </p>
                 </div>
                 <div className="py-2">
                   <TotpDisplay secret={mailbox.totpSecret} />
                 </div>
-                <PasswordField label="TOTP Secret" value={mailbox.totpSecret} />
+                <PasswordField label="Secret Key" value={mailbox.totpSecret} />
               </>
             )}
-            <Separator className="my-2" />
-            <div className="pt-2 pb-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <IconServer className="size-3.5" />
-                SMTP
-              </p>
-            </div>
-            <DetailRow label="Host">
-              {mailbox.smtpHost ?? (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <DetailRow label="Port">
-              {mailbox.smtpPort ?? (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <DetailRow label="Username">
-              {mailbox.smtpUsername ? (
-                <div className="flex items-center gap-1.5">
-                  <code className="text-sm">{mailbox.smtpUsername}</code>
-                  <button
-                    onClick={() => copy(mailbox.smtpUsername!, "Username")}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <IconCopy className="size-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <PasswordField label="SMTP Password" value={mailbox.smtpPassword} />
-            <Separator className="my-2" />
-            <div className="pt-2 pb-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <IconServer className="size-3.5" />
-                IMAP
-              </p>
-            </div>
-            <DetailRow label="Host">
-              {mailbox.imapHost ?? (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <DetailRow label="Port">
-              {mailbox.imapPort ?? (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <DetailRow label="Username">
-              {mailbox.imapUsername ? (
-                <div className="flex items-center gap-1.5">
-                  <code className="text-sm">{mailbox.imapUsername}</code>
-                  <button
-                    onClick={() => copy(mailbox.imapUsername!, "Username")}
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <IconCopy className="size-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </DetailRow>
-            <PasswordField label="IMAP Password" value={mailbox.imapPassword} />
           </CardContent>
         </Card>
 
-        {/* Sequencers & Warmup */}
-        <MailboxWarmupPanel
-          mailboxId={mailbox.id}
-          sequencerMailboxes={mailbox.sequencerMailboxes}
-        />
+        {/* Email Warmup */}
+        <MailboxWarmupPanel mailboxId={mailbox.id} sequencerMailboxes={mailbox.sequencerMailboxes} />
 
-        {/* Connection Test */}
-        <ConnectionTestCard
-          mailboxId={mailbox.id}
-          provider={mailbox.provider}
-          emailAddress={mailbox.emailAddress}
-        />
-
-        {/* Timestamps & Notes */}
+        {/* Server Configuration */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <IconCalendar className="size-4" />
-              Timeline & Notes
-            </CardTitle>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <IconServer className="size-4" />
+                  Server Configuration
+                </CardTitle>
+                <CardDescription>SMTP and IMAP server details — for advanced users or troubleshooting.</CardDescription>
+              </div>
+              <Button size="sm" variant={hasConnResults ? "outline" : "default"} onClick={handleTestConnection} disabled={connVerifying}>
+                {connVerifying ? <IconLoader2 className="mr-1.5 size-4 animate-spin" /> : <IconPlugConnected className="mr-1.5 size-4" />}
+                {connVerifying ? "Testing…" : hasConnResults ? "Re-test" : "Test Connection"}
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-0 divide-y">
-            <DetailRow label="Created At">
-              {formatDate(mailbox.createdAt)}
-            </DetailRow>
-            <DetailRow label="Last Updated">
-              {formatDate(mailbox.updatedAt)}
-            </DetailRow>
-            {mailbox.adminConfirmedAt && (
-              <DetailRow label="Admin Confirmed At">
-                {formatDate(mailbox.adminConfirmedAt)}
-              </DetailRow>
-            )}
-            {mailbox.adminNotes && (
-              <div className="py-3">
-                <p className="text-sm text-muted-foreground mb-1">
-                  Admin Notes
-                </p>
-                <div className="text-sm bg-muted/50 rounded-lg p-3 whitespace-pre-wrap">
-                  {mailbox.adminNotes}
+          <CardContent className="space-y-4">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-0 divide-y">
+                <div className="pb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Outgoing (SMTP)</p>
                 </div>
+                <DetailRow label="Server">{mailbox.smtpHost ?? <span className="text-muted-foreground">—</span>}</DetailRow>
+                <DetailRow label="Port">{mailbox.smtpPort ?? <span className="text-muted-foreground">—</span>}</DetailRow>
+                <DetailRow label="Username">
+                  {mailbox.smtpUsername ? (
+                    <div className="flex items-center gap-1.5">
+                      <code className="text-sm">{mailbox.smtpUsername}</code>
+                      <button onClick={() => copy(mailbox.smtpUsername!, "Username")} className="text-muted-foreground hover:text-foreground">
+                        <IconCopy className="size-3.5" />
+                      </button>
+                    </div>
+                  ) : <span className="text-muted-foreground">—</span>}
+                </DetailRow>
+                <PasswordField label="Password" value={mailbox.smtpPassword} />
+              </div>
+              <div className="space-y-0 divide-y">
+                <div className="pb-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Incoming (IMAP)</p>
+                </div>
+                <DetailRow label="Server">{mailbox.imapHost ?? <span className="text-muted-foreground">—</span>}</DetailRow>
+                <DetailRow label="Port">{mailbox.imapPort ?? <span className="text-muted-foreground">—</span>}</DetailRow>
+                <DetailRow label="Username">
+                  {mailbox.imapUsername ? (
+                    <div className="flex items-center gap-1.5">
+                      <code className="text-sm">{mailbox.imapUsername}</code>
+                      <button onClick={() => copy(mailbox.imapUsername!, "Username")} className="text-muted-foreground hover:text-foreground">
+                        <IconCopy className="size-3.5" />
+                      </button>
+                    </div>
+                  ) : <span className="text-muted-foreground">—</span>}
+                </DetailRow>
+                <PasswordField label="Password" value={mailbox.imapPassword} />
+              </div>
+            </div>
+            {hasConnResults && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <ConnectionResultRow label="Outgoing (SMTP)" result={smtpResult} />
+                <ConnectionResultRow label="Incoming (IMAP)" result={imapResult} />
               </div>
             )}
           </CardContent>
