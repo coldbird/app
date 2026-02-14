@@ -16,7 +16,8 @@ import {
   removeMailbox,
   bulkChangeMailboxStatus,
 } from "@/services/mailbox.service";
-import { findMailboxByEmail } from "@/repositories/mailbox.repository";
+import { findMailboxByEmail, findMailboxById } from "@/repositories/mailbox.repository";
+import { verifyMailboxCredentials } from "@/services/mail-verify.service";
 import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function listMailboxesAction(): Promise<ActionResult<unknown>> {
@@ -105,4 +106,19 @@ export async function checkEmailExistsAction(
 ): Promise<ActionResult<{ exists: boolean }>> {
   const existing = await findMailboxByEmail(emailAddress);
   return { success: true, data: { exists: !!existing } };
+}
+
+export async function verifyMailboxConnectionAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return withAuth(async (userId) => {
+    const mailbox = await findMailboxById(mailboxId, userId);
+    if (!mailbox) return { success: false, error: "Mailbox not found." };
+    return verifyMailboxCredentials(
+      mailbox.provider,
+      mailbox.emailAddress,
+      mailbox.password,
+      mailbox.appPassword,
+    );
+  });
 }
