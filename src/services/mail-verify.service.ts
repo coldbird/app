@@ -1,9 +1,17 @@
 import { ImapFlow } from "imapflow";
+import { createTransport } from "nodemailer";
 import type { ActionResult } from "@/types";
 import {
   PROVIDER_MAIL_CONFIG,
   getMailPassword,
 } from "@/lib/mail-server-config";
+
+// ─── Result type for combined verification ──────────────────────────────────
+
+export interface ConnectionTestResult {
+  readonly imap: ActionResult;
+  readonly smtp: ActionResult;
+}
 
 /**
  * Verify IMAP credentials by connecting and authenticating.
@@ -51,20 +59,53 @@ export async function verifyImapCredentials(
     const detail = responseText && responseText !== baseMessage
       ? `${baseMessage} — ${responseText}`
       : baseMessage;
-    return { success: false, error: `IMAP verification failed: ${detail}` };
+    return { success: false, error: `IMAP failed: ${detail}` };
   }
 }
 
 /**
- * High-level: verify a mailbox's credentials based on its provider.
+ * Verify SMTP credentials by connecting, doing STARTTLS, and authenticating.
+ * Uses nodemailer's verify() which does EHLO + AUTH without sending mail.
+ */
+export async function verifySmtpCredentials(
+  host: string,
+  port: number,
+  user: string,
+  pass: string,
+): Promise<ActionResult> {
+  const transporter = createTransport({
+    host,
+    port,
+    secure: false, // STARTTLS on 587
+    auth: { user, pass },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
+  });
+
+  try {
+    await transporter.verify();
+    return { success: true };
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Unknown SMTP verification error.";
+    return { success: false, error: `SMTP failed: ${message}` };
+  } finally {
+    transporter.close();
+  }
+}
+
+/**
+ * High-level: verify a mailbox's credentials against both IMAP and SMTP.
  * Resolves server details + password automatically.
+ * Runs both checks in parallel for speed.
  */
 export async function verifyMailboxCredentials(
   provider: string,
   emailAddress: string,
   mailboxPassword: string | null,
   appPassword: string | null,
-): Promise<ActionResult> {
+): Promise<ActionResult<ConnectionTestResult>> {
   const config = PROVIDER_MAIL_CONFIG[provider];
   if (!config) {
     return { success: false, error: `Unknown provider: ${provider}` };
@@ -81,10 +122,18 @@ export async function verifyMailboxCredentials(
     };
   }
 
-  return verifyImapCredentials(
-    config.imapHost,
-    config.imapPort,
-    emailAddress,
-    password,
-  );
+  const email = emailAddress.toLowerCase();
+
+  const [imap, smtp] = await Promise.all([
+    verifyImapCredentials(config.imapHost, config.imapPort, email, password),
+    verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password),
+  ]);
+
+  return {
+    success: imap.success && smtp.success,
+    data: { imap, smtp },
+    error: !imap.success || !smtp.success
+      ? [imap.error, smtp.error].filter(Boolean).join(" | ")
+      : undefined,
+  };
 }

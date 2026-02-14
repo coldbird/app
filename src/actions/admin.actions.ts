@@ -139,7 +139,7 @@ export async function updateMailboxPasswordAdminAction(
 
 export async function verifyCredentialsAction(
   data: { mailboxId: string },
-): Promise<ActionResult> {
+): Promise<ActionResult<{ imap: ActionResult; smtp: ActionResult }>> {
   return withValidation(verifyCredentialsSchema, data, (validated) =>
     verifyCredentials(validated.mailboxId),
   );

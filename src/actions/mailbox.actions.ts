@@ -110,7 +110,7 @@ export async function checkEmailExistsAction(
 
 export async function verifyMailboxConnectionAction(
   mailboxId: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ imap: ActionResult; smtp: ActionResult }>> {
   return withAuth(async (userId) => {
     const mailbox = await findMailboxById(mailboxId, userId);
     if (!mailbox) return { success: false, error: "Mailbox not found." };

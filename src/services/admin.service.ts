@@ -1,4 +1,5 @@
 import type { ActionResult } from "@/types";
+import type { ConnectionTestResult } from "@/services/mail-verify.service";
 import {
   findMailboxesWithActiveNs,
   findAdminMailboxById,
@@ -113,7 +114,7 @@ export async function updateMailboxPasswordAsAdmin(
 
 export async function verifyCredentials(
   mailboxId: string,
-): Promise<ActionResult> {
+): Promise<ActionResult<ConnectionTestResult>> {
   const mailbox = await findAdminMailboxById(mailboxId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 

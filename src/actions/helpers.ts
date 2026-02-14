@@ -28,11 +28,11 @@ function extractFieldErrors(
  * @param rawData Plain object extracted from FormData
  * @param onValid Callback invoked with the validated data
  */
-export async function withValidation<S extends z.ZodTypeAny>(
+export async function withValidation<S extends z.ZodTypeAny, T = void>(
   schema: S,
   rawData: unknown,
-  onValid: (data: z.infer<S>) => Promise<ActionResult>,
-): Promise<ActionResult> {
+  onValid: (data: z.infer<S>) => Promise<ActionResult<T>>,
+): Promise<ActionResult<T>> {
   const parsed = schema.safeParse(rawData);
   if (!parsed.success) {
     return {

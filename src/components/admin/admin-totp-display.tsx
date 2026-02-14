@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { IconKey, IconLoader2, IconCopy } from "@tabler/icons-react";
+import { IconKey, IconCopy } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { generateTotpAction } from "@/actions/admin.actions";
+import { generateTotpCode } from "@/lib/totp";
 import { toast } from "sonner";
 
 interface AdminTotpDisplayProps {
@@ -12,48 +12,22 @@ interface AdminTotpDisplayProps {
 }
 
 export function AdminTotpDisplay({ secret }: AdminTotpDisplayProps) {
-  const [code, setCode] = useState<string>("");
-  const [remaining, setRemaining] = useState(30);
-  const [loading, setLoading] = useState(true);
-
-  const fetchCode = useCallback(async () => {
-    const result = await generateTotpAction(secret);
-    if (result.success && result.data) {
-      setCode(result.data.code);
-      setRemaining(result.data.remainingSeconds);
-    }
-    setLoading(false);
-  }, [secret]);
+  const generate = useCallback(() => generateTotpCode(secret), [secret]);
+  const [totp, setTotp] = useState(generate);
 
   useEffect(() => {
-    fetchCode();
-    const interval = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          fetchCode();
-          return 30;
-        }
-        return prev - 1;
-      });
-    }, 1000);
+    const tick = () => setTotp(generate());
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [fetchCode]);
+  }, [generate]);
 
   function handleCopy() {
-    navigator.clipboard.writeText(code);
+    navigator.clipboard.writeText(totp.code);
     toast.success("TOTP code copied.");
   }
 
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <IconLoader2 className="size-4 animate-spin" />
-        Generating TOTP...
-      </div>
-    );
-  }
-
-  const isLow = remaining <= 5;
+  const isLow = totp.remainingSeconds <= 5;
 
   return (
     <div className="space-y-3">
@@ -63,11 +37,11 @@ export function AdminTotpDisplay({ secret }: AdminTotpDisplayProps) {
         </div>
         <div className="flex items-center gap-3">
           <span className="font-mono text-3xl font-bold tracking-[0.3em]">
-            {code.slice(0, 3)}
+            {totp.code.slice(0, 3)}
           </span>
           <span className="text-xl text-muted-foreground/40">·</span>
           <span className="font-mono text-3xl font-bold tracking-[0.3em]">
-            {code.slice(3)}
+            {totp.code.slice(3)}
           </span>
         </div>
         <Button
@@ -86,12 +60,12 @@ export function AdminTotpDisplay({ secret }: AdminTotpDisplayProps) {
                 : "border-muted bg-muted/30 text-muted-foreground"
             }`}
           >
-            {remaining}
+            {totp.remainingSeconds}
           </div>
         </div>
       </div>
       <Progress
-        value={(remaining / 30) * 100}
+        value={(totp.remainingSeconds / 30) * 100}
         className={`h-1.5 transition-colors ${isLow ? "[&>div]:bg-red-500" : ""}`}
       />
     </div>

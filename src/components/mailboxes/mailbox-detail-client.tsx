@@ -266,24 +266,30 @@ function ConnectionTestCard({
   emailAddress: string;
 }) {
   const [verifying, setVerifying] = useState(false);
-  const [verified, setVerified] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [imapResult, setImapResult] = useState<{ success: boolean; error?: string } | null>(null);
+  const [smtpResult, setSmtpResult] = useState<{ success: boolean; error?: string } | null>(null);
 
   const config = PROVIDER_MAIL_CONFIG[provider];
 
   async function handleVerify() {
     setVerifying(true);
-    setError(null);
-    setVerified(false);
+    setImapResult(null);
+    setSmtpResult(null);
     const result = await verifyMailboxConnectionAction(mailboxId);
     setVerifying(false);
 
-    if (result.success) {
-      setVerified(true);
+    if (result.data) {
+      setImapResult(result.data.imap);
+      setSmtpResult(result.data.smtp);
     } else {
-      setError(result.error ?? "Verification failed.");
+      // Pre-validation error (missing password, unknown provider)
+      setImapResult({ success: false, error: result.error });
+      setSmtpResult({ success: false, error: result.error });
     }
   }
+
+  const hasResults = imapResult !== null || smtpResult !== null;
+  const allPassed = imapResult?.success && smtpResult?.success;
 
   return (
     <Card>
@@ -293,7 +299,7 @@ function ConnectionTestCard({
           Connection Test
         </CardTitle>
         <CardDescription>
-          Test IMAP connectivity to verify credentials are working.
+          Test IMAP and SMTP connectivity to verify credentials are working.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -326,19 +332,10 @@ function ConnectionTestCard({
           </div>
         )}
 
-        {verified && (
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-sm text-emerald-700 dark:text-emerald-400">
-            <IconCircleCheck className="size-5 shrink-0" />
-            <span>IMAP connection verified successfully — credentials are working.</span>
-          </div>
-        )}
-        {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-700 dark:text-red-400">
-            <IconCircleX className="mt-0.5 size-5 shrink-0" />
-            <div>
-              <p className="font-medium">Verification Failed</p>
-              <p className="text-xs">{error}</p>
-            </div>
+        {hasResults && (
+          <div className="space-y-2">
+            <ConnectionResultRow label="IMAP" result={imapResult} />
+            <ConnectionResultRow label="SMTP" result={smtpResult} />
           </div>
         )}
 
@@ -346,30 +343,55 @@ function ConnectionTestCard({
           <Button
             onClick={handleVerify}
             disabled={verifying}
-            variant={verified ? "outline" : "default"}
+            variant={allPassed ? "outline" : "default"}
             size="sm"
           >
             {verifying ? (
               <IconLoader2 className="mr-1.5 size-4 animate-spin" />
-            ) : verified ? (
+            ) : hasResults ? (
               <IconRefresh className="mr-1.5 size-4" />
             ) : (
               <IconPlugConnected className="mr-1.5 size-4" />
             )}
             {verifying
               ? "Verifying..."
-              : verified
+              : hasResults
                 ? "Re-verify"
                 : "Test Connection"}
           </Button>
           {verifying && (
             <span className="text-xs text-muted-foreground">
-              Connecting to {config?.imapHost}...
+              Testing IMAP & SMTP...
             </span>
           )}
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function ConnectionResultRow({
+  label,
+  result,
+}: {
+  label: string;
+  result: { success: boolean; error?: string } | null;
+}) {
+  if (!result) return null;
+  return result.success ? (
+    <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
+      <IconCircleCheck className="size-4 shrink-0" />
+      <span className="font-medium">{label}</span>
+      <span className="text-xs">— connected successfully</span>
+    </div>
+  ) : (
+    <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+      <IconCircleX className="mt-0.5 size-4 shrink-0" />
+      <div>
+        <span className="font-medium">{label}</span>
+        {result.error && <p className="text-xs">{result.error}</p>}
+      </div>
+    </div>
   );
 }
 

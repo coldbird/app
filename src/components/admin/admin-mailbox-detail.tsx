@@ -16,6 +16,7 @@ import {
   IconArrowLeft,
   IconDownload,
   IconCircleCheck,
+  IconCircleX,
   IconShieldCheck,
   IconServer,
   IconKey,
@@ -25,6 +26,9 @@ import {
   IconLock,
   IconCopy,
   IconPencil,
+  IconPlugConnected,
+  IconLoader2,
+  IconRefresh,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
@@ -40,7 +44,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { getInitials } from "@/lib/utils";
-import { updateMailboxPasswordAdminAction } from "@/actions/admin.actions";
+import { updateMailboxPasswordAdminAction, saveAppPasswordAction, saveTotpSecretAction, verifyCredentialsAction } from "@/actions/admin.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 import { AdminMailboxWizard } from "./admin-mailbox-wizard";
@@ -70,11 +74,31 @@ export function AdminMailboxDetail({
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [appPasswordDialogOpen, setAppPasswordDialogOpen] = useState(false);
+  const [newAppPassword, setNewAppPassword] = useState("");
+  const [totpDialogOpen, setTotpDialogOpen] = useState(false);
+  const [newTotpSecret, setNewTotpSecret] = useState("");
   const { execute: executePasswordUpdate, isPending: isUpdatingPassword } = useServerAction({
     successMessage: "Password updated.",
     onSuccess: () => {
       setPasswordDialogOpen(false);
       setNewPassword("");
+    },
+  });
+  const { execute: executeAppPasswordUpdate, isPending: isUpdatingAppPassword } = useServerAction({
+    successMessage: "App password updated.",
+    onSuccess: () => {
+      setAppPasswordDialogOpen(false);
+      setNewAppPassword("");
+      router.refresh();
+    },
+  });
+  const { execute: executeTotpUpdate, isPending: isUpdatingTotp } = useServerAction({
+    successMessage: "TOTP secret updated.",
+    onSuccess: () => {
+      setTotpDialogOpen(false);
+      setNewTotpSecret("");
+      router.refresh();
     },
   });
 
@@ -231,13 +255,106 @@ export function AdminMailboxDetail({
                   </div>
                 </div>
                 {mailbox.appPassword && (
-                  <InfoRow
-                    label="App Password"
-                    value={mailbox.appPassword}
-                    mono
-                    copyable
-                    onCopy={copyToClipboard}
-                  />
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">App Password</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm font-medium font-mono">{mailbox.appPassword}</span>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-6"
+                        onClick={() => copyToClipboard(mailbox.appPassword!, "App Password")}
+                      >
+                        <IconCopy className="size-3 text-muted-foreground" />
+                      </Button>
+                      <Dialog open={appPasswordDialogOpen} onOpenChange={setAppPasswordDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-6" title="Edit app password">
+                            <IconPencil className="size-3 text-muted-foreground" />
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle>Update App Password</DialogTitle>
+                            <DialogDescription>
+                              Update the app password for {mailbox.emailAddress}.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-2 py-2">
+                            <Label htmlFor="admin-new-app-password">New App Password</Label>
+                            <Input
+                              id="admin-new-app-password"
+                              type="text"
+                              value={newAppPassword}
+                              onChange={(e) => setNewAppPassword(e.target.value)}
+                              placeholder="e.g. abcd efgh ijkl mnop"
+                              autoFocus
+                            />
+                          </div>
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setAppPasswordDialogOpen(false)}>Cancel</Button>
+                            <Button
+                              disabled={!newAppPassword.trim() || isUpdatingAppPassword}
+                              onClick={() =>
+                                executeAppPasswordUpdate(() =>
+                                  saveAppPasswordAction({ mailboxId: mailbox.id, appPassword: newAppPassword.trim() }),
+                                )
+                              }
+                            >
+                              {isUpdatingAppPassword ? "Saving..." : "Update"}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  </div>
+                )}
+                {!mailbox.appPassword && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">App Password</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-sm text-muted-foreground/50">—</span>
+                      <Dialog open={appPasswordDialogOpen} onOpenChange={setAppPasswordDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-6" title="Set app password">
+                            <IconPencil className="size-3 text-muted-foreground" />
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-md">
+                          <DialogHeader>
+                            <DialogTitle>Set App Password</DialogTitle>
+                            <DialogDescription>
+                              Set the app password for {mailbox.emailAddress}.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className="space-y-2 py-2">
+                            <Label htmlFor="admin-set-app-password">App Password</Label>
+                            <Input
+                              id="admin-set-app-password"
+                              type="text"
+                              value={newAppPassword}
+                              onChange={(e) => setNewAppPassword(e.target.value)}
+                              placeholder="e.g. abcd efgh ijkl mnop"
+                              autoFocus
+                            />
+                          </div>
+                          <DialogFooter>
+                            <Button variant="outline" onClick={() => setAppPasswordDialogOpen(false)}>Cancel</Button>
+                            <Button
+                              disabled={!newAppPassword.trim() || isUpdatingAppPassword}
+                              onClick={() =>
+                                executeAppPasswordUpdate(() =>
+                                  saveAppPasswordAction({ mailboxId: mailbox.id, appPassword: newAppPassword.trim() }),
+                                )
+                              }
+                            >
+                              {isUpdatingAppPassword ? "Saving..." : "Save"}
+                            </Button>
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -293,27 +410,75 @@ export function AdminMailboxDetail({
         </CardContent>
       </Card>
 
-      {/* TOTP live display (show when confirmed & has secret) */}
-      {mailbox.adminConfirmed && mailbox.totpSecret && (
-        <Card className="overflow-hidden">
-          <CardHeader className="border-b bg-muted/30">
+      {/* TOTP live display + edit (show when has secret, or allow setting) */}
+      <Card className="overflow-hidden">
+        <CardHeader className="border-b bg-muted/30">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="flex size-8 items-center justify-center rounded-lg bg-violet-500/10">
                 <IconLock className="size-4 text-violet-600 dark:text-violet-400" />
               </div>
               <div>
-                <CardTitle className="text-base">2FA — TOTP Code</CardTitle>
+                <CardTitle className="text-base">2FA — TOTP</CardTitle>
                 <CardDescription>
-                  Live TOTP code generated from the stored secret.
+                  {mailbox.totpSecret
+                    ? "Live TOTP code generated from the stored secret."
+                    : "No TOTP secret configured for this mailbox."}
                 </CardDescription>
               </div>
             </div>
-          </CardHeader>
+            <Dialog open={totpDialogOpen} onOpenChange={setTotpDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <IconPencil className="mr-1.5 size-3.5" />
+                  {mailbox.totpSecret ? "Update" : "Set"} Secret
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>{mailbox.totpSecret ? "Update" : "Set"} TOTP Secret</DialogTitle>
+                  <DialogDescription>
+                    Enter the base32-encoded TOTP secret for {mailbox.emailAddress}.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2 py-2">
+                  <Label htmlFor="admin-totp-secret">TOTP Secret (base32)</Label>
+                  <Input
+                    id="admin-totp-secret"
+                    type="text"
+                    value={newTotpSecret}
+                    onChange={(e) => setNewTotpSecret(e.target.value)}
+                    placeholder="e.g. JBSWY3DPEHPK3PXP"
+                    className="font-mono"
+                    autoFocus
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    You can also paste an otpauth:// URI — the secret will be extracted automatically.
+                  </p>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setTotpDialogOpen(false)}>Cancel</Button>
+                  <Button
+                    disabled={!newTotpSecret.trim() || isUpdatingTotp}
+                    onClick={() =>
+                      executeTotpUpdate(() =>
+                        saveTotpSecretAction({ mailboxId: mailbox.id, totpSecret: newTotpSecret.trim() }),
+                      )
+                    }
+                  >
+                    {isUpdatingTotp ? "Saving..." : "Save"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardHeader>
+        {mailbox.totpSecret && (
           <CardContent className="p-6">
             <AdminTotpDisplay secret={mailbox.totpSecret} />
           </CardContent>
-        </Card>
-      )}
+        )}
+      </Card>
 
       {/* Wizard Steps — only show when NOT yet confirmed */}
       {!mailbox.adminConfirmed && (
@@ -365,6 +530,13 @@ export function AdminMailboxDetail({
         </Card>
       )}
 
+      {/* Connection Test */}
+      <AdminConnectionTestCard
+        mailboxId={mailbox.id}
+        provider={mailbox.provider}
+        emailAddress={mailbox.emailAddress}
+      />
+
       {/* Admin Notes */}
       <AdminNotesCard mailboxId={mailbox.id} savedNotes={mailbox.adminNotes} />
 
@@ -379,6 +551,151 @@ export function AdminMailboxDetail({
           router.refresh();
         }}
       />
+    </div>
+  );
+}
+
+// ─── Connection Test Card ───────────────────────────────────────────────────
+
+function AdminConnectionTestCard({
+  mailboxId,
+  provider,
+  emailAddress,
+}: {
+  readonly mailboxId: string;
+  readonly provider: string;
+  readonly emailAddress: string;
+}) {
+  const [verifying, setVerifying] = useState(false);
+  const [imapResult, setImapResult] = useState<{ success: boolean; error?: string } | null>(null);
+  const [smtpResult, setSmtpResult] = useState<{ success: boolean; error?: string } | null>(null);
+
+  const config = PROVIDER_MAIL_CONFIG[provider];
+
+  async function handleVerify() {
+    setVerifying(true);
+    setImapResult(null);
+    setSmtpResult(null);
+    const result = await verifyCredentialsAction({ mailboxId });
+    setVerifying(false);
+
+    if (result.data) {
+      setImapResult(result.data.imap);
+      setSmtpResult(result.data.smtp);
+    } else {
+      setImapResult({ success: false, error: result.error });
+      setSmtpResult({ success: false, error: result.error });
+    }
+  }
+
+  const hasResults = imapResult !== null || smtpResult !== null;
+  const allPassed = imapResult?.success && smtpResult?.success;
+
+  return (
+    <Card className="overflow-hidden">
+      <CardHeader className="border-b bg-muted/30">
+        <div className="flex items-center gap-2">
+          <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10">
+            <IconPlugConnected className="size-4 text-blue-600 dark:text-blue-400" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Connection Test</CardTitle>
+            <CardDescription>
+              Test IMAP and SMTP connectivity to verify credentials are working.
+            </CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4 p-6">
+        {config && (
+          <div className="rounded-lg border bg-muted/20 p-4">
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <span className="text-muted-foreground">IMAP Server</span>
+                <p className="font-mono font-medium">
+                  {config.imapHost}:{config.imapPort}
+                </p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">SMTP Server</span>
+                <p className="font-mono font-medium">
+                  {config.smtpHost}:{config.smtpPort}
+                </p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Username</span>
+                <p className="font-mono font-medium">{emailAddress}</p>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Password</span>
+                <p className="font-mono font-medium text-muted-foreground">
+                  {provider === "GSUITE" ? "App Password" : "Mailbox Password"}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {hasResults && (
+          <div className="space-y-2">
+            <AdminConnectionResultRow label="IMAP" result={imapResult} />
+            <AdminConnectionResultRow label="SMTP" result={smtpResult} />
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={handleVerify}
+            disabled={verifying}
+            variant={allPassed ? "outline" : "default"}
+            size="sm"
+            className="shadow-sm"
+          >
+            {verifying ? (
+              <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+            ) : hasResults ? (
+              <IconRefresh className="mr-1.5 size-4" />
+            ) : (
+              <IconPlugConnected className="mr-1.5 size-4" />
+            )}
+            {verifying
+              ? "Verifying..."
+              : hasResults
+                ? "Re-verify"
+                : "Test Connection"}
+          </Button>
+          {verifying && (
+            <span className="text-xs text-muted-foreground">
+              Testing IMAP & SMTP...
+            </span>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function AdminConnectionResultRow({
+  label,
+  result,
+}: {
+  readonly label: string;
+  readonly result: { success: boolean; error?: string } | null;
+}) {
+  if (!result) return null;
+  return result.success ? (
+    <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
+      <IconCircleCheck className="size-4 shrink-0" />
+      <span className="font-medium">{label}</span>
+      <span className="text-xs">— connected successfully</span>
+    </div>
+  ) : (
+    <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-sm text-red-700 dark:text-red-400">
+      <IconCircleX className="mt-0.5 size-4 shrink-0" />
+      <div>
+        <span className="font-medium">{label}</span>
+        {result.error && <p className="text-xs">{result.error}</p>}
+      </div>
     </div>
   );
 }
