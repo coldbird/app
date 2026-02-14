@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import type { MailboxProvider, MailboxStatus } from "@/prisma/enums";
+import type { Prisma } from "@/prisma/client";
 
 /** Shared filter to exclude soft-deleted mailboxes */
 const notDeleted = { deletedAt: null } as const;
@@ -9,18 +10,73 @@ function userScope(userId: string) {
   return { domain: { customer: { userId } } } as const;
 }
 
+const USER_PAGE_SIZE = 20;
+
+// ─── List filter types ──────────────────────────────────────────────────
+
+interface MailboxListFilters {
+  readonly userId: string;
+  readonly statuses?: readonly string[];
+  readonly providers?: readonly string[];
+  readonly search?: string;
+  readonly domainId?: string;
+  readonly customerId?: string;
+  readonly virtualProfileId?: string;
+}
+
+function buildMailboxListWhere(filters: MailboxListFilters): Prisma.MailboxWhereInput {
+  const where: Prisma.MailboxWhereInput = {
+    ...notDeleted,
+    ...userScope(filters.userId),
+  };
+
+  if (filters.statuses && filters.statuses.length > 0) {
+    where.status = { in: filters.statuses as MailboxStatus[] };
+  }
+
+  if (filters.providers && filters.providers.length > 0) {
+    where.provider = { in: filters.providers as MailboxProvider[] };
+  }
+
+  if (filters.domainId) {
+    where.domainId = filters.domainId;
+  }
+
+  if (filters.customerId) {
+    where.domain = { ...where.domain as object, customerId: filters.customerId };
+  }
+
+  if (filters.virtualProfileId) {
+    where.virtualProfileId = filters.virtualProfileId;
+  }
+
+  if (filters.search) {
+    const term = filters.search;
+    where.OR = [
+      { emailAddress: { contains: term, mode: "insensitive" } },
+      { domain: { name: { contains: term, mode: "insensitive" } } },
+      { virtualProfile: { firstName: { contains: term, mode: "insensitive" } } },
+      { virtualProfile: { lastName: { contains: term, mode: "insensitive" } } },
+    ];
+  }
+
+  return where;
+}
+
+const MAILBOX_LIST_INCLUDE = {
+  domain: { select: { id: true, name: true } },
+  virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
+  sequencerMailboxes: {
+    include: {
+      sequencer: { select: { id: true, name: true, type: true } },
+    },
+  },
+} as const;
+
 export async function findAllMailboxes(userId: string) {
   return prisma.mailbox.findMany({
     where: { ...notDeleted, ...userScope(userId) },
-    include: {
-      domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, name: true, type: true } },
-        },
-      },
-    },
+    include: MAILBOX_LIST_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
 }
@@ -28,15 +84,7 @@ export async function findAllMailboxes(userId: string) {
 export async function findMailboxesByDomainId(domainId: string, userId: string) {
   return prisma.mailbox.findMany({
     where: { domainId, ...notDeleted, ...userScope(userId) },
-    include: {
-      domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, name: true, type: true } },
-        },
-      },
-    },
+    include: MAILBOX_LIST_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
 }
@@ -44,15 +92,7 @@ export async function findMailboxesByDomainId(domainId: string, userId: string) 
 export async function findMailboxesByProfileId(virtualProfileId: string, userId: string) {
   return prisma.mailbox.findMany({
     where: { virtualProfileId, ...notDeleted, ...userScope(userId) },
-    include: {
-      domain: { select: { id: true, name: true } },
-      virtualProfile: { select: { id: true, firstName: true, lastName: true, photoUrl: true } },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, name: true, type: true } },
-        },
-      },
-    },
+    include: MAILBOX_LIST_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
 }
@@ -137,4 +177,60 @@ export async function countMailboxesByStatus(userId: string, status: MailboxStat
 
 export async function countMailboxesByProvider(userId: string, provider: MailboxProvider) {
   return prisma.mailbox.count({ where: { provider, ...notDeleted, ...userScope(userId) } });
+}
+
+// ─── Paginated listing with server-side filters ─────────────────────────
+
+/**
+ * Paginated mailbox listing with multi-select status, provider, search, and domain filters.
+ */
+export async function findMailboxesPaginated(
+  filters: MailboxListFilters & { page?: number },
+) {
+  const page = Math.max(1, filters.page ?? 1);
+  const where = buildMailboxListWhere(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.mailbox.findMany({
+      where,
+      include: MAILBOX_LIST_INCLUDE,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * USER_PAGE_SIZE,
+      take: USER_PAGE_SIZE,
+    }),
+    prisma.mailbox.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize: USER_PAGE_SIZE };
+}
+
+/**
+ * Count mailboxes grouped by status for filter pills.
+ * Excludes statuses from the where clause so counts remain accurate across status selections.
+ */
+export async function countMailboxesByStatusGroup(
+  filters: Omit<MailboxListFilters, "statuses">,
+): Promise<Record<string, number>> {
+  const where = buildMailboxListWhere({ ...filters, statuses: undefined } as MailboxListFilters);
+  const groups = await prisma.mailbox.groupBy({
+    by: ["status"],
+    where,
+    _count: { status: true },
+  });
+  const counts: Record<string, number> = {};
+  for (const g of groups) {
+    counts[g.status] = g._count.status;
+  }
+  return counts;
+}
+
+/**
+ * All user-owned domains for the domain filter combobox.
+ */
+export async function findDomainsForMailboxFilter(userId: string) {
+  return prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
 }

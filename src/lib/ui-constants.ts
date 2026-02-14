@@ -30,7 +30,7 @@ export const MAILBOX_STATUS_OPTIONS = ["PENDING", "CREATED", "ACTIVE", "WARMING"
 export const MAILBOX_PROVIDER_CONFIG: Record<string, { icon: string; label: string }> = {
   GSUITE: { icon: "G", label: "Google Workspace" },
   MICROSOFT365: { icon: "M", label: "Microsoft 365" },
-  SMTP: { icon: "S", label: "Custom SMTP" },
+  SMTP: { icon: "", label: "SMTP" },
 } satisfies Record<MailboxProvider, { icon: string; label: string }>;
 
 /** Mailbox provider values as an array for iteration */

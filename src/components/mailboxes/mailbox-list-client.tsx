@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useCallback, useMemo, useRef, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,11 +23,14 @@ import {
   TooltipProvider,
 } from "@/components/ui/tooltip";
 import { IconPlus, IconMailOff, IconSearch } from "@tabler/icons-react";
-import { toast } from "sonner";
 import { useServerAction } from "@/hooks/use-server-action";
-import { ConfirmDeleteDialog, EmptyState } from "@/components/shared";
-import { MailboxStatusPills } from "./mailbox-status-pills";
+import { ConfirmDeleteDialog, EmptyState, Pagination } from "@/components/shared";
+import { MailboxFilterBar } from "./mailbox-filter-bar";
+import type { MailboxFilters } from "./mailbox-filter-bar";
 import { MailboxSearchBar } from "./mailbox-search-bar";
+import { MailboxDomainCombobox } from "./mailbox-domain-combobox";
+import { MailboxCustomerCombobox } from "./mailbox-customer-combobox";
+import { MailboxProfileCombobox } from "./mailbox-profile-combobox";
 import { MailboxBulkBar } from "./mailbox-bulk-bar";
 import { MailboxTable } from "./mailbox-table";
 import { CreateMailboxForm } from "./create-mailbox-form";
@@ -40,70 +43,134 @@ import {
 } from "@/actions/mailbox.actions";
 import type { ActionResult, MailboxRow, CustomerOption, DomainOption, ProfileOption } from "@/types";
 
+interface MailboxListClientProps {
+  readonly mailboxes: MailboxRow[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly statusCounts: Record<string, number>;
+  readonly filters: {
+    readonly statuses: readonly string[];
+    readonly providers: readonly string[];
+    readonly search: string;
+    readonly domainId: string;
+    readonly customerId: string;
+    readonly profileId: string;
+  };
+  readonly customers: CustomerOption[];
+  readonly domains: DomainOption[];
+  readonly profiles: ProfileOption[];
+  /** When set, pre-selects and locks the customer (hides customer dropdown). */
+  readonly defaultCustomerId?: string;
+}
+
 export function MailboxListClient({
   mailboxes,
+  total,
+  page,
+  pageSize,
+  statusCounts,
+  filters,
   customers,
   domains,
   profiles,
   defaultCustomerId,
-}: {
-  mailboxes: MailboxRow[];
-  customers: CustomerOption[];
-  domains: DomainOption[];
-  profiles: ProfileOption[];
-  /** When set, pre-selects and locks the customer (hides customer dropdown). */
-  defaultCustomerId?: string;
-}) {
+}: MailboxListClientProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+
+  // ── Local state ──────────────────────────────────────────────
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState("ACTIVE");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
-  const [domainFilter, setDomainFilter] = useState("ALL");
   const [deleteTarget, setDeleteTarget] = useState<MailboxRow | null>(null);
   const [createdEmail, setCreatedEmail] = useState<string | null>(null);
   const [formKey, setFormKey] = useState(0);
 
-  const { execute: executeAction, isPending } = useServerAction({ successMessage: "Done." });
+  // Debounced search
+  const [searchKey, setSearchKey] = useState(filters.search);
+  const [localSearch, setLocalSearch] = useState(filters.search);
+  if (searchKey !== filters.search) {
+    setSearchKey(filters.search);
+    setLocalSearch(filters.search);
+  }
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Derived State ──────────────────────────────────────────────
+  const { execute: executeAction, isPending: isActionPending } = useServerAction({ successMessage: "Done." });
 
-  const filteredMailboxes = useMemo(() => {
-    return mailboxes.filter((mb) => {
-      const matchSearch =
-        !searchQuery ||
-        mb.emailAddress.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        mb.domain.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        `${mb.virtualProfile.firstName} ${mb.virtualProfile.lastName}`
-          .toLowerCase()
-          .includes(searchQuery.toLowerCase());
-      const matchStatus = statusFilter === "ALL" || mb.status === statusFilter;
-      const matchDomain = domainFilter === "ALL" || mb.domainId === domainFilter;
-      return matchSearch && matchStatus && matchDomain;
+  // ── Cascading filter lists ─────────────────────────────────────
+
+  const filteredDomains = useMemo(() => {
+    if (!filters.customerId) return domains;
+    return domains.filter((d) => d.customerId === filters.customerId);
+  }, [domains, filters.customerId]);
+
+  const filteredProfiles = useMemo(() => {
+    if (!filters.customerId) return profiles;
+    return profiles.filter((p) => p.customerId === filters.customerId);
+  }, [profiles, filters.customerId]);
+
+  // ── URL param sync ─────────────────────────────────────────────
+
+  const pushParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, val] of Object.entries(updates)) {
+        if (val === null || val === "") {
+          params.delete(key);
+        } else {
+          params.set(key, val);
+        }
+      }
+      startTransition(() => {
+        router.push(`/dashboard/mailboxes?${params.toString()}`);
+      });
+    },
+    [router, searchParams, startTransition],
+  );
+
+  function handleSearchChange(value: string) {
+    setLocalSearch(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      pushParams({ search: value || null, page: "1" });
+    }, 300);
+  }
+
+  function handleFiltersChange(next: MailboxFilters) {
+    pushParams({
+      status: next.statuses.length > 0 ? next.statuses.join(",") : null,
+      provider: next.providers.length > 0 ? next.providers.join(",") : null,
+      page: "1",
     });
-  }, [mailboxes, searchQuery, statusFilter, domainFilter]);
+  }
 
-  // Unique domains that actually have mailboxes
-  const domainOptions = useMemo(() => {
-    const seen = new Map<string, string>();
-    mailboxes.forEach((mb) => {
-      if (!seen.has(mb.domainId)) seen.set(mb.domainId, mb.domain.name);
-    });
-    return Array.from(seen.entries())
-      .map(([id, name]) => ({ id, name }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }, [mailboxes]);
+  function handleDomainChange(domainId: string | null) {
+    pushParams({ domain: domainId, page: "1" });
+  }
 
-  const statusCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    mailboxes.forEach((mb) => {
-      counts[mb.status] = (counts[mb.status] || 0) + 1;
-    });
-    return counts;
-  }, [mailboxes]);
+  function handleCustomerChange(customerId: string | null) {
+    // Clear domain/profile if they don't belong to the new customer
+    const updates: Record<string, string | null> = { customer: customerId, page: "1" };
+    if (customerId) {
+      const domainBelongs = domains.some((d) => d.id === filters.domainId && d.customerId === customerId);
+      if (filters.domainId && !domainBelongs) updates.domain = null;
+      const profileBelongs = profiles.some((p) => p.id === filters.profileId && p.customerId === customerId);
+      if (filters.profileId && !profileBelongs) updates.profile = null;
+    }
+    pushParams(updates);
+  }
 
-  // ── Selection Helpers ──────────────────────────────────────────
+  function handleProfileChange(profileId: string | null) {
+    pushParams({ profile: profileId, page: "1" });
+  }
+
+  function handlePageChange(newPage: number) {
+    pushParams({ page: String(newPage) });
+  }
+
+  // ── Selection helpers ──────────────────────────────────────────
 
   const toggleSelect = useCallback((id: string) => {
     setSelected((prev) => {
@@ -116,13 +183,13 @@ export function MailboxListClient({
 
   const toggleAll = useCallback(() => {
     setSelected((prev) =>
-      prev.size === filteredMailboxes.length
+      prev.size === mailboxes.length
         ? new Set()
-        : new Set(filteredMailboxes.map((m) => m.id)),
+        : new Set(mailboxes.map((m) => m.id)),
     );
-  }, [filteredMailboxes]);
+  }, [mailboxes]);
 
-  // ── Action Handlers ────────────────────────────────────────────
+  // ── Action handlers ────────────────────────────────────────────
 
   function handleCreate(data: {
     emailAddress: string;
@@ -142,13 +209,18 @@ export function MailboxListClient({
       const result = await createMailboxAction(initial, formData);
       if (result.success) {
         setCreatedEmail(data.emailAddress);
+        router.refresh();
       }
       return result;
     });
   }
 
   function handleStatusChange(id: string, status: string) {
-    executeAction(() => updateMailboxStatusAction(id, status));
+    executeAction(async () => {
+      const result = await updateMailboxStatusAction(id, status);
+      if (result.success) router.refresh();
+      return result;
+    });
   }
 
   function handleDelete() {
@@ -162,6 +234,7 @@ export function MailboxListClient({
           return next;
         });
         setDeleteTarget(null);
+        router.refresh();
       }
       return result;
     });
@@ -171,12 +244,15 @@ export function MailboxListClient({
     const ids = Array.from(selected);
     executeAction(async () => {
       const result = await bulkUpdateMailboxStatusAction(ids, bulkStatus);
-      if (result.success) setSelected(new Set());
+      if (result.success) {
+        setSelected(new Set());
+        router.refresh();
+      }
       return result;
     });
   }
 
-  // ── Dialog Reset Helpers ───────────────────────────────────────
+  // ── Dialog reset helpers ───────────────────────────────────────
 
   function resetAndClose() {
     setCreatedEmail(null);
@@ -189,11 +265,13 @@ export function MailboxListClient({
     setFormKey((k) => k + 1);
   }
 
+  const totalAll = Object.values(statusCounts).reduce((a, b) => a + b, 0);
+
   // ── Render ─────────────────────────────────────────────────────
 
   return (
     <TooltipProvider>
-      <div className="space-y-4">
+      <div className={`space-y-4 ${isPending ? "opacity-70 pointer-events-none" : ""}`}>
         {/* Header Card */}
         <Card>
           <CardHeader>
@@ -201,8 +279,8 @@ export function MailboxListClient({
               <CardTitle className="text-xl">Mailboxes</CardTitle>
               <CardDescription className="mt-1">
                 Manage email accounts across all domains.
-                {mailboxes.length > 0 && (
-                  <span className="ml-1 text-foreground font-medium">{mailboxes.length} total</span>
+                {totalAll > 0 && (
+                  <span className="ml-1 text-foreground font-medium">{totalAll} total</span>
                 )}
               </CardDescription>
             </div>
@@ -238,7 +316,7 @@ export function MailboxListClient({
                         customers={customers}
                         domains={domains}
                         profiles={profiles}
-                        isPending={isPending}
+                        isPending={isActionPending}
                         onSubmit={handleCreate}
                         defaultCustomerId={defaultCustomerId}
                       />
@@ -249,43 +327,60 @@ export function MailboxListClient({
             </CardAction>
           </CardHeader>
 
-          {/* Status summary pills */}
-          {mailboxes.length > 0 && (
+          {/* Filter bar */}
+          {totalAll > 0 && (
             <CardContent className="pt-0">
-              <MailboxStatusPills
+              <MailboxFilterBar
                 statusCounts={statusCounts}
-                activeFilter={statusFilter}
-                onFilterChange={setStatusFilter}
+                filters={{
+                  statuses: filters.statuses,
+                  providers: filters.providers,
+                }}
+                onFiltersChange={handleFiltersChange}
               />
             </CardContent>
           )}
         </Card>
 
-        {/* Search + Domain Filter */}
-        {mailboxes.length > 0 && (
-          <MailboxSearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-            totalCount={mailboxes.length}
-            filteredCount={filteredMailboxes.length}
-            domainFilter={domainFilter}
-            onDomainFilterChange={setDomainFilter}
-            domainOptions={domainOptions}
-          />
+        {/* Search + filters row */}
+        {totalAll > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex-1 min-w-[200px]">
+              <MailboxSearchBar
+                value={localSearch}
+                onChange={handleSearchChange}
+              />
+            </div>
+            <MailboxCustomerCombobox
+              customers={customers}
+              value={filters.customerId || null}
+              onChange={handleCustomerChange}
+            />
+            <MailboxDomainCombobox
+              domains={filteredDomains}
+              value={filters.domainId || null}
+              onChange={handleDomainChange}
+            />
+            <MailboxProfileCombobox
+              profiles={filteredProfiles.map((p) => ({ id: p.id, name: p.name }))}
+              value={filters.profileId || null}
+              onChange={handleProfileChange}
+            />
+          </div>
         )}
 
-        {/* Bulk Actions */}
+        {/* Bulk actions */}
         <MailboxBulkBar
           selectedCount={selected.size}
           bulkStatus={bulkStatus}
           onBulkStatusChange={setBulkStatus}
           onApply={handleBulkStatus}
           onClear={() => setSelected(new Set())}
-          isPending={isPending}
+          isPending={isActionPending}
         />
 
         {/* Table / Empty State */}
-        {mailboxes.length === 0 ? (
+        {totalAll === 0 && !filters.search && !filters.domainId ? (
           <EmptyState
             icon={<IconMailOff className="size-8 text-muted-foreground" />}
             title="No mailboxes yet"
@@ -293,30 +388,51 @@ export function MailboxListClient({
             actionLabel="Add your first mailbox"
             onAction={() => setOpen(true)}
           />
-        ) : filteredMailboxes.length === 0 ? (
+        ) : total === 0 ? (
           <EmptyState
             icon={<IconSearch className="size-6 text-muted-foreground" />}
             title="No results found"
             description="Try adjusting your search or filter criteria."
             actionLabel="Clear all filters"
-            onAction={() => { setSearchQuery(""); setStatusFilter("ALL"); setDomainFilter("ALL"); }}
+            onAction={() => {
+              setLocalSearch("");
+              pushParams({
+                search: null,
+                status: null,
+                provider: null,
+                domain: null,
+                customer: null,
+                profile: null,
+                page: "1",
+              });
+            }}
           />
         ) : (
-          <MailboxTable
-            mailboxes={filteredMailboxes}
-            selected={selected}
-            onToggleSelect={toggleSelect}
-            onToggleAll={toggleAll}
-            onStatusChange={handleStatusChange}
-            onDelete={setDeleteTarget}
-          />
+          <>
+            <MailboxTable
+              mailboxes={mailboxes}
+              selected={selected}
+              onToggleSelect={toggleSelect}
+              onToggleAll={toggleAll}
+              onStatusChange={handleStatusChange}
+              onDelete={setDeleteTarget}
+            />
+            {total > pageSize && (
+              <Pagination
+                page={page}
+                pageSize={pageSize}
+                total={total}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
         )}
       </div>
 
       {/* Delete Confirmation */}
       <ConfirmDeleteDialog
         open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        onOpenChange={(o) => !o && setDeleteTarget(null)}
         title="Delete mailbox?"
         description={`This will permanently delete ${deleteTarget?.emailAddress ?? "this mailbox"}. This action cannot be undone.`}
         onConfirm={handleDelete}

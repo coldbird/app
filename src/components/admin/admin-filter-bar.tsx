@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { IconX } from "@tabler/icons-react";
 import {
   MAILBOX_STATUS_CONFIG,
+  MAILBOX_STATUS_OPTIONS,
   MAILBOX_PROVIDER_CONFIG,
 } from "@/lib/ui-constants";
 
@@ -57,8 +58,9 @@ export function AdminFilterBar({ statusCounts, filters, onFiltersChange }: Admin
             All ({totalAll})
           </Badge>
         </button>
-        {Object.entries(statusCounts).map(([status, count]) => {
+        {MAILBOX_STATUS_OPTIONS.map((status) => {
           const config = MAILBOX_STATUS_CONFIG[status];
+          const count = statusCounts[status] ?? 0;
           const active = filters.statuses.includes(status);
           return (
             <button

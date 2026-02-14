@@ -30,7 +30,7 @@ import {
 } from "@/actions/customer.actions";
 import { CustomerDomainsCard } from "./customer-domains-card";
 import { CustomerProfilesCard } from "./customer-profiles-card";
-import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
+import { MailboxListEmbedded } from "@/components/mailboxes/mailbox-list-embedded";
 import type {
   ActionResult,
   MailboxRow,
@@ -262,7 +262,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
           />
         </div>
         <div className="lg:col-span-2">
-          <MailboxListClient
+          <MailboxListEmbedded
             mailboxes={flatMailboxes}
             customers={customerOption}
             domains={domainOptions}
