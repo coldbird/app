@@ -39,11 +39,11 @@ import { checkMailboxUsernameAction } from "@/actions/mailbox.actions";
 import type { CustomerOption, DomainOption, ProfileOption } from "@/types";
 
 interface CreateMailboxFormProps {
-  customers: CustomerOption[];
-  domains: DomainOption[];
-  profiles: ProfileOption[];
-  isPending: boolean;
-  onSubmit: (data: {
+  readonly customers: CustomerOption[];
+  readonly domains: DomainOption[];
+  readonly profiles: ProfileOption[];
+  readonly isPending: boolean;
+  readonly onSubmit: (data: {
     emailAddress: string;
     password: string;
     provider: string;
@@ -51,7 +51,7 @@ interface CreateMailboxFormProps {
     virtualProfileId: string;
   }) => void;
   /** When set, pre-selects and locks the customer (hides dropdown). */
-  defaultCustomerId?: string;
+  readonly defaultCustomerId?: string;
 }
 
 /**
