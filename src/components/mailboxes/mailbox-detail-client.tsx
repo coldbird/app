@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +51,7 @@ import { updateMailboxPasswordAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { MailboxWarmupPanel } from "./mailbox-warmup-panel";
 import { MAILBOX_PROVIDER_CONFIG } from "@/lib/ui-constants";
+import { generateTotpCode } from "@/lib/totp";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -84,6 +85,7 @@ interface MailboxDetail {
   imapUsername: string | null;
   imapPassword: string | null;
   appPassword: string | null;
+  totpSecret: string | null;
   adminConfirmed: boolean;
   adminConfirmedAt: string | null;
   adminNotes: string | null;
@@ -201,6 +203,48 @@ function DetailRow({
     <div className="flex items-center justify-between py-2">
       <span className="text-sm text-muted-foreground">{label}</span>
       <div className="text-sm font-medium">{children}</div>
+    </div>
+  );
+}
+
+function TotpDisplay({ secret }: { secret: string }) {
+  const generate = useCallback(() => generateTotpCode(secret), [secret]);
+  const [totp, setTotp] = useState(generate);
+
+  useEffect(() => {
+    const tick = () => setTotp(generate());
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [generate]);
+
+  const progress = totp.remainingSeconds / 30;
+  const isLow = totp.remainingSeconds <= 5;
+
+  return (
+    <div className="flex items-center gap-3">
+      <code className="text-lg font-mono font-bold tracking-[0.3em] bg-muted px-3 py-1 rounded">
+        {totp.code}
+      </code>
+      <button
+        onClick={() => copy(totp.code, "TOTP code")}
+        className="text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <IconCopy className="size-4" />
+      </button>
+      <div className="flex items-center gap-1.5">
+        <div className="h-1.5 w-16 rounded-full bg-muted overflow-hidden">
+          <div
+            className={`h-full rounded-full transition-all duration-1000 linear ${
+              isLow ? "bg-destructive" : "bg-primary"
+            }`}
+            style={{ width: `${progress * 100}%` }}
+          />
+        </div>
+        <span className={`text-xs tabular-nums font-mono ${isLow ? "text-destructive" : "text-muted-foreground"}`}>
+          {totp.remainingSeconds}s
+        </span>
+      </div>
     </div>
   );
 }
@@ -453,6 +497,21 @@ export function MailboxDetailClient({
               </div>
             </div>
             <PasswordField label="App Password" value={mailbox.appPassword} />
+            {mailbox.totpSecret && (
+              <>
+                <Separator className="my-2" />
+                <div className="pt-2 pb-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <IconKey className="size-3.5" />
+                    TOTP (2FA)
+                  </p>
+                </div>
+                <div className="py-2">
+                  <TotpDisplay secret={mailbox.totpSecret} />
+                </div>
+                <PasswordField label="TOTP Secret" value={mailbox.totpSecret} />
+              </>
+            )}
             <Separator className="my-2" />
             <div className="pt-2 pb-1">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
