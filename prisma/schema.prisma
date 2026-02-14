@@ -112,6 +112,7 @@ model User {
   sequencers       Sequencer[]
   warmupStrategies WarmupStrategy[]
   domainProviders  DomainProvider[]
+  dnsEditTokens    DnsEditToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -186,6 +187,26 @@ model PasswordResetToken {
   @@index([email])
 }
 
+// ─── DNS Edit Token (OTP for enabling DNS record editing) ───────────────────
+
+model DnsEditToken {
+  id         String    @id @default(cuid())
+  userId     String
+  domainId   String
+  code       String    // 6-digit OTP
+  expiresAt  DateTime
+  verifiedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, domainId])
+  @@index([userId])
+  @@index([domainId])
+}
+
 // ─── Domain Models ──────────────────────────────────────────────────────────
 
 model Customer {
@@ -225,8 +246,9 @@ model Domain {
   dmarcConfigured  Boolean  @default(false)
   cloudflareZoneId String?
 
-  customer  Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  mailboxes Mailbox[]
+  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes     Mailbox[]
+  dnsEditTokens DnsEditToken[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

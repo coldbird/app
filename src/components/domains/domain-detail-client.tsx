@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { ConfirmDeleteDialog, SubmitButton, StatusBadge, ProviderBadge } from "@/components/shared";
+import { DnsRecordsCard } from "@/components/domains/dns-records-card";
 import { DNS_STATUS_VARIANT, WARMUP_STATUS_CONFIG, SEQUENCER_TYPE_CONFIG } from "@/lib/ui-constants";
 import { updateDomainAction, deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
 import { toast } from "sonner";
@@ -176,6 +177,9 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
             </form>
           </CardContent>
         </Card>
+
+        {/* DNS Records & Security */}
+        <DnsRecordsCard domainId={domain.id} domainName={domain.name} />
 
         {/* Mailboxes */}
         <Card className="lg:col-span-2">

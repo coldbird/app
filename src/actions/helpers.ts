@@ -62,11 +62,11 @@ export async function withAuth<T = void>(
  * Combined auth + validation helper for Server Actions.
  * Gets auth session, validates input with Zod, and passes both data and userId.
  */
-export async function withAuthValidation<S extends z.ZodTypeAny>(
+export async function withAuthValidation<S extends z.ZodTypeAny, T = void>(
   schema: S,
   rawData: unknown,
-  onValid: (data: z.infer<S>, userId: string) => Promise<ActionResult>,
-): Promise<ActionResult> {
+  onValid: (data: z.infer<S>, userId: string) => Promise<ActionResult<T>>,
+): Promise<ActionResult<T>> {
   const session = await auth();
   if (!session?.user?.id) {
     return { success: false, error: "Not authenticated." };

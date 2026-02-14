@@ -43,6 +43,11 @@ export type VerificationToken = Prisma.VerificationTokenModel
  */
 export type PasswordResetToken = Prisma.PasswordResetTokenModel
 /**
+ * Model DnsEditToken
+ * 
+ */
+export type DnsEditToken = Prisma.DnsEditTokenModel
+/**
  * Model Customer
  * 
  */

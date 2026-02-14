@@ -137,3 +137,29 @@ export async function sendPasswordResetConfirmationEmail(
     "Failed to send password reset confirmation email.",
   );
 }
+
+export async function sendDnsEditOtpEmail(
+  email: string,
+  code: string,
+  domainName: string,
+): Promise<EmailResult> {
+  const dashboardLink = `${appUrl}/dashboard/domains`;
+
+  return sendEmail(
+    email,
+    `DNS Edit Verification Code — ${domainName}`,
+    buildEmailHtml({
+      heading: "DNS Edit Verification Code",
+      body: `You requested to edit DNS records for <strong>${domainName}</strong>.<br /><br />` +
+        `<strong style="color: #dc2626;">⚠️ Warning:</strong> Editing DNS records can break email delivery, website routing, and other critical services. ` +
+        `Only proceed if you understand the risks and know exactly what you are changing.<br /><br />` +
+        `Your verification code is:<br />` +
+        `<div style="font-size: 32px; letter-spacing: 8px; font-weight: bold; text-align: center; margin: 16px 0; padding: 16px; background: #f1f5f9; border-radius: 8px;">${code}</div>`,
+      ctaText: "Go to Dashboard",
+      ctaUrl: dashboardLink,
+      footnote:
+        "This code expires in 60 minutes. If you did not request this, you can safely ignore this email.",
+    }),
+    "Failed to send DNS edit verification email.",
+  );
+}

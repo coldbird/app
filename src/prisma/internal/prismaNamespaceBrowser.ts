@@ -56,6 +56,7 @@ export const ModelName = {
   Session: 'Session',
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
+  DnsEditToken: 'DnsEditToken',
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
@@ -148,6 +149,19 @@ export const PasswordResetTokenScalarFieldEnum = {
 } as const
 
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
+
+
+export const DnsEditTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  domainId: 'domainId',
+  code: 'code',
+  expiresAt: 'expiresAt',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DnsEditTokenScalarFieldEnum = (typeof DnsEditTokenScalarFieldEnum)[keyof typeof DnsEditTokenScalarFieldEnum]
 
 
 export const CustomerScalarFieldEnum = {

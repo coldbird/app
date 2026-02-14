@@ -389,6 +389,7 @@ export const ModelName = {
   Session: 'Session',
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
+  DnsEditToken: 'DnsEditToken',
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
@@ -412,7 +413,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "dnsEditToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -783,6 +784,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PasswordResetTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PasswordResetTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    DnsEditToken: {
+      payload: Prisma.$DnsEditTokenPayload<ExtArgs>
+      fields: Prisma.DnsEditTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DnsEditTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DnsEditTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.DnsEditTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DnsEditTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        findMany: {
+          args: Prisma.DnsEditTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>[]
+        }
+        create: {
+          args: Prisma.DnsEditTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        createMany: {
+          args: Prisma.DnsEditTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DnsEditTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.DnsEditTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        update: {
+          args: Prisma.DnsEditTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.DnsEditTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DnsEditTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DnsEditTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.DnsEditTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DnsEditTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.DnsEditTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDnsEditToken>
+        }
+        groupBy: {
+          args: Prisma.DnsEditTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DnsEditTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DnsEditTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DnsEditTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -1485,6 +1560,19 @@ export const PasswordResetTokenScalarFieldEnum = {
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
+export const DnsEditTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  domainId: 'domainId',
+  code: 'code',
+  expiresAt: 'expiresAt',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DnsEditTokenScalarFieldEnum = (typeof DnsEditTokenScalarFieldEnum)[keyof typeof DnsEditTokenScalarFieldEnum]
+
+
 export const CustomerScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2017,6 +2105,7 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit
   verificationToken?: Prisma.VerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
+  dnsEditToken?: Prisma.DnsEditTokenOmit
   customer?: Prisma.CustomerOmit
   domain?: Prisma.DomainOmit
   virtualProfile?: Prisma.VirtualProfileOmit
