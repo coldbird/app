@@ -28,6 +28,7 @@ import {
   IconLoader2,
   IconAlertTriangle,
   IconHeartbeat,
+  IconSettings,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
@@ -39,7 +40,20 @@ import {
   adminDisableMailboxWarmupAction,
   adminGetMailboxWarmupAnalyticsAction,
   adminRetryMailboxOnProviderAction,
+  adminUpdateMailboxWarmupConfigAction,
 } from "@/actions/admin.actions";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 
@@ -71,6 +85,26 @@ function accountStatusColor(status: number) {
   if (status === 1) return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/20";
   if (status === 2) return "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20";
   return "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20";
+}
+
+/**
+ * Format a rate value from Instantly for display.
+ * Old data stores as decimal (0.87 = 87%), new data stores as whole number (87 = 87%).
+ */
+function formatRate(val: number | undefined | null): string {
+  if (val == null) return "—";
+  // If <= 1, it's a legacy decimal value — multiply by 100
+  const pct = val <= 1 ? Math.round(val * 100) : Math.round(val);
+  return `${pct}%`;
+}
+
+/**
+ * Extract the raw whole-number rate from an Instantly-returned value.
+ * Legacy decimals (0.87) → 87, whole numbers (87) → 87.
+ */
+function extractRate(val: number | undefined | null, fallback: number): number {
+  if (val == null) return fallback;
+  return val <= 1 ? Math.round(val * 100) : Math.round(val);
 }
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -356,18 +390,25 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
                 {/* Warmup Config Summary */}
                 {accountInfo.warmup && (
                   <div className="rounded-xl border bg-muted/20 p-4">
-                    <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Warmup Config
-                    </p>
+                    <div className="mb-2 flex items-center justify-between">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                        Warmup Config
+                      </p>
+                      <WarmupConfigDialog
+                        mailboxId={mailbox.id}
+                        accountInfo={accountInfo}
+                        onSuccess={loadAccountInfo}
+                      />
+                    </div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:grid-cols-3">
                       <ConfigItem label="Limit" value={accountInfo.warmup.limit} />
-                      <ConfigItem label="Reply Rate" value={accountInfo.warmup.reply_rate != null ? `${Math.round(accountInfo.warmup.reply_rate * 100)}%` : "—"} />
+                      <ConfigItem label="Reply Rate" value={formatRate(accountInfo.warmup.reply_rate)} />
                       <ConfigItem label="Increment" value={accountInfo.warmup.increment} />
                       {accountInfo.warmup.advanced && (
                         <>
-                          <ConfigItem label="Open Rate" value={accountInfo.warmup.advanced.open_rate != null ? `${Math.round(accountInfo.warmup.advanced.open_rate * 100)}%` : "—"} />
-                          <ConfigItem label="Spam Prot." value={accountInfo.warmup.advanced.spam_protection_rate != null ? `${Math.round(accountInfo.warmup.advanced.spam_protection_rate * 100)}%` : "—"} />
-                          <ConfigItem label="Mark Important" value={accountInfo.warmup.advanced.mark_important_rate != null ? `${Math.round(accountInfo.warmup.advanced.mark_important_rate * 100)}%` : "—"} />
+                          <ConfigItem label="Open Rate" value={formatRate(accountInfo.warmup.advanced.open_rate)} />
+                          <ConfigItem label="Spam Prot." value={formatRate(accountInfo.warmup.advanced.spam_protection_rate)} />
+                          <ConfigItem label="Mark Important" value={formatRate(accountInfo.warmup.advanced.mark_important_rate)} />
                           <ConfigItem label="Weekdays Only" value={accountInfo.warmup.advanced.weekday_only ? "Yes" : "No"} />
                           <ConfigItem label="Read Emulation" value={accountInfo.warmup.advanced.read_emulation ? "Yes" : "No"} />
                         </>
@@ -400,6 +441,14 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
                   <IconPlayerPause className="mr-1.5 size-4" />
                   {isPending ? "Pausing…" : "Pause Warmup"}
                 </Button>
+              )}
+              {accountInfo && (
+                <WarmupConfigDialog
+                  mailboxId={mailbox.id}
+                  accountInfo={accountInfo}
+                  onSuccess={loadAccountInfo}
+                  triggerVariant="toolbar"
+                />
               )}
               <Button size="sm" variant="outline" onClick={handleLoadAnalytics} disabled={loadingAnalytics}>
                 <IconChartBar className="mr-1.5 size-4" />
@@ -498,5 +547,218 @@ function ConfigItem({
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className="text-xs font-medium">{value ?? "—"}</span>
     </div>
+  );
+}
+
+// ─── Warmup Config Dialog ───────────────────────────────────────────────────
+
+function WarmupConfigDialog({
+  mailboxId,
+  accountInfo,
+  onSuccess,
+  triggerVariant = "inline",
+}: {
+  readonly mailboxId: string;
+  readonly accountInfo: ProviderAccountInfo;
+  readonly onSuccess: () => void;
+  readonly triggerVariant?: "inline" | "toolbar";
+}) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const warmup = accountInfo.warmup;
+  const advanced = warmup?.advanced;
+
+  // Form state — prefilled from current provider values
+  const [dailyLimit, setDailyLimit] = useState(warmup?.limit ?? 20);
+  const [increment, setIncrement] = useState(warmup?.increment === "enabled");
+  const [postInitialDailyLimit, setPostInitialDailyLimit] = useState(accountInfo.daily_limit ?? 30);
+  const [replyRate, setReplyRate] = useState(extractRate(warmup?.reply_rate, 87));
+  const [openRate, setOpenRate] = useState(extractRate(advanced?.open_rate, 87));
+  const [spamProtection, setSpamProtection] = useState(extractRate(advanced?.spam_protection_rate, 100));
+  const [markImportant, setMarkImportant] = useState(extractRate(advanced?.mark_important_rate, 36));
+  const [weekdaysOnly, setWeekdaysOnly] = useState(advanced?.weekday_only ?? false);
+  const [readEmulation, setReadEmulation] = useState(advanced?.read_emulation ?? true);
+  const [warmCustomTrackingDomain, setWarmCustomTrackingDomain] = useState(advanced?.warm_custom_tracking_domain ?? false);
+
+  // Re-sync form when accountInfo changes
+  useEffect(() => {
+    if (!open) {
+      setDailyLimit(warmup?.limit ?? 20);
+      setIncrement(warmup?.increment === "enabled");
+      setPostInitialDailyLimit(accountInfo.daily_limit ?? 30);
+      setReplyRate(extractRate(warmup?.reply_rate, 87));
+      setOpenRate(extractRate(advanced?.open_rate, 87));
+      setSpamProtection(extractRate(advanced?.spam_protection_rate, 100));
+      setMarkImportant(extractRate(advanced?.mark_important_rate, 36));
+      setWeekdaysOnly(advanced?.weekday_only ?? false);
+      setReadEmulation(advanced?.read_emulation ?? true);
+      setWarmCustomTrackingDomain(advanced?.warm_custom_tracking_domain ?? false);
+    }
+  }, [accountInfo, warmup, advanced, open]);
+
+  async function handleApply() {
+    setSaving(true);
+    const result = await adminUpdateMailboxWarmupConfigAction({
+      mailboxId,
+      dailyLimit,
+      increment,
+      postInitialDailyLimit,
+      openRate,
+      replyRate,
+      spamProtection,
+      markImportant,
+      weekdaysOnly,
+      readEmulation,
+      warmCustomTrackingDomain,
+    });
+    setSaving(false);
+
+    if (result.success) {
+      toast.success("Warmup settings updated on provider.");
+      setOpen(false);
+      onSuccess();
+    } else {
+      toast.error(result.error ?? "Failed to update warmup settings.");
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {triggerVariant === "toolbar" ? (
+          <Button variant="outline" size="sm">
+            <IconSettings className="mr-1.5 size-4" />
+            Update Warmup Settings
+          </Button>
+        ) : (
+          <Button variant="ghost" size="sm" className="h-7 gap-1.5 text-xs">
+            <IconSettings className="size-3.5" />
+            Update Settings
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Update Warmup Settings</DialogTitle>
+          <DialogDescription>
+            Change the warmup configuration for this mailbox on the connected sequencer.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          {/* Number inputs row */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="wc-daily-limit">Warmup Daily Limit</Label>
+              <Input
+                id="wc-daily-limit"
+                type="number"
+                min={1}
+                max={200}
+                value={dailyLimit}
+                onChange={(e) => setDailyLimit(Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="wc-post-daily-limit">Sending Daily Limit</Label>
+              <Input
+                id="wc-post-daily-limit"
+                type="number"
+                min={1}
+                max={500}
+                value={postInitialDailyLimit}
+                onChange={(e) => setPostInitialDailyLimit(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          {/* Rate inputs row */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="wc-reply-rate">Reply Rate (%)</Label>
+              <Input
+                id="wc-reply-rate"
+                type="number"
+                min={1}
+                max={100}
+                value={replyRate}
+                onChange={(e) => setReplyRate(Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="wc-open-rate">Open Rate (%)</Label>
+              <Input
+                id="wc-open-rate"
+                type="number"
+                min={1}
+                max={100}
+                value={openRate}
+                onChange={(e) => setOpenRate(Number(e.target.value))}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="wc-spam-protection">Spam Protection (%)</Label>
+              <Input
+                id="wc-spam-protection"
+                type="number"
+                min={0}
+                max={100}
+                value={spamProtection}
+                onChange={(e) => setSpamProtection(Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="wc-mark-important">Mark Important (%)</Label>
+              <Input
+                id="wc-mark-important"
+                type="number"
+                min={0}
+                max={100}
+                value={markImportant}
+                onChange={(e) => setMarkImportant(Number(e.target.value))}
+              />
+            </div>
+          </div>
+
+          {/* Toggle switches */}
+          <Separator />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="wc-increment" className="text-sm">Auto Increment</Label>
+              <Switch id="wc-increment" checked={increment} onCheckedChange={setIncrement} />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="wc-weekdays" className="text-sm">Weekdays Only</Label>
+              <Switch id="wc-weekdays" checked={weekdaysOnly} onCheckedChange={setWeekdaysOnly} />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="wc-read-emu" className="text-sm">Read Emulation</Label>
+              <Switch id="wc-read-emu" checked={readEmulation} onCheckedChange={setReadEmulation} />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="wc-custom-domain" className="text-sm">Warm Custom Tracking Domain</Label>
+              <Switch id="wc-custom-domain" checked={warmCustomTrackingDomain} onCheckedChange={setWarmCustomTrackingDomain} />
+            </div>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>
+            Cancel
+          </Button>
+          <Button onClick={handleApply} disabled={saving}>
+            {saving ? (
+              <>
+                <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+                Applying…
+              </>
+            ) : (
+              "Apply Settings"
+            )}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

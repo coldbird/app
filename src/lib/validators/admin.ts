@@ -38,9 +38,25 @@ export const confirmMailboxSchema = z.object({
   sequencerId: idSchema,
 });
 
+/** Schema for updating warmup config on a single mailbox */
+export const updateWarmupConfigSchema = z.object({
+  mailboxId: idSchema,
+  dailyLimit: z.coerce.number().int().min(1).max(200),
+  increment: z.coerce.boolean(),
+  postInitialDailyLimit: z.coerce.number().int().min(1).max(500),
+  openRate: z.coerce.number().int().min(1).max(100),
+  replyRate: z.coerce.number().int().min(1).max(100),
+  spamProtection: z.coerce.number().int().min(0).max(100),
+  markImportant: z.coerce.number().int().min(0).max(100),
+  weekdaysOnly: z.coerce.boolean(),
+  readEmulation: z.coerce.boolean(),
+  warmCustomTrackingDomain: z.coerce.boolean(),
+});
+
 export type UpdateMailboxAdminInput = z.infer<typeof updateMailboxAdminSchema>;
 export type SaveTotpSecretInput = z.infer<typeof saveTotpSecretSchema>;
 export type SaveAppPasswordInput = z.infer<typeof saveAppPasswordSchema>;
 export type VerifyCredentialsInput = z.infer<typeof verifyCredentialsSchema>;
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 export type ConfirmMailboxInput = z.infer<typeof confirmMailboxSchema>;
+export type UpdateWarmupConfigInput = z.infer<typeof updateWarmupConfigSchema>;

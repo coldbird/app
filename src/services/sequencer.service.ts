@@ -304,6 +304,7 @@ async function startWarmupForLink(
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
+    replyRate: strategy.openRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   };
@@ -389,6 +390,7 @@ export async function enableMailboxWarmup(
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
+    replyRate: strategy.openRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   });

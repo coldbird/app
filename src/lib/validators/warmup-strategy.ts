@@ -14,7 +14,7 @@ export const createWarmupStrategySchema = z.object({
   postInitialIncreasePerDay: z.coerce.boolean().optional().default(true),
   weekdaysOnly: z.coerce.boolean().optional().default(false),
   readEmulation: z.coerce.boolean().optional().default(true),
-  warmCustomTrackingDomain: z.coerce.boolean().optional().default(true),
+  warmCustomTrackingDomain: z.coerce.boolean().optional().default(false),
   openRate: z.coerce.number().int().min(1).max(100).optional().default(87),
   spamProtection: z.coerce.number().int().min(1).max(100).optional().default(100),
   markImportant: z.coerce.number().int().min(1).max(100).optional().default(36),

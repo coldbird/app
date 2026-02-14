@@ -257,7 +257,7 @@ export const instantlyProvider: SequencerProvider = {
     const warmupPayload = {
       warmup: {
         limit: config.initialDailyLimit,
-        reply_rate: config.openRate,
+        reply_rate: config.replyRate,
         increment: config.initialIncreasePerDay ? "enabled" : "disabled",
         advanced: {
           open_rate: config.openRate,

@@ -25,7 +25,8 @@ import {
   getMailPassword,
 } from "@/lib/mail-server-config";
 import { LINK_METHOD } from "@/types";
-import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry, WarmupConfig } from "@/services/sequencer-providers/types";
+import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 
 // ─── List ───────────────────────────────────────────────────────────────────
 
@@ -302,4 +303,41 @@ export async function adminRetryMailboxOnProvider(
     return { success: false, error: userResult.error ?? "Could not resolve user." };
   }
   return retryMailboxOnProvider(mailboxId, userResult.data);
+}
+
+/**
+ * Admin: Update warmup config for a specific mailbox on its connected sequencer.
+ * Pushes the new config to the provider (Instantly) without stopping/restarting warmup.
+ */
+export async function adminUpdateMailboxWarmupConfig(
+  data: UpdateWarmupConfigInput,
+): Promise<ActionResult> {
+  const { findSequencerMailboxesByMailbox } = await import("@/repositories/sequencer.repository");
+  const { getProvider } = await import("@/services/sequencer-providers");
+
+  const links = await findSequencerMailboxesByMailbox(data.mailboxId);
+  if (links.length === 0) {
+    return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  const link = links[0];
+  const provider = getProvider(link.sequencer.type);
+  const providerAccountId = link.providerAccountId ?? data.mailboxId;
+
+  const warmupConfig: WarmupConfig = {
+    initialDays: 28, // Not sent to provider, but required by interface
+    initialDailyLimit: data.dailyLimit,
+    initialIncreasePerDay: data.increment,
+    postInitialDailyLimit: data.postInitialDailyLimit,
+    postInitialIncreasePerDay: false,
+    weekdaysOnly: data.weekdaysOnly,
+    readEmulation: data.readEmulation,
+    warmCustomTrackingDomain: data.warmCustomTrackingDomain,
+    openRate: data.openRate,
+    replyRate: data.replyRate,
+    spamProtection: data.spamProtection,
+    markImportant: data.markImportant,
+  };
+
+  return provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
 }

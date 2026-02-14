@@ -11,6 +11,7 @@ export interface WarmupConfig {
   readonly readEmulation: boolean;
   readonly warmCustomTrackingDomain: boolean;
   readonly openRate: number;
+  readonly replyRate: number;
   readonly spamProtection: number;
   readonly markImportant: number;
 }

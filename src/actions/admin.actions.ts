@@ -9,6 +9,7 @@ import {
   saveTotpSecretSchema,
   saveAppPasswordSchema,
   verifyCredentialsSchema,
+  updateWarmupConfigSchema,
 } from "@/lib/validators/admin";
 import {
   listAdminMailboxes,
@@ -26,6 +27,7 @@ import {
   adminDisableMailboxWarmup,
   adminGetMailboxWarmupAnalytics,
   adminRetryMailboxOnProvider,
+  adminUpdateMailboxWarmupConfig,
 } from "@/services/admin.service";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { withValidation } from "@/actions/helpers";
@@ -287,4 +289,24 @@ export async function adminRetryMailboxOnProviderAction(
   mailboxId: string,
 ): Promise<ActionResult> {
   return adminRetryMailboxOnProvider(mailboxId);
+}
+
+export async function adminUpdateMailboxWarmupConfigAction(
+  data: {
+    mailboxId: string;
+    dailyLimit: number;
+    increment: boolean;
+    postInitialDailyLimit: number;
+    openRate: number;
+    replyRate: number;
+    spamProtection: number;
+    markImportant: number;
+    weekdaysOnly: boolean;
+    readEmulation: boolean;
+    warmCustomTrackingDomain: boolean;
+  },
+): Promise<ActionResult> {
+  return withValidation(updateWarmupConfigSchema, data, (validated) =>
+    adminUpdateMailboxWarmupConfig(validated),
+  );
 }
