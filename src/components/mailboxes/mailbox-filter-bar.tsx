@@ -12,6 +12,7 @@ import {
 export interface MailboxFilters {
   readonly statuses: readonly string[];
   readonly providers: readonly string[];
+  readonly isAdmin: boolean | null;
 }
 
 interface MailboxFilterBarProps {
@@ -27,7 +28,7 @@ function toggleInArray(arr: readonly string[], value: string): string[] {
 }
 
 const hasAnyFilter = (f: MailboxFilters): boolean =>
-  f.statuses.length > 0 || f.providers.length > 0;
+  f.statuses.length > 0 || f.providers.length > 0 || f.isAdmin !== null;
 
 export function MailboxFilterBar({ statusCounts, filters, onFiltersChange }: MailboxFilterBarProps) {
   const totalAll = Object.values(statusCounts).reduce((a, b) => a + b, 0);
@@ -97,6 +98,44 @@ export function MailboxFilterBar({ statusCounts, filters, onFiltersChange }: Mai
           );
         })}
 
+        {/* Admin filter */}
+        <span className="mx-1 h-4 w-px bg-border" />
+        <span className="mr-1 text-xs font-medium text-muted-foreground">Admin</span>
+        <button
+          type="button"
+          onClick={() =>
+            onFiltersChange({
+              ...filters,
+              isAdmin: filters.isAdmin === true ? null : true,
+            })
+          }
+          className="transition-transform active:scale-95"
+        >
+          <Badge
+            variant={filters.isAdmin === true ? "default" : "outline"}
+            className="cursor-pointer px-3 py-1 text-xs font-medium"
+          >
+            Yes
+          </Badge>
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            onFiltersChange({
+              ...filters,
+              isAdmin: filters.isAdmin === false ? null : false,
+            })
+          }
+          className="transition-transform active:scale-95"
+        >
+          <Badge
+            variant={filters.isAdmin === false ? "default" : "outline"}
+            className="cursor-pointer px-3 py-1 text-xs font-medium"
+          >
+            No
+          </Badge>
+        </button>
+
         {/* Clear all */}
         {hasAnyFilter(filters) && (
           <>
@@ -105,7 +144,7 @@ export function MailboxFilterBar({ statusCounts, filters, onFiltersChange }: Mai
               variant="ghost"
               size="sm"
               className="h-6 gap-1 px-2 text-xs text-muted-foreground"
-              onClick={() => onFiltersChange({ statuses: [], providers: [] })}
+              onClick={() => onFiltersChange({ statuses: [], providers: [], isAdmin: null })}
             >
               <IconX className="size-3" />
               Clear filters

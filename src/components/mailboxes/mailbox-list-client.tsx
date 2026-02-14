@@ -56,6 +56,7 @@ interface MailboxListClientProps {
     readonly domainId: string;
     readonly customerId: string;
     readonly profileId: string;
+    readonly isAdmin: boolean | null;
   };
   readonly customers: CustomerOption[];
   readonly domains: DomainOption[];
@@ -142,6 +143,7 @@ export function MailboxListClient({
     pushParams({
       status: next.statuses.length > 0 ? next.statuses.join(",") : null,
       provider: next.providers.length > 0 ? next.providers.join(",") : null,
+      admin: next.isAdmin === true ? "true" : next.isAdmin === false ? "false" : null,
       page: "1",
     });
   }
@@ -335,6 +337,7 @@ export function MailboxListClient({
                 filters={{
                   statuses: filters.statuses,
                   providers: filters.providers,
+                  isAdmin: filters.isAdmin,
                 }}
                 onFiltersChange={handleFiltersChange}
               />

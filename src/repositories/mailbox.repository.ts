@@ -22,6 +22,7 @@ interface MailboxListFilters {
   readonly domainId?: string;
   readonly customerId?: string;
   readonly virtualProfileId?: string;
+  readonly isAdmin?: boolean;
 }
 
 function buildMailboxListWhere(filters: MailboxListFilters): Prisma.MailboxWhereInput {
@@ -48,6 +49,10 @@ function buildMailboxListWhere(filters: MailboxListFilters): Prisma.MailboxWhere
 
   if (filters.virtualProfileId) {
     where.virtualProfileId = filters.virtualProfileId;
+  }
+
+  if (filters.isAdmin !== undefined) {
+    where.isAdmin = filters.isAdmin;
   }
 
   if (filters.search) {

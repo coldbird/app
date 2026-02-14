@@ -22,6 +22,7 @@ interface MailboxesPageProps {
     domain?: string;
     customer?: string;
     profile?: string;
+    admin?: string;
     page?: string;
   }>;
 }
@@ -38,6 +39,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
   const domainId = params.domain || "";
   const customerId = params.customer || "";
   const profileId = params.profile || "";
+  const isAdmin = params.admin === "true" ? true : params.admin === "false" ? false : null;
 
   const filters = {
     userId,
@@ -47,6 +49,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
     domainId: domainId || undefined,
     customerId: customerId || undefined,
     virtualProfileId: profileId || undefined,
+    isAdmin: isAdmin ?? undefined,
   };
 
   const [result, statusCounts, allDomains, profiles, customers] = await Promise.all([
@@ -73,7 +76,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
           page={result.page}
           pageSize={result.pageSize}
           statusCounts={statusCounts}
-          filters={{ statuses, providers, search, domainId, customerId, profileId }}
+          filters={{ statuses, providers, search, domainId, customerId, profileId, isAdmin }}
           customers={serializeForClient(
             customers.map((c: { id: string; name: string }) => ({
               id: c.id,
