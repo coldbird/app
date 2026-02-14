@@ -11,16 +11,17 @@ import {
   CardTitle,
   CardAction,
 } from "@/components/ui/card";
-import { IconPlus, IconWorldWww, IconRefresh, IconSearch } from "@tabler/icons-react";
+import { IconPlus, IconWorldWww, IconRefresh, IconSearch, IconShieldCheck } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { toast } from "sonner";
 import { EmptyState, ConfirmDeleteDialog, Pagination } from "@/components/shared";
-import { deleteDomainAction, verifyDomainDnsAction } from "@/actions/domain.actions";
+import { deleteDomainAction, verifyDomainDnsAction, getVerifiableDomainsAction } from "@/actions/domain.actions";
 import { DomainOnboardingWizard, type ResumeDomain } from "@/components/domains/domain-onboarding-wizard";
 import { DomainFilterBar, type DomainFilters } from "./domain-filter-bar";
 import { DomainSearchBar } from "./domain-search-bar";
 import { DomainCustomerCombobox } from "./domain-customer-combobox";
 import { DomainTable } from "./domain-table";
+import { DomainBulkVerifyDialog } from "./domain-bulk-verify-dialog";
 import type { DomainRow, CustomerOption } from "@/types";
 
 interface DomainListClientProps {
@@ -58,6 +59,9 @@ export function DomainListClient({
   const [resumeTarget, setResumeTarget] = useState<ResumeDomain | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DomainRow | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [bulkVerifyOpen, setBulkVerifyOpen] = useState(false);
+  const [bulkDomains, setBulkDomains] = useState<{ id: string; name: string }[]>([]);
+  const [bulkLoading, setBulkLoading] = useState(false);
 
   const [searchKey, setSearchKey] = useState(filters.search);
   const [localSearch, setLocalSearch] = useState(filters.search);
@@ -112,6 +116,17 @@ export function DomainListClient({
     }
   }
 
+  async function handleBulkVerifyOpen() {
+    setBulkVerifyOpen(true);
+    setBulkLoading(true);
+    setBulkDomains([]);
+    const result = await getVerifiableDomainsAction();
+    if (result.success && result.data) {
+      setBulkDomains(result.data);
+    }
+    setBulkLoading(false);
+  }
+
   function handleResume(domain: DomainRow) {
     setResumeTarget({
       id: domain.id,
@@ -148,6 +163,10 @@ export function DomainListClient({
               <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={() => startRefresh(() => router.refresh())} disabled={refreshing}>
                   <IconRefresh className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
+                </Button>
+                <Button variant="outline" onClick={handleBulkVerifyOpen}>
+                  <IconShieldCheck className="mr-2 size-4" />
+                  Verify All
                 </Button>
                 <Button onClick={() => setWizardOpen(true)}>
                   <IconWorldWww className="mr-2 size-4" />
@@ -223,6 +242,13 @@ export function DomainListClient({
         title="Delete domain?"
         description={`This will delete ${deleteTarget?.name ?? "this domain"} and all associated mailboxes.`}
         onConfirm={() => deleteTarget && executeDelete(() => deleteDomainAction(deleteTarget.id))}
+      />
+
+      <DomainBulkVerifyDialog
+        open={bulkVerifyOpen}
+        onOpenChange={setBulkVerifyOpen}
+        domains={bulkDomains}
+        loading={bulkLoading}
       />
     </>
   );

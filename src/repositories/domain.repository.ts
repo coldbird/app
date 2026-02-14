@@ -209,3 +209,17 @@ export async function countDomainsByDnsStatusGroup(
   }
   return counts;
 }
+
+/**
+ * Find all non-deleted domains for a user (for bulk verification).
+ * No NS status filter — the verification service handles NS checks at runtime.
+ */
+export async function findVerifiableDomains(
+  userId: string,
+): Promise<{ id: string; name: string }[]> {
+  return prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: { id: true, name: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
