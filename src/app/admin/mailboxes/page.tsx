@@ -6,9 +6,23 @@ import {
 import { serializeForClient } from "@/lib/utils";
 import { AdminPageClient } from "@/components/admin/admin-page-client";
 
+function parseCommaSeparated(value: string | undefined): string[] {
+  if (!value) return [];
+  return value.split(",").filter(Boolean);
+}
+
+function parseBoolParam(value: string | undefined): boolean | undefined {
+  if (value === "true") return true;
+  if (value === "false") return false;
+  return undefined;
+}
+
 interface AdminMailboxesPageProps {
   searchParams: Promise<{
     status?: string;
+    provider?: string;
+    confirmed?: string;
+    isAdmin?: string;
     search?: string;
     domain?: string;
     page?: string;
@@ -18,19 +32,32 @@ interface AdminMailboxesPageProps {
 export default async function AdminMailboxesPage({ searchParams }: AdminMailboxesPageProps) {
   const params = await searchParams;
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
-  const status = params.status || "ALL";
+
+  const statuses = parseCommaSeparated(params.status);
+  const providers = parseCommaSeparated(params.provider);
+  const confirmed = parseBoolParam(params.confirmed);
+  const isAdmin = parseBoolParam(params.isAdmin);
   const search = params.search || "";
   const domainId = params.domain || "";
 
   const filters = {
-    status,
+    statuses: statuses.length > 0 ? statuses : undefined,
+    providers: providers.length > 0 ? providers : undefined,
+    confirmed,
+    isAdmin,
     search: search || undefined,
     domainId: domainId || undefined,
   };
 
   const [result, statusCounts, domains] = await Promise.all([
     findAdminMailboxesPaginated({ ...filters, page }),
-    countAdminMailboxesByStatus({ search: filters.search, domainId: filters.domainId }),
+    countAdminMailboxesByStatus({
+      providers: filters.providers,
+      confirmed: filters.confirmed,
+      isAdmin: filters.isAdmin,
+      search: filters.search,
+      domainId: filters.domainId,
+    }),
     findAdminDomainsForFilter(),
   ]);
 
@@ -44,7 +71,7 @@ export default async function AdminMailboxesPage({ searchParams }: AdminMailboxe
           pageSize={result.pageSize}
           statusCounts={statusCounts}
           domains={serializeForClient(domains)}
-          filters={{ status, search, domainId }}
+          filters={{ statuses, providers, confirmed, isAdmin, search, domainId }}
         />
       </div>
     </div>

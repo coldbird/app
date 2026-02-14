@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import type { MailboxStatus } from "@/prisma/enums";
+import type { MailboxStatus, MailboxProvider } from "@/prisma/enums";
 import type { Prisma } from "@/prisma/client";
 
 const ADMIN_PAGE_SIZE = 20;
@@ -7,7 +7,10 @@ const ADMIN_PAGE_SIZE = 20;
 // ─── Shared where clause for active-NS mailboxes ──────────────────────────
 
 interface AdminMailboxFilters {
-  readonly status?: string;
+  readonly statuses?: readonly string[];
+  readonly providers?: readonly string[];
+  readonly confirmed?: boolean | undefined;
+  readonly isAdmin?: boolean | undefined;
   readonly search?: string;
   readonly domainId?: string;
 }
@@ -18,8 +21,20 @@ function buildAdminMailboxWhere(filters: AdminMailboxFilters): Prisma.MailboxWhe
     deletedAt: null,
   };
 
-  if (filters.status && filters.status !== "ALL") {
-    where.status = filters.status as MailboxStatus;
+  if (filters.statuses && filters.statuses.length > 0) {
+    where.status = { in: filters.statuses as MailboxStatus[] };
+  }
+
+  if (filters.providers && filters.providers.length > 0) {
+    where.provider = { in: filters.providers as MailboxProvider[] };
+  }
+
+  if (filters.confirmed !== undefined) {
+    where.adminConfirmed = filters.confirmed;
+  }
+
+  if (filters.isAdmin !== undefined) {
+    where.isAdmin = filters.isAdmin;
   }
 
   if (filters.domainId) {
@@ -79,8 +94,8 @@ export async function findUserIdByCustomerId(customerId: string): Promise<string
  * Find all mailboxes whose domain nameserverStatus is ACTIVE.
  * Includes domain, profile, and sequencer link data.
  */
-export async function findMailboxesWithActiveNs(statusFilter?: string) {
-  const where = buildAdminMailboxWhere({ status: statusFilter });
+export async function findMailboxesWithActiveNs(filters?: AdminMailboxFilters) {
+  const where = buildAdminMailboxWhere(filters ?? {});
   return prisma.mailbox.findMany({
     where,
     include: ADMIN_MAILBOX_INCLUDE,
@@ -116,9 +131,9 @@ export async function findAdminMailboxesPaginated(
  * Applies search + domain filters but NOT status, so counts remain accurate across tabs.
  */
 export async function countAdminMailboxesByStatus(
-  filters: Omit<AdminMailboxFilters, "status">,
+  filters: Omit<AdminMailboxFilters, "statuses">,
 ): Promise<Record<string, number>> {
-  const where = buildAdminMailboxWhere(filters);
+  const where = buildAdminMailboxWhere({ ...filters, statuses: undefined });
   const groups = await prisma.mailbox.groupBy({
     by: ["status"],
     where,

@@ -33,7 +33,8 @@ import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 export async function listAdminMailboxes(
   statusFilter?: string,
 ): Promise<ActionResult<Awaited<ReturnType<typeof findMailboxesWithActiveNs>>>> {
-  const mailboxes = await findMailboxesWithActiveNs(statusFilter);
+  const filters = statusFilter ? { statuses: [statusFilter] } : undefined;
+  const mailboxes = await findMailboxesWithActiveNs(filters);
   return { success: true, data: mailboxes };
 }
 

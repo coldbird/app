@@ -17,7 +17,8 @@ import {
 import { EmptyState, Pagination } from "@/components/shared";
 import { AdminMailboxTable } from "./admin-mailbox-table";
 import { AdminSearchBar } from "./admin-search-bar";
-import { AdminStatusPills } from "./admin-status-pills";
+import { AdminFilterBar } from "./admin-filter-bar";
+import type { AdminFilters } from "./admin-filter-bar";
 import { AdminDomainCombobox } from "./admin-domain-combobox";
 import { toggleMailboxIsAdminAction } from "@/actions/admin.actions";
 import { toast } from "sonner";
@@ -36,7 +37,10 @@ interface AdminPageClientProps {
   readonly statusCounts: Record<string, number>;
   readonly domains: AdminDomain[];
   readonly filters: {
-    readonly status: string;
+    readonly statuses: readonly string[];
+    readonly providers: readonly string[];
+    readonly confirmed: boolean | undefined;
+    readonly isAdmin: boolean | undefined;
     readonly search: string;
     readonly domainId: string;
   };
@@ -71,7 +75,7 @@ export function AdminPageClient({
     (updates: Record<string, string | null>) => {
       const params = new URLSearchParams(searchParams.toString());
       for (const [key, val] of Object.entries(updates)) {
-        if (val === null || val === "" || val === "ALL" && key === "status") {
+        if (val === null || val === "") {
           params.delete(key);
         } else {
           params.set(key, val);
@@ -92,8 +96,14 @@ export function AdminPageClient({
     }, 300);
   }
 
-  function handleStatusChange(status: string) {
-    pushParams({ status: status === "ALL" ? null : status, page: "1" });
+  function handleFiltersChange(next: AdminFilters) {
+    pushParams({
+      status: next.statuses.length > 0 ? next.statuses.join(",") : null,
+      provider: next.providers.length > 0 ? next.providers.join(",") : null,
+      confirmed: next.confirmed !== undefined ? String(next.confirmed) : null,
+      isAdmin: next.isAdmin !== undefined ? String(next.isAdmin) : null,
+      page: "1",
+    });
   }
 
   function handleDomainChange(domainId: string | null) {
@@ -144,10 +154,15 @@ export function AdminPageClient({
         </CardHeader>
         {totalAll > 0 && (
           <CardContent className="py-3">
-            <AdminStatusPills
+            <AdminFilterBar
               statusCounts={statusCounts}
-              activeFilter={filters.status}
-              onFilterChange={handleStatusChange}
+              filters={{
+                statuses: filters.statuses,
+                providers: filters.providers,
+                confirmed: filters.confirmed,
+                isAdmin: filters.isAdmin,
+              }}
+              onFiltersChange={handleFiltersChange}
             />
           </CardContent>
         )}
@@ -186,7 +201,15 @@ export function AdminPageClient({
             actionLabel="Clear all filters"
             onAction={() => {
               setLocalSearch("");
-              pushParams({ search: null, status: null, domain: null, page: "1" });
+              pushParams({
+                search: null,
+                status: null,
+                provider: null,
+                confirmed: null,
+                isAdmin: null,
+                domain: null,
+                page: "1",
+              });
             }}
           />
         </Card>
