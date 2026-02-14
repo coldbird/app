@@ -1,14 +1,50 @@
 import { auth } from "@/lib/auth";
-import { findAllVirtualProfiles } from "@/repositories/virtual-profile.repository";
+import {
+  findProfilesPaginated,
+  countProfilesByGenderGroup,
+} from "@/repositories/virtual-profile.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { ProfileListClient } from "@/components/profiles/profile-list-client";
 import { serializeForClient } from "@/lib/utils";
 
-export default async function ProfilesPage() {
+function parseCommaSeparated(value: string | undefined): string[] {
+  if (!value) return [];
+  return value.split(",").filter(Boolean);
+}
+
+interface ProfilesPageProps {
+  searchParams: Promise<{
+    gender?: string;
+    search?: string;
+    customer?: string;
+    page?: string;
+  }>;
+}
+
+export default async function ProfilesPage({ searchParams }: ProfilesPageProps) {
   const session = await auth();
   const userId = session!.user!.id;
-  const [profiles, customers] = await Promise.all([
-    findAllVirtualProfiles(userId),
+  const params = await searchParams;
+
+  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+  const genders = parseCommaSeparated(params.gender);
+  const search = params.search || "";
+  const customerId = params.customer || "";
+
+  const filters = {
+    userId,
+    genders: genders.length > 0 ? genders : undefined,
+    search: search || undefined,
+    customerId: customerId || undefined,
+  };
+
+  const [result, genderCounts, customers] = await Promise.all([
+    findProfilesPaginated({ ...filters, page }),
+    countProfilesByGenderGroup({
+      userId,
+      search: filters.search,
+      customerId: filters.customerId,
+    }),
     findAllCustomers(userId),
   ]);
 
@@ -16,8 +52,18 @@ export default async function ProfilesPage() {
     <div className="@container/main flex flex-1 flex-col gap-2">
       <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
         <ProfileListClient
-          profiles={serializeForClient(profiles)}
-          customers={serializeForClient(customers.map((c: { id: string; name: string }) => ({ id: c.id, name: c.name })))}
+          profiles={serializeForClient(result.items)}
+          total={result.total}
+          page={result.page}
+          pageSize={result.pageSize}
+          genderCounts={genderCounts}
+          filters={{ genders, search, customerId }}
+          customers={serializeForClient(
+            customers.map((c: { id: string; name: string }) => ({
+              id: c.id,
+              name: c.name,
+            })),
+          )}
         />
       </div>
     </div>

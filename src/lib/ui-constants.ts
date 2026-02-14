@@ -74,6 +74,16 @@ export const GENDER_OPTIONS = [
   { value: "OTHER", label: "Other" },
 ] as const;
 
+/** Gender visual configuration for filter badges */
+export const GENDER_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
+  MALE: { color: "text-blue-600", bg: "bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/20", label: "Male" },
+  FEMALE: { color: "text-pink-600", bg: "bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/20", label: "Female" },
+  OTHER: { color: "text-purple-600", bg: "bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/20", label: "Other" },
+};
+
+/** Gender values for iteration */
+export const GENDER_VALUES = ["MALE", "FEMALE", "OTHER"] as const;
+
 /** Customer status dropdown options */
 export const CUSTOMER_STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Active" },
