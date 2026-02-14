@@ -257,12 +257,12 @@ export const instantlyProvider: SequencerProvider = {
     const warmupPayload = {
       warmup: {
         limit: config.initialDailyLimit,
-        reply_rate: config.openRate / 100,
+        reply_rate: config.openRate,
         increment: config.initialIncreasePerDay ? "enabled" : "disabled",
         advanced: {
-          open_rate: config.openRate / 100,
-          spam_protection_rate: config.spamProtection / 100,
-          mark_important_rate: config.markImportant / 100,
+          open_rate: config.openRate,
+          spam_protection_rate: config.spamProtection,
+          mark_important_rate: config.markImportant,
           warm_custom_tracking_domain: config.warmCustomTrackingDomain,
           weekday_only: config.weekdaysOnly,
           read_emulation: config.readEmulation,
