@@ -49,6 +49,7 @@ enum MailboxStatus {
   ACTIVE
   WARMING
   PAUSED
+  SUSPENDED
   DISABLED
 }
 

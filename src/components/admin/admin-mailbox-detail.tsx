@@ -29,6 +29,8 @@ import {
   IconPlugConnected,
   IconLoader2,
   IconRefresh,
+  IconBan,
+  IconPlayerPlay,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
@@ -43,8 +45,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { getInitials } from "@/lib/utils";
 import { updateMailboxPasswordAdminAction, saveAppPasswordAction, saveTotpSecretAction, verifyCredentialsAction } from "@/actions/admin.actions";
+import { updateMailboxStatusAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 import { AdminMailboxWizard } from "./admin-mailbox-wizard";
@@ -71,6 +85,12 @@ export function AdminMailboxDetail({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [wizardComplete, setWizardComplete] = useState(false);
   const isPending = mailbox.status === "PENDING";
+  const isSuspended = mailbox.status === "SUSPENDED";
+
+  const { execute: executeSuspendAction, isPending: isSuspending } = useServerAction({
+    successMessage: isSuspended ? "Mailbox reactivated." : "Mailbox suspended.",
+    onSuccess: () => router.refresh(),
+  });
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
@@ -167,6 +187,49 @@ export function AdminMailboxDetail({
                 <IconDownload className="mr-1.5 size-4" />
                 Photo
               </Button>
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant={isSuspended ? "outline" : "destructive"}
+                    size="sm"
+                    disabled={isSuspending}
+                  >
+                    {isSuspending ? (
+                      <IconLoader2 className="mr-1.5 size-3.5 animate-spin" />
+                    ) : isSuspended ? (
+                      <IconPlayerPlay className="mr-1.5 size-3.5" />
+                    ) : (
+                      <IconBan className="mr-1.5 size-3.5" />
+                    )}
+                    {isSuspended ? "Reactivate" : "Suspend"}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>
+                      {isSuspended ? "Reactivate Mailbox?" : "Suspend Mailbox?"}
+                    </AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {isSuspended
+                        ? `This will reactivate ${mailbox.emailAddress} and allow it to send and receive emails again.`
+                        : `This will immediately suspend ${mailbox.emailAddress}. The mailbox will stop sending and receiving emails, and any active warmup sequences will be paused. This action can be reversed later.`}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      className={isSuspended ? "" : "bg-destructive text-white hover:bg-destructive/90"}
+                      onClick={() =>
+                        executeSuspendAction(() =>
+                          updateMailboxStatusAction(mailbox.id, isSuspended ? "ACTIVE" : "SUSPENDED"),
+                        )
+                      }
+                    >
+                      {isSuspended ? "Yes, Reactivate" : "Yes, Suspend"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
               {!mailbox.adminConfirmed && wizardComplete && (
                 <Button
                   size="sm"

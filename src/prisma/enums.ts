@@ -61,6 +61,7 @@ export const MailboxStatus = {
   ACTIVE: 'ACTIVE',
   WARMING: 'WARMING',
   PAUSED: 'PAUSED',
+  SUSPENDED: 'SUSPENDED',
   DISABLED: 'DISABLED'
 } as const
 
