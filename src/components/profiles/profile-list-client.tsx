@@ -7,13 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { IconPlus, IconTrash, IconEye } from "@tabler/icons-react";
+import { IconPlus, IconTrash, IconEye, IconEdit } from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PageHeader, EmptyState, ConfirmDeleteDialog } from "@/components/shared";
 import { deleteVirtualProfileAction } from "@/actions/virtual-profile.actions";
 import { getInitials } from "@/lib/utils";
 import { CreateProfileDialog } from "./create-profile-dialog";
+import { EditProfileDialog } from "./edit-profile-dialog";
 import type { ProfileRow, CustomerOption } from "@/types/ui.types";
 
 export function ProfileListClient({
@@ -24,6 +25,7 @@ export function ProfileListClient({
   customers: CustomerOption[];
 }) {
   const [open, setOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<ProfileRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProfileRow | null>(null);
 
   const { execute: executeDelete } = useServerAction({
@@ -81,17 +83,22 @@ export function ProfileListClient({
                     <TableCell className="text-muted-foreground">{p.age ?? "—"}</TableCell>
                     <TableCell className="text-center">{p._count.mailboxes}</TableCell>
                     <TableCell className="text-right">
-                      {p._count.mailboxes > 0 ? (
-                        <Button variant="ghost" size="icon" asChild>
-                          <Link href={`/dashboard/customers/${p.customerId}`}>
-                            <IconEye className="size-4" />
-                          </Link>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="ghost" size="icon" onClick={() => setEditTarget(p)}>
+                          <IconEdit className="size-4" />
                         </Button>
-                      ) : (
-                        <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(p)}>
-                          <IconTrash className="size-4" />
-                        </Button>
-                      )}
+                        {p._count.mailboxes > 0 ? (
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link href={`/dashboard/customers/${p.customerId}`}>
+                              <IconEye className="size-4" />
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(p)}>
+                            <IconTrash className="size-4" />
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -100,6 +107,14 @@ export function ProfileListClient({
           </div>
         )}
       </div>
+
+      {editTarget && (
+        <EditProfileDialog
+          open={!!editTarget}
+          onOpenChange={(o) => { if (!o) setEditTarget(null); }}
+          profile={editTarget}
+        />
+      )}
 
       <ConfirmDeleteDialog
         open={!!deleteTarget}
