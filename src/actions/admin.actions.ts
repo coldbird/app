@@ -30,6 +30,8 @@ import {
   adminUpdateMailboxWarmupConfig,
 } from "@/services/admin.service";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
+import type { MailboxStatus } from "@/prisma/enums";
+import { updateMailboxStatus } from "@/repositories/mailbox.repository";
 import { withValidation } from "@/actions/helpers";
 import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
@@ -309,4 +311,17 @@ export async function adminUpdateMailboxWarmupConfigAction(
   return withValidation(updateWarmupConfigSchema, data, (validated) =>
     adminUpdateMailboxWarmupConfig(validated),
   );
+}
+
+export async function adminUpdateMailboxStatusAction(
+  id: string,
+  status: string,
+): Promise<ActionResult> {
+  const validStatuses: readonly string[] = ["ACTIVE", "SUSPENDED", "PENDING", "CREATED", "WARMING", "PAUSED", "DISABLED"];
+  if (!id || !validStatuses.includes(status)) {
+    return { success: false, error: "Invalid mailbox ID or status." };
+  }
+  await updateMailboxStatus(id, status as MailboxStatus);
+  revalidatePath("/admin/mailboxes");
+  return { success: true };
 }

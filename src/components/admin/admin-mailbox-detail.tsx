@@ -58,8 +58,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { getInitials } from "@/lib/utils";
-import { updateMailboxPasswordAdminAction, saveAppPasswordAction, saveTotpSecretAction, verifyCredentialsAction } from "@/actions/admin.actions";
-import { updateMailboxStatusAction } from "@/actions/mailbox.actions";
+import { updateMailboxPasswordAdminAction, saveAppPasswordAction, saveTotpSecretAction, verifyCredentialsAction, adminUpdateMailboxStatusAction } from "@/actions/admin.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 import { AdminMailboxWizard } from "./admin-mailbox-wizard";
@@ -222,7 +221,7 @@ export function AdminMailboxDetail({
                       className={isSuspended ? "" : "bg-destructive text-white hover:bg-destructive/90"}
                       onClick={() =>
                         executeSuspendAction(() =>
-                          updateMailboxStatusAction(mailbox.id, isSuspended ? "ACTIVE" : "SUSPENDED"),
+                          adminUpdateMailboxStatusAction(mailbox.id, isSuspended ? "ACTIVE" : "SUSPENDED"),
                         )
                       }
                     >
