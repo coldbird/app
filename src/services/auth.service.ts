@@ -5,6 +5,8 @@ import {
   createUser,
   updateUserEmailVerified,
   updateUserPassword,
+  updateUserEmail,
+  findUserById,
 } from "@/repositories/user.repository";
 import {
   findVerificationTokenByToken,
@@ -16,7 +18,12 @@ import {
   createPasswordResetToken,
   deletePasswordResetTokensByEmail,
 } from "@/repositories/password-reset-token.repository";
-import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPasswordResetConfirmationEmail } from "@/services/email.service";
+import {
+  findEmailChangeTokenByUserIdAndCode,
+  createEmailChangeToken,
+  deleteEmailChangeTokensByUserId,
+} from "@/repositories/email-change-token.repository";
+import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPasswordResetConfirmationEmail, sendEmailChangeOtpEmail } from "@/services/email.service";
 import { generateToken, getTokenExpiry, isTokenExpired } from "@/services/token.service";
 import { createOnboarding } from "@/repositories/onboarding.repository";
 
@@ -168,4 +175,84 @@ export async function validateCredentials(
     success: true,
     data: { id: user.id, email: user.email, name: user.name },
   };
+}
+
+const EMAIL_CHANGE_OTP_EXPIRY_MINUTES = 10;
+
+function generateOtpCode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+export async function requestEmailChange(
+  userId: string,
+  newEmail: string,
+): Promise<ActionResult> {
+  // Verify user exists
+  const currentUser = await findUserById(userId);
+  if (!currentUser) {
+    return { success: false, error: "User not found." };
+  }
+
+  // No change needed
+  if (currentUser.email === newEmail) {
+    return { success: false, error: "New email is the same as your current email." };
+  }
+
+  // Check uniqueness
+  const existingUser = await findUserByEmail(newEmail);
+  if (existingUser) {
+    return {
+      success: false,
+      error: "This email is already associated with another account.",
+    };
+  }
+
+  // Clean up old tokens for this user
+  await deleteEmailChangeTokensByUserId(userId);
+
+  const code = generateOtpCode();
+  const expiresAt = new Date(Date.now() + EMAIL_CHANGE_OTP_EXPIRY_MINUTES * 60 * 1000);
+
+  await createEmailChangeToken({ userId, newEmail, code, expiresAt });
+
+  const emailResult = await sendEmailChangeOtpEmail(newEmail, code);
+  if (!emailResult.success) {
+    return { success: false, error: emailResult.error };
+  }
+
+  return { success: true };
+}
+
+export async function verifyEmailChange(
+  userId: string,
+  code: string,
+): Promise<ActionResult> {
+  const tokenRecord = await findEmailChangeTokenByUserIdAndCode(userId, code);
+
+  if (!tokenRecord) {
+    return { success: false, error: "Invalid verification code." };
+  }
+
+  if (new Date() > tokenRecord.expiresAt) {
+    await deleteEmailChangeTokensByUserId(userId);
+    return { success: false, error: "Verification code has expired. Please request a new one." };
+  }
+
+  // Re-check uniqueness at verification time (someone may have taken it)
+  const existingUser = await findUserByEmail(tokenRecord.newEmail);
+  if (existingUser) {
+    await deleteEmailChangeTokensByUserId(userId);
+    return {
+      success: false,
+      error: "This email is already associated with another account.",
+    };
+  }
+
+  // Update the user's email
+  await updateUserEmail(userId, tokenRecord.newEmail);
+
+  // Clean up tokens
+  await deleteEmailChangeTokensByUserId(userId);
+
+  return { success: true };
 }

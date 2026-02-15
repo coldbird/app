@@ -163,3 +163,25 @@ export async function sendDnsEditOtpEmail(
     "Failed to send DNS edit verification email.",
   );
 }
+
+export async function sendEmailChangeOtpEmail(
+  newEmail: string,
+  code: string,
+): Promise<EmailResult> {
+  const dashboardLink = `${appUrl}/dashboard/account`;
+
+  return sendEmail(
+    newEmail,
+    "Your email change verification code",
+    buildEmailHtml({
+      heading: "Email Change Verification Code",
+      body: `You requested to change your email address. Use the code below to confirm this change:<br /><br />` +
+        `<div style="font-size: 32px; letter-spacing: 8px; font-weight: bold; text-align: center; margin: 16px 0; padding: 16px; background: #f1f5f9; border-radius: 8px;">${code}</div>`,
+      ctaText: "Go to Account Settings",
+      ctaUrl: dashboardLink,
+      footnote:
+        "This code expires in 10 minutes. If you didn't request this change, you can safely ignore this email.",
+    }),
+    "Failed to send email change verification email.",
+  );
+}

@@ -178,9 +178,10 @@ model User {
   customers        Customer[]
   sequencers       Sequencer[]
   warmupStrategies WarmupStrategy[]
-  domainProviders  DomainProvider[]
-  dnsEditTokens    DnsEditToken[]
-  onboarding       UserOnboarding?
+  domainProviders   DomainProvider[]
+  dnsEditTokens     DnsEditToken[]
+  emailChangeTokens EmailChangeToken[]
+  onboarding        UserOnboarding?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -253,6 +254,23 @@ model PasswordResetToken {
   @@unique([email, token])
   @@index([token])
   @@index([email])
+}
+
+// ─── Email Change Token ─────────────────────────────────────────────────────
+
+model EmailChangeToken {
+  id        String   @id @default(cuid())
+  userId    String
+  newEmail  String
+  code      String    // 6-digit OTP
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, code])
+  @@index([userId])
 }
 
 // ─── DNS Edit Token (OTP for enabling DNS record editing) ───────────────────

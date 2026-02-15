@@ -37,6 +37,20 @@ export async function updateUserProfile(
   return prisma.user.update({ where: { id }, data });
 }
 
+export async function updateUserEmail(id: string, newEmail: string) {
+  return prisma.user.update({
+    where: { id },
+    data: { email: newEmail, emailVerified: new Date() },
+  });
+}
+
+export async function updateUserName(id: string, name: string) {
+  return prisma.user.update({
+    where: { id },
+    data: { name },
+  });
+}
+
 export async function updateUserPasswordById(
   id: string,
   hashedPassword: string,

@@ -3,18 +3,19 @@
 import bcrypt from "bcryptjs";
 import { auth } from "@/lib/auth";
 import type { ActionResult } from "@/types";
-import { updateProfileSchema, changePasswordSchema } from "@/lib/validators/auth";
+import { updateNameSchema, requestEmailChangeSchema, changePasswordSchema } from "@/lib/validators/auth";
 import {
   findUserById,
-  findUserByEmail,
-  updateUserProfile,
+  updateUserName,
   updateUserPasswordById,
 } from "@/repositories/user.repository";
+import { requestEmailChange, verifyEmailChange } from "@/services/auth.service";
+import { z } from "zod";
 import { withValidation } from "@/actions/helpers";
 
 const SALT_ROUNDS = 12;
 
-export async function updateProfileAction(
+export async function updateNameAction(
   _prev: ActionResult,
   formData: FormData,
 ): Promise<ActionResult> {
@@ -23,35 +24,47 @@ export async function updateProfileAction(
     return { success: false, error: "Not authenticated." };
   }
 
-  const raw = {
-    name: formData.get("name"),
-    email: formData.get("email"),
-  };
+  const raw = { name: formData.get("name") };
 
-  return withValidation(updateProfileSchema, raw, async (data) => {
-    const currentUser = await findUserById(session.user!.id!);
-    if (!currentUser) {
-      return { success: false, error: "User not found." };
-    }
-
-    // Check if email changed and is already taken
-    if (data.email !== currentUser.email) {
-      const existing = await findUserByEmail(data.email);
-      if (existing) {
-        return {
-          success: false,
-          error: "Validation failed.",
-          fieldErrors: { email: ["This email is already in use."] },
-        };
-      }
-    }
-
-    await updateUserProfile(session.user!.id!, {
-      name: data.name,
-      email: data.email,
-    });
-
+  return withValidation(updateNameSchema, raw, async (data) => {
+    await updateUserName(session.user!.id!, data.name);
     return { success: true };
+  });
+}
+
+export async function requestEmailChangeAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, error: "Not authenticated." };
+  }
+
+  const raw = { email: formData.get("email") };
+
+  return withValidation(requestEmailChangeSchema, raw, async (data) => {
+    return requestEmailChange(session.user!.id!, data.email);
+  });
+}
+
+const verifyEmailChangeOtpSchema = z.object({
+  code: z.string().length(6, "Verification code must be 6 digits."),
+});
+
+export async function verifyEmailChangeAction(
+  _prev: ActionResult,
+  formData: FormData,
+): Promise<ActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, error: "Not authenticated." };
+  }
+
+  const raw = { code: formData.get("code") };
+
+  return withValidation(verifyEmailChangeOtpSchema, raw, async (data) => {
+    return verifyEmailChange(session.user!.id!, data.code);
   });
 }
 

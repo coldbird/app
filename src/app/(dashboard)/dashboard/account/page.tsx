@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { UpdateProfileForm } from "@/components/account/update-profile-form";
+import { ChangeEmailForm } from "@/components/account/change-email-form";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { CommunicationSettingsForm } from "@/components/account/communication-settings-form";
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
@@ -21,7 +22,9 @@ export default async function AccountPage() {
         <div className="grid gap-6 px-4 lg:px-6">
           <UpdateProfileForm
             defaultName={session?.user?.name ?? ""}
-            defaultEmail={session?.user?.email ?? ""}
+          />
+          <ChangeEmailForm
+            currentEmail={session?.user?.email ?? ""}
           />
           <CommunicationSettingsForm
             phone={onboarding.phone}

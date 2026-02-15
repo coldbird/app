@@ -389,6 +389,7 @@ export const ModelName = {
   Session: 'Session',
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
+  EmailChangeToken: 'EmailChangeToken',
   DnsEditToken: 'DnsEditToken',
   UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
@@ -414,7 +415,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -785,6 +786,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.PasswordResetTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.PasswordResetTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    EmailChangeToken: {
+      payload: Prisma.$EmailChangeTokenPayload<ExtArgs>
+      fields: Prisma.EmailChangeTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EmailChangeTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EmailChangeTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.EmailChangeTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EmailChangeTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        findMany: {
+          args: Prisma.EmailChangeTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>[]
+        }
+        create: {
+          args: Prisma.EmailChangeTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        createMany: {
+          args: Prisma.EmailChangeTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EmailChangeTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.EmailChangeTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        update: {
+          args: Prisma.EmailChangeTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.EmailChangeTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EmailChangeTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EmailChangeTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.EmailChangeTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EmailChangeTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.EmailChangeTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEmailChangeToken>
+        }
+        groupBy: {
+          args: Prisma.EmailChangeTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailChangeTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EmailChangeTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EmailChangeTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -1635,6 +1710,18 @@ export const PasswordResetTokenScalarFieldEnum = {
 export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
+export const EmailChangeTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  newEmail: 'newEmail',
+  code: 'code',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EmailChangeTokenScalarFieldEnum = (typeof EmailChangeTokenScalarFieldEnum)[keyof typeof EmailChangeTokenScalarFieldEnum]
+
+
 export const DnsEditTokenScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2323,6 +2410,7 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit
   verificationToken?: Prisma.VerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
+  emailChangeToken?: Prisma.EmailChangeTokenOmit
   dnsEditToken?: Prisma.DnsEditTokenOmit
   userOnboarding?: Prisma.UserOnboardingOmit
   customer?: Prisma.CustomerOmit

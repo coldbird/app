@@ -213,6 +213,7 @@ export type UserWhereInput = {
   warmupStrategies?: Prisma.WarmupStrategyListRelationFilter
   domainProviders?: Prisma.DomainProviderListRelationFilter
   dnsEditTokens?: Prisma.DnsEditTokenListRelationFilter
+  emailChangeTokens?: Prisma.EmailChangeTokenListRelationFilter
   onboarding?: Prisma.XOR<Prisma.UserOnboardingNullableScalarRelationFilter, Prisma.UserOnboardingWhereInput> | null
 }
 
@@ -232,6 +233,7 @@ export type UserOrderByWithRelationInput = {
   warmupStrategies?: Prisma.WarmupStrategyOrderByRelationAggregateInput
   domainProviders?: Prisma.DomainProviderOrderByRelationAggregateInput
   dnsEditTokens?: Prisma.DnsEditTokenOrderByRelationAggregateInput
+  emailChangeTokens?: Prisma.EmailChangeTokenOrderByRelationAggregateInput
   onboarding?: Prisma.UserOnboardingOrderByWithRelationInput
 }
 
@@ -254,6 +256,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   warmupStrategies?: Prisma.WarmupStrategyListRelationFilter
   domainProviders?: Prisma.DomainProviderListRelationFilter
   dnsEditTokens?: Prisma.DnsEditTokenListRelationFilter
+  emailChangeTokens?: Prisma.EmailChangeTokenListRelationFilter
   onboarding?: Prisma.XOR<Prisma.UserOnboardingNullableScalarRelationFilter, Prisma.UserOnboardingWhereInput> | null
 }, "id" | "email">
 
@@ -301,6 +304,7 @@ export type UserCreateInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -320,6 +324,7 @@ export type UserUncheckedCreateInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -339,6 +344,7 @@ export type UserUpdateInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -358,6 +364,7 @@ export type UserUncheckedUpdateInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -476,6 +483,20 @@ export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
 }
 
+export type UserCreateNestedOneWithoutEmailChangeTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailChangeTokensInput, Prisma.UserUncheckedCreateWithoutEmailChangeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailChangeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutEmailChangeTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutEmailChangeTokensInput, Prisma.UserUncheckedCreateWithoutEmailChangeTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutEmailChangeTokensInput
+  upsert?: Prisma.UserUpsertWithoutEmailChangeTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailChangeTokensInput, Prisma.UserUpdateWithoutEmailChangeTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailChangeTokensInput>
+}
+
 export type UserCreateNestedOneWithoutDnsEditTokensInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutDnsEditTokensInput, Prisma.UserUncheckedCreateWithoutDnsEditTokensInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutDnsEditTokensInput
@@ -575,6 +596,7 @@ export type UserCreateWithoutAccountsInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -593,6 +615,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -627,6 +650,7 @@ export type UserUpdateWithoutAccountsInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -645,6 +669,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -663,6 +688,7 @@ export type UserCreateWithoutSessionsInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -681,6 +707,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -715,6 +742,7 @@ export type UserUpdateWithoutSessionsInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -728,6 +756,99 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutEmailChangeTokensInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutEmailChangeTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailChangeTokensInput, Prisma.UserUncheckedCreateWithoutEmailChangeTokensInput>
+}
+
+export type UserUpsertWithoutEmailChangeTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutEmailChangeTokensInput, Prisma.UserUncheckedUpdateWithoutEmailChangeTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutEmailChangeTokensInput, Prisma.UserUncheckedCreateWithoutEmailChangeTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutEmailChangeTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutEmailChangeTokensInput, Prisma.UserUncheckedUpdateWithoutEmailChangeTokensInput>
+}
+
+export type UserUpdateWithoutEmailChangeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   customers?: Prisma.CustomerUncheckedUpdateManyWithoutUserNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
@@ -751,6 +872,7 @@ export type UserCreateWithoutDnsEditTokensInput = {
   sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -769,6 +891,7 @@ export type UserUncheckedCreateWithoutDnsEditTokensInput = {
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -803,6 +926,7 @@ export type UserUpdateWithoutDnsEditTokensInput = {
   sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -821,6 +945,7 @@ export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -840,6 +965,7 @@ export type UserCreateWithoutOnboardingInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -858,6 +984,7 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -892,6 +1019,7 @@ export type UserUpdateWithoutOnboardingInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -910,6 +1038,7 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCustomersInput = {
@@ -927,6 +1056,7 @@ export type UserCreateWithoutCustomersInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -945,6 +1075,7 @@ export type UserUncheckedCreateWithoutCustomersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -979,6 +1110,7 @@ export type UserUpdateWithoutCustomersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -997,6 +1129,7 @@ export type UserUncheckedUpdateWithoutCustomersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -1015,6 +1148,7 @@ export type UserCreateWithoutSequencersInput = {
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -1033,6 +1167,7 @@ export type UserUncheckedCreateWithoutSequencersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -1067,6 +1202,7 @@ export type UserUpdateWithoutSequencersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -1085,6 +1221,7 @@ export type UserUncheckedUpdateWithoutSequencersInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -1103,6 +1240,7 @@ export type UserCreateWithoutWarmupStrategiesInput = {
   sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -1121,6 +1259,7 @@ export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
   domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -1155,6 +1294,7 @@ export type UserUpdateWithoutWarmupStrategiesInput = {
   sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -1173,6 +1313,7 @@ export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -1191,6 +1332,7 @@ export type UserCreateWithoutDomainProvidersInput = {
   sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
 }
 
@@ -1209,6 +1351,7 @@ export type UserUncheckedCreateWithoutDomainProvidersInput = {
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
 }
 
@@ -1243,6 +1386,7 @@ export type UserUpdateWithoutDomainProvidersInput = {
   sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
 }
 
@@ -1261,6 +1405,7 @@ export type UserUncheckedUpdateWithoutDomainProvidersInput = {
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -1277,6 +1422,7 @@ export type UserCountOutputType = {
   warmupStrategies: number
   domainProviders: number
   dnsEditTokens: number
+  emailChangeTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1287,6 +1433,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   warmupStrategies?: boolean | UserCountOutputTypeCountWarmupStrategiesArgs
   domainProviders?: boolean | UserCountOutputTypeCountDomainProvidersArgs
   dnsEditTokens?: boolean | UserCountOutputTypeCountDnsEditTokensArgs
+  emailChangeTokens?: boolean | UserCountOutputTypeCountEmailChangeTokensArgs
 }
 
 /**
@@ -1348,6 +1495,13 @@ export type UserCountOutputTypeCountDnsEditTokensArgs<ExtArgs extends runtime.Ty
   where?: Prisma.DnsEditTokenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountEmailChangeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EmailChangeTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1365,6 +1519,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   warmupStrategies?: boolean | Prisma.User$warmupStrategiesArgs<ExtArgs>
   domainProviders?: boolean | Prisma.User$domainProvidersArgs<ExtArgs>
   dnsEditTokens?: boolean | Prisma.User$dnsEditTokensArgs<ExtArgs>
+  emailChangeTokens?: boolean | Prisma.User$emailChangeTokensArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -1411,6 +1566,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   warmupStrategies?: boolean | Prisma.User$warmupStrategiesArgs<ExtArgs>
   domainProviders?: boolean | Prisma.User$domainProvidersArgs<ExtArgs>
   dnsEditTokens?: boolean | Prisma.User$dnsEditTokensArgs<ExtArgs>
+  emailChangeTokens?: boolean | Prisma.User$emailChangeTokensArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1427,6 +1583,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     warmupStrategies: Prisma.$WarmupStrategyPayload<ExtArgs>[]
     domainProviders: Prisma.$DomainProviderPayload<ExtArgs>[]
     dnsEditTokens: Prisma.$DnsEditTokenPayload<ExtArgs>[]
+    emailChangeTokens: Prisma.$EmailChangeTokenPayload<ExtArgs>[]
     onboarding: Prisma.$UserOnboardingPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1839,6 +1996,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   warmupStrategies<T extends Prisma.User$warmupStrategiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$warmupStrategiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarmupStrategyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   domainProviders<T extends Prisma.User$domainProvidersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$domainProvidersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DomainProviderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dnsEditTokens<T extends Prisma.User$dnsEditTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$dnsEditTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DnsEditTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  emailChangeTokens<T extends Prisma.User$emailChangeTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailChangeTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailChangeTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   onboarding<T extends Prisma.User$onboardingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$onboardingArgs<ExtArgs>>): Prisma.Prisma__UserOnboardingClient<runtime.Types.Result.GetResult<Prisma.$UserOnboardingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2430,6 +2588,30 @@ export type User$dnsEditTokensArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.DnsEditTokenScalarFieldEnum | Prisma.DnsEditTokenScalarFieldEnum[]
+}
+
+/**
+ * User.emailChangeTokens
+ */
+export type User$emailChangeTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailChangeToken
+   */
+  select?: Prisma.EmailChangeTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailChangeToken
+   */
+  omit?: Prisma.EmailChangeTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailChangeTokenInclude<ExtArgs> | null
+  where?: Prisma.EmailChangeTokenWhereInput
+  orderBy?: Prisma.EmailChangeTokenOrderByWithRelationInput | Prisma.EmailChangeTokenOrderByWithRelationInput[]
+  cursor?: Prisma.EmailChangeTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EmailChangeTokenScalarFieldEnum | Prisma.EmailChangeTokenScalarFieldEnum[]
 }
 
 /**

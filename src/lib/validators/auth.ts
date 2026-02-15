@@ -49,6 +49,17 @@ export const updateProfileSchema = z.object({
   email: emailSchema,
 });
 
+export const updateNameSchema = z.object({
+  name: z
+    .string()
+    .min(2, "Name must be at least 2 characters.")
+    .max(100, "Name must be less than 100 characters."),
+});
+
+export const requestEmailChangeSchema = z.object({
+  email: emailSchema,
+});
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required."),
@@ -61,4 +72,6 @@ export const changePasswordSchema = z
   });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type UpdateNameInput = z.infer<typeof updateNameSchema>;
+export type RequestEmailChangeInput = z.infer<typeof requestEmailChangeSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
