@@ -42,11 +42,12 @@ import type { OnboardingStepId } from "@/components/onboarding/onboarding-consta
 
 interface OnboardingModalProps {
   readonly initialStep: string;
+  readonly detectedCountry?: string;
 }
 
 const TOTAL_STEPS = ONBOARDING_STEPS.length;
 
-export function OnboardingModal({ initialStep }: OnboardingModalProps) {
+export function OnboardingModal({ initialStep, detectedCountry }: OnboardingModalProps) {
   const [currentStep, setCurrentStep] = useState<OnboardingStepId>(
     initialStep as OnboardingStepId,
   );
@@ -101,7 +102,7 @@ export function OnboardingModal({ initialStep }: OnboardingModalProps) {
               isTransitioning ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100"
             }`}
           >
-            <StepContent step={currentStep} onAdvance={advance} />
+            <StepContent step={currentStep} onAdvance={advance} detectedCountry={detectedCountry} />
           </div>
         </div>
       </div>
@@ -114,12 +115,13 @@ export function OnboardingModal({ initialStep }: OnboardingModalProps) {
 interface StepContentProps {
   readonly step: OnboardingStepId;
   readonly onAdvance: () => void;
+  readonly detectedCountry?: string;
 }
 
-function StepContent({ step, onAdvance }: StepContentProps) {
+function StepContent({ step, onAdvance, detectedCountry }: StepContentProps) {
   switch (step) {
     case "PHONE_VERIFICATION":
-      return <PhoneStep onAdvance={onAdvance} />;
+      return <PhoneStep onAdvance={onAdvance} detectedCountry={detectedCountry} />;
 
     case "WHATSAPP_CONSENT":
       return <WhatsappConsentStep onAdvance={onAdvance} />;

@@ -1,12 +1,11 @@
 import twilio from "twilio";
 
-const accountSid = process.env.TWILIO_ACCOUNT_SID;
-const authToken = process.env.TWILIO_AUTH_TOKEN;
-const fromNumber = process.env.TWILIO_PHONE_NUMBER;
+const accountSid = process.env.TWILLIO_A_SID;
+const authToken = process.env.TWILLIO_AUTH_SECRET;
 
 function getClient() {
   if (!accountSid || !authToken) {
-    throw new Error("Twilio credentials not configured.");
+    throw new Error("Twilio credentials not configured. Set TWILLIO_A_SID and TWILLIO_AUTH_SECRET.");
   }
   return twilio(accountSid, authToken);
 }
@@ -20,7 +19,7 @@ export async function sendSms(
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const client = getClient();
-    await client.messages.create({ body, from: fromNumber, to });
+    await client.messages.create({ body, from: process.env.TWILLIO_FROM_NUMBER, to });
     return { success: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to send SMS.";

@@ -13,6 +13,7 @@ interface OnboardingWrapperProps {
 
 export function OnboardingWrapper({ onboardingStep, isNewUser }: OnboardingWrapperProps) {
   const [isModalOpen, setIsModalOpen] = useState(!!isNewUser);
+  const [detectedCountry, setDetectedCountry] = useState<string | undefined>();
 
   // Fire geo detection from the browser on mount (gets user's real public IP)
   useEffect(() => {
@@ -20,15 +21,16 @@ export function OnboardingWrapper({ onboardingStep, isNewUser }: OnboardingWrapp
 
     fetch("https://ipinfo.io/json?token=" + (process.env.NEXT_PUBLIC_IPINFO_TOKEN ?? ""))
       .then((res) => res.json())
-      .then((data: Record<string, string>) =>
-        saveGeoDataAction({
+      .then((data: Record<string, string>) => {
+        if (data.country) setDetectedCountry(data.country);
+        return saveGeoDataAction({
           country: data.country ?? "",
           state: data.region ?? "",
           city: data.city ?? "",
           timezone: data.timezone ?? "",
           ip: data.ip ?? "",
-        }),
-      )
+        });
+      })
       .catch(() => {
         /* silent — geo is best-effort */
       });
@@ -46,7 +48,7 @@ export function OnboardingWrapper({ onboardingStep, isNewUser }: OnboardingWrapp
           onContinue={() => setIsModalOpen(true)}
         />
       )}
-      {isModalOpen && <OnboardingModal initialStep={onboardingStep} />}
+      {isModalOpen && <OnboardingModal initialStep={onboardingStep} detectedCountry={detectedCountry} />}
     </>
   );
 }
