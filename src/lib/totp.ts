@@ -1,7 +1,33 @@
 import { TOTP, Secret } from "otpauth";
 
 /**
- * Generate a TOTP code from a base32-encoded secret.
+ * Resolve a secret string into an otpauth Secret object.
+ * Handles otpauth:// URIs, base32-encoded strings, and raw UTF-8 strings.
+ */
+function resolveSecret(input: string): Secret {
+  const trimmed = input.trim();
+
+  // Handle otpauth:// URI — extract the secret param
+  if (trimmed.startsWith("otpauth://")) {
+    const extracted = extractSecretFromUri(trimmed);
+    if (extracted) {
+      return Secret.fromBase32(extracted.replace(/\s/g, "").toUpperCase());
+    }
+  }
+
+  // Try base32 first (only valid base32 chars: A-Z, 2-7, =, whitespace)
+  const cleaned = trimmed.replace(/[\s=]/g, "");
+  if (/^[A-Za-z2-7]+$/.test(cleaned)) {
+    return Secret.fromBase32(cleaned.toUpperCase());
+  }
+
+  // Fallback: treat as raw UTF-8 secret
+  return Secret.fromUTF8(trimmed);
+}
+
+/**
+ * Generate a TOTP code from a secret string.
+ * Accepts base32-encoded secrets, otpauth:// URIs, or raw strings.
  * Returns the current 6-digit code and the remaining seconds until it expires.
  */
 export function generateTotpCode(secret: string): {
@@ -9,7 +35,7 @@ export function generateTotpCode(secret: string): {
   remainingSeconds: number;
 } {
   const totp = new TOTP({
-    secret: Secret.fromBase32(secret.replace(/\s/g, "").toUpperCase()),
+    secret: resolveSecret(secret),
     digits: 6,
     period: 30,
     algorithm: "SHA1",
