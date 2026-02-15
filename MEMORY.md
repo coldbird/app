@@ -61,6 +61,7 @@ _(Updated each session)_
 
 - [ ] Analytics dashboard (currently ComingSoonGrid placeholder)
 - [ ] Settings page (currently ComingSoonGrid placeholder)
+- [x] Admin mailbox detail page reorganization + Quick Activate
 
 ---
 
@@ -72,6 +73,7 @@ _(Updated each session)_
 | 2026-02-13 | Multi-tenancy implementation completed. userId added to Customer/Sequencer/WarmupStrategy schema. All 6 repos, 6 services, 7 actions, 10 pages updated. Admin/system code uses unscoped variants. Zero tsc errors. |
 | 2026-02-13 | Domain Providers feature implemented. New model DomainProvider with DomainProviderType/Status enums. Full stack: schema → repo → provider interface → GoDaddy provider → service → actions → UI (table, form, list) → page. Sidebar entry added. Onboarding wizard auto-updates NS via connected providers (skips manual step 3). Zero tsc errors. |
 | 2026-02-15 | User onboarding questionnaire implemented. New UserOnboarding model with 8 enums (OnboardingStep, MarketingFocus, BusinessType, MailboxCountRange, TeamSize, ExperienceDuration, MonthlyBudget). Full stack: schema → repo → service → actions → UI (14-step modal). Twilio SMS OTP for phone verification. ipinfo.io API route for background geo detection. Signup auto-creates onboarding record. Dashboard layout renders blocking modal overlay. Zero tsc errors. |
+| 2026-02-15 | Admin mailbox detail page reorganized. Decomposed 807-line monolith into 6 focused components: AdminCredentialsCard (with QR upload toggle for TOTP), AdminConnectionTestCard, AdminServerInfoCard, AdminQuickActivate, InfoRow, plus slimmed AdminMailboxDetail (268 lines). New section order: Header → Profile → Credentials+TOTP → Wizard → Quick Activate → Connection Test → Admin Notes → Sequencer Panel → Domain/SMTP/IMAP. Quick Activate runs 6 steps sequentially (test → notes → sequencer → confirm → warmup config → enable) with step-by-step progress UI, error handling, and retry from failed step. QR upload behind toggle in credentials card. Zero tsc errors. |
 
 ---
 
@@ -92,6 +94,12 @@ _(Updated each session)_
 - Domain onboarding wizard auto-NS: after getting Cloudflare NS (step 2), calls `onboardingAutoUpdateNameserversAction` → loops active providers → if domain found, updates NS and skips to step 4 polling → falls back to manual step 3 if no provider match
 - GoDaddy API uses `sso-key {apiKey}:{apiSecret}` auth header, production URL `https://api.godaddy.com`
 - GoDaddy 409 response = domain is 2FA-protected, gracefully falls back to manual NS update
+
+- **Admin mailbox detail** decomposed into: `AdminMailboxDetail` (orchestrator, 268 lines), `AdminCredentialsCard` (password/app password/TOTP with QR toggle), `AdminConnectionTestCard` (IMAP+SMTP test with `onTestComplete` callback), `AdminServerInfoCard` (domain/SMTP/IMAP reference), `AdminQuickActivate` (6-step sequential automation), `InfoRow` (reusable key-value row)
+- Quick Activate default warmup config: dailyLimit=20, increment=true, postInitialDailyLimit=30, openRate=87, replyRate=87, spamProtection=100, markImportant=36, weekdaysOnly=false, readEmulation=true
+- Quick Activate auto-notes text: "Activate on {formatted date}"
+- Quick Activate pauses at sequencer selection step when multiple sequencers exist — resumes after admin picks one
+- TOTP QR upload uses `jsQR` library for client-side decoding; default to text input, toggle reveals drag-and-drop QR upload
 
 - **User onboarding** lives in `src/components/onboarding/` with reusable step components (SingleSelectStep, MultiSelectStep, GoalsStep, PhoneStep, WhatsappConsentStep, OtherInput)
 - Onboarding modal is rendered in dashboard layout, blocks UI until all 14 steps are completed
