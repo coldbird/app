@@ -57,12 +57,7 @@ export function OnboardingModal({ initialStep }: OnboardingModalProps) {
   const progress = ((stepIndex + 1) / TOTAL_STEPS) * 100;
   const config = STEP_CONFIGS[currentStep];
 
-  // Fire geo detection in background on mount
-  useEffect(() => {
-    fetch("/api/geo").catch(() => {
-      /* silent — geo is best-effort */
-    });
-  }, []);
+
 
   const advance = useCallback(() => {
     const nextIndex = ONBOARDING_STEPS.indexOf(currentStep) + 1;

@@ -183,3 +183,15 @@ export const goalsSchema = z
   );
 
 export type GoalsInput = z.infer<typeof goalsSchema>;
+
+// ─── Geo Data ────────────────────────────────────────────────────────────────
+
+export const geoDataSchema = z.object({
+  country: z.string().max(100).optional().default(""),
+  state: z.string().max(200).optional().default(""),
+  city: z.string().max(200).optional().default(""),
+  timezone: z.string().max(100).optional().default(""),
+  ip: z.string().max(45).optional().default(""),
+});
+
+export type GeoDataInput = z.infer<typeof geoDataSchema>;

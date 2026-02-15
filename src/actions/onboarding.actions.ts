@@ -17,12 +17,14 @@ import {
   referralSourceSchema,
   monthlyBudgetSchema,
   goalsSchema,
+  geoDataSchema,
 } from "@/lib/validators/onboarding";
 import {
   getOrCreateOnboarding,
   sendPhoneOtp,
   verifyPhoneOtp,
   saveWhatsappConsent,
+  saveGeoData,
   saveMarketingFocus,
   saveBusinessType,
   saveBiggestPainPoint,
@@ -158,5 +160,13 @@ export async function saveMonthlyBudgetAction(rawData: unknown) {
 export async function saveGoalsAction(rawData: unknown) {
   return withAuthValidation(goalsSchema, rawData, (data, userId) =>
     saveGoals(userId, data.goals, data.otherText, data.notes),
+  );
+}
+
+// ── Geo Data ────────────────────────────────────────────────────
+
+export async function saveGeoDataAction(rawData: unknown) {
+  return withAuthValidation(geoDataSchema, rawData, (data, userId) =>
+    saveGeoData(userId, data),
   );
 }

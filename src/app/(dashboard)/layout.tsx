@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OnboardingWrapper } from "@/components/onboarding/onboarding-wrapper";
-import { findOnboardingByUserId } from "@/repositories/onboarding.repository";
+import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 
 export default async function DashboardLayout({
   children,
@@ -25,9 +25,13 @@ export default async function DashboardLayout({
     avatar: session.user.image ?? "",
   };
 
-  // Check onboarding status
-  const onboarding = await findOnboardingByUserId(session.user.id!);
-  const onboardingStep = onboarding?.currentStep ?? null;
+  // Ensure onboarding record exists (creates for legacy users who signed up before onboarding was added)
+  const onboarding = await findOrCreateOnboarding(session.user.id!);
+  const onboardingStep = onboarding.currentStep;
+  // New signups: record created within last 60s and still on first step
+  const isNewUser =
+    onboardingStep === "PHONE_VERIFICATION" &&
+    Date.now() - onboarding.createdAt.getTime() < 60_000;
 
   return (
     <TooltipProvider>
@@ -42,9 +46,9 @@ export default async function DashboardLayout({
         <AppSidebar variant="inset" user={user} />
         <SidebarInset>
           <SiteHeader />
+          <OnboardingWrapper onboardingStep={onboardingStep} isNewUser={isNewUser} />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
-        <OnboardingWrapper onboardingStep={onboardingStep} />
       </SidebarProvider>
     </TooltipProvider>
   );

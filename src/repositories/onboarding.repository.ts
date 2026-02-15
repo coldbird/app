@@ -11,6 +11,12 @@ export async function createOnboarding(userId: string) {
   return prisma.userOnboarding.create({ data: { userId } });
 }
 
+export async function findOrCreateOnboarding(userId: string) {
+  const existing = await prisma.userOnboarding.findUnique({ where: { userId } });
+  if (existing) return existing;
+  return prisma.userOnboarding.create({ data: { userId } });
+}
+
 // ── Step Updates ────────────────────────────────────────────────
 
 export async function updatePhoneOtp(
@@ -53,9 +59,10 @@ export async function updateGeoData(
   userId: string,
   geo: { country?: string; state?: string; city?: string; timezone?: string; ip?: string },
 ) {
-  return prisma.userOnboarding.update({
+  return prisma.userOnboarding.upsert({
     where: { userId },
-    data: geo,
+    update: geo,
+    create: { userId, ...geo },
   });
 }
 
