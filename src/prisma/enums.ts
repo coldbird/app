@@ -130,3 +130,90 @@ export const DomainProviderStatus = {
 } as const
 
 export type DomainProviderStatus = (typeof DomainProviderStatus)[keyof typeof DomainProviderStatus]
+
+
+export const OnboardingStep = {
+  PHONE_VERIFICATION: 'PHONE_VERIFICATION',
+  WHATSAPP_CONSENT: 'WHATSAPP_CONSENT',
+  MARKETING_FOCUS: 'MARKETING_FOCUS',
+  BUSINESS_TYPE: 'BUSINESS_TYPE',
+  BIGGEST_PAIN_POINT: 'BIGGEST_PAIN_POINT',
+  MAILBOX_COUNT: 'MAILBOX_COUNT',
+  CURRENT_TOOLS: 'CURRENT_TOOLS',
+  TARGET_SECTOR: 'TARGET_SECTOR',
+  TEAM_SIZE: 'TEAM_SIZE',
+  EXPERIENCE_DURATION: 'EXPERIENCE_DURATION',
+  EXPECTED_REPLY_RATE: 'EXPECTED_REPLY_RATE',
+  REFERRAL_SOURCE: 'REFERRAL_SOURCE',
+  MONTHLY_BUDGET: 'MONTHLY_BUDGET',
+  GOALS: 'GOALS',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type OnboardingStep = (typeof OnboardingStep)[keyof typeof OnboardingStep]
+
+
+export const MarketingFocus = {
+  B2B: 'B2B',
+  B2C: 'B2C',
+  BOTH: 'BOTH'
+} as const
+
+export type MarketingFocus = (typeof MarketingFocus)[keyof typeof MarketingFocus]
+
+
+export const BusinessType = {
+  AGENCY: 'AGENCY',
+  INHOUSE: 'INHOUSE',
+  FREELANCER: 'FREELANCER',
+  RESELLER: 'RESELLER'
+} as const
+
+export type BusinessType = (typeof BusinessType)[keyof typeof BusinessType]
+
+
+export const MailboxCountRange = {
+  UNDER_10: 'UNDER_10',
+  FROM_10_TO_50: 'FROM_10_TO_50',
+  FROM_50_TO_100: 'FROM_50_TO_100',
+  FROM_100_TO_500: 'FROM_100_TO_500',
+  FROM_500_TO_1K: 'FROM_500_TO_1K',
+  OVER_1K: 'OVER_1K'
+} as const
+
+export type MailboxCountRange = (typeof MailboxCountRange)[keyof typeof MailboxCountRange]
+
+
+export const TeamSize = {
+  SOLO: 'SOLO',
+  FROM_2_TO_5: 'FROM_2_TO_5',
+  FROM_6_TO_15: 'FROM_6_TO_15',
+  FROM_16_TO_50: 'FROM_16_TO_50',
+  OVER_50: 'OVER_50'
+} as const
+
+export type TeamSize = (typeof TeamSize)[keyof typeof TeamSize]
+
+
+export const ExperienceDuration = {
+  LESS_THAN_3_MONTHS: 'LESS_THAN_3_MONTHS',
+  THREE_TO_6_MONTHS: 'THREE_TO_6_MONTHS',
+  SIX_TO_12_MONTHS: 'SIX_TO_12_MONTHS',
+  ONE_TO_2_YEARS: 'ONE_TO_2_YEARS',
+  TWO_TO_5_YEARS: 'TWO_TO_5_YEARS',
+  OVER_5_YEARS: 'OVER_5_YEARS'
+} as const
+
+export type ExperienceDuration = (typeof ExperienceDuration)[keyof typeof ExperienceDuration]
+
+
+export const MonthlyBudget = {
+  UNDER_50: 'UNDER_50',
+  FROM_50_TO_200: 'FROM_50_TO_200',
+  FROM_200_TO_500: 'FROM_200_TO_500',
+  FROM_500_TO_2K: 'FROM_500_TO_2K',
+  FROM_2K_TO_5K: 'FROM_2K_TO_5K',
+  OVER_5K: 'OVER_5K'
+} as const
+
+export type MonthlyBudget = (typeof MonthlyBudget)[keyof typeof MonthlyBudget]

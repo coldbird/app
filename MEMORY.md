@@ -51,6 +51,7 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 - [x] Multi-tenancy: all resources scoped to authenticated user (Customer, Domain, Mailbox, VirtualProfile, Sequencer, WarmupStrategy)
 - [x] Domain provider management (CRUD, API credential validation, revalidation) — GoDaddy supported
 - [x] Auto-NS update during domain onboarding via connected domain providers
+- [x] User onboarding questionnaire (14-step mandatory flow: phone OTP, WhatsApp consent, marketing focus, business type, pain point, mailbox count, tools, sectors, team size, experience, reply rate, referral source, budget, goals)
 
 ---
 
@@ -70,6 +71,7 @@ _(Updated each session)_
 | 2026-02-13 | Initial MEMORY.md created. Full codebase review completed. Agent aligned with AGENT.md standards. |
 | 2026-02-13 | Multi-tenancy implementation completed. userId added to Customer/Sequencer/WarmupStrategy schema. All 6 repos, 6 services, 7 actions, 10 pages updated. Admin/system code uses unscoped variants. Zero tsc errors. |
 | 2026-02-13 | Domain Providers feature implemented. New model DomainProvider with DomainProviderType/Status enums. Full stack: schema → repo → provider interface → GoDaddy provider → service → actions → UI (table, form, list) → page. Sidebar entry added. Onboarding wizard auto-updates NS via connected providers (skips manual step 3). Zero tsc errors. |
+| 2026-02-15 | User onboarding questionnaire implemented. New UserOnboarding model with 8 enums (OnboardingStep, MarketingFocus, BusinessType, MailboxCountRange, TeamSize, ExperienceDuration, MonthlyBudget). Full stack: schema → repo → service → actions → UI (14-step modal). Twilio SMS OTP for phone verification. ipinfo.io API route for background geo detection. Signup auto-creates onboarding record. Dashboard layout renders blocking modal overlay. Zero tsc errors. |
 
 ---
 
@@ -90,6 +92,16 @@ _(Updated each session)_
 - Domain onboarding wizard auto-NS: after getting Cloudflare NS (step 2), calls `onboardingAutoUpdateNameserversAction` → loops active providers → if domain found, updates NS and skips to step 4 polling → falls back to manual step 3 if no provider match
 - GoDaddy API uses `sso-key {apiKey}:{apiSecret}` auth header, production URL `https://api.godaddy.com`
 - GoDaddy 409 response = domain is 2FA-protected, gracefully falls back to manual NS update
+
+- **User onboarding** lives in `src/components/onboarding/` with reusable step components (SingleSelectStep, MultiSelectStep, GoalsStep, PhoneStep, WhatsappConsentStep, OtherInput)
+- Onboarding modal is rendered in dashboard layout, blocks UI until all 14 steps are completed
+- Geo detection fires silently via `GET /api/geo` on modal mount — not shown as a visible step
+- Phone OTP via Twilio (`src/lib/twilio.ts`), 6-digit code, 5-minute expiry
+- ipinfo.io geo lookup via `src/lib/ipinfo.ts` using httpGet from `lib/http.ts`
+- Signup flow auto-creates UserOnboarding record in `auth.service.ts` → `registerUser()`
+- Env vars needed: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `IPINFO_TOKEN`
+- Single-select steps auto-advance on click; multi-select steps require explicit "Continue" button
+- "Other" option on applicable steps reveals inline text input with auto-focus — stored in separate `other*` DB columns
 
 ---
 

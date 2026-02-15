@@ -18,6 +18,7 @@ import {
 } from "@/repositories/password-reset-token.repository";
 import { sendVerificationEmail, sendPasswordResetEmail, sendWelcomeEmail, sendPasswordResetConfirmationEmail } from "@/services/email.service";
 import { generateToken, getTokenExpiry, isTokenExpired } from "@/services/token.service";
+import { createOnboarding } from "@/repositories/onboarding.repository";
 
 const SALT_ROUNDS = 12;
 
@@ -33,7 +34,10 @@ export async function registerUser(
   }
 
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
-  await createUser({ name, email, password: hashedPassword });
+  const newUser = await createUser({ name, email, password: hashedPassword });
+
+  // Create onboarding record for the new user
+  await createOnboarding(newUser.id);
 
   // Generate and send verification email
   const tokenResult = await generateAndSendVerificationToken(email);

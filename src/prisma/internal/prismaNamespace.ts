@@ -390,6 +390,7 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   DnsEditToken: 'DnsEditToken',
+  UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
@@ -413,7 +414,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "dnsEditToken" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -858,6 +859,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DnsEditTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DnsEditTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserOnboarding: {
+      payload: Prisma.$UserOnboardingPayload<ExtArgs>
+      fields: Prisma.UserOnboardingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserOnboardingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserOnboardingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        findFirst: {
+          args: Prisma.UserOnboardingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserOnboardingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        findMany: {
+          args: Prisma.UserOnboardingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>[]
+        }
+        create: {
+          args: Prisma.UserOnboardingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        createMany: {
+          args: Prisma.UserOnboardingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserOnboardingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>[]
+        }
+        delete: {
+          args: Prisma.UserOnboardingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        update: {
+          args: Prisma.UserOnboardingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserOnboardingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserOnboardingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserOnboardingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserOnboardingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOnboardingPayload>
+        }
+        aggregate: {
+          args: Prisma.UserOnboardingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserOnboarding>
+        }
+        groupBy: {
+          args: Prisma.UserOnboardingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserOnboardingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserOnboardingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserOnboardingCountAggregateOutputType> | number
         }
       }
     }
@@ -1573,6 +1648,51 @@ export const DnsEditTokenScalarFieldEnum = {
 export type DnsEditTokenScalarFieldEnum = (typeof DnsEditTokenScalarFieldEnum)[keyof typeof DnsEditTokenScalarFieldEnum]
 
 
+export const UserOnboardingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  currentStep: 'currentStep',
+  phone: 'phone',
+  phoneVerified: 'phoneVerified',
+  phoneOtp: 'phoneOtp',
+  phoneOtpExpiresAt: 'phoneOtpExpiresAt',
+  whatsappConsent: 'whatsappConsent',
+  country: 'country',
+  state: 'state',
+  city: 'city',
+  timezone: 'timezone',
+  ip: 'ip',
+  marketingFocus: 'marketingFocus',
+  businessType: 'businessType',
+  biggestPainPoint: 'biggestPainPoint',
+  otherBiggestPainPoint: 'otherBiggestPainPoint',
+  mailboxCount: 'mailboxCount',
+  otherMailboxCount: 'otherMailboxCount',
+  currentTools: 'currentTools',
+  otherCurrentTool: 'otherCurrentTool',
+  targetSectors: 'targetSectors',
+  otherTargetSector: 'otherTargetSector',
+  teamSize: 'teamSize',
+  otherTeamSize: 'otherTeamSize',
+  experienceDuration: 'experienceDuration',
+  otherExperienceDuration: 'otherExperienceDuration',
+  expectedReplyRates: 'expectedReplyRates',
+  otherExpectedReplyRate: 'otherExpectedReplyRate',
+  referralSources: 'referralSources',
+  otherReferralSource: 'otherReferralSource',
+  monthlyBudget: 'monthlyBudget',
+  otherMonthlyBudget: 'otherMonthlyBudget',
+  goals: 'goals',
+  otherGoal: 'otherGoal',
+  goalNotes: 'goalNotes',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserOnboardingScalarFieldEnum = (typeof UserOnboardingScalarFieldEnum)[keyof typeof UserOnboardingScalarFieldEnum]
+
+
 export const CustomerScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1804,6 +1924,111 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'OnboardingStep'
+ */
+export type EnumOnboardingStepFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OnboardingStep'>
+    
+
+
+/**
+ * Reference to a field of type 'OnboardingStep[]'
+ */
+export type ListEnumOnboardingStepFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OnboardingStep[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'MarketingFocus'
+ */
+export type EnumMarketingFocusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingFocus'>
+    
+
+
+/**
+ * Reference to a field of type 'MarketingFocus[]'
+ */
+export type ListEnumMarketingFocusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MarketingFocus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'BusinessType'
+ */
+export type EnumBusinessTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessType'>
+    
+
+
+/**
+ * Reference to a field of type 'BusinessType[]'
+ */
+export type ListEnumBusinessTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxCountRange'
+ */
+export type EnumMailboxCountRangeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxCountRange'>
+    
+
+
+/**
+ * Reference to a field of type 'MailboxCountRange[]'
+ */
+export type ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MailboxCountRange[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TeamSize'
+ */
+export type EnumTeamSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TeamSize'>
+    
+
+
+/**
+ * Reference to a field of type 'TeamSize[]'
+ */
+export type ListEnumTeamSizeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TeamSize[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ExperienceDuration'
+ */
+export type EnumExperienceDurationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExperienceDuration'>
+    
+
+
+/**
+ * Reference to a field of type 'ExperienceDuration[]'
+ */
+export type ListEnumExperienceDurationFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ExperienceDuration[]'>
+    
+
+
+/**
+ * Reference to a field of type 'MonthlyBudget'
+ */
+export type EnumMonthlyBudgetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MonthlyBudget'>
+    
+
+
+/**
+ * Reference to a field of type 'MonthlyBudget[]'
+ */
+export type ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MonthlyBudget[]'>
+    
+
+
+/**
  * Reference to a field of type 'CustomerStatus'
  */
 export type EnumCustomerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerStatus'>
@@ -1842,13 +2067,6 @@ export type EnumNameserverStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'NameserverStatus[]'
  */
 export type ListEnumNameserverStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NameserverStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -2106,6 +2324,7 @@ export type GlobalOmitConfig = {
   verificationToken?: Prisma.VerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   dnsEditToken?: Prisma.DnsEditTokenOmit
+  userOnboarding?: Prisma.UserOnboardingOmit
   customer?: Prisma.CustomerOmit
   domain?: Prisma.DomainOmit
   virtualProfile?: Prisma.VirtualProfileOmit

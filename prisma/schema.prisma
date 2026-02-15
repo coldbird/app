@@ -96,6 +96,72 @@ enum DomainProviderStatus {
   DISABLED
 }
 
+enum OnboardingStep {
+  PHONE_VERIFICATION
+  WHATSAPP_CONSENT
+  MARKETING_FOCUS
+  BUSINESS_TYPE
+  BIGGEST_PAIN_POINT
+  MAILBOX_COUNT
+  CURRENT_TOOLS
+  TARGET_SECTOR
+  TEAM_SIZE
+  EXPERIENCE_DURATION
+  EXPECTED_REPLY_RATE
+  REFERRAL_SOURCE
+  MONTHLY_BUDGET
+  GOALS
+  COMPLETED
+}
+
+enum MarketingFocus {
+  B2B
+  B2C
+  BOTH
+}
+
+enum BusinessType {
+  AGENCY
+  INHOUSE
+  FREELANCER
+  RESELLER
+}
+
+enum MailboxCountRange {
+  UNDER_10
+  FROM_10_TO_50
+  FROM_50_TO_100
+  FROM_100_TO_500
+  FROM_500_TO_1K
+  OVER_1K
+}
+
+enum TeamSize {
+  SOLO
+  FROM_2_TO_5
+  FROM_6_TO_15
+  FROM_16_TO_50
+  OVER_50
+}
+
+enum ExperienceDuration {
+  LESS_THAN_3_MONTHS
+  THREE_TO_6_MONTHS
+  SIX_TO_12_MONTHS
+  ONE_TO_2_YEARS
+  TWO_TO_5_YEARS
+  OVER_5_YEARS
+}
+
+enum MonthlyBudget {
+  UNDER_50
+  FROM_50_TO_200
+  FROM_200_TO_500
+  FROM_500_TO_2K
+  FROM_2K_TO_5K
+  OVER_5K
+}
+
 // ─── Auth Models (NextAuth / Auth.js v5) ────────────────────────────────────
 
 model User {
@@ -114,6 +180,7 @@ model User {
   warmupStrategies WarmupStrategy[]
   domainProviders  DomainProvider[]
   dnsEditTokens    DnsEditToken[]
+  onboarding       UserOnboarding?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -206,6 +273,87 @@ model DnsEditToken {
   @@unique([userId, domainId])
   @@index([userId])
   @@index([domainId])
+}
+
+// ─── User Onboarding ────────────────────────────────────────────────────────
+
+model UserOnboarding {
+  id          String          @id @default(cuid())
+  userId      String          @unique
+  currentStep OnboardingStep  @default(PHONE_VERIFICATION)
+
+  // Step 1: Phone verification
+  phone            String?
+  phoneVerified    Boolean   @default(false)
+  phoneOtp         String?
+  phoneOtpExpiresAt DateTime?
+
+  // Step 2: WhatsApp consent
+  whatsappConsent  Boolean   @default(false)
+
+  // Geo detection (background — runs during step 1)
+  country   String?
+  state     String?
+  city      String?
+  timezone  String?
+  ip        String?
+
+  // Step 3: Marketing focus
+  marketingFocus  MarketingFocus?
+
+  // Step 4: Business type
+  businessType    BusinessType?
+
+  // Step 5: Biggest pain point
+  biggestPainPoint       String?
+  otherBiggestPainPoint  String?
+
+  // Step 6: Mailbox count
+  mailboxCount      MailboxCountRange?
+  otherMailboxCount  String?
+
+  // Step 7: Current tools
+  currentTools       String[]  @default([])
+  otherCurrentTool   String?
+
+  // Step 8: Target sectors
+  targetSectors      String[]  @default([])
+  otherTargetSector  String?
+
+  // Step 9: Team size
+  teamSize       TeamSize?
+  otherTeamSize  String?
+
+  // Step 10: Experience duration
+  experienceDuration       ExperienceDuration?
+  otherExperienceDuration  String?
+
+  // Step 11: Expected reply rate
+  expectedReplyRates       String[]  @default([])
+  otherExpectedReplyRate   String?
+
+  // Step 12: Referral source
+  referralSources       String[]  @default([])
+  otherReferralSource   String?
+
+  // Step 13: Monthly budget
+  monthlyBudget       MonthlyBudget?
+  otherMonthlyBudget  String?
+
+  // Step 14: Goals
+  goals       String[]  @default([])
+  otherGoal   String?
+  goalNotes   String?   @db.Text
+
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([currentStep])
 }
 
 // ─── Domain Models ──────────────────────────────────────────────────────────

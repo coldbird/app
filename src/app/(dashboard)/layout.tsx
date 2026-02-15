@@ -5,6 +5,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { OnboardingWrapper } from "@/components/onboarding/onboarding-wrapper";
+import { findOnboardingByUserId } from "@/repositories/onboarding.repository";
 
 export default async function DashboardLayout({
   children,
@@ -23,6 +25,10 @@ export default async function DashboardLayout({
     avatar: session.user.image ?? "",
   };
 
+  // Check onboarding status
+  const onboarding = await findOnboardingByUserId(session.user.id!);
+  const onboardingStep = onboarding?.currentStep ?? null;
+
   return (
     <TooltipProvider>
       <SidebarProvider
@@ -38,6 +44,7 @@ export default async function DashboardLayout({
           <SiteHeader />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
+        <OnboardingWrapper onboardingStep={onboardingStep} />
       </SidebarProvider>
     </TooltipProvider>
   );

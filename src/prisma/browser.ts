@@ -48,6 +48,11 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type DnsEditToken = Prisma.DnsEditTokenModel
 /**
+ * Model UserOnboarding
+ * 
+ */
+export type UserOnboarding = Prisma.UserOnboardingModel
+/**
  * Model Customer
  * 
  */

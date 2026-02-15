@@ -57,6 +57,7 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   DnsEditToken: 'DnsEditToken',
+  UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
   Domain: 'Domain',
   VirtualProfile: 'VirtualProfile',
@@ -162,6 +163,51 @@ export const DnsEditTokenScalarFieldEnum = {
 } as const
 
 export type DnsEditTokenScalarFieldEnum = (typeof DnsEditTokenScalarFieldEnum)[keyof typeof DnsEditTokenScalarFieldEnum]
+
+
+export const UserOnboardingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  currentStep: 'currentStep',
+  phone: 'phone',
+  phoneVerified: 'phoneVerified',
+  phoneOtp: 'phoneOtp',
+  phoneOtpExpiresAt: 'phoneOtpExpiresAt',
+  whatsappConsent: 'whatsappConsent',
+  country: 'country',
+  state: 'state',
+  city: 'city',
+  timezone: 'timezone',
+  ip: 'ip',
+  marketingFocus: 'marketingFocus',
+  businessType: 'businessType',
+  biggestPainPoint: 'biggestPainPoint',
+  otherBiggestPainPoint: 'otherBiggestPainPoint',
+  mailboxCount: 'mailboxCount',
+  otherMailboxCount: 'otherMailboxCount',
+  currentTools: 'currentTools',
+  otherCurrentTool: 'otherCurrentTool',
+  targetSectors: 'targetSectors',
+  otherTargetSector: 'otherTargetSector',
+  teamSize: 'teamSize',
+  otherTeamSize: 'otherTeamSize',
+  experienceDuration: 'experienceDuration',
+  otherExperienceDuration: 'otherExperienceDuration',
+  expectedReplyRates: 'expectedReplyRates',
+  otherExpectedReplyRate: 'otherExpectedReplyRate',
+  referralSources: 'referralSources',
+  otherReferralSource: 'otherReferralSource',
+  monthlyBudget: 'monthlyBudget',
+  otherMonthlyBudget: 'otherMonthlyBudget',
+  goals: 'goals',
+  otherGoal: 'otherGoal',
+  goalNotes: 'goalNotes',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserOnboardingScalarFieldEnum = (typeof UserOnboardingScalarFieldEnum)[keyof typeof UserOnboardingScalarFieldEnum]
 
 
 export const CustomerScalarFieldEnum = {

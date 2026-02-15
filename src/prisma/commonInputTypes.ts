@@ -162,6 +162,138 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumOnboardingStepFilter<$PrismaModel = never> = {
+  equals?: $Enums.OnboardingStep | Prisma.EnumOnboardingStepFieldRefInput<$PrismaModel>
+  in?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel> | $Enums.OnboardingStep
+}
+
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type EnumMarketingFocusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarketingFocus | Prisma.EnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel> | $Enums.MarketingFocus | null
+}
+
+export type EnumBusinessTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessType | Prisma.EnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel> | $Enums.BusinessType | null
+}
+
+export type EnumMailboxCountRangeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxCountRange | Prisma.EnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel> | $Enums.MailboxCountRange | null
+}
+
+export type EnumTeamSizeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TeamSize | Prisma.EnumTeamSizeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel> | $Enums.TeamSize | null
+}
+
+export type EnumExperienceDurationNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExperienceDuration | Prisma.EnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel> | $Enums.ExperienceDuration | null
+}
+
+export type EnumMonthlyBudgetNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MonthlyBudget | Prisma.EnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel> | $Enums.MonthlyBudget | null
+}
+
+export type EnumOnboardingStepWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OnboardingStep | Prisma.EnumOnboardingStepFieldRefInput<$PrismaModel>
+  in?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOnboardingStepWithAggregatesFilter<$PrismaModel> | $Enums.OnboardingStep
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type EnumMarketingFocusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarketingFocus | Prisma.EnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMarketingFocusNullableWithAggregatesFilter<$PrismaModel> | $Enums.MarketingFocus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel>
+}
+
+export type EnumBusinessTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessType | Prisma.EnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBusinessTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.BusinessType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel>
+}
+
+export type EnumMailboxCountRangeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxCountRange | Prisma.EnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMailboxCountRangeNullableWithAggregatesFilter<$PrismaModel> | $Enums.MailboxCountRange | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel>
+}
+
+export type EnumTeamSizeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TeamSize | Prisma.EnumTeamSizeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTeamSizeNullableWithAggregatesFilter<$PrismaModel> | $Enums.TeamSize | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel>
+}
+
+export type EnumExperienceDurationNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExperienceDuration | Prisma.EnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExperienceDurationNullableWithAggregatesFilter<$PrismaModel> | $Enums.ExperienceDuration | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel>
+}
+
+export type EnumMonthlyBudgetNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MonthlyBudget | Prisma.EnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMonthlyBudgetNullableWithAggregatesFilter<$PrismaModel> | $Enums.MonthlyBudget | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel>
+}
+
 export type EnumCustomerStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.CustomerStatus | Prisma.EnumCustomerStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CustomerStatus[] | Prisma.ListEnumCustomerStatusFieldRefInput<$PrismaModel>
@@ -193,11 +325,6 @@ export type EnumNameserverStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel> | $Enums.NameserverStatus
 }
 
-export type BoolFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
-}
-
 export type EnumDnsStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DnsStatus | Prisma.EnumDnsStatusFieldRefInput<$PrismaModel>
   in?: $Enums.DnsStatus[] | Prisma.ListEnumDnsStatusFieldRefInput<$PrismaModel>
@@ -216,14 +343,6 @@ export type EnumNameserverStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel>
-}
-
-export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type EnumGenderNullableFilter<$PrismaModel = never> = {
@@ -584,6 +703,138 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
+export type NestedEnumOnboardingStepFilter<$PrismaModel = never> = {
+  equals?: $Enums.OnboardingStep | Prisma.EnumOnboardingStepFieldRefInput<$PrismaModel>
+  in?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel> | $Enums.OnboardingStep
+}
+
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
+export type NestedEnumMarketingFocusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarketingFocus | Prisma.EnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel> | $Enums.MarketingFocus | null
+}
+
+export type NestedEnumBusinessTypeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessType | Prisma.EnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel> | $Enums.BusinessType | null
+}
+
+export type NestedEnumMailboxCountRangeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxCountRange | Prisma.EnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel> | $Enums.MailboxCountRange | null
+}
+
+export type NestedEnumTeamSizeNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.TeamSize | Prisma.EnumTeamSizeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel> | $Enums.TeamSize | null
+}
+
+export type NestedEnumExperienceDurationNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExperienceDuration | Prisma.EnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel> | $Enums.ExperienceDuration | null
+}
+
+export type NestedEnumMonthlyBudgetNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.MonthlyBudget | Prisma.EnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel> | $Enums.MonthlyBudget | null
+}
+
+export type NestedEnumOnboardingStepWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.OnboardingStep | Prisma.EnumOnboardingStepFieldRefInput<$PrismaModel>
+  in?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  notIn?: $Enums.OnboardingStep[] | Prisma.ListEnumOnboardingStepFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumOnboardingStepWithAggregatesFilter<$PrismaModel> | $Enums.OnboardingStep
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumOnboardingStepFilter<$PrismaModel>
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
+}
+
+export type NestedEnumMarketingFocusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarketingFocus | Prisma.EnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MarketingFocus[] | Prisma.ListEnumMarketingFocusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMarketingFocusNullableWithAggregatesFilter<$PrismaModel> | $Enums.MarketingFocus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMarketingFocusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumBusinessTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.BusinessType | Prisma.EnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.BusinessType[] | Prisma.ListEnumBusinessTypeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumBusinessTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.BusinessType | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumBusinessTypeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumMailboxCountRangeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MailboxCountRange | Prisma.EnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MailboxCountRange[] | Prisma.ListEnumMailboxCountRangeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMailboxCountRangeNullableWithAggregatesFilter<$PrismaModel> | $Enums.MailboxCountRange | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMailboxCountRangeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumTeamSizeNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TeamSize | Prisma.EnumTeamSizeFieldRefInput<$PrismaModel> | null
+  in?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.TeamSize[] | Prisma.ListEnumTeamSizeFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumTeamSizeNullableWithAggregatesFilter<$PrismaModel> | $Enums.TeamSize | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTeamSizeNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumExperienceDurationNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ExperienceDuration | Prisma.EnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ExperienceDuration[] | Prisma.ListEnumExperienceDurationFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumExperienceDurationNullableWithAggregatesFilter<$PrismaModel> | $Enums.ExperienceDuration | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumExperienceDurationNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumMonthlyBudgetNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MonthlyBudget | Prisma.EnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  in?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.MonthlyBudget[] | Prisma.ListEnumMonthlyBudgetFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumMonthlyBudgetNullableWithAggregatesFilter<$PrismaModel> | $Enums.MonthlyBudget | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMonthlyBudgetNullableFilter<$PrismaModel>
+}
+
 export type NestedEnumCustomerStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.CustomerStatus | Prisma.EnumCustomerStatusFieldRefInput<$PrismaModel>
   in?: $Enums.CustomerStatus[] | Prisma.ListEnumCustomerStatusFieldRefInput<$PrismaModel>
@@ -615,11 +866,6 @@ export type NestedEnumNameserverStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel> | $Enums.NameserverStatus
 }
 
-export type NestedBoolFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
-}
-
 export type NestedEnumDnsStatusWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DnsStatus | Prisma.EnumDnsStatusFieldRefInput<$PrismaModel>
   in?: $Enums.DnsStatus[] | Prisma.ListEnumDnsStatusFieldRefInput<$PrismaModel>
@@ -638,14 +884,6 @@ export type NestedEnumNameserverStatusWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumNameserverStatusFilter<$PrismaModel>
-}
-
-export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-  _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedBoolFilter<$PrismaModel>
-  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type NestedEnumGenderNullableFilter<$PrismaModel = never> = {
