@@ -63,7 +63,7 @@ export function SingleSelectStep({ options, onSave, onAdvance, otherPlaceholder 
               key={option.id}
               variant={active ? "default" : "outline"}
               className={cn(
-                "h-auto min-h-12 justify-start gap-3 px-4 py-3 text-left",
+                "h-auto min-h-12 justify-start gap-3 whitespace-normal px-4 py-3 text-left",
                 active && "ring-2 ring-primary/50",
               )}
               disabled={isPending && !active}
@@ -74,7 +74,7 @@ export function SingleSelectStep({ options, onSave, onAdvance, otherPlaceholder 
               ) : (
                 <Icon className="size-5 shrink-0" />
               )}
-              <span className="text-sm">{option.label}</span>
+              <span className="text-sm leading-snug">{option.label}</span>
             </Button>
           );
         })}
