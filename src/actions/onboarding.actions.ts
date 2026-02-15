@@ -37,6 +37,10 @@ import {
   saveReferralSources,
   saveMonthlyBudget,
   saveGoals,
+  changePhone,
+  verifyPhoneChange,
+  changeWhatsappPreference,
+  getPhoneAndWhatsappSettings,
 } from "@/services/onboarding.service";
 
 // ── Status ──────────────────────────────────────────────────────
@@ -168,5 +172,29 @@ export async function saveGoalsAction(rawData: unknown) {
 export async function saveGeoDataAction(rawData: unknown) {
   return withAuthValidation(geoDataSchema, rawData, (data, userId) =>
     saveGeoData(userId, data),
+  );
+}
+
+// ── Settings (Account page) ─────────────────────────────────────
+
+export async function getPhoneSettingsAction() {
+  return withAuth((userId) => getPhoneAndWhatsappSettings(userId));
+}
+
+export async function changePhoneAction(rawData: unknown) {
+  return withAuthValidation(phoneSubmitSchema, rawData, (data, userId) =>
+    changePhone(userId, data.phone),
+  );
+}
+
+export async function verifyPhoneChangeAction(rawData: unknown) {
+  return withAuthValidation(otpVerifySchema, rawData, (data, userId) =>
+    verifyPhoneChange(userId, data.phone, data.otp),
+  );
+}
+
+export async function changeWhatsappPreferenceAction(rawData: unknown) {
+  return withAuthValidation(whatsappConsentSchema, rawData, (data, userId) =>
+    changeWhatsappPreference(userId, data.consent),
   );
 }

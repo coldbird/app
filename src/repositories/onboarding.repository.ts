@@ -242,3 +242,38 @@ export async function updateGoals(
     },
   });
 }
+
+// ── Settings Updates (no step change) ───────────────────────────
+
+export async function updatePhoneSettings(
+  userId: string,
+  data: { phone: string; phoneVerified: boolean },
+) {
+  return prisma.userOnboarding.update({
+    where: { userId },
+    data: {
+      phone: data.phone,
+      phoneVerified: data.phoneVerified,
+      phoneOtp: null,
+      phoneOtpExpiresAt: null,
+    },
+  });
+}
+
+export async function updateWhatsappSettings(userId: string, consent: boolean) {
+  return prisma.userOnboarding.update({
+    where: { userId },
+    data: { whatsappConsent: consent },
+  });
+}
+
+export async function markPhoneVerifiedSettings(userId: string) {
+  return prisma.userOnboarding.update({
+    where: { userId },
+    data: {
+      phoneVerified: true,
+      phoneOtp: null,
+      phoneOtpExpiresAt: null,
+    },
+  });
+}

@@ -19,6 +19,9 @@ import {
   updateReferralSources,
   updateMonthlyBudget,
   updateGoals,
+  updatePhoneSettings,
+  updateWhatsappSettings,
+  markPhoneVerifiedSettings,
 } from "@/repositories/onboarding.repository";
 import { sendSms, generateOtp, getOtpExpiry } from "@/lib/twilio";
 import type { GeoData } from "@/lib/ipinfo";
@@ -233,4 +236,81 @@ export async function saveGoals(
 ): Promise<ActionResult> {
   await updateGoals(userId, goals, otherText, notes);
   return { success: true };
+}
+
+// ── Settings (phone & WhatsApp changes from account page) ───────
+
+export async function changePhone(
+  userId: string,
+  phone: string,
+): Promise<ActionResult> {
+  const otp = generateOtp();
+  const expiresAt = getOtpExpiry();
+
+  // Reset phone verification and set new phone + OTP
+  await updatePhoneSettings(userId, { phone, phoneVerified: false });
+  await updatePhoneOtp(userId, { phone, phoneOtp: otp, phoneOtpExpiresAt: expiresAt });
+
+  const smsResult = await sendSms(phone, `Your coldBirds verification code is: ${otp}`);
+  if (!smsResult.success) {
+    return { success: false, error: smsResult.error ?? "Failed to send OTP." };
+  }
+
+  return { success: true };
+}
+
+export async function verifyPhoneChange(
+  userId: string,
+  phone: string,
+  otp: string,
+): Promise<ActionResult> {
+  const record = await findOnboardingByUserId(userId);
+  if (!record) {
+    return { success: false, error: "Onboarding record not found." };
+  }
+
+  if (record.phone !== phone) {
+    return { success: false, error: "Phone number mismatch." };
+  }
+
+  if (!record.phoneOtp || !record.phoneOtpExpiresAt) {
+    return { success: false, error: "No OTP was sent. Please request a new code." };
+  }
+
+  if (new Date() > record.phoneOtpExpiresAt) {
+    return { success: false, error: "OTP has expired. Please request a new code." };
+  }
+
+  if (record.phoneOtp !== otp) {
+    return { success: false, error: "Invalid OTP. Please try again." };
+  }
+
+  await markPhoneVerifiedSettings(userId);
+  return { success: true };
+}
+
+export async function changeWhatsappPreference(
+  userId: string,
+  consent: boolean,
+): Promise<ActionResult> {
+  await updateWhatsappSettings(userId, consent);
+  return { success: true };
+}
+
+export async function getPhoneAndWhatsappSettings(
+  userId: string,
+): Promise<ActionResult<{ phone: string | null; phoneVerified: boolean; whatsappConsent: boolean }>> {
+  const record = await findOnboardingByUserId(userId);
+  if (!record) {
+    return { success: false, error: "Settings not found." };
+  }
+
+  return {
+    success: true,
+    data: {
+      phone: record.phone,
+      phoneVerified: record.phoneVerified,
+      whatsappConsent: record.whatsappConsent,
+    },
+  };
 }

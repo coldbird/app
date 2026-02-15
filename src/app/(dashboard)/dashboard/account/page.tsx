@@ -1,10 +1,13 @@
 import { auth } from "@/lib/auth";
 import { UpdateProfileForm } from "@/components/account/update-profile-form";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
+import { CommunicationSettingsForm } from "@/components/account/communication-settings-form";
+import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 
 export default async function AccountPage() {
   // Layout already ensures auth — we just need session data for the form defaults
   const session = await auth();
+  const onboarding = await findOrCreateOnboarding(session!.user!.id!);
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
@@ -19,6 +22,12 @@ export default async function AccountPage() {
           <UpdateProfileForm
             defaultName={session?.user?.name ?? ""}
             defaultEmail={session?.user?.email ?? ""}
+          />
+          <CommunicationSettingsForm
+            phone={onboarding.phone}
+            phoneVerified={onboarding.phoneVerified}
+            whatsappConsent={onboarding.whatsappConsent}
+            detectedCountry={onboarding.country ?? undefined}
           />
           <ChangePasswordForm />
         </div>
