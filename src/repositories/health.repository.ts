@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { ACTIVE_MAILBOX_STATUSES, MONITORED_MAILBOX_STATUSES } from "@/lib/constants";
 import type { Prisma } from "@/prisma/client";
 
 // ─── Snapshot Operations ────────────────────────────────────────────────
@@ -163,15 +164,26 @@ export async function getHealthSummary(userId?: string): Promise<HealthSummary> 
   const userFilter = userId ? { domain: { customer: { userId } } } : {};
   const baseFilter = { deletedAt: null, ...userFilter };
 
-  const [totalActive, totalDegraded, degradedDomains] = await Promise.all([
+  const [totalActive, totalDegraded, totalHealthy, degradedDomains] = await Promise.all([
     prisma.mailbox.count({
       where: {
         ...baseFilter,
-        status: { in: ["ACTIVE", "WARMING", "CREATED"] },
+        status: { in: [...ACTIVE_MAILBOX_STATUSES] },
       },
     }),
     prisma.mailbox.count({
-      where: { ...baseFilter, isDegraded: true },
+      where: {
+        ...baseFilter,
+        isDegraded: true,
+        status: { in: [...ACTIVE_MAILBOX_STATUSES] },
+      },
+    }),
+    prisma.mailbox.count({
+      where: {
+        ...baseFilter,
+        isDegraded: false,
+        status: { in: [...MONITORED_MAILBOX_STATUSES] },
+      },
     }),
     prisma.domain.count({
       where: {
@@ -185,94 +197,7 @@ export async function getHealthSummary(userId?: string): Promise<HealthSummary> 
   return {
     totalActive,
     totalDegraded,
-    totalHealthy: totalActive - totalDegraded,
+    totalHealthy,
     degradedDomains,
   };
-}
-
-// ─── Active Mailboxes with Sequencer (for health checks) ────────────────
-
-export async function findActiveMailboxesWithSequencer() {
-  return prisma.mailbox.findMany({
-    where: {
-      deletedAt: null,
-      status: { in: ["ACTIVE", "WARMING"] },
-      sequencerMailboxes: {
-        some: {
-          sequencer: { status: "ACTIVE" },
-        },
-      },
-    },
-    select: {
-      id: true,
-      emailAddress: true,
-      domainId: true,
-      isDegraded: true,
-      degradedAt: true,
-      domain: {
-        select: { customer: { select: { userId: true } } },
-      },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, type: true, apiKey: true } },
-        },
-        where: { sequencer: { status: "ACTIVE" } },
-        take: 1,
-      },
-    },
-  });
-}
-
-export async function findActiveMailboxesWithSequencerForUser(userId: string) {
-  return prisma.mailbox.findMany({
-    where: {
-      deletedAt: null,
-      status: { in: ["ACTIVE", "WARMING"] },
-      domain: { customer: { userId } },
-      sequencerMailboxes: {
-        some: {
-          sequencer: { status: "ACTIVE" },
-        },
-      },
-    },
-    select: {
-      id: true,
-      emailAddress: true,
-      domainId: true,
-      isDegraded: true,
-      degradedAt: true,
-      domain: {
-        select: { customer: { select: { userId: true } } },
-      },
-      sequencerMailboxes: {
-        include: {
-          sequencer: { select: { id: true, type: true, apiKey: true } },
-        },
-        where: { sequencer: { status: "ACTIVE" } },
-        take: 1,
-      },
-    },
-  });
-}
-
-// ─── Domain Mailbox Counts ──────────────────────────────────────────────
-
-export async function getDomainMailboxCounts(domainIds: string[]) {
-  if (domainIds.length === 0) return [];
-
-  const results = await prisma.mailbox.groupBy({
-    by: ["domainId", "isDegraded"],
-    where: {
-      domainId: { in: domainIds },
-      deletedAt: null,
-      status: { in: ["ACTIVE", "WARMING"] },
-    },
-    _count: { id: true },
-  });
-
-  return results.map((r) => ({
-    domainId: r.domainId,
-    isDegraded: r.isDegraded,
-    count: r._count.id,
-  }));
 }

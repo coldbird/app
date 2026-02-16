@@ -56,7 +56,16 @@ export function HealthOverviewCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-emerald-600">{totalHealthy}</div>
-          <p className="text-xs text-muted-foreground">{healthyPct}% of active mailboxes</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">{healthyPct}% of active mailboxes</p>
+            <Link
+              href="/dashboard/analytics/all?status=healthy"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              See all
+              <IconArrowRight className="size-3" />
+            </Link>
+          </div>
         </CardContent>
       </Card>
 
@@ -69,7 +78,16 @@ export function HealthOverviewCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-red-600">{totalDegraded}</div>
-          <p className="text-xs text-muted-foreground">{degradedPct}% of active mailboxes</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">{degradedPct}% of active mailboxes</p>
+            <Link
+              href="/dashboard/analytics/all?status=degraded"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              See all
+              <IconArrowRight className="size-3" />
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

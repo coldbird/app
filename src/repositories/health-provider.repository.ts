@@ -18,27 +18,27 @@ interface ProviderRow {
 export async function getProviderMetrics(userId: string): Promise<ProviderRow[]> {
   return prisma.$queryRaw<ProviderRow[]>`
     SELECT
-      sq."type"::text                    AS provider,
-      COUNT(DISTINCT m."id")             AS mailbox_count,
-      AVG(ds."inboxRate")::float         AS avg_inbox_rate,
-      AVG(ds."spamRate")::float          AS avg_spam_rate,
-      AVG(ds."healthScore")::float       AS avg_health_score,
-      COALESCE(SUM(ds."sent"), 0)        AS total_sent,
-      COALESCE(SUM(ds."replied"), 0)     AS total_replied,
-      AVG(ds."warmupScore")::float       AS avg_warmup_score,
+      COALESCE(sq."type"::text, 'Unassigned') AS provider,
+      COUNT(DISTINCT m."id")                  AS mailbox_count,
+      AVG(ds."inboxRate")::float              AS avg_inbox_rate,
+      AVG(ds."spamRate")::float               AS avg_spam_rate,
+      AVG(ds."healthScore")::float            AS avg_health_score,
+      COALESCE(SUM(ds."sent"), 0)             AS total_sent,
+      COALESCE(SUM(ds."replied"), 0)          AS total_replied,
+      AVG(ds."warmupScore")::float            AS avg_warmup_score,
       COUNT(DISTINCT CASE WHEN m."isDegraded" THEN m."id" END) AS degraded_count
     FROM "Mailbox" m
     JOIN "Domain" d            ON d."id" = m."domainId"
     JOIN "Customer" c          ON c."id" = d."customerId"
-    JOIN "SequencerMailbox" sm ON sm."mailboxId" = m."id"
-    JOIN "Sequencer" sq        ON sq."id" = sm."sequencerId"
+    LEFT JOIN "SequencerMailbox" sm ON sm."mailboxId" = m."id"
+    LEFT JOIN "Sequencer" sq        ON sq."id" = sm."sequencerId"
+                                    AND sq."status" = 'ACTIVE'
     LEFT JOIN "MailboxDailySummary" ds ON ds."mailboxId" = m."id"
       AND ds."date" >= CURRENT_DATE - INTERVAL '30 days'
     WHERE c."userId" = ${userId}
       AND m."deletedAt" IS NULL
-      AND m."status" IN ('ACTIVE', 'WARMING')
-      AND sq."status" = 'ACTIVE'
-    GROUP BY sq."type"
+      AND m."status" IN ('ACTIVE', 'WARMING', 'CREATED')
+    GROUP BY COALESCE(sq."type"::text, 'Unassigned')
     ORDER BY mailbox_count DESC
   `;
 }

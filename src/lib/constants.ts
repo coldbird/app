@@ -22,6 +22,14 @@ export const PUBLIC_ROUTES = [
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 
+// ─── Health / Analytics ─────────────────────────────────────────────────
+
+/** Mailbox statuses considered "active" across all health queries. */
+export const ACTIVE_MAILBOX_STATUSES = ["ACTIVE", "WARMING", "CREATED"] as const;
+
+/** Mailbox statuses that are actively being monitored (in warmup pool). */
+export const MONITORED_MAILBOX_STATUSES = ["ACTIVE", "WARMING"] as const;
+
 export const DASHBOARD_ROUTES = {
   HOME: "/dashboard",
   CUSTOMERS: "/dashboard/customers",

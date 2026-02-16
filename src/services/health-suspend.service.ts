@@ -1,7 +1,7 @@
 import type { ActionResult } from "@/types";
 import { getProvider } from "@/services/sequencer-providers";
+import { findActiveMailboxesWithSequencer } from "@/repositories/health-check.repository";
 import {
-  findActiveMailboxesWithSequencer,
   updateMailboxHealthFields,
   findDegradedMailboxes,
 } from "@/repositories/health.repository";

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { ACTIVE_MAILBOX_STATUSES } from "@/lib/constants";
 import type { SparklinePoint, HeatmapCell } from "@/types/health.types";
 import type { Prisma } from "@/prisma/client";
 import type { SequencerType } from "@/prisma/enums";
@@ -87,7 +88,7 @@ export async function findAllMailboxesWithHealth(userId: string) {
   return prisma.mailbox.findMany({
     where: {
       deletedAt: null,
-      status: { in: ["ACTIVE", "WARMING"] },
+      status: { in: [...ACTIVE_MAILBOX_STATUSES] },
       domain: { customer: { userId }, deletedAt: null },
     },
     select: {
@@ -131,7 +132,7 @@ interface PaginatedHealthFilters {
 function buildHealthWhere(filters: PaginatedHealthFilters): Prisma.MailboxWhereInput {
   const where: Prisma.MailboxWhereInput = {
     deletedAt: null,
-    status: { in: ["ACTIVE", "WARMING"] },
+    status: { in: [...ACTIVE_MAILBOX_STATUSES] },
     domain: { customer: { userId: filters.userId }, deletedAt: null },
   };
 

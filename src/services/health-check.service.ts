@@ -5,10 +5,12 @@ import type { WarmupAnalyticsEntry, ProviderAccountInfo } from "@/services/seque
 import {
   findActiveMailboxesWithSequencer,
   findActiveMailboxesWithSequencerForUser,
+  getDomainMailboxCounts,
+} from "@/repositories/health-check.repository";
+import {
   createManyHealthSnapshots,
   updateMailboxHealthFields,
   updateDomainHealthFields,
-  getDomainMailboxCounts,
 } from "@/repositories/health.repository";
 import { findAllHealthSettings } from "@/repositories/health-settings.repository";
 import { findHealthSettingsByUserId } from "@/repositories/health-settings.repository";

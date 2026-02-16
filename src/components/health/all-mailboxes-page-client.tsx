@@ -18,6 +18,7 @@ import { IconArrowLeft, IconLoader2 } from "@tabler/icons-react";
 interface AllMailboxesPageClientProps {
   readonly initialData: PaginatedMailboxHealth;
   readonly domainOptions: readonly HealthDomainOption[];
+  readonly initialStatus?: MailboxHealthStatus;
 }
 
 function parseWarmupRange(range: string): { min?: number; max?: number } {
@@ -29,12 +30,12 @@ function parseWarmupRange(range: string): { min?: number; max?: number } {
   };
 }
 
-export function AllMailboxesPageClient({ initialData, domainOptions }: AllMailboxesPageClientProps) {
+export function AllMailboxesPageClient({ initialData, domainOptions, initialStatus = "all" }: AllMailboxesPageClientProps) {
   const [data, setData] = useState<PaginatedMailboxHealth>(initialData);
   const [search, setSearch] = useState("");
   const [domainId, setDomainId] = useState<string | undefined>(undefined);
   const [provider, setProvider] = useState<string | undefined>(undefined);
-  const [status, setStatus] = useState<MailboxHealthStatus>("all");
+  const [status, setStatus] = useState<MailboxHealthStatus>(initialStatus);
   const [warmupRange, setWarmupRange] = useState("any");
   const [isPending, startTransition] = useTransition();
   const [searchTimeout, setSearchTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
