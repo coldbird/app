@@ -1,5 +1,9 @@
 import { prisma } from "@/lib/db";
 import type { SparklinePoint, HeatmapCell } from "@/types/health.types";
+import type { Prisma } from "@/prisma/client";
+import type { SequencerType } from "@/prisma/enums";
+
+const HEALTH_PAGE_SIZE = 25;
 
 // ─── Sparklines: last 7 days of inbox rate per mailbox ──────────────────
 
@@ -110,3 +114,103 @@ export async function findAllMailboxesWithHealth(userId: string) {
     orderBy: [{ isDegraded: "desc" }, { emailAddress: "asc" }],
   });
 }
+
+// ─── Paginated mailboxes with filters ───────────────────────────────────
+
+interface PaginatedHealthFilters {
+  readonly userId: string;
+  readonly search?: string;
+  readonly domainId?: string;
+  readonly provider?: string;
+  readonly status?: "all" | "degraded" | "healthy";
+  readonly warmupDaysMin?: number;
+  readonly warmupDaysMax?: number;
+  readonly page?: number;
+}
+
+function buildHealthWhere(filters: PaginatedHealthFilters): Prisma.MailboxWhereInput {
+  const where: Prisma.MailboxWhereInput = {
+    deletedAt: null,
+    status: { in: ["ACTIVE", "WARMING"] },
+    domain: { customer: { userId: filters.userId }, deletedAt: null },
+  };
+
+  if (filters.search) {
+    where.OR = [
+      { emailAddress: { contains: filters.search, mode: "insensitive" } },
+      { domain: { name: { contains: filters.search, mode: "insensitive" } } },
+    ];
+  }
+
+  if (filters.domainId) {
+    where.domainId = filters.domainId;
+  }
+
+  if (filters.provider) {
+    where.sequencerMailboxes = {
+      some: { sequencer: { type: filters.provider as SequencerType, status: "ACTIVE" } },
+    };
+  }
+
+  if (filters.status === "degraded") {
+    where.isDegraded = true;
+  } else if (filters.status === "healthy") {
+    where.isDegraded = false;
+  }
+
+  if (filters.warmupDaysMin !== undefined || filters.warmupDaysMax !== undefined) {
+    const now = new Date();
+    const smWhere: Prisma.SequencerMailboxWhereInput = { sequencer: { status: "ACTIVE" }, warmupStartedAt: { not: null } };
+    if (filters.warmupDaysMax !== undefined) {
+      smWhere.warmupStartedAt = { ...smWhere.warmupStartedAt as object, gte: new Date(now.getTime() - filters.warmupDaysMax * 86_400_000) };
+    }
+    if (filters.warmupDaysMin !== undefined) {
+      smWhere.warmupStartedAt = { ...smWhere.warmupStartedAt as object, lte: new Date(now.getTime() - filters.warmupDaysMin * 86_400_000) };
+    }
+    where.sequencerMailboxes = { ...where.sequencerMailboxes as object, some: { ...smWhere } };
+  }
+
+  return where;
+}
+
+const HEALTH_LIST_SELECT = {
+  id: true,
+  emailAddress: true,
+  healthScore: true,
+  isDegraded: true,
+  lastHealthCheck: true,
+  domain: { select: { name: true } },
+  sequencerMailboxes: {
+    select: {
+      warmupStartedAt: true,
+      sequencer: { select: { type: true } },
+    },
+    where: { sequencer: { status: "ACTIVE" } },
+    take: 1,
+  },
+  healthSnapshots: {
+    select: { accountStatus: true },
+    orderBy: { checkedAt: "desc" as const },
+    take: 1,
+  },
+} as const;
+
+export async function findMailboxesHealthPaginated(filters: PaginatedHealthFilters) {
+  const page = Math.max(1, filters.page ?? 1);
+  const where = buildHealthWhere(filters);
+
+  const [items, total] = await Promise.all([
+    prisma.mailbox.findMany({
+      where,
+      select: HEALTH_LIST_SELECT,
+      orderBy: [{ isDegraded: "desc" }, { emailAddress: "asc" }],
+      skip: (page - 1) * HEALTH_PAGE_SIZE,
+      take: HEALTH_PAGE_SIZE,
+    }),
+    prisma.mailbox.count({ where }),
+  ]);
+
+  return { items, total, page, pageSize: HEALTH_PAGE_SIZE };
+}
+
+export { HEALTH_PAGE_SIZE };

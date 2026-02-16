@@ -1,6 +1,6 @@
 "use client";
 
-import { IconRocket, IconArrowRight, IconCircleCheck } from "@tabler/icons-react";
+import { IconRocket, IconArrowRight } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { ONBOARDING_STEPS, STEP_CONFIGS } from "@/components/onboarding/onboarding-constants";
 import type { OnboardingStepId } from "@/components/onboarding/onboarding-constants";

@@ -37,7 +37,7 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<WarmupStrategyRow | null>(null);
-  const { execute: executeAction, isPending } = useServerAction({ successMessage: "Done." });
+  const { execute: executeAction } = useServerAction({ successMessage: "Done." });
 
   const handleCreate = useCallback(() => {
     setOpen(false);

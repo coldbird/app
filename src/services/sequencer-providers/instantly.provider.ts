@@ -30,15 +30,6 @@ function authHeaders(apiKey: string) {
   return { headers: { Authorization: `Bearer ${apiKey}` } };
 }
 
-/** Map our mailbox provider to Instantly provider_code */
-function toProviderCode(provider?: string): number {
-  switch (provider) {
-    case "GSUITE": return 2;       // Google
-    case "MICROSOFT365": return 3; // Microsoft
-    default: return 1;             // Custom IMAP/SMTP
-  }
-}
-
 // ─── Instantly Response Types ───────────────────────────────────────────────
 
 interface InstantlyAccount {

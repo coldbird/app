@@ -380,7 +380,6 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
       }
     }
 
-    const allPassed = spf && dkim && dmarc;
     const status = (spf && dmarc) ? DNS_STATUS.VERIFIED : DNS_STATUS.PENDING;
 
     await updateDomainDnsStatus(domainId, status, spf, dkim, dmarc);

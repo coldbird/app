@@ -48,6 +48,7 @@ export function EditProfileDialog({
 
   // Re-sync state when profile changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync form state when profile prop changes
     setFirstName(profile.firstName);
     setLastName(profile.lastName);
     setGender(profile.gender ?? "FEMALE");

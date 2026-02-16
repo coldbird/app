@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { verifyEmailAction } from "@/actions/verify-email.actions";
 import { AUTH_ROUTES } from "@/lib/constants";
-import { IconLoader2, IconCircleCheck, IconCircleX } from "@tabler/icons-react";
+import { IconLoader2, IconCircleX } from "@tabler/icons-react";
 import { AuthSuccessCard } from "@/components/shared";
 
 export function VerifyEmailClient() {
@@ -33,6 +33,7 @@ export function VerifyEmailClient() {
     }
   }, [token]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: run verification on mount
   useEffect(() => { verify(); }, [verify]);
 
   if (status === "loading") {

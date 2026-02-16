@@ -103,7 +103,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
     successMessage: "Customer updated.",
   });
 
-  const { execute: executeDelete, isPending: deleting } = useServerAction({
+  const { execute: executeDelete } = useServerAction({
     successMessage: "Customer deleted.",
     redirectTo: "/dashboard/customers",
   });

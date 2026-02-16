@@ -5,6 +5,7 @@ import type { HealthAnalyticsData, AnalyticsGranularity, HealthDomainOption, Hea
 import { getHealthAnalyticsAction, getMailboxOptionsAction } from "@/actions/health.actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { HealthAnalyticsChart } from "@/components/health/health-analytics-chart";
 import { HealthAnalyticsMetrics } from "@/components/health/health-analytics-metrics";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
@@ -91,21 +92,19 @@ export function HealthAnalyticsSection({
                 <TabsTrigger value="month" className="text-xs px-2.5">Month</TabsTrigger>
               </TabsList>
             </Tabs>
-            <div className="flex gap-1">
+            <ToggleGroup
+              type="single"
+              value={String(rangeDays)}
+              onValueChange={(v) => { if (v) handleRangeChange(Number(v)); }}
+              size="sm"
+              variant="outline"
+            >
               {RANGE_OPTIONS.map((opt) => (
-                <button
-                  key={opt.days}
-                  onClick={() => handleRangeChange(opt.days)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition-colors ${
-                    rangeDays === opt.days
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
+                <ToggleGroupItem key={opt.days} value={String(opt.days)} className="text-xs px-2.5">
                   {opt.label}
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
+            </ToggleGroup>
             {isPending && <IconLoader2 className="size-4 animate-spin text-muted-foreground" />}
           </div>
         </div>

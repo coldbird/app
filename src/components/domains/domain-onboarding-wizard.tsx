@@ -112,12 +112,20 @@ export function DomainOnboardingWizard({
   // Track which resume domain we've already initialised for
   const resumedIdRef = useRef<string | null>(null);
 
+  function stopPolling() {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }
+
   // ── Resume: pre-populate state when resumeDomain is provided ──
   useEffect(() => {
     if (!open || !resumeDomain) return;
     if (resumedIdRef.current === resumeDomain.id) return; // already initialised
 
     resumedIdRef.current = resumeDomain.id;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync state from resumeDomain prop
     setDomainId(resumeDomain.id);
     setDomainName(resumeDomain.name);
     setCustomerId(resumeDomain.customerId);
@@ -272,16 +280,10 @@ export function DomainOnboardingWizard({
     stopPolling();
   }
 
-  function stopPolling() {
-    if (pollRef.current) {
-      clearInterval(pollRef.current);
-      pollRef.current = null;
-    }
-  }
-
   // ── Debounced domain validation ──
   useEffect(() => {
     if (!domainName.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: reset validation on empty input
       setDomainCheckStatus("idle");
       setDomainCheckError("");
       return;
@@ -455,6 +457,7 @@ export function DomainOnboardingWizard({
   // Auto-finalize when NS verified
   useEffect(() => {
     if (nsUpdated && step === 4) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: auto-trigger finalization
       handleFinalize();
     }
   }, [nsUpdated, step, handleFinalize]);

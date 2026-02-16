@@ -32,7 +32,6 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
-  confirmMailboxAction,
   adminDisconnectMailboxFromSequencerAction,
   adminConnectMailboxToSequencerAction,
   adminGetMailboxProviderAccountAction,
@@ -584,6 +583,7 @@ function WarmupConfigDialog({
   // Re-sync form when accountInfo changes
   useEffect(() => {
     if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync form state when dialog closes
       setDailyLimit(warmup?.limit ?? 20);
       setIncrement(warmup?.increment === "enabled");
       setPostInitialDailyLimit(accountInfo.daily_limit ?? 30);

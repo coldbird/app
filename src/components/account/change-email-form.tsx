@@ -22,15 +22,18 @@ export function ChangeEmailForm({
   const [step, setStep] = useState<"request" | "verify">("request");
   const [pendingEmail, setPendingEmail] = useState("");
 
-  const [requestState, requestAction, isRequesting] = useActionState(requestEmailChangeAction, initialState);
+  const [requestState, requestAction, isRequesting] = useActionState(
+    async (prev: ActionResult, formData: FormData) => {
+      const result = await requestEmailChangeAction(prev, formData);
+      if (result.success) {
+        setStep("verify");
+        toast.success("Verification code sent! Check your new email inbox.");
+      }
+      return result;
+    },
+    initialState,
+  );
   const [verifyState, verifyAction, isVerifying] = useActionState(verifyEmailChangeAction, initialState);
-
-  useEffect(() => {
-    if (requestState.success) {
-      setStep("verify");
-      toast.success("Verification code sent! Check your new email inbox.");
-    }
-  }, [requestState]);
 
   useEffect(() => {
     if (verifyState.success) {

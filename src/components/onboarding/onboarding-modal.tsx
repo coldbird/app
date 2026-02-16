@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { Progress } from "@/components/ui/progress";
 import { PhoneStep } from "@/components/onboarding/phone-step";
 import { WhatsappConsentStep } from "@/components/onboarding/whatsapp-consent-step";

@@ -475,6 +475,7 @@ function WarmupConfigDialog({
 
   useEffect(() => {
     if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync form state when dialog closes
       setDailyLimit(warmup?.limit ?? 20);
       setIncrement(warmup?.increment === "enabled");
       setPostInitialDailyLimit(accountInfo.daily_limit ?? 30);

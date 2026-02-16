@@ -5,9 +5,11 @@ import type {
   HeatmapCell,
   AllMailboxHealthItem,
   SparklinePoint,
+  PaginatedMailboxHealth,
 } from "@/types/health.types";
-import { withAuth } from "@/actions/helpers";
-import { getSparklines, getHeatmap, getAllMailboxesHealth } from "@/services/health-views.service";
+import { withAuth, withAuthValidation } from "@/actions/helpers";
+import { getSparklines, getHeatmap, getAllMailboxesHealth, getMailboxesHealthPaginated } from "@/services/health-views.service";
+import { allMailboxesFilterSchema } from "@/lib/validators/health";
 
 // ─── Sparklines ─────────────────────────────────────────────────────────
 
@@ -40,5 +42,16 @@ export async function getAllMailboxesAction(): Promise<
   return withAuth(async (userId) => {
     const data = await getAllMailboxesHealth(userId);
     return { success: true, data };
+  });
+}
+
+// ─── Paginated All Mailboxes ────────────────────────────────────────────
+
+export async function getMailboxesHealthPaginatedAction(
+  rawData: unknown,
+): Promise<ActionResult<PaginatedMailboxHealth>> {
+  return withAuthValidation(allMailboxesFilterSchema, rawData, async (data, userId) => {
+    const result = await getMailboxesHealthPaginated(userId, data);
+    return { success: true, data: result };
   });
 }

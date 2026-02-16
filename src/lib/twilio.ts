@@ -1,4 +1,5 @@
 import twilio from "twilio";
+import { randomInt } from "crypto";
 
 const accountSid = process.env.TWILLIO_A_SID;
 const authToken = process.env.TWILLIO_AUTH_SECRET;
@@ -31,7 +32,6 @@ export async function sendSms(
  * Generate a 6-digit numeric OTP.
  */
 export function generateOtp(): string {
-  const { randomInt } = require("crypto") as typeof import("crypto");
   return String(randomInt(100000, 999999));
 }
 

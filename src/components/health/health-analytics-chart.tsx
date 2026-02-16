@@ -1,7 +1,7 @@
 "use client";
 
 import type { HealthAnalyticsPoint } from "@/types/health.types";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Legend } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid } from "recharts";
 import {
   ChartContainer,
   ChartTooltip,

@@ -41,6 +41,7 @@ export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
   useEffect(() => {
     if (detectedCountry) {
       const found = findCountryByCode(detectedCountry);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync geo-detected country
       if (found) setSelectedCountry(found);
     }
   }, [detectedCountry]);

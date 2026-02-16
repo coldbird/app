@@ -97,6 +97,7 @@ export function CreateMailboxForm({
 
   // Reset domain & profile when customer changes
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: reset dependent filters
     setDomainId("");
     setProfileId("");
   }, [customerId]);
@@ -104,6 +105,7 @@ export function CreateMailboxForm({
   // Debounced username availability check
   useEffect(() => {
     if (!username || !selectedDomain) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: reset check state
       setUsernameExists(false);
       return;
     }
@@ -121,7 +123,7 @@ export function CreateMailboxForm({
     };
   }, [username, selectedDomain]);
 
-  function handleSubmit(formData: FormData) {
+  function handleSubmit() {
     if (!selectedDomain || !username) return;
     onSubmit({
       emailAddress: `${username}@${selectedDomain.name}`,

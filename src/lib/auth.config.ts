@@ -25,7 +25,7 @@ export const authConfig = {
       }
       return session;
     },
-    authorized({ auth, request: { nextUrl } }) {
+    authorized() {
       // This callback is used by the middleware — return true/false
       // to allow/deny. We handle routing in middleware.ts ourselves,
       // so just return true here.

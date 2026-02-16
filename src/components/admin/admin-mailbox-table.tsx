@@ -15,9 +15,7 @@ import { Card } from "@/components/ui/card";
 import {
   IconChevronRight,
   IconCircleCheck,
-  IconAlertTriangle,
   IconClock,
-  IconShieldCheck,
 } from "@tabler/icons-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {

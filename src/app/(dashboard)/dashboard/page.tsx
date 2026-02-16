@@ -4,7 +4,6 @@ import { countDomains } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider } from "@/repositories/mailbox.repository";
 import { getHealthDashboard } from "@/services/health-dashboard.service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   IconUsers,
   IconWorld,
@@ -55,8 +54,6 @@ export default async function DashboardPage() {
   ]);
 
   const healthSummary = healthDashboard.summary;
-
-  const issueCount = suspendedMailboxes + disabledMailboxes;
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">

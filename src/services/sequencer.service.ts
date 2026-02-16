@@ -15,7 +15,6 @@ import {
   findSequencerMailboxesBySequencer,
   findSequencerMailboxesByMailbox,
   updateSequencerMailboxHealth,
-  findSequencerMailboxByProviderAccountId,
 } from "@/repositories/sequencer.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { getProvider } from "@/services/sequencer-providers";
@@ -340,7 +339,7 @@ async function startWarmupForLink(
  */
 export async function getMailboxProviderAccount(
   mailboxId: string,
-  userId: string,
+  _userId: string,
 ): Promise<ActionResult<ProviderAccountInfo>> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
   if (links.length === 0) {

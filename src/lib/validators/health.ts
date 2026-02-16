@@ -55,3 +55,15 @@ export const healthAnalyticsSchema = z.object({
 });
 
 export type HealthAnalyticsInput = z.infer<typeof healthAnalyticsSchema>;
+
+export const allMailboxesFilterSchema = z.object({
+  search: z.string().optional(),
+  domainId: z.string().optional(),
+  provider: z.string().optional(),
+  status: z.enum(["all", "degraded", "healthy"] as const).optional().default("all"),
+  warmupDaysMin: z.number().int().min(0).optional(),
+  warmupDaysMax: z.number().int().min(0).optional(),
+  page: z.number().int().min(1).optional().default(1),
+});
+
+export type AllMailboxesFilterInput = z.infer<typeof allMailboxesFilterSchema>;

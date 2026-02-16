@@ -29,9 +29,10 @@ export default async function DashboardLayout({
   const onboarding = await findOrCreateOnboarding(session.user.id!);
   const onboardingStep = onboarding.currentStep;
   // New signups: record created within last 60s and still on first step
+  const now = new Date();
   const isNewUser =
     onboardingStep === "PHONE_VERIFICATION" &&
-    Date.now() - onboarding.createdAt.getTime() < 60_000;
+    now.getTime() - onboarding.createdAt.getTime() < 60_000;
 
   return (
     <TooltipProvider>

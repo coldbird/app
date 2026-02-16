@@ -170,3 +170,25 @@ export interface AllMailboxHealthItem {
   readonly accountStatus: string | null;
   readonly sparkline: readonly SparklinePoint[];
 }
+
+// ─── Paginated All-Mailboxes Types ──────────────────────────────────────
+
+export type MailboxHealthStatus = "all" | "degraded" | "healthy";
+
+export interface AllMailboxesFilters {
+  readonly search?: string;
+  readonly domainId?: string;
+  readonly provider?: string;
+  readonly status?: MailboxHealthStatus;
+  readonly warmupDaysMin?: number;
+  readonly warmupDaysMax?: number;
+  readonly page?: number;
+}
+
+export interface PaginatedMailboxHealth {
+  readonly items: readonly AllMailboxHealthItem[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly hasMore: boolean;
+}
