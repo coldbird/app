@@ -304,7 +304,7 @@ async function startWarmupForLink(
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
-    replyRate: strategy.openRate,
+    replyRate: strategy.openRate, // WarmupStrategy model lacks replyRate field — uses openRate as default
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   };
@@ -390,7 +390,7 @@ export async function enableMailboxWarmup(
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
-    replyRate: strategy.openRate,
+    replyRate: strategy.openRate, // WarmupStrategy model lacks replyRate field — uses openRate as default
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   });

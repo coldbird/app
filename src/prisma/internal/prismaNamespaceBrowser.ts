@@ -66,7 +66,9 @@ export const ModelName = {
   Sequencer: 'Sequencer',
   SequencerMailbox: 'SequencerMailbox',
   WarmupStrategy: 'WarmupStrategy',
-  DomainProvider: 'DomainProvider'
+  DomainProvider: 'DomainProvider',
+  MailboxHealthSnapshot: 'MailboxHealthSnapshot',
+  HealthSettings: 'HealthSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -250,6 +252,9 @@ export const DomainScalarFieldEnum = {
   dkimConfigured: 'dkimConfigured',
   dmarcConfigured: 'dmarcConfigured',
   cloudflareZoneId: 'cloudflareZoneId',
+  isDegraded: 'isDegraded',
+  degradedMailboxCount: 'degradedMailboxCount',
+  totalActiveMailboxCount: 'totalActiveMailboxCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -296,6 +301,10 @@ export const MailboxScalarFieldEnum = {
   adminNotes: 'adminNotes',
   adminConfirmed: 'adminConfirmed',
   adminConfirmedAt: 'adminConfirmedAt',
+  healthScore: 'healthScore',
+  isDegraded: 'isDegraded',
+  lastHealthCheck: 'lastHealthCheck',
+  degradedAt: 'degradedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -379,6 +388,37 @@ export const DomainProviderScalarFieldEnum = {
 } as const
 
 export type DomainProviderScalarFieldEnum = (typeof DomainProviderScalarFieldEnum)[keyof typeof DomainProviderScalarFieldEnum]
+
+
+export const MailboxHealthSnapshotScalarFieldEnum = {
+  id: 'id',
+  mailboxId: 'mailboxId',
+  healthScore: 'healthScore',
+  inboxRate: 'inboxRate',
+  spamRate: 'spamRate',
+  sent: 'sent',
+  landedInbox: 'landedInbox',
+  landedSpam: 'landedSpam',
+  replied: 'replied',
+  isDegraded: 'isDegraded',
+  checkedAt: 'checkedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MailboxHealthSnapshotScalarFieldEnum = (typeof MailboxHealthSnapshotScalarFieldEnum)[keyof typeof MailboxHealthSnapshotScalarFieldEnum]
+
+
+export const HealthSettingsScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  autoSuspend: 'autoSuspend',
+  inboxRateThreshold: 'inboxRateThreshold',
+  domainDegradationRatio: 'domainDegradationRatio',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HealthSettingsScalarFieldEnum = (typeof HealthSettingsScalarFieldEnum)[keyof typeof HealthSettingsScalarFieldEnum]
 
 
 export const SortOrder = {

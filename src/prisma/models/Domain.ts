@@ -20,8 +20,20 @@ export type DomainModel = runtime.Types.Result.DefaultSelection<Prisma.$DomainPa
 
 export type AggregateDomain = {
   _count: DomainCountAggregateOutputType | null
+  _avg: DomainAvgAggregateOutputType | null
+  _sum: DomainSumAggregateOutputType | null
   _min: DomainMinAggregateOutputType | null
   _max: DomainMaxAggregateOutputType | null
+}
+
+export type DomainAvgAggregateOutputType = {
+  degradedMailboxCount: number | null
+  totalActiveMailboxCount: number | null
+}
+
+export type DomainSumAggregateOutputType = {
+  degradedMailboxCount: number | null
+  totalActiveMailboxCount: number | null
 }
 
 export type DomainMinAggregateOutputType = {
@@ -34,6 +46,9 @@ export type DomainMinAggregateOutputType = {
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
   cloudflareZoneId: string | null
+  isDegraded: boolean | null
+  degradedMailboxCount: number | null
+  totalActiveMailboxCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -49,6 +64,9 @@ export type DomainMaxAggregateOutputType = {
   dkimConfigured: boolean | null
   dmarcConfigured: boolean | null
   cloudflareZoneId: string | null
+  isDegraded: boolean | null
+  degradedMailboxCount: number | null
+  totalActiveMailboxCount: number | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -65,12 +83,25 @@ export type DomainCountAggregateOutputType = {
   dkimConfigured: number
   dmarcConfigured: number
   cloudflareZoneId: number
+  isDegraded: number
+  degradedMailboxCount: number
+  totalActiveMailboxCount: number
   createdAt: number
   updatedAt: number
   deletedAt: number
   _all: number
 }
 
+
+export type DomainAvgAggregateInputType = {
+  degradedMailboxCount?: true
+  totalActiveMailboxCount?: true
+}
+
+export type DomainSumAggregateInputType = {
+  degradedMailboxCount?: true
+  totalActiveMailboxCount?: true
+}
 
 export type DomainMinAggregateInputType = {
   id?: true
@@ -82,6 +113,9 @@ export type DomainMinAggregateInputType = {
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
+  isDegraded?: true
+  degradedMailboxCount?: true
+  totalActiveMailboxCount?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -97,6 +131,9 @@ export type DomainMaxAggregateInputType = {
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
+  isDegraded?: true
+  degradedMailboxCount?: true
+  totalActiveMailboxCount?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -113,6 +150,9 @@ export type DomainCountAggregateInputType = {
   dkimConfigured?: true
   dmarcConfigured?: true
   cloudflareZoneId?: true
+  isDegraded?: true
+  degradedMailboxCount?: true
+  totalActiveMailboxCount?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -157,6 +197,18 @@ export type DomainAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DomainAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DomainSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DomainMinAggregateInputType
@@ -187,6 +239,8 @@ export type DomainGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: DomainCountAggregateInputType | true
+  _avg?: DomainAvgAggregateInputType
+  _sum?: DomainSumAggregateInputType
   _min?: DomainMinAggregateInputType
   _max?: DomainMaxAggregateInputType
 }
@@ -202,10 +256,15 @@ export type DomainGroupByOutputType = {
   dkimConfigured: boolean
   dmarcConfigured: boolean
   cloudflareZoneId: string | null
+  isDegraded: boolean
+  degradedMailboxCount: number
+  totalActiveMailboxCount: number
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
   _count: DomainCountAggregateOutputType | null
+  _avg: DomainAvgAggregateOutputType | null
+  _sum: DomainSumAggregateOutputType | null
   _min: DomainMinAggregateOutputType | null
   _max: DomainMaxAggregateOutputType | null
 }
@@ -239,6 +298,9 @@ export type DomainWhereInput = {
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
+  isDegraded?: Prisma.BoolFilter<"Domain"> | boolean
+  degradedMailboxCount?: Prisma.IntFilter<"Domain"> | number
+  totalActiveMailboxCount?: Prisma.IntFilter<"Domain"> | number
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
@@ -258,6 +320,9 @@ export type DomainOrderByWithRelationInput = {
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isDegraded?: Prisma.SortOrder
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -280,6 +345,9 @@ export type DomainWhereUniqueInput = Prisma.AtLeast<{
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
+  isDegraded?: Prisma.BoolFilter<"Domain"> | boolean
+  degradedMailboxCount?: Prisma.IntFilter<"Domain"> | number
+  totalActiveMailboxCount?: Prisma.IntFilter<"Domain"> | number
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
@@ -299,12 +367,17 @@ export type DomainOrderByWithAggregationInput = {
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrderInput | Prisma.SortOrder
+  isDegraded?: Prisma.SortOrder
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.DomainCountOrderByAggregateInput
+  _avg?: Prisma.DomainAvgOrderByAggregateInput
   _max?: Prisma.DomainMaxOrderByAggregateInput
   _min?: Prisma.DomainMinOrderByAggregateInput
+  _sum?: Prisma.DomainSumOrderByAggregateInput
 }
 
 export type DomainScalarWhereWithAggregatesInput = {
@@ -321,6 +394,9 @@ export type DomainScalarWhereWithAggregatesInput = {
   dkimConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableWithAggregatesFilter<"Domain"> | string | null
+  isDegraded?: Prisma.BoolWithAggregatesFilter<"Domain"> | boolean
+  degradedMailboxCount?: Prisma.IntWithAggregatesFilter<"Domain"> | number
+  totalActiveMailboxCount?: Prisma.IntWithAggregatesFilter<"Domain"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Domain"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Domain"> | Date | string | null
@@ -336,6 +412,9 @@ export type DomainCreateInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -355,6 +434,9 @@ export type DomainUncheckedCreateInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -372,6 +454,9 @@ export type DomainUpdateInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -391,6 +476,9 @@ export type DomainUncheckedUpdateInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -409,6 +497,9 @@ export type DomainCreateManyInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -424,6 +515,9 @@ export type DomainUpdateManyMutationInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -440,6 +534,9 @@ export type DomainUncheckedUpdateManyInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -471,9 +568,17 @@ export type DomainCountOrderByAggregateInput = {
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
+  isDegraded?: Prisma.SortOrder
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type DomainAvgOrderByAggregateInput = {
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
 }
 
 export type DomainMaxOrderByAggregateInput = {
@@ -486,6 +591,9 @@ export type DomainMaxOrderByAggregateInput = {
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
+  isDegraded?: Prisma.SortOrder
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -501,9 +609,17 @@ export type DomainMinOrderByAggregateInput = {
   dkimConfigured?: Prisma.SortOrder
   dmarcConfigured?: Prisma.SortOrder
   cloudflareZoneId?: Prisma.SortOrder
+  isDegraded?: Prisma.SortOrder
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
+}
+
+export type DomainSumOrderByAggregateInput = {
+  degradedMailboxCount?: Prisma.SortOrder
+  totalActiveMailboxCount?: Prisma.SortOrder
 }
 
 export type DomainCreateNestedOneWithoutDnsEditTokensInput = {
@@ -579,6 +695,14 @@ export type DomainUpdateassignedNameserversInput = {
   push?: string | string[]
 }
 
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type DomainCreateNestedOneWithoutMailboxesInput = {
   create?: Prisma.XOR<Prisma.DomainCreateWithoutMailboxesInput, Prisma.DomainUncheckedCreateWithoutMailboxesInput>
   connectOrCreate?: Prisma.DomainCreateOrConnectWithoutMailboxesInput
@@ -603,6 +727,9 @@ export type DomainCreateWithoutDnsEditTokensInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -621,6 +748,9 @@ export type DomainUncheckedCreateWithoutDnsEditTokensInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -653,6 +783,9 @@ export type DomainUpdateWithoutDnsEditTokensInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -671,6 +804,9 @@ export type DomainUncheckedUpdateWithoutDnsEditTokensInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -687,6 +823,9 @@ export type DomainCreateWithoutCustomerInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -704,6 +843,9 @@ export type DomainUncheckedCreateWithoutCustomerInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -751,6 +893,9 @@ export type DomainScalarWhereInput = {
   dkimConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   dmarcConfigured?: Prisma.BoolFilter<"Domain"> | boolean
   cloudflareZoneId?: Prisma.StringNullableFilter<"Domain"> | string | null
+  isDegraded?: Prisma.BoolFilter<"Domain"> | boolean
+  degradedMailboxCount?: Prisma.IntFilter<"Domain"> | number
+  totalActiveMailboxCount?: Prisma.IntFilter<"Domain"> | number
   createdAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Domain"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Domain"> | Date | string | null
@@ -766,6 +911,9 @@ export type DomainCreateWithoutMailboxesInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -784,6 +932,9 @@ export type DomainUncheckedCreateWithoutMailboxesInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -816,6 +967,9 @@ export type DomainUpdateWithoutMailboxesInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -834,6 +988,9 @@ export type DomainUncheckedUpdateWithoutMailboxesInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -850,6 +1007,9 @@ export type DomainCreateManyCustomerInput = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -865,6 +1025,9 @@ export type DomainUpdateWithoutCustomerInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -882,6 +1045,9 @@ export type DomainUncheckedUpdateWithoutCustomerInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -899,6 +1065,9 @@ export type DomainUncheckedUpdateManyWithoutCustomerInput = {
   dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -955,6 +1124,9 @@ export type DomainSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
+  isDegraded?: boolean
+  degradedMailboxCount?: boolean
+  totalActiveMailboxCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -975,6 +1147,9 @@ export type DomainSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
+  isDegraded?: boolean
+  degradedMailboxCount?: boolean
+  totalActiveMailboxCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -992,6 +1167,9 @@ export type DomainSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
+  isDegraded?: boolean
+  degradedMailboxCount?: boolean
+  totalActiveMailboxCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -1009,12 +1187,15 @@ export type DomainSelectScalar = {
   dkimConfigured?: boolean
   dmarcConfigured?: boolean
   cloudflareZoneId?: boolean
+  isDegraded?: boolean
+  degradedMailboxCount?: boolean
+  totalActiveMailboxCount?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type DomainOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "customerId" | "dnsStatus" | "nameserverStatus" | "assignedNameservers" | "spfConfigured" | "dkimConfigured" | "dmarcConfigured" | "cloudflareZoneId" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["domain"]>
+export type DomainOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "customerId" | "dnsStatus" | "nameserverStatus" | "assignedNameservers" | "spfConfigured" | "dkimConfigured" | "dmarcConfigured" | "cloudflareZoneId" | "isDegraded" | "degradedMailboxCount" | "totalActiveMailboxCount" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["domain"]>
 export type DomainInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   mailboxes?: boolean | Prisma.Domain$mailboxesArgs<ExtArgs>
@@ -1046,6 +1227,9 @@ export type $DomainPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     dkimConfigured: boolean
     dmarcConfigured: boolean
     cloudflareZoneId: string | null
+    isDegraded: boolean
+    degradedMailboxCount: number
+    totalActiveMailboxCount: number
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -1485,6 +1669,9 @@ export interface DomainFieldRefs {
   readonly dkimConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly dmarcConfigured: Prisma.FieldRef<"Domain", 'Boolean'>
   readonly cloudflareZoneId: Prisma.FieldRef<"Domain", 'String'>
+  readonly isDegraded: Prisma.FieldRef<"Domain", 'Boolean'>
+  readonly degradedMailboxCount: Prisma.FieldRef<"Domain", 'Int'>
+  readonly totalActiveMailboxCount: Prisma.FieldRef<"Domain", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Domain", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Domain", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Domain", 'DateTime'>

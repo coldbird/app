@@ -119,3 +119,13 @@ export type WarmupStrategy = Prisma.WarmupStrategyModel
  * 
  */
 export type DomainProvider = Prisma.DomainProviderModel
+/**
+ * Model MailboxHealthSnapshot
+ * 
+ */
+export type MailboxHealthSnapshot = Prisma.MailboxHealthSnapshotModel
+/**
+ * Model HealthSettings
+ * 
+ */
+export type HealthSettings = Prisma.HealthSettingsModel

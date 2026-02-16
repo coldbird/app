@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { countCustomers } from "@/repositories/customer.repository";
 import { countDomains } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider } from "@/repositories/mailbox.repository";
+import { getHealthDashboard } from "@/services/health-dashboard.service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -14,6 +15,7 @@ import {
   IconBan,
   IconPower,
   IconServer,
+  IconAlertTriangle,
 } from "@tabler/icons-react";
 import Link from "next/link";
 
@@ -35,6 +37,7 @@ export default async function DashboardPage() {
     gsuiteCount,
     microsoft365Count,
     smtpCount,
+    healthDashboard,
   ] = await Promise.all([
     countCustomers(userId),
     countDomains(userId),
@@ -48,7 +51,10 @@ export default async function DashboardPage() {
     countMailboxesByProvider(userId, "GSUITE"),
     countMailboxesByProvider(userId, "MICROSOFT365"),
     countMailboxesByProvider(userId, "SMTP"),
+    getHealthDashboard(userId),
   ]);
+
+  const healthSummary = healthDashboard.summary;
 
   const issueCount = suspendedMailboxes + disabledMailboxes;
 
@@ -64,6 +70,25 @@ export default async function DashboardPage() {
             Here&apos;s a quick overview of your email infrastructure.
           </p>
         </div>
+
+        {/* Health degradation alert */}
+        {healthSummary.totalDegraded > 0 && (
+          <div className="px-4 lg:px-6">
+            <Link href="/dashboard/mailbox-health">
+              <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/50">
+                <IconAlertTriangle className="size-5 text-amber-600 shrink-0" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+                    {healthSummary.totalDegraded} mailbox{healthSummary.totalDegraded === 1 ? "" : "es"} {healthSummary.totalDegraded === 1 ? "has" : "have"} degraded deliverability
+                  </p>
+                  <p className="text-xs text-amber-600 dark:text-amber-400">
+                    View Health Dashboard →
+                  </p>
+                </div>
+              </div>
+            </Link>
+          </div>
+        )}
 
         {/* Top-level summary cards */}
         <div className="grid gap-4 px-4 sm:grid-cols-3 lg:px-6">

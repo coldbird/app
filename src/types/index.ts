@@ -51,3 +51,11 @@ export type {
   SequencerOption,
   DomainProviderRow,
 } from "./ui.types";
+
+export type {
+  HealthSummary,
+  HealthMailboxItem,
+  HealthDomainItem,
+  HealthDashboardData,
+  HealthSettingsData,
+} from "./health.types";

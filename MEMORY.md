@@ -62,6 +62,7 @@ _(Updated each session)_
 - [ ] Analytics dashboard (currently ComingSoonGrid placeholder)
 - [ ] Settings page (currently ComingSoonGrid placeholder)
 - [x] Admin mailbox detail page reorganization + Quick Activate
+- [x] Email suspension flow — automated mailbox health monitoring
 
 ---
 
@@ -74,6 +75,7 @@ _(Updated each session)_
 | 2026-02-13 | Domain Providers feature implemented. New model DomainProvider with DomainProviderType/Status enums. Full stack: schema → repo → provider interface → GoDaddy provider → service → actions → UI (table, form, list) → page. Sidebar entry added. Onboarding wizard auto-updates NS via connected providers (skips manual step 3). Zero tsc errors. |
 | 2026-02-15 | User onboarding questionnaire implemented. New UserOnboarding model with 8 enums (OnboardingStep, MarketingFocus, BusinessType, MailboxCountRange, TeamSize, ExperienceDuration, MonthlyBudget). Full stack: schema → repo → service → actions → UI (14-step modal). Twilio SMS OTP for phone verification. ipinfo.io API route for background geo detection. Signup auto-creates onboarding record. Dashboard layout renders blocking modal overlay. Zero tsc errors. |
 | 2026-02-15 | Admin mailbox detail page reorganized. Decomposed 807-line monolith into 6 focused components: AdminCredentialsCard (with QR upload toggle for TOTP), AdminConnectionTestCard, AdminServerInfoCard, AdminQuickActivate, InfoRow, plus slimmed AdminMailboxDetail (268 lines). New section order: Header → Profile → Credentials+TOTP → Wizard → Quick Activate → Connection Test → Admin Notes → Sequencer Panel → Domain/SMTP/IMAP. Quick Activate runs 6 steps sequentially (test → notes → sequencer → confirm → warmup config → enable) with step-by-step progress UI, error handling, and retry from failed step. QR upload behind toggle in credentials card. Zero tsc errors. |
+| 2026-02-16 | User-configurable health settings added. New HealthSettings model (autoSuspend, inboxRateThreshold, domainDegradationRatio) per user. Schema → repo → service updated to use per-user thresholds during cron health checks. Auto-suspend triggers on newly degraded mailboxes when enabled. Settings UI: switch toggle for auto-suspend + slider range bars for thresholds (50-100% inbox, 10-100% domain ratio). Displayed in health dashboard right column below domain summary. Zero tsc errors. |
 
 ---
 
@@ -110,6 +112,20 @@ _(Updated each session)_
 - Env vars needed: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `IPINFO_TOKEN`
 - Single-select steps auto-advance on click; multi-select steps require explicit "Continue" button
 - "Other" option on applicable steps reveals inline text input with auto-focus — stored in separate `other*` DB columns
+
+- **Health monitoring** lives in `src/components/health/` (customer, 6 files) and `src/components/admin/admin-health-*.tsx` (admin, 4 files)
+- Health service constants: INBOX_RATE_THRESHOLD=0.90, DOMAIN_DEGRADED_RATIO=0.75, CHECK_INTERVAL_HOURS=6, ANALYTICS_LOOKBACK_DAYS=7, MIN_SENT_FOR_EVALUATION=10 — these are DEFAULTS, overridden by per-user HealthSettings
+- `HealthSettings` model: per-user (userId unique), stores autoSuspend (bool), inboxRateThreshold (float), domainDegradationRatio (float)
+- During cron `runHealthCheck()`, all user settings are bulk-loaded and per-user thresholds are applied when evaluating mailboxes
+- If `autoSuspend=true`, newly degraded mailboxes are automatically suspended (status → SUSPENDED + warmup paused on Instantly)
+- Settings UI in `src/components/health/health-settings-card.tsx`: Switch toggle + Slider range bars, displayed in health dashboard right column
+- Cron health check: `GET /api/cron/health-check` with `Authorization: Bearer ${CRON_SECRET}` — env var `CRON_SECRET` required
+- Health check groups mailboxes by sequencer provider, fetches warmup analytics in bulk, computes inbox placement rate per mailbox
+- Domain flagged as degraded when ≥75% of its active mailboxes are degraded
+- Mailbox suspension pauses warmup on provider (Instantly) and sets status to SUSPENDED
+- Dashboard alert banner: amber warning on customer dashboard when degraded mailboxes exist, links to /dashboard/mailbox-health
+- Customer can also suspend their own degraded mailboxes via `customerSuspendMailboxAction` (user-scoped, verifies ownership via `findMailboxById(id, userId)`)
+- **Known bug**: `replyRate` set to `strategy.openRate` in `sequencer.service.ts` — WarmupStrategy schema lacks a `replyRate` field (annotated, not fixed — requires schema addition)
 
 ---
 

@@ -182,6 +182,7 @@ model User {
   dnsEditTokens     DnsEditToken[]
   emailChangeTokens EmailChangeToken[]
   onboarding        UserOnboarding?
+  healthSettings    HealthSettings?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -413,6 +414,11 @@ model Domain {
   dmarcConfigured  Boolean  @default(false)
   cloudflareZoneId String?
 
+  // Health monitoring fields
+  isDegraded             Boolean @default(false)   // True when >75% of active mailboxes degraded
+  degradedMailboxCount   Int     @default(0)        // Count of degraded mailboxes
+  totalActiveMailboxCount Int    @default(0)        // Count of active mailboxes
+
   customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
   mailboxes     Mailbox[]
   dnsEditTokens DnsEditToken[]
@@ -475,10 +481,17 @@ model Mailbox {
   adminConfirmed   Boolean  @default(false)  // Whether admin has confirmed full setup
   adminConfirmedAt DateTime?         // Timestamp of admin confirmation
 
+  // Health monitoring fields
+  healthScore      Float?            // Latest inbox placement rate (0.0 – 1.0)
+  isDegraded       Boolean  @default(false)  // True when inbox rate < threshold
+  lastHealthCheck  DateTime?         // Timestamp of last health check
+  degradedAt       DateTime?         // When mailbox first became degraded
+
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
   sequencerMailboxes SequencerMailbox[]
+  healthSnapshots    MailboxHealthSnapshot[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -603,4 +616,42 @@ model DomainProvider {
   @@index([userId])
   @@index([type])
   @@index([status])
+}
+
+// ─── Health Monitoring ──────────────────────────────────────────────────────
+
+model MailboxHealthSnapshot {
+  id          String   @id @default(cuid())
+  mailboxId   String
+  healthScore Float
+  inboxRate   Float
+  spamRate    Float
+  sent        Int
+  landedInbox Int
+  landedSpam  Int
+  replied     Int
+  isDegraded  Boolean
+  checkedAt   DateTime @default(now())
+
+  mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([mailboxId, checkedAt])
+  @@index([checkedAt])
+}
+
+// ─── Health Settings (per-user configurable thresholds) ─────────────────────
+
+model HealthSettings {
+  id                     String  @id @default(cuid())
+  userId                 String  @unique
+  autoSuspend            Boolean @default(false)
+  inboxRateThreshold     Float   @default(0.90)
+  domainDegradationRatio Float   @default(0.75)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

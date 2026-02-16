@@ -399,7 +399,9 @@ export const ModelName = {
   Sequencer: 'Sequencer',
   SequencerMailbox: 'SequencerMailbox',
   WarmupStrategy: 'WarmupStrategy',
-  DomainProvider: 'DomainProvider'
+  DomainProvider: 'DomainProvider',
+  MailboxHealthSnapshot: 'MailboxHealthSnapshot',
+  HealthSettings: 'HealthSettings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -415,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1603,6 +1605,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MailboxHealthSnapshot: {
+      payload: Prisma.$MailboxHealthSnapshotPayload<ExtArgs>
+      fields: Prisma.MailboxHealthSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MailboxHealthSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MailboxHealthSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.MailboxHealthSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MailboxHealthSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.MailboxHealthSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.MailboxHealthSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.MailboxHealthSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MailboxHealthSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.MailboxHealthSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        update: {
+          args: Prisma.MailboxHealthSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.MailboxHealthSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MailboxHealthSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MailboxHealthSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.MailboxHealthSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxHealthSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.MailboxHealthSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMailboxHealthSnapshot>
+        }
+        groupBy: {
+          args: Prisma.MailboxHealthSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxHealthSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MailboxHealthSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxHealthSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
+    HealthSettings: {
+      payload: Prisma.$HealthSettingsPayload<ExtArgs>
+      fields: Prisma.HealthSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HealthSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HealthSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.HealthSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HealthSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.HealthSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.HealthSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.HealthSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HealthSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.HealthSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        update: {
+          args: Prisma.HealthSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.HealthSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HealthSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HealthSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.HealthSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HealthSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.HealthSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHealthSettings>
+        }
+        groupBy: {
+          args: Prisma.HealthSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HealthSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HealthSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HealthSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1807,6 +1957,9 @@ export const DomainScalarFieldEnum = {
   dkimConfigured: 'dkimConfigured',
   dmarcConfigured: 'dmarcConfigured',
   cloudflareZoneId: 'cloudflareZoneId',
+  isDegraded: 'isDegraded',
+  degradedMailboxCount: 'degradedMailboxCount',
+  totalActiveMailboxCount: 'totalActiveMailboxCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -1853,6 +2006,10 @@ export const MailboxScalarFieldEnum = {
   adminNotes: 'adminNotes',
   adminConfirmed: 'adminConfirmed',
   adminConfirmedAt: 'adminConfirmedAt',
+  healthScore: 'healthScore',
+  isDegraded: 'isDegraded',
+  lastHealthCheck: 'lastHealthCheck',
+  degradedAt: 'degradedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -1936,6 +2093,37 @@ export const DomainProviderScalarFieldEnum = {
 } as const
 
 export type DomainProviderScalarFieldEnum = (typeof DomainProviderScalarFieldEnum)[keyof typeof DomainProviderScalarFieldEnum]
+
+
+export const MailboxHealthSnapshotScalarFieldEnum = {
+  id: 'id',
+  mailboxId: 'mailboxId',
+  healthScore: 'healthScore',
+  inboxRate: 'inboxRate',
+  spamRate: 'spamRate',
+  sent: 'sent',
+  landedInbox: 'landedInbox',
+  landedSpam: 'landedSpam',
+  replied: 'replied',
+  isDegraded: 'isDegraded',
+  checkedAt: 'checkedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MailboxHealthSnapshotScalarFieldEnum = (typeof MailboxHealthSnapshotScalarFieldEnum)[keyof typeof MailboxHealthSnapshotScalarFieldEnum]
+
+
+export const HealthSettingsScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  autoSuspend: 'autoSuspend',
+  inboxRateThreshold: 'inboxRateThreshold',
+  domainDegradationRatio: 'domainDegradationRatio',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HealthSettingsScalarFieldEnum = (typeof HealthSettingsScalarFieldEnum)[keyof typeof HealthSettingsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2200,6 +2388,20 @@ export type ListEnumMailboxStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'SequencerType'
  */
 export type EnumSequencerTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequencerType'>
@@ -2294,20 +2496,6 @@ export type EnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputT
  * Reference to a field of type 'DomainProviderStatus[]'
  */
 export type ListEnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderStatus[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -2421,6 +2609,8 @@ export type GlobalOmitConfig = {
   sequencerMailbox?: Prisma.SequencerMailboxOmit
   warmupStrategy?: Prisma.WarmupStrategyOmit
   domainProvider?: Prisma.DomainProviderOmit
+  mailboxHealthSnapshot?: Prisma.MailboxHealthSnapshotOmit
+  healthSettings?: Prisma.HealthSettingsOmit
 }
 
 /* Types for Logging */

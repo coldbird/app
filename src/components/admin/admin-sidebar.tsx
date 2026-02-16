@@ -8,6 +8,7 @@ import {
   IconLogout,
   IconShieldCheck,
   IconTrash,
+  IconHeartRateMonitor,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -48,6 +49,11 @@ const navItems = [
     title: "Trash",
     url: "/admin/trash",
     icon: IconTrash,
+  },
+  {
+    title: "Health Monitor",
+    url: "/admin/health",
+    icon: IconHeartRateMonitor,
   },
 ];
 

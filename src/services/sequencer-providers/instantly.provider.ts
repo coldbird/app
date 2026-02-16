@@ -337,33 +337,50 @@ export const instantlyProvider: SequencerProvider = {
     emails: string[],
   ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
     const lowercasedEmails = emails.map((e) => e.toLowerCase());
-    const result = await httpPost<InstantlyWarmupAnalyticsResponse>(
-      `${BASE_URL}/accounts/warmup-analytics`,
-      { emails: lowercasedEmails },
-      authHeaders(apiKey),
-    );
-    if (!result) {
-      return { success: false, error: "Failed to fetch warmup analytics from Instantly." };
-    }
 
-    const entries: WarmupAnalyticsEntry[] = [];
-    const emailDateData = result.email_date_data ?? {};
+    // Instantly API limits emails to 100 per request — batch accordingly
+    const BATCH_SIZE = 10;
+    const allEntries: WarmupAnalyticsEntry[] = [];
 
-    for (const email of Object.keys(emailDateData)) {
-      const dateMap = emailDateData[email] ?? {};
-      for (const [date, stats] of Object.entries(dateMap)) {
-        entries.push({
-          date,
-          sent: stats?.sent_count ?? 0,
-          landed_inbox: stats?.inbox_count ?? 0,
-          landed_spam: stats?.spam_count ?? 0,
-          replied: stats?.reply_count ?? 0,
-          health_score: stats?.health_score ?? 0,
-        });
+    for (let i = 0; i < lowercasedEmails.length; i += BATCH_SIZE) {
+      const batch = lowercasedEmails.slice(i, i + BATCH_SIZE);
+
+      let result: InstantlyWarmupAnalyticsResponse;
+      try {
+        const res = await http.post<InstantlyWarmupAnalyticsResponse>(
+          `${BASE_URL}/accounts/warmup-analytics`,
+          { emails: batch },
+          authHeaders(apiKey),
+        );
+        result = res.data;
+      } catch (err: unknown) {
+        const message = extractApiError(err, "Failed to fetch warmup analytics from Instantly.");
+        console.error("[Instantly] Warmup analytics error (batch %d):", i / BATCH_SIZE + 1, message);
+        return { success: false, error: message };
+      }
+
+      if (!result) {
+        return { success: false, error: "Empty response from Instantly warmup analytics." };
+      }
+
+      const emailDateData = result.email_date_data ?? {};
+      for (const email of Object.keys(emailDateData)) {
+        const dateMap = emailDateData[email] ?? {};
+        for (const [date, stats] of Object.entries(dateMap)) {
+          allEntries.push({
+            email,
+            date,
+            sent: stats?.sent_count ?? 0,
+            landed_inbox: stats?.inbox_count ?? 0,
+            landed_spam: stats?.spam_count ?? 0,
+            replied: stats?.reply_count ?? 0,
+            health_score: stats?.health_score ?? 0,
+          });
+        }
       }
     }
 
-    return { success: true, data: entries };
+    return { success: true, data: allEntries };
   },
 
   // ── Register Webhook ──

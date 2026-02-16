@@ -791,14 +791,6 @@ export type WarmupStrategyUpdateOneWithoutMailboxesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarmupStrategyUpdateToOneWithWhereWithoutMailboxesInput, Prisma.WarmupStrategyUpdateWithoutMailboxesInput>, Prisma.WarmupStrategyUncheckedUpdateWithoutMailboxesInput>
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type WarmupStrategyCreateWithoutUserInput = {
   id?: string
   name: string

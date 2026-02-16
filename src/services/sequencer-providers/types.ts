@@ -34,6 +34,7 @@ export interface ProviderWarmupStatus {
 
 /** Warmup analytics data for a single day */
 export interface WarmupAnalyticsEntry {
+  readonly email: string;
   readonly date: string;
   readonly sent: number;
   readonly landed_inbox: number;

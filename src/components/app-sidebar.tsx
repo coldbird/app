@@ -13,6 +13,7 @@ import {
   IconPlugConnected,
   IconFlame,
   IconCloudDataConnection,
+  IconHeartRateMonitor,
 } from "@tabler/icons-react"
 import { Bird } from "lucide-react"
 
@@ -70,6 +71,11 @@ const data = {
       title: "Warmup Strategies",
       url: "/dashboard/warmup-strategies",
       icon: IconFlame,
+    },
+    {
+      title: "Mailbox Health",
+      url: "/dashboard/mailbox-health",
+      icon: IconHeartRateMonitor,
     },
   ],
   navSecondary: [
