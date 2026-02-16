@@ -491,6 +491,7 @@ Before writing any feature code, the agent MUST:
 7. [ ] Validate the feature works end-to-end.
 8. [ ] Ensure no TypeScript errors (`tsc --noEmit`).
 9. [ ] Ensure no lint errors (`eslint`).
+10. [ ] If a new cron endpoint was added: update `docs/CRON.md` and `scripts/deploy-crons.sh`.
 
 ---
 
@@ -547,6 +548,7 @@ Before writing any feature code, the agent MUST:
 - ✅ Use `serializeForClient()` in server pages to pass data to client components.
 - ✅ Use Tabler Icons (`@tabler/icons-react`) in all feature components.
 - ✅ Use constants from `ui-constants.ts` for status configs, badge variants, dropdown options.
+- ✅ When creating a new cron API route (`src/app/api/cron/`): add it to `docs/CRON.md` (endpoint, schedule, purpose, manual curl) AND `scripts/deploy-crons.sh` (crontab entry + log file).
 
 ---
 
