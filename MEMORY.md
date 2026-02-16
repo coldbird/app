@@ -60,7 +60,7 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 _(Updated each session)_
 
 - [ ] Analytics dashboard (currently ComingSoonGrid placeholder)
-- [ ] Settings page (currently ComingSoonGrid placeholder)
+- [x] Settings page — redesigned: removed 4 coming-soon placeholders, uses PageHeader + Separator + HealthSettingsCard in clean max-w-2xl layout
 - [x] Admin mailbox detail page reorganization + Quick Activate
 - [x] Email suspension flow — automated mailbox health monitoring
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { HealthSettingsData } from "@/types/health.types";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { SettingsCard } from "@/components/shared";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
@@ -42,17 +42,11 @@ export function HealthSettingsCard({ settings }: HealthSettingsCardProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <IconSettings className="size-4" />
-          Health Settings
-        </CardTitle>
-        <CardDescription>
-          Configure how mailbox health is monitored and what happens when issues are detected.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-6">
+    <SettingsCard
+      icon={<IconSettings className="size-4" />}
+      title="Health Settings"
+      description="Configure how mailbox health is monitored and what happens when issues are detected."
+    >
         {/* Auto-suspend toggle */}
         <div className="flex items-center justify-between rounded-lg border p-4">
           <div className="space-y-0.5">
@@ -123,7 +117,6 @@ export function HealthSettingsCard({ settings }: HealthSettingsCardProps) {
             Save Settings
           </Button>
         </div>
-      </CardContent>
-    </Card>
+    </SettingsCard>
   );
 }

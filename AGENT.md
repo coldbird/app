@@ -331,8 +331,9 @@ These are project-wide reusable components. **Always use them instead of reimple
 | `StatusBadge` / `StatusDot` / `ProviderBadge` | Mailbox status/provider display | Inline badge configs in mailbox components |
 | `ComingSoonGrid` | Placeholder page layout for unbuilt features | Duplicated analytics/settings page structure |
 | `ImageUpload` | Drag-and-drop / click image uploader (S3 presigned URL) | Manual photo URL text input fields |
+| `SettingsCard` | Collapsible settings section with icon, title, description, animated expand/collapse | Inline Collapsible + Card + CardHeader patterns on settings pages |
 
-**Import via barrel:** `import { PageHeader, EmptyState, ImageUpload } from "@/components/shared";`
+**Import via barrel:** `import { PageHeader, EmptyState, ImageUpload, SettingsCard } from "@/components/shared";`
 
 ### 8.5 Shared UI Constants (`src/lib/ui-constants.ts`)
 
@@ -544,11 +545,39 @@ Before writing any feature code, the agent MUST:
 - ✅ Compose Zod schemas from shared fragments in `validators/shared.ts`.
 - ✅ Search existing code before creating any new utility/helper function.
 - ✅ Use `useServerAction` hook for server action calls in client components.
-- ✅ Use shared components from `@/components/shared` (PageHeader, EmptyState, etc.).
+- ✅ Use shared components from `@/components/shared` (PageHeader, EmptyState, SettingsCard, etc.).
+- ✅ Use `SettingsCard` for all new cards on the Settings page — never build raw Collapsible + Card patterns inline.
 - ✅ Use `serializeForClient()` in server pages to pass data to client components.
 - ✅ Use Tabler Icons (`@tabler/icons-react`) in all feature components.
 - ✅ Use constants from `ui-constants.ts` for status configs, badge variants, dropdown options.
 - ✅ When creating a new cron API route (`src/app/api/cron/`): add it to `docs/CRON.md` (endpoint, schedule, purpose, manual curl) AND `scripts/deploy-crons.sh` (crontab entry + log file).
+
+---
+
+## 17. Post-Task Self-Review Checklist
+
+**At the end of every task**, before reporting completion, perform these checks on all files changed during the task:
+
+1. **SOLID Principles Audit**
+   - **S** — Single Responsibility: Does each file/function do exactly one thing? If a file exceeds ~200 lines, should anything be extracted?
+   - **O** — Open/Closed: Can the code be extended without modifying existing logic (e.g., config arrays, maps instead of if/else chains)?
+   - **L** — Liskov Substitution: Are interfaces/types used correctly without breaking substitutability?
+   - **I** — Interface Segregation: Are prop interfaces minimal? No unused props passed through?
+   - **D** — Dependency Inversion: Do high-level modules depend on abstractions (services, repositories) not concrete implementations?
+
+2. **Reusability Check**
+   - Did I check for existing shared components (`@/components/shared`) before creating new UI patterns?
+   - Did I check for existing utility functions (`lib/utils.ts`, `lib/ui-constants.ts`) before writing new helpers?
+   - If I modified a component, could the change be extracted into a reusable shared component for future use?
+   - Are there any duplicated patterns across the changed files that should be consolidated?
+
+3. **Strict Type & Lint Verification**
+   - Run `npx tsc --noEmit` — zero errors (ignore pre-existing sentry-example-api error).
+   - Run `npx eslint` on all changed files — zero errors, zero warnings.
+   - No `any` types introduced. No `as` type assertions unless absolutely necessary with a comment explaining why.
+   - All new functions have explicit return types or are inferable without ambiguity.
+
+**Do not mark a task as complete until all three checks pass.**
 
 ---
 

@@ -8,3 +8,4 @@ export { AuthSuccessCard } from "./auth-success-card";
 export { StatusDot, StatusBadge, ProviderBadge } from "./status-badges";
 export { ComingSoonGrid } from "./coming-soon-grid";
 export { ImageUpload, type GetUploadUrlFn } from "./image-upload";
+export { SettingsCard } from "./settings-card";
