@@ -29,7 +29,6 @@ export const DASHBOARD_ROUTES = {
   DOMAIN_PROVIDERS: "/dashboard/domain-providers",
   PROFILES: "/dashboard/profiles",
   MAILBOXES: "/dashboard/mailboxes",
-  MAILBOX_HEALTH: "/dashboard/mailbox-health",
   SEQUENCERS: "/dashboard/sequencers",
   WARMUP_STRATEGIES: "/dashboard/warmup-strategies",
   ANALYTICS: "/dashboard/analytics",

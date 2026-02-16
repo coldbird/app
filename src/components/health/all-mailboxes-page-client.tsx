@@ -109,7 +109,7 @@ export function AllMailboxesPageClient({ initialData, domainOptions }: AllMailbo
         description="Complete list of all active mailboxes with health scores, warmup status, and 7-day trends. Use filters to narrow down the view."
       >
         <Button variant="outline" size="sm" asChild>
-          <Link href="/dashboard/mailbox-health">
+          <Link href="/dashboard/analytics">
             <IconArrowLeft className="mr-1 size-3.5" />
             Back to Dashboard
           </Link>

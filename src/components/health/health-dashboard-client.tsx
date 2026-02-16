@@ -8,7 +8,6 @@ import type {
   SparklinePoint,
   ProviderMetrics,
   HeatmapCell,
-  AllMailboxHealthItem,
 } from "@/types/health.types";
 import { PageHeader } from "@/components/shared";
 import { HealthOverviewCards } from "@/components/health/health-overview-cards";
@@ -20,7 +19,6 @@ import { HealthAnalyticsSection } from "@/components/health/health-analytics-sec
 import { HealthDiagnosisCard } from "@/components/health/health-diagnosis-card";
 import { ProviderComparisonCard } from "@/components/health/provider-comparison-card";
 import { HealthHeatmapCard } from "@/components/health/health-heatmap-card";
-import { AllMailboxesCard } from "@/components/health/all-mailboxes-card";
 
 interface HealthDashboardClientProps {
   readonly dashboard: HealthDashboardData;
@@ -30,7 +28,6 @@ interface HealthDashboardClientProps {
   readonly sparklines: Record<string, readonly SparklinePoint[]>;
   readonly providerMetrics: readonly ProviderMetrics[];
   readonly heatmapCells: readonly HeatmapCell[];
-  readonly allMailboxes: readonly AllMailboxHealthItem[];
 }
 
 export function HealthDashboardClient({
@@ -41,7 +38,6 @@ export function HealthDashboardClient({
   sparklines,
   providerMetrics,
   heatmapCells,
-  allMailboxes,
 }: HealthDashboardClientProps) {
   const { summary, degradedMailboxes, degradedDomains } = dashboard;
   const hasData = summary.totalActive > 0;
@@ -49,7 +45,7 @@ export function HealthDashboardClient({
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
       <PageHeader
-        title="Mailbox Health"
+        title="Analytics"
         description="Monitor inbox placement rates and identify degraded mailboxes. A mailbox is considered degraded when its inbox placement rate falls below your configured threshold (default 90%). You can adjust thresholds in Settings."
       >
         <HealthCheckButton />
@@ -82,8 +78,6 @@ export function HealthDashboardClient({
           </div>
 
           <HealthHeatmapCard cells={heatmapCells} />
-
-          <AllMailboxesCard mailboxes={allMailboxes} />
         </>
       )}
     </div>

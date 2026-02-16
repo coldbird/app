@@ -123,7 +123,7 @@ _(Updated each session)_
 - Health check groups mailboxes by sequencer provider, fetches warmup analytics in bulk, computes inbox placement rate per mailbox
 - Domain flagged as degraded when ≥75% of its active mailboxes are degraded
 - Mailbox suspension pauses warmup on provider (Instantly) and sets status to SUSPENDED
-- Dashboard alert banner: amber warning on customer dashboard when degraded mailboxes exist, links to /dashboard/mailbox-health
+- Dashboard alert banner: amber warning on customer dashboard when degraded mailboxes exist, links to /dashboard/analytics
 - Customer can also suspend their own degraded mailboxes via `customerSuspendMailboxAction` (user-scoped, verifies ownership via `findMailboxById(id, userId)`)
 - **Known bug**: `replyRate` set to `strategy.openRate` in `sequencer.service.ts` — WarmupStrategy schema lacks a `replyRate` field (annotated, not fixed — requires schema addition)
 

@@ -25,7 +25,7 @@ export function AllMailboxesCard({ mailboxes }: AllMailboxesCardProps) {
             <Badge variant="secondary" className="text-xs">{mailboxes.length}</Badge>
           </CardTitle>
           <Button variant="outline" size="sm" asChild>
-            <Link href="/dashboard/mailbox-health/all">
+            <Link href="/dashboard/analytics/all">
               See the complete list
               <IconArrowRight className="ml-1 size-3.5" />
             </Link>

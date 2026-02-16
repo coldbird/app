@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import {
   IconMailCheck,
   IconMailOff,
   IconMail,
+  IconArrowRight,
 } from "@tabler/icons-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -32,7 +34,16 @@ export function HealthOverviewCards({
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">{totalActive}</div>
-          <p className="text-xs text-muted-foreground">Mailboxes being monitored</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">Mailboxes being monitored</p>
+            <Link
+              href="/dashboard/analytics/all"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+            >
+              See all
+              <IconArrowRight className="size-3" />
+            </Link>
+          </div>
         </CardContent>
       </Card>
 

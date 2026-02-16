@@ -1,40 +1,40 @@
-import {
-  IconChartLine,
-  IconChartPie,
-  IconReportAnalytics,
-  IconTrendingUp,
-} from "@tabler/icons-react";
-import { ComingSoonGrid } from "@/components/shared";
+import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { getHealthDashboard, getHealthAnalytics, getDomainOptionsForUser, getMailboxOptionsForUser } from "@/services/health-dashboard.service";
+import { getSparklines, getHeatmap } from "@/services/health-views.service";
+import { getProviderComparison } from "@/services/health-provider.service";
+import { serializeForClient } from "@/lib/utils";
+import { HealthDashboardClient } from "@/components/health/health-dashboard-client";
 
-const sections = [
-  {
-    title: "Mailbox Growth",
-    description: "Track mailbox creation and activation trends over time.",
-    icon: IconChartLine,
-  },
-  {
-    title: "Provider Distribution",
-    description: "See how mailboxes are distributed across G Suite, M365, SMTP.",
-    icon: IconChartPie,
-  },
-  {
-    title: "Warming Progress",
-    description: "Monitor how many mailboxes are in each status stage.",
-    icon: IconTrendingUp,
-  },
-  {
-    title: "Customer Reports",
-    description: "Generate and export per-customer infrastructure reports.",
-    icon: IconReportAnalytics,
-  },
-] as const;
+export default async function AnalyticsPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/auth/login");
+  const userId = session.user.id;
 
-export default function AnalyticsPage() {
+  const [dashboard, analytics, domainOptions, mailboxOptions, providerMetrics, heatmapCells] =
+    await Promise.all([
+      getHealthDashboard(userId),
+      getHealthAnalytics(userId, {}),
+      getDomainOptionsForUser(userId),
+      getMailboxOptionsForUser(userId),
+      getProviderComparison(userId),
+      getHeatmap(userId),
+    ]);
+
+  // Fetch sparklines for degraded mailboxes (depends on dashboard result)
+  const degradedIds = dashboard.degradedMailboxes.map((m) => m.id);
+  const sparklineMap = await getSparklines(degradedIds);
+  const sparklines = Object.fromEntries(sparklineMap);
+
   return (
-    <ComingSoonGrid
-      title="Analytics"
-      description="Insights into your email infrastructure performance."
-      sections={sections}
+    <HealthDashboardClient
+      dashboard={serializeForClient(dashboard)}
+      analytics={serializeForClient(analytics)}
+      domainOptions={domainOptions}
+      mailboxOptions={mailboxOptions}
+      sparklines={sparklines}
+      providerMetrics={serializeForClient(providerMetrics)}
+      heatmapCells={serializeForClient(heatmapCells)}
     />
   );
 }

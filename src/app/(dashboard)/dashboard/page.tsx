@@ -71,7 +71,7 @@ export default async function DashboardPage() {
         {/* Health degradation alert */}
         {healthSummary.totalDegraded > 0 && (
           <div className="px-4 lg:px-6">
-            <Link href="/dashboard/mailbox-health">
+            <Link href="/dashboard/analytics">
               <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/50">
                 <IconAlertTriangle className="size-5 text-amber-600 shrink-0" />
                 <div className="flex-1">
