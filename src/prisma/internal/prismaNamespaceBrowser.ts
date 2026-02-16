@@ -68,7 +68,8 @@ export const ModelName = {
   WarmupStrategy: 'WarmupStrategy',
   DomainProvider: 'DomainProvider',
   MailboxHealthSnapshot: 'MailboxHealthSnapshot',
-  HealthSettings: 'HealthSettings'
+  HealthSettings: 'HealthSettings',
+  MailboxDailySummary: 'MailboxDailySummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -401,6 +402,9 @@ export const MailboxHealthSnapshotScalarFieldEnum = {
   landedSpam: 'landedSpam',
   replied: 'replied',
   isDegraded: 'isDegraded',
+  warmupScore: 'warmupScore',
+  dailyLimit: 'dailyLimit',
+  accountStatus: 'accountStatus',
   checkedAt: 'checkedAt',
   createdAt: 'createdAt'
 } as const
@@ -419,6 +423,27 @@ export const HealthSettingsScalarFieldEnum = {
 } as const
 
 export type HealthSettingsScalarFieldEnum = (typeof HealthSettingsScalarFieldEnum)[keyof typeof HealthSettingsScalarFieldEnum]
+
+
+export const MailboxDailySummaryScalarFieldEnum = {
+  id: 'id',
+  mailboxId: 'mailboxId',
+  date: 'date',
+  sent: 'sent',
+  landedInbox: 'landedInbox',
+  landedSpam: 'landedSpam',
+  replied: 'replied',
+  inboxRate: 'inboxRate',
+  spamRate: 'spamRate',
+  healthScore: 'healthScore',
+  isDegraded: 'isDegraded',
+  warmupScore: 'warmupScore',
+  dailyLimit: 'dailyLimit',
+  accountStatus: 'accountStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type MailboxDailySummaryScalarFieldEnum = (typeof MailboxDailySummaryScalarFieldEnum)[keyof typeof MailboxDailySummaryScalarFieldEnum]
 
 
 export const SortOrder = {

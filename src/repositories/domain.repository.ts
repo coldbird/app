@@ -66,6 +66,14 @@ const DOMAIN_LIST_INCLUDE = {
   _count: { select: { mailboxes: { where: { deletedAt: null } } } },
 } as const;
 
+export async function findDomainOptions(userId: string) {
+  return prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export async function findAllDomains(userId: string) {
   return prisma.domain.findMany({
     where: { ...notDeleted, customer: { userId } },

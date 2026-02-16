@@ -31,3 +31,18 @@ export function formatShortDateTime(dateStr: string): string {
     minute: "2-digit",
   });
 }
+
+// ─── Warmup Age ─────────────────────────────────────────────────────────
+
+/**
+ * Compute warmup age label from a warmup start date.
+ * Returns null if no warmup date is provided.
+ */
+export function getWarmupAge(
+  warmupStartedAt: string | null,
+): { label: string; isWarming: boolean } | null {
+  if (!warmupStartedAt) return null;
+  const days = Math.floor((Date.now() - new Date(warmupStartedAt).getTime()) / 86_400_000);
+  if (days < 14) return { label: `${days}d warmup`, isWarming: true };
+  return { label: `${days}d warmup`, isWarming: false };
+}

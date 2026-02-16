@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -37,7 +37,27 @@ export function HealthCheckButton() {
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState<HealthCheckProgress | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [displayPercentage, setDisplayPercentage] = useState(0);
+  const animationRef = useRef(0);
+  const targetRef = useRef(0);
   const router = useRouter();
+
+  // Smoothly animate displayPercentage toward target
+  useEffect(() => {
+    targetRef.current = computePercentage(progress);
+
+    function tick() {
+      setDisplayPercentage((prev) => {
+        const diff = targetRef.current - prev;
+        if (Math.abs(diff) < 0.5) return targetRef.current;
+        return prev + diff * 0.08;
+      });
+      animationRef.current = requestAnimationFrame(tick);
+    }
+
+    animationRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animationRef.current);
+  }, [progress]);
 
   const startCheck = useCallback(async () => {
     setOpen(true);
@@ -87,7 +107,6 @@ export function HealthCheckButton() {
     }
   }
 
-  const percentage = computePercentage(progress);
   const isDone = progress?.phase === "done";
   const isError = progress?.phase === "error";
 
@@ -116,7 +135,7 @@ export function HealthCheckButton() {
           <div className="space-y-4 py-2">
             {!isError && (
               <div className="space-y-2">
-                <Progress value={percentage} />
+                <Progress value={Math.round(displayPercentage)} />
                 <p className="text-sm text-muted-foreground">{progress?.message ?? "Initializing…"}</p>
               </div>
             )}

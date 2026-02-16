@@ -1,18 +1,48 @@
 "use client";
 
-import type { HealthDashboardData } from "@/types/health.types";
+import type {
+  HealthDashboardData,
+  HealthAnalyticsData,
+  HealthDomainOption,
+  HealthMailboxOption,
+  SparklinePoint,
+  ProviderMetrics,
+  HeatmapCell,
+  AllMailboxHealthItem,
+} from "@/types/health.types";
 import { PageHeader } from "@/components/shared";
 import { HealthOverviewCards } from "@/components/health/health-overview-cards";
 import { HealthMailboxTable } from "@/components/health/health-mailbox-table";
 import { HealthDomainSummary } from "@/components/health/health-domain-summary";
 import { HealthEmptyState } from "@/components/health/health-empty-state";
 import { HealthCheckButton } from "@/components/health/health-check-button";
+import { HealthAnalyticsSection } from "@/components/health/health-analytics-section";
+import { HealthDiagnosisCard } from "@/components/health/health-diagnosis-card";
+import { ProviderComparisonCard } from "@/components/health/provider-comparison-card";
+import { HealthHeatmapCard } from "@/components/health/health-heatmap-card";
+import { AllMailboxesCard } from "@/components/health/all-mailboxes-card";
 
 interface HealthDashboardClientProps {
   readonly dashboard: HealthDashboardData;
+  readonly analytics: HealthAnalyticsData;
+  readonly domainOptions: readonly HealthDomainOption[];
+  readonly mailboxOptions: readonly HealthMailboxOption[];
+  readonly sparklines: Record<string, readonly SparklinePoint[]>;
+  readonly providerMetrics: readonly ProviderMetrics[];
+  readonly heatmapCells: readonly HeatmapCell[];
+  readonly allMailboxes: readonly AllMailboxHealthItem[];
 }
 
-export function HealthDashboardClient({ dashboard }: HealthDashboardClientProps) {
+export function HealthDashboardClient({
+  dashboard,
+  analytics,
+  domainOptions,
+  mailboxOptions,
+  sparklines,
+  providerMetrics,
+  heatmapCells,
+  allMailboxes,
+}: HealthDashboardClientProps) {
   const { summary, degradedMailboxes, degradedDomains } = dashboard;
   const hasData = summary.totalActive > 0;
 
@@ -25,6 +55,8 @@ export function HealthDashboardClient({ dashboard }: HealthDashboardClientProps)
         <HealthCheckButton />
       </PageHeader>
 
+      <HealthAnalyticsSection initialData={analytics} domainOptions={domainOptions} initialMailboxOptions={mailboxOptions} />
+
       {!hasData ? (
         <HealthEmptyState />
       ) : (
@@ -35,14 +67,23 @@ export function HealthDashboardClient({ dashboard }: HealthDashboardClientProps)
             totalDegraded={summary.totalDegraded}
           />
 
+          <div className="grid gap-6 lg:grid-cols-2">
+            <HealthDiagnosisCard />
+            <ProviderComparisonCard data={providerMetrics} />
+          </div>
+
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
-              <HealthMailboxTable mailboxes={degradedMailboxes} />
+              <HealthMailboxTable mailboxes={degradedMailboxes} sparklines={sparklines} />
             </div>
             <div>
               <HealthDomainSummary domains={degradedDomains} />
             </div>
           </div>
+
+          <HealthHeatmapCard cells={heatmapCells} />
+
+          <AllMailboxesCard mailboxes={allMailboxes} />
         </>
       )}
     </div>

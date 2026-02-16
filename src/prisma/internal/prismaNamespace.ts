@@ -401,7 +401,8 @@ export const ModelName = {
   WarmupStrategy: 'WarmupStrategy',
   DomainProvider: 'DomainProvider',
   MailboxHealthSnapshot: 'MailboxHealthSnapshot',
-  HealthSettings: 'HealthSettings'
+  HealthSettings: 'HealthSettings',
+  MailboxDailySummary: 'MailboxDailySummary'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1753,6 +1754,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MailboxDailySummary: {
+      payload: Prisma.$MailboxDailySummaryPayload<ExtArgs>
+      fields: Prisma.MailboxDailySummaryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MailboxDailySummaryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MailboxDailySummaryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        findFirst: {
+          args: Prisma.MailboxDailySummaryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MailboxDailySummaryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        findMany: {
+          args: Prisma.MailboxDailySummaryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>[]
+        }
+        create: {
+          args: Prisma.MailboxDailySummaryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        createMany: {
+          args: Prisma.MailboxDailySummaryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MailboxDailySummaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>[]
+        }
+        delete: {
+          args: Prisma.MailboxDailySummaryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        update: {
+          args: Prisma.MailboxDailySummaryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        deleteMany: {
+          args: Prisma.MailboxDailySummaryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MailboxDailySummaryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MailboxDailySummaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>[]
+        }
+        upsert: {
+          args: Prisma.MailboxDailySummaryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxDailySummaryPayload>
+        }
+        aggregate: {
+          args: Prisma.MailboxDailySummaryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMailboxDailySummary>
+        }
+        groupBy: {
+          args: Prisma.MailboxDailySummaryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxDailySummaryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MailboxDailySummaryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxDailySummaryCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2106,6 +2181,9 @@ export const MailboxHealthSnapshotScalarFieldEnum = {
   landedSpam: 'landedSpam',
   replied: 'replied',
   isDegraded: 'isDegraded',
+  warmupScore: 'warmupScore',
+  dailyLimit: 'dailyLimit',
+  accountStatus: 'accountStatus',
   checkedAt: 'checkedAt',
   createdAt: 'createdAt'
 } as const
@@ -2124,6 +2202,27 @@ export const HealthSettingsScalarFieldEnum = {
 } as const
 
 export type HealthSettingsScalarFieldEnum = (typeof HealthSettingsScalarFieldEnum)[keyof typeof HealthSettingsScalarFieldEnum]
+
+
+export const MailboxDailySummaryScalarFieldEnum = {
+  id: 'id',
+  mailboxId: 'mailboxId',
+  date: 'date',
+  sent: 'sent',
+  landedInbox: 'landedInbox',
+  landedSpam: 'landedSpam',
+  replied: 'replied',
+  inboxRate: 'inboxRate',
+  spamRate: 'spamRate',
+  healthScore: 'healthScore',
+  isDegraded: 'isDegraded',
+  warmupScore: 'warmupScore',
+  dailyLimit: 'dailyLimit',
+  accountStatus: 'accountStatus',
+  createdAt: 'createdAt'
+} as const
+
+export type MailboxDailySummaryScalarFieldEnum = (typeof MailboxDailySummaryScalarFieldEnum)[keyof typeof MailboxDailySummaryScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2611,6 +2710,7 @@ export type GlobalOmitConfig = {
   domainProvider?: Prisma.DomainProviderOmit
   mailboxHealthSnapshot?: Prisma.MailboxHealthSnapshotOmit
   healthSettings?: Prisma.HealthSettingsOmit
+  mailboxDailySummary?: Prisma.MailboxDailySummaryOmit
 }
 
 /* Types for Logging */

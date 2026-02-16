@@ -15,6 +15,8 @@ export interface HealthMailboxItem {
   readonly isDegraded: boolean;
   readonly lastHealthCheck: string | null;
   readonly degradedAt: string | null;
+  readonly warmupStartedAt: string | null;
+  readonly accountStatus: string | null;
   readonly domain: { readonly id: string; readonly name: string };
   readonly virtualProfile: {
     readonly id: string;
@@ -42,4 +44,129 @@ export interface HealthSettingsData {
   readonly autoSuspend: boolean;
   readonly inboxRateThreshold: number;
   readonly domainDegradationRatio: number;
+}
+
+// ─── Analytics Chart Types ──────────────────────────────────────────────
+
+export type AnalyticsGranularity = "day" | "week" | "month";
+
+export interface HealthAnalyticsPoint {
+  readonly date: string;
+  readonly sent: number;
+  readonly landedInbox: number;
+  readonly landedSpam: number;
+  readonly replied: number;
+  readonly inboxRate: number;
+  readonly spamRate: number;
+  readonly healthScore: number;
+  readonly mailboxCount: number;
+  readonly warmupScore: number | null;
+  readonly dailyLimit: number | null;
+}
+
+export interface HealthTrend {
+  readonly current: number;
+  readonly previous: number;
+  readonly delta: number;
+  readonly direction: "up" | "down" | "flat";
+}
+
+export interface HealthAnalyticsTrends {
+  readonly inboxRate: HealthTrend | null;
+  readonly spamRate: HealthTrend | null;
+  readonly replyRate: HealthTrend | null;
+  readonly sentVolume: HealthTrend | null;
+  readonly warmupScore: HealthTrend | null;
+}
+
+export interface HealthAnalyticsData {
+  readonly points: readonly HealthAnalyticsPoint[];
+  readonly trends: HealthAnalyticsTrends | null;
+  readonly granularity: AnalyticsGranularity;
+  readonly from: string;
+  readonly to: string;
+  readonly domainId?: string;
+  readonly mailboxId?: string;
+}
+
+export interface HealthDomainOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface HealthMailboxOption {
+  readonly id: string;
+  readonly emailAddress: string;
+  readonly domainId: string;
+}
+
+// ─── Diagnosis Types ────────────────────────────────────────────────────
+
+export type DiagnosisSeverity = "critical" | "warning" | "info";
+
+export interface DiagnosisItem {
+  readonly ruleId: string;
+  readonly severity: DiagnosisSeverity;
+  readonly title: string;
+  readonly description: string;
+  readonly recommendation: string;
+}
+
+export interface MailboxDiagnosis {
+  readonly mailboxId: string;
+  readonly emailAddress: string;
+  readonly domainName: string;
+  readonly healthScore: number | null;
+  readonly diagnoses: readonly DiagnosisItem[];
+}
+
+// ─── Provider Comparison Types ──────────────────────────────────────────
+
+export interface ProviderMetrics {
+  readonly provider: string;
+  readonly mailboxCount: number;
+  readonly avgInboxRate: number;
+  readonly avgSpamRate: number;
+  readonly avgHealthScore: number;
+  readonly totalSent: number;
+  readonly totalReplied: number;
+  readonly replyRate: number;
+  readonly avgWarmupScore: number | null;
+  readonly degradedCount: number;
+}
+
+// ─── Sparkline Types ────────────────────────────────────────────────────
+
+export interface SparklinePoint {
+  readonly date: string;
+  readonly inboxRate: number;
+}
+
+export interface MailboxSparklineData {
+  readonly mailboxId: string;
+  readonly points: readonly SparklinePoint[];
+}
+
+// ─── Heatmap Types ──────────────────────────────────────────────────────
+
+export interface HeatmapCell {
+  readonly mailboxId: string;
+  readonly emailAddress: string;
+  readonly date: string;
+  readonly inboxRate: number;
+}
+
+// ─── All-Mailboxes View Types ───────────────────────────────────────────
+
+export interface AllMailboxHealthItem {
+  readonly id: string;
+  readonly emailAddress: string;
+  readonly healthScore: number | null;
+  readonly isDegraded: boolean;
+  readonly lastHealthCheck: string | null;
+  readonly domainName: string;
+  readonly provider: string | null;
+  readonly warmupStartedAt: string | null;
+  readonly accountStatus: string | null;
+  readonly sparkline: readonly SparklinePoint[];
 }

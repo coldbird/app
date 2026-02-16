@@ -1,7 +1,13 @@
 "use server";
 
 import type { ActionResult } from "@/types";
-import type { HealthSettingsData } from "@/types/health.types";
+import type {
+  HealthSettingsData,
+  HealthAnalyticsData,
+  MailboxDiagnosis,
+  ProviderMetrics,
+  HealthMailboxOption,
+} from "@/types/health.types";
 import { withAuth, withAuthValidation, withValidation } from "@/actions/helpers";
 import {
   suspendMailboxSchema,
@@ -10,6 +16,7 @@ import {
   runHealthCheckSchema,
   getHealthSnapshotsSchema,
   updateHealthSettingsSchema,
+  healthAnalyticsSchema,
 } from "@/lib/validators/health";
 import { runHealthCheck, runSingleMailboxCheck } from "@/services/health-check.service";
 import {
@@ -23,7 +30,11 @@ import {
   getMailboxHealthHistory,
   getHealthSettings,
   updateHealthSettings,
+  getHealthAnalytics,
+  getMailboxOptionsForUser,
 } from "@/services/health-dashboard.service";
+import { diagnoseDegradedMailboxes } from "@/services/health-diagnosis.service";
+import { getProviderComparison } from "@/services/health-provider.service";
 
 // ─── Customer Actions ───────────────────────────────────────────────────
 
@@ -137,5 +148,55 @@ export async function getDegradedMailboxesAction(): Promise<
   return withAuth(async () => {
     const { degradedMailboxes } = await getHealthDashboard();
     return { success: true, data: degradedMailboxes };
+  });
+}
+
+// ─── Analytics ──────────────────────────────────────────────────────────
+
+export async function getHealthAnalyticsAction(
+  rawData: unknown,
+): Promise<ActionResult<HealthAnalyticsData>> {
+  return withAuthValidation(healthAnalyticsSchema, rawData, async (data, userId) => {
+    const analytics = await getHealthAnalytics(userId, {
+      granularity: data.granularity,
+      from: data.from,
+      to: data.to,
+      domainId: data.domainId,
+      mailboxId: data.mailboxId,
+    });
+    return { success: true, data: analytics };
+  });
+}
+
+// ─── Mailbox Options ────────────────────────────────────────────────────
+
+export async function getMailboxOptionsAction(
+  rawData?: { domainId?: string },
+): Promise<ActionResult<readonly HealthMailboxOption[]>> {
+  return withAuth(async (userId) => {
+    const options = await getMailboxOptionsForUser(userId, rawData?.domainId);
+    return { success: true, data: options };
+  });
+}
+
+// ─── Diagnosis ──────────────────────────────────────────────────────────
+
+export async function getDiagnosisAction(): Promise<
+  ActionResult<readonly MailboxDiagnosis[]>
+> {
+  return withAuth(async (userId) => {
+    const diagnoses = await diagnoseDegradedMailboxes(userId);
+    return { success: true, data: diagnoses };
+  });
+}
+
+// ─── Provider Comparison ────────────────────────────────────────────────
+
+export async function getProviderComparisonAction(): Promise<
+  ActionResult<readonly ProviderMetrics[]>
+> {
+  return withAuth(async (userId) => {
+    const metrics = await getProviderComparison(userId);
+    return { success: true, data: metrics };
   });
 }

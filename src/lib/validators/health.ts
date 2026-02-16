@@ -45,3 +45,13 @@ export const updateHealthSettingsSchema = z.object({
 });
 
 export type UpdateHealthSettingsInput = z.infer<typeof updateHealthSettingsSchema>;
+
+export const healthAnalyticsSchema = z.object({
+  granularity: z.enum(["day", "week", "month"] as const).optional().default("day"),
+  from: z.string().optional(),
+  to: z.string().optional(),
+  domainId: z.string().optional(),
+  mailboxId: z.string().optional(),
+});
+
+export type HealthAnalyticsInput = z.infer<typeof healthAnalyticsSchema>;

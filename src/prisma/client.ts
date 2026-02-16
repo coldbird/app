@@ -129,3 +129,8 @@ export type MailboxHealthSnapshot = Prisma.MailboxHealthSnapshotModel
  * 
  */
 export type HealthSettings = Prisma.HealthSettingsModel
+/**
+ * Model MailboxDailySummary
+ * 
+ */
+export type MailboxDailySummary = Prisma.MailboxDailySummaryModel

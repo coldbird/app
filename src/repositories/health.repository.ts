@@ -58,6 +58,16 @@ export async function updateDomainHealthFields(domainId: string, fields: DomainH
 const HEALTH_MAILBOX_INCLUDE = {
   domain: { select: { id: true, name: true } },
   virtualProfile: { select: { id: true, firstName: true, lastName: true } },
+  sequencerMailboxes: {
+    select: { warmupStartedAt: true },
+    where: { sequencer: { status: "ACTIVE" as const } },
+    take: 1,
+  },
+  healthSnapshots: {
+    select: { accountStatus: true },
+    orderBy: { checkedAt: "desc" as const },
+    take: 1,
+  },
 } as const;
 
 export async function findDegradedMailboxes(userId?: string) {

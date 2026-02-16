@@ -1,7 +1,7 @@
 import type { ActionResult } from "@/types";
 import type { HealthSettingsData } from "@/types/health.types";
 import { getProvider } from "@/services/sequencer-providers";
-import type { WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
+import type { WarmupAnalyticsEntry, ProviderAccountInfo } from "@/services/sequencer-providers/types";
 import {
   findActiveMailboxesWithSequencer,
   findActiveMailboxesWithSequencerForUser,
@@ -55,9 +55,19 @@ interface ComputedMailboxHealth {
   readonly isDegraded: boolean;
   readonly wasDegraded: boolean;
   readonly degradedAt: Date | null;
+  readonly warmupScore: number | null;
+  readonly dailyLimit: number | null;
+  readonly accountStatus: string | null;
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────
+
+function mapAccountStatus(status: number): string {
+  if (status === 1) return "active";
+  if (status === -1) return "disabled";
+  if (status === -2) return "banned";
+  return "unknown";
+}
 
 export function resolveThresholds(
   settingsMap: Map<string, HealthSettingsData>,
@@ -85,6 +95,7 @@ function computeMailboxHealth(
   entries: WarmupAnalyticsEntry[],
   thresholds: UserThresholds,
   now: Date,
+  accountInfo: ProviderAccountInfo | null,
 ): ComputedMailboxHealth {
   const cutoff = new Date();
   cutoff.setDate(cutoff.getDate() - HEALTH_CONSTANTS.ANALYTICS_LOOKBACK_DAYS);
@@ -103,6 +114,9 @@ function computeMailboxHealth(
       inboxRate: 1, spamRate: 0, healthScore: 1,
       isDegraded: false, wasDegraded,
       degradedAt: null,
+      warmupScore: accountInfo?.warmup_score ?? null,
+      dailyLimit: accountInfo?.daily_limit ?? null,
+      accountStatus: accountInfo ? mapAccountStatus(accountInfo.status) : null,
     };
   }
 
@@ -127,6 +141,9 @@ function computeMailboxHealth(
     isDegraded,
     wasDegraded,
     degradedAt: isDegraded ? (wasDegraded ? existingDegradedAt : now) : null,
+    warmupScore: accountInfo?.warmup_score ?? null,
+    dailyLimit: accountInfo?.daily_limit ?? null,
+    accountStatus: accountInfo ? mapAccountStatus(accountInfo.status) : null,
   };
 }
 
@@ -197,7 +214,7 @@ export async function runHealthCheck(): Promise<ActionResult<HealthCheckResult>>
       });
     }
 
-    const { allAnalytics, errors } = await fetchAnalyticsBySequencer(mailboxes);
+    const { allAnalytics, accountInfoMap, errors } = await fetchAnalyticsBySequencer(mailboxes);
 
     const now = new Date();
     const healthResults: ComputedMailboxHealth[] = [];
@@ -224,6 +241,7 @@ export async function runHealthCheck(): Promise<ActionResult<HealthCheckResult>>
       const result = computeMailboxHealth(
         mb.id, mb.emailAddress, mb.domainId, userId,
         mb.isDegraded, mb.degradedAt, entries, thresholds, now,
+        accountInfoMap.get(mb.emailAddress.toLowerCase()) ?? null,
       );
 
       healthResults.push(result);
@@ -278,15 +296,21 @@ export async function runSingleMailboxCheck(
     const thresholds = resolveThresholds(settingsMap, userId);
 
     const provider = getProvider(seq.type);
-    const result = await provider.getWarmupAnalytics(seq.apiKey, [mb.emailAddress]);
+    const [result, acctResult] = await Promise.all([
+      provider.getWarmupAnalytics(seq.apiKey, [mb.emailAddress]),
+      provider.getAccount(seq.apiKey, mb.emailAddress),
+    ]);
     if (!result.success || !result.data) {
       return { success: false, error: result.error ?? "Failed to fetch analytics." };
     }
+
+    const accountInfo = acctResult.success && acctResult.data ? acctResult.data : null;
 
     const now = new Date();
     const computed = computeMailboxHealth(
       mb.id, mb.emailAddress, mb.domainId, userId,
       mb.isDegraded, mb.degradedAt, result.data, thresholds, now,
+      accountInfo,
     );
 
     if (!computed) {
@@ -319,7 +343,11 @@ export async function runSingleMailboxCheck(
 
 async function fetchAnalyticsBySequencer(
   mailboxes: Awaited<ReturnType<typeof findActiveMailboxesWithSequencer>>,
-): Promise<{ allAnalytics: Map<string, WarmupAnalyticsEntry[]>; errors: string[] }> {
+): Promise<{
+  allAnalytics: Map<string, WarmupAnalyticsEntry[]>;
+  accountInfoMap: Map<string, ProviderAccountInfo>;
+  errors: string[];
+}> {
   const sequencerGroups = new Map<
     string,
     { apiKey: string; type: string; mailboxes: typeof mailboxes }
@@ -338,6 +366,7 @@ async function fetchAnalyticsBySequencer(
   }
 
   const allAnalytics = new Map<string, WarmupAnalyticsEntry[]>();
+  const accountInfoMap = new Map<string, ProviderAccountInfo>();
   const errors: string[] = [];
 
   for (const [, group] of sequencerGroups) {
@@ -356,9 +385,22 @@ async function fetchAnalyticsBySequencer(
       existing.push(entry);
       allAnalytics.set(emailKey, existing);
     }
+
+    // Fetch account info for each mailbox in parallel (for warmup score, daily limit, status)
+    const accountPromises = emails.map(async (email) => {
+      try {
+        const acct = await provider.getAccount(group.apiKey, email);
+        if (acct.success && acct.data) {
+          accountInfoMap.set(email.toLowerCase(), acct.data);
+        }
+      } catch {
+        // Non-critical — continue without account info
+      }
+    });
+    await Promise.all(accountPromises);
   }
 
-  return { allAnalytics, errors };
+  return { allAnalytics, accountInfoMap, errors };
 }
 
 async function persistHealthResults(
@@ -377,6 +419,9 @@ async function persistHealthResults(
       landedSpam: r.totalSpam,
       replied: r.totalReplied,
       isDegraded: r.isDegraded,
+      warmupScore: r.warmupScore,
+      dailyLimit: r.dailyLimit,
+      accountStatus: r.accountStatus,
       checkedAt,
     })),
   );
@@ -472,26 +517,40 @@ export async function runUserHealthCheckWithProgress(
     }
 
     const groupsArray = [...sequencerGroups.values()];
-    const totalGroups = groupsArray.length;
+    const FETCH_BATCH_SIZE = 10;
     const allAnalytics = new Map<string, WarmupAnalyticsEntry[]>();
+    const accountInfoMap = new Map<string, ProviderAccountInfo>();
     const errors: string[] = [];
 
-    // Fetch analytics per sequencer group with progress
-    for (let i = 0; i < groupsArray.length; i++) {
-      const group = groupsArray[i]!;
+    // Build batches of 10 emails across all sequencer groups
+    const batches: { group: (typeof groupsArray)[0]; emails: string[] }[] = [];
+    for (const group of groupsArray) {
+      const emails = group.mailboxes.map((m) => m.emailAddress);
+      for (let j = 0; j < emails.length; j += FETCH_BATCH_SIZE) {
+        batches.push({ group, emails: emails.slice(j, j + FETCH_BATCH_SIZE) });
+      }
+    }
+
+    const totalMailboxesToFetch = groupsArray.reduce((s, g) => s + g.mailboxes.length, 0);
+    let fetchedSoFar = 0;
+
+    // Fetch analytics per batch with granular progress
+    for (let i = 0; i < batches.length; i++) {
+      const { group, emails } = batches[i]!;
+      fetchedSoFar += emails.length;
+
       onProgress({
         phase: "fetching",
-        current: i + 1,
-        total: totalGroups,
-        message: `Fetching from ${group.type} (${group.mailboxes.length} mailboxes)…`,
+        current: fetchedSoFar,
+        total: totalMailboxesToFetch,
+        message: `Fetching from ${group.type.toLowerCase()}: mailboxes ${fetchedSoFar}/${totalMailboxesToFetch}`,
       });
 
       const provider = getProvider(group.type);
-      const emails = group.mailboxes.map((m) => m.emailAddress);
       const result = await provider.getWarmupAnalytics(group.apiKey, emails);
 
       if (!result.success || !result.data) {
-        errors.push(`Failed to fetch analytics for ${group.type}: ${result.error}`);
+        errors.push(`Failed to fetch analytics for ${group.type} (batch ${i + 1}): ${result.error}`);
         continue;
       }
 
@@ -501,6 +560,19 @@ export async function runUserHealthCheckWithProgress(
         existing.push(entry);
         allAnalytics.set(emailKey, existing);
       }
+
+      // Fetch account info in parallel for this batch
+      const acctPromises = emails.map(async (email) => {
+        try {
+          const acct = await provider.getAccount(group.apiKey, email);
+          if (acct.success && acct.data) {
+            accountInfoMap.set(email.toLowerCase(), acct.data);
+          }
+        } catch {
+          // Non-critical
+        }
+      });
+      await Promise.all(acctPromises);
     }
 
     // Compute health for each mailbox
@@ -535,6 +607,7 @@ export async function runUserHealthCheckWithProgress(
       const computed = computeMailboxHealth(
         mb.id, mb.emailAddress, mb.domainId, userId,
         mb.isDegraded, mb.degradedAt, entries, thresholds, now,
+        accountInfoMap.get(mb.emailAddress.toLowerCase()) ?? null,
       );
 
       healthResults.push(computed);

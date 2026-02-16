@@ -1,6 +1,6 @@
 "use client";
 
-import type { HealthMailboxItem } from "@/types/health.types";
+import type { HealthMailboxItem, SparklinePoint } from "@/types/health.types";
 import {
   Table,
   TableBody,
@@ -10,18 +10,27 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { HealthScoreBadge } from "@/components/health/health-score-badge";
+import { SparklineChart } from "@/components/health/sparkline-chart";
 import { useServerAction } from "@/hooks/use-server-action";
 import { customerSuspendMailboxAction } from "@/actions/health.actions";
-import { formatRelativeDate } from "@/lib/format";
-import { IconMail, IconPlayerPause, IconLoader2 } from "@tabler/icons-react";
+import { formatRelativeDate, getWarmupAge } from "@/lib/format";
+import { IconMail, IconPlayerPause, IconLoader2, IconFlame, IconCircleFilled } from "@tabler/icons-react";
+
+const STATUS_CONFIG: Record<string, { color: string; label: string }> = {
+  active: { color: "text-emerald-500", label: "Active" },
+  disabled: { color: "text-amber-500", label: "Disabled" },
+  banned: { color: "text-red-500", label: "Banned" },
+};
 
 interface HealthMailboxTableProps {
   readonly mailboxes: readonly HealthMailboxItem[];
+  readonly sparklines?: Record<string, readonly SparklinePoint[]>;
 }
 
-export function HealthMailboxTable({ mailboxes }: HealthMailboxTableProps) {
+export function HealthMailboxTable({ mailboxes, sparklines = {} }: HealthMailboxTableProps) {
   const suspendAction = useServerAction({ successMessage: "Mailbox suspended." });
 
   if (mailboxes.length === 0) return null;
@@ -41,46 +50,73 @@ export function HealthMailboxTable({ mailboxes }: HealthMailboxTableProps) {
               <TableHead>Email</TableHead>
               <TableHead>Domain</TableHead>
               <TableHead>Health Score</TableHead>
+              <TableHead>7d Trend</TableHead>
+              <TableHead>Warmup</TableHead>
+              <TableHead>Status</TableHead>
               <TableHead>Degraded Since</TableHead>
-              <TableHead>Last Checked</TableHead>
               <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mailboxes.map((mb) => (
-              <TableRow key={mb.id}>
-                <TableCell className="font-medium">{mb.emailAddress}</TableCell>
-                <TableCell className="text-muted-foreground">{mb.domain.name}</TableCell>
-                <TableCell>
-                  <HealthScoreBadge score={mb.healthScore} />
-                </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
-                  {mb.degradedAt ? formatRelativeDate(mb.degradedAt) : "—"}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
-                  {mb.lastHealthCheck ? formatRelativeDate(mb.lastHealthCheck) : "—"}
-                </TableCell>
-                <TableCell className="text-right">
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={suspendAction.isPending}
-                    onClick={() =>
-                      suspendAction.execute(() =>
-                        customerSuspendMailboxAction({ mailboxId: mb.id }),
-                      )
-                    }
-                  >
-                    {suspendAction.isPending ? (
-                      <IconLoader2 className="size-3.5 mr-1 animate-spin" />
+            {mailboxes.map((mb) => {
+              const warmup = getWarmupAge(mb.warmupStartedAt);
+              const status = mb.accountStatus ? STATUS_CONFIG[mb.accountStatus] : null;
+
+              return (
+                <TableRow key={mb.id}>
+                  <TableCell className="font-medium">{mb.emailAddress}</TableCell>
+                  <TableCell className="text-muted-foreground">{mb.domain.name}</TableCell>
+                  <TableCell>
+                    <HealthScoreBadge score={mb.healthScore} />
+                  </TableCell>
+                  <TableCell>
+                    <SparklineChart points={sparklines[mb.id] ?? []} />
+                  </TableCell>
+                  <TableCell>
+                    {warmup ? (
+                      <Badge variant={warmup.isWarming ? "secondary" : "outline"} className="text-xs gap-1">
+                        {warmup.isWarming && <IconFlame className="size-3 text-orange-500" />}
+                        {warmup.label}
+                      </Badge>
                     ) : (
-                      <IconPlayerPause className="size-3.5 mr-1" />
+                      <span className="text-muted-foreground text-sm">—</span>
                     )}
-                    Suspend
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
+                  </TableCell>
+                  <TableCell>
+                    {status ? (
+                      <span className="flex items-center gap-1.5 text-sm">
+                        <IconCircleFilled className={`size-2.5 ${status.color}`} />
+                        {status.label}
+                      </span>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">—</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">
+                    {mb.degradedAt ? formatRelativeDate(mb.degradedAt) : "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      disabled={suspendAction.isPending}
+                      onClick={() =>
+                        suspendAction.execute(() =>
+                          customerSuspendMailboxAction({ mailboxId: mb.id }),
+                        )
+                      }
+                    >
+                      {suspendAction.isPending ? (
+                        <IconLoader2 className="size-3.5 mr-1 animate-spin" />
+                      ) : (
+                        <IconPlayerPause className="size-3.5 mr-1" />
+                      )}
+                      Suspend
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </CardContent>

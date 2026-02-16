@@ -492,6 +492,7 @@ model Mailbox {
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
   sequencerMailboxes SequencerMailbox[]
   healthSnapshots    MailboxHealthSnapshot[]
+  dailySummaries     MailboxDailySummary[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -621,17 +622,20 @@ model DomainProvider {
 // ─── Health Monitoring ──────────────────────────────────────────────────────
 
 model MailboxHealthSnapshot {
-  id          String   @id @default(cuid())
-  mailboxId   String
-  healthScore Float
-  inboxRate   Float
-  spamRate    Float
-  sent        Int
-  landedInbox Int
-  landedSpam  Int
-  replied     Int
-  isDegraded  Boolean
-  checkedAt   DateTime @default(now())
+  id            String   @id @default(cuid())
+  mailboxId     String
+  healthScore   Float
+  inboxRate     Float
+  spamRate      Float
+  sent          Int
+  landedInbox   Int
+  landedSpam    Int
+  replied       Int
+  isDegraded    Boolean
+  warmupScore   Float?              // Provider's sender reputation score (0-100)
+  dailyLimit    Int?                // Current daily send limit from provider
+  accountStatus String?             // Provider account status (active/disabled/banned)
+  checkedAt     DateTime @default(now())
 
   mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
 
@@ -654,4 +658,31 @@ model HealthSettings {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ─── Daily Summary (pre-computed for analytics charts) ──────────────────────
+
+model MailboxDailySummary {
+  id            String   @id @default(cuid())
+  mailboxId     String
+  date          DateTime @db.Date               // calendar date (no time)
+  sent          Int      @default(0)
+  landedInbox   Int      @default(0)
+  landedSpam    Int      @default(0)
+  replied       Int      @default(0)
+  inboxRate     Float    @default(1)
+  spamRate      Float    @default(0)
+  healthScore   Float    @default(1)
+  isDegraded    Boolean  @default(false)
+  warmupScore   Float?                          // avg provider reputation score for the day
+  dailyLimit    Int?                             // provider daily send limit at end of day
+  accountStatus String?                          // provider account status at end of day
+
+  mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([mailboxId, date])
+  @@index([mailboxId, date])
+  @@index([date])
 }
