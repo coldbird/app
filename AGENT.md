@@ -551,6 +551,7 @@ Before writing any feature code, the agent MUST:
 - ✅ Use Tabler Icons (`@tabler/icons-react`) in all feature components.
 - ✅ Use constants from `ui-constants.ts` for status configs, badge variants, dropdown options.
 - ✅ When creating a new cron API route (`src/app/api/cron/`): add it to `docs/CRON.md` (endpoint, schedule, purpose, manual curl) AND `scripts/deploy-crons.sh` (crontab entry + log file).
+- ✅ Every cron API route MUST include Sentry cron check-ins using `Sentry.captureCheckIn()` with upsert monitor config. Pattern: send `in_progress` before work, `ok` on success, `error` on failure/exception. Always pass a `MONITOR_CONFIG` object with `schedule`, `checkinMargin`, `maxRuntime`, `timezone`, `failureIssueThreshold`, and `recoveryThreshold`. Catch exceptions with `Sentry.captureException(err)` before re-throwing. See existing cron routes for reference.
 
 ---
 

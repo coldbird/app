@@ -127,6 +127,8 @@ _(Updated each session)_
 - Customer can also suspend their own degraded mailboxes via `customerSuspendMailboxAction` (user-scoped, verifies ownership via `findMailboxById(id, userId)`)
 - **Known bug**: `replyRate` set to `strategy.openRate` in `sequencer.service.ts` — WarmupStrategy schema lacks a `replyRate` field (annotated, not fixed — requires schema addition)
 
+- **Sentry cron monitoring**: All cron routes (`/api/cron/*`) use `Sentry.captureCheckIn()` with upsert monitor configs. Pattern: `in_progress` → work → `ok`/`error`. Each route defines a `MONITOR_SLUG` and `MONITOR_CONFIG` (schedule, checkinMargin, maxRuntime, timezone, failureIssueThreshold, recoveryThreshold). Exceptions are captured via `Sentry.captureException()` before re-throwing. Monitor slugs: `health-check` (every 6h), `health-summary` (daily 1AM UTC). Any new cron route MUST follow this pattern.
+
 ---
 
 *This file is auto-maintained. Do not remove sections — only append or update.*

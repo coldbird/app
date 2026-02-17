@@ -18,6 +18,7 @@ export const PUBLIC_ROUTES = [
   AUTH_ROUTES.VERIFY_EMAIL,
   "/admin",
   "/api/webhooks",
+  "/api/cron",
 ] as const;
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
