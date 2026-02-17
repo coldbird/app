@@ -97,18 +97,68 @@ export async function unsetCustomerDefault(customerId: string, userId: string) {
 }
 
 /**
- * Finds all sequencer-mailbox links for mailboxes directly assigned to a warmup strategy
- * that have an active warmup status (WARMING, WARMED, or PAUSED) and are not soft-deleted.
+ * Finds all sequencer-mailbox links that resolve to a warmup strategy
+ * using the 3-tier cascade: explicit assignment → customer default → global default.
+ * Only returns links with active warmup status (WARMING, WARMED, or PAUSED)
+ * on non-soft-deleted mailboxes.
  */
-export async function findActiveLinksForStrategy(strategyId: string) {
-  return prisma.sequencerMailbox.findMany({
-    where: {
+export async function findActiveLinksForStrategy(
+  strategyId: string,
+  isDefault: boolean,
+  customerId: string | null,
+  userId: string,
+) {
+  const baseWhere = {
+    warmupStatus: { in: ["WARMING", "WARMED", "PAUSED"] as const },
+    mailbox: { deletedAt: null },
+  };
+
+  // Branch A: mailboxes explicitly assigned to this strategy
+  const explicitCondition = {
+    ...baseWhere,
+    mailbox: { ...baseWhere.mailbox, warmupStrategyId: strategyId },
+  };
+
+  const orConditions: Array<Record<string, unknown>> = [explicitCondition];
+
+  if (isDefault && customerId) {
+    // Branch B: customer-level default — mailboxes with no explicit strategy
+    // whose domain belongs to this customer
+    orConditions.push({
+      ...baseWhere,
       mailbox: {
-        warmupStrategyId: strategyId,
-        deletedAt: null,
+        ...baseWhere.mailbox,
+        warmupStrategyId: null,
+        domain: { customerId },
       },
-      warmupStatus: { in: ["WARMING", "WARMED", "PAUSED"] },
-    },
+    });
+  } else if (isDefault && !customerId) {
+    // Branch C: global default — mailboxes with no explicit strategy
+    // whose customer does NOT have a customer-level default
+    const customerIdsWithDefaults = await prisma.warmupStrategy.findMany({
+      where: { userId, isDefault: true, customerId: { not: null } },
+      select: { customerId: true },
+    });
+    const excludedCustomerIds = customerIdsWithDefaults
+      .map((s) => s.customerId)
+      .filter((id): id is string => id !== null);
+
+    orConditions.push({
+      ...baseWhere,
+      mailbox: {
+        ...baseWhere.mailbox,
+        warmupStrategyId: null,
+        domain: {
+          ...(excludedCustomerIds.length > 0
+            ? { customerId: { notIn: excludedCustomerIds } }
+            : {}),
+        },
+      },
+    });
+  }
+
+  return prisma.sequencerMailbox.findMany({
+    where: { OR: orConditions },
     select: {
       id: true,
       providerAccountId: true,

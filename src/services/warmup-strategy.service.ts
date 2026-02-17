@@ -137,7 +137,9 @@ export async function getStrategyMailboxLinks(
   const strategy = await findWarmupStrategyById(strategyId, userId);
   if (!strategy) return { success: false, error: "Warmup strategy not found." };
 
-  const links = await findActiveLinksForStrategy(strategyId);
+  const links = await findActiveLinksForStrategy(
+    strategyId, strategy.isDefault, strategy.customerId, userId,
+  );
   if (links.length === 0) {
     return { success: false, error: "No active mailboxes are using this strategy." };
   }
@@ -163,7 +165,9 @@ export async function pushStrategyToSingleLink(
   const strategy = await findWarmupStrategyById(strategyId, userId);
   if (!strategy) return { success: false, error: "Warmup strategy not found." };
 
-  const links = await findActiveLinksForStrategy(strategyId);
+  const links = await findActiveLinksForStrategy(
+    strategyId, strategy.isDefault, strategy.customerId, userId,
+  );
   const link = links.find((l) => l.id === linkId);
   if (!link) return { success: false, error: "Mailbox link not found or not active." };
 
@@ -196,7 +200,9 @@ export async function pushStrategyToAllMailboxes(
   const strategy = await findWarmupStrategyById(strategyId, userId);
   if (!strategy) return { success: false, error: "Warmup strategy not found." };
 
-  const links = await findActiveLinksForStrategy(strategyId);
+  const links = await findActiveLinksForStrategy(
+    strategyId, strategy.isDefault, strategy.customerId, userId,
+  );
   if (links.length === 0) {
     return { success: false, error: "No active mailboxes are using this strategy." };
   }
