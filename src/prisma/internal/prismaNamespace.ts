@@ -2219,7 +2219,8 @@ export const MailboxDailySummaryScalarFieldEnum = {
   warmupScore: 'warmupScore',
   dailyLimit: 'dailyLimit',
   accountStatus: 'accountStatus',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 } as const
 
 export type MailboxDailySummaryScalarFieldEnum = (typeof MailboxDailySummaryScalarFieldEnum)[keyof typeof MailboxDailySummaryScalarFieldEnum]

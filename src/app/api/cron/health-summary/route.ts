@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { populateDailySummaries } from "@/services/health-dashboard.service";
+import { deleteSnapshotsOlderThan } from "@/repositories/health.repository";
+
+// Vercel serverless function timeout (seconds)
+export const maxDuration = 180;
 
 const MONITOR_SLUG = "health-summary";
 
@@ -36,6 +40,14 @@ export async function GET(request: Request): Promise<NextResponse> {
     yesterday.setHours(0, 0, 0, 0);
 
     const count = await populateDailySummaries(backfill ? undefined : yesterday);
+
+    // Snapshot retention — delete records older than 90 days
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 90);
+    const deleted = await deleteSnapshotsOlderThan(cutoff);
+    if (deleted > 0) {
+      console.log(`[health-summary] Deleted ${deleted} snapshots older than 90 days`);
+    }
 
     Sentry.captureCheckIn(
       { checkInId, monitorSlug: MONITOR_SLUG, status: "ok" },

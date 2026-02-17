@@ -394,30 +394,43 @@ export const instantlyProvider: SequencerProvider = {
   ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
     const lowercasedEmails = emails.map((e) => e.toLowerCase());
 
-    // Instantly API limits emails to 100 per request — batch accordingly
-    const BATCH_SIZE = 10;
+    // Instantly API limits emails to 100 per request
+    const BATCH_SIZE = 100;
     const allEntries: WarmupAnalyticsEntry[] = [];
+    const batchErrors: string[] = [];
 
     for (let i = 0; i < lowercasedEmails.length; i += BATCH_SIZE) {
       const batch = lowercasedEmails.slice(i, i + BATCH_SIZE);
 
-      let result: InstantlyWarmupAnalyticsResponse;
-      try {
-        const res = await http.post<InstantlyWarmupAnalyticsResponse>(
-          `${BASE_URL}/accounts/warmup-analytics`,
-          { emails: batch },
-          authHeaders(apiKey),
-        );
-        result = res.data;
-      } catch (err: unknown) {
-        const message = extractApiError(err, "Failed to fetch warmup analytics from Instantly.");
-        console.error("[Instantly] Warmup analytics error (batch %d):", i / BATCH_SIZE + 1, message);
-        return { success: false, error: message };
+      let result: InstantlyWarmupAnalyticsResponse | null = null;
+      const MAX_RETRIES = 3;
+      for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
+        try {
+          const res = await http.post<InstantlyWarmupAnalyticsResponse>(
+            `${BASE_URL}/accounts/warmup-analytics`,
+            { emails: batch },
+            authHeaders(apiKey),
+          );
+          result = res.data;
+          break;
+        } catch (err: unknown) {
+          const axErr = err as import("axios").AxiosError;
+          const status = axErr?.response?.status;
+          // Retry on 429 (rate limit) or 5xx (server error)
+          if (attempt < MAX_RETRIES && (status === 429 || (status != null && status >= 500))) {
+            const delay = Math.min(1000 * Math.pow(2, attempt - 1), 8000);
+            console.warn(`[Instantly] Warmup analytics batch ${i / BATCH_SIZE + 1} — HTTP ${status}, retry ${attempt}/${MAX_RETRIES} in ${delay}ms`);
+            await new Promise((r) => setTimeout(r, delay));
+            continue;
+          }
+          const message = extractApiError(err, "Failed to fetch warmup analytics from Instantly.");
+          console.error("[Instantly] Warmup analytics error (batch %d):", i / BATCH_SIZE + 1, message);
+          batchErrors.push(message);
+          break;
+        }
       }
 
-      if (!result) {
-        return { success: false, error: "Empty response from Instantly warmup analytics." };
-      }
+      if (!result) continue;
 
       const emailDateData = result.email_date_data ?? {};
       for (const email of Object.keys(emailDateData)) {
@@ -439,6 +452,15 @@ export const instantlyProvider: SequencerProvider = {
           });
         }
       }
+    }
+
+    // If ALL batches failed, return error
+    if (allEntries.length === 0 && batchErrors.length > 0) {
+      return { success: false, error: batchErrors[0] };
+    }
+
+    if (batchErrors.length > 0) {
+      console.warn(`[Instantly] Warmup analytics completed with ${batchErrors.length} batch error(s) — partial results returned`);
     }
 
     return { success: true, data: allEntries };

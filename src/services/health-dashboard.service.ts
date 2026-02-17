@@ -22,7 +22,7 @@ import {
 } from "@/repositories/health-analytics.repository";
 import { findDomainOptions } from "@/repositories/domain.repository";
 import { findMailboxOptions } from "@/repositories/mailbox.repository";
-import { HEALTH_CONSTANTS } from "@/services/health-check.service";
+import { HEALTH_CONSTANTS } from "@/services/health-computation.service";
 
 // ─── Dashboard ──────────────────────────────────────────────────────────
 
@@ -171,23 +171,15 @@ function computeTrends(
 // ─── Daily Summary Population ───────────────────────────────────────────
 
 export async function populateDailySummaries(targetDate?: Date): Promise<number> {
-  const snapshots = await findSnapshotsForBackfill();
+  // Push date filter into SQL — avoids loading ALL snapshots into memory
+  const snapshots = await findSnapshotsForBackfill(undefined, targetDate);
 
   if (snapshots.length === 0) return 0;
 
-  // If targetDate given, filter to only that date; otherwise process all
-  const filtered = targetDate
-    ? snapshots.filter(
-        (s) => s.day.toISOString().split("T")[0] === targetDate.toISOString().split("T")[0],
-      )
-    : snapshots;
-
-  if (filtered.length === 0) return 0;
-
-  // Process in batches of 50 to avoid oversized transactions
+  // Process in batches
   const BATCH_SIZE = 50;
-  for (let i = 0; i < filtered.length; i += BATCH_SIZE) {
-    const batch = filtered.slice(i, i + BATCH_SIZE);
+  for (let i = 0; i < snapshots.length; i += BATCH_SIZE) {
+    const batch = snapshots.slice(i, i + BATCH_SIZE);
     await upsertDailySummaries(
       batch.map((s) => ({
         mailboxId: s.mailboxId,
@@ -207,5 +199,5 @@ export async function populateDailySummaries(targetDate?: Date): Promise<number>
     );
   }
 
-  return filtered.length;
+  return snapshots.length;
 }

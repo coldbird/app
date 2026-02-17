@@ -156,6 +156,44 @@ export interface HeatmapCell {
   readonly inboxRate: number;
 }
 
+// ─── Health Check Pipeline Types ────────────────────────────────────────
+
+export interface HealthCheckResult {
+  readonly checked: number;
+  readonly degraded: number;
+  readonly recovered: number;
+  readonly errors: string[];
+  readonly warnings: string[];
+}
+
+export interface ComputedMailboxHealth {
+  readonly mailboxId: string;
+  readonly email: string;
+  readonly domainId: string;
+  readonly userId: string;
+  readonly totalSent: number;
+  readonly totalInbox: number;
+  readonly totalSpam: number;
+  readonly totalReplied: number;
+  readonly inboxRate: number;
+  readonly spamRate: number;
+  readonly healthScore: number;
+  readonly isDegraded: boolean;
+  readonly wasDegraded: boolean;
+  readonly degradedAt: Date | null;
+  readonly warmupScore: number | null;
+  readonly dailyLimit: number | null;
+  readonly accountStatus: string | null;
+}
+
+export interface HealthCheckProgress {
+  readonly phase: "loading" | "fetching" | "processing" | "updating" | "done" | "error";
+  readonly current: number;
+  readonly total: number;
+  readonly message: string;
+  readonly result?: HealthCheckResult;
+}
+
 // ─── All-Mailboxes View Types ───────────────────────────────────────────
 
 export interface AllMailboxHealthItem {

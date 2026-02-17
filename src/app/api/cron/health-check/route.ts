@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { runHealthCheck } from "@/services/health-check.service";
 
+// Vercel serverless function timeout (seconds)
+export const maxDuration = 300;
+
 const MONITOR_SLUG = "health-check";
 
 const MONITOR_CONFIG = {

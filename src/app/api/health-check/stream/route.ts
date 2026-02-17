@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { runUserHealthCheckWithProgress } from "@/services/health-check.service";
+import { runUserHealthCheckWithProgress } from "@/services/health-check-streaming.service";
 
 export async function POST(): Promise<Response> {
   const session = await auth();

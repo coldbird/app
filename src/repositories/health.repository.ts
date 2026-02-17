@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
+import { Prisma } from "@/prisma/client";
 import { ACTIVE_MAILBOX_STATUSES, MONITORED_MAILBOX_STATUSES } from "@/lib/constants";
-import type { Prisma } from "@/prisma/client";
 
 // ─── Snapshot Operations ────────────────────────────────────────────────
 
@@ -11,7 +11,18 @@ export async function createHealthSnapshot(data: Prisma.MailboxHealthSnapshotCre
 export async function createManyHealthSnapshots(
   data: Prisma.MailboxHealthSnapshotCreateManyInput[],
 ) {
-  return prisma.mailboxHealthSnapshot.createMany({ data });
+  if (data.length === 0) return { count: 0 };
+
+  // Chunk to stay within Prisma's ~32K parameter limit
+  // MailboxHealthSnapshot has ~14 columns → safe at 2000 rows per batch
+  const CHUNK_SIZE = 2000;
+  let total = 0;
+  for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+    const chunk = data.slice(i, i + CHUNK_SIZE);
+    const result = await prisma.mailboxHealthSnapshot.createMany({ data: chunk });
+    total += result.count;
+  }
+  return { count: total };
 }
 
 // ─── Mailbox Health Updates ─────────────────────────────────────────────
@@ -35,6 +46,32 @@ export async function updateMailboxHealthFields(mailboxId: string, fields: Mailb
   });
 }
 
+/** Bulk update mailbox health fields via raw SQL — avoids N individual UPDATEs */
+export async function bulkUpdateMailboxHealthFields(
+  updates: ReadonlyArray<{ mailboxId: string } & MailboxHealthUpdate>,
+) {
+  if (updates.length === 0) return;
+
+  const CHUNK_SIZE = 500;
+  for (let i = 0; i < updates.length; i += CHUNK_SIZE) {
+    const chunk = updates.slice(i, i + CHUNK_SIZE);
+    const values = chunk.map(
+      (u) => Prisma.sql`(${u.mailboxId}, ${u.healthScore}::double precision, ${u.isDegraded}::boolean, ${u.lastHealthCheck}::timestamptz, ${u.degradedAt ?? null}::timestamptz)`,
+    );
+
+    await prisma.$executeRaw`
+      UPDATE "Mailbox" AS m SET
+        "healthScore" = v."healthScore",
+        "isDegraded" = v."isDegraded",
+        "lastHealthCheck" = v."lastHealthCheck",
+        "degradedAt" = v."degradedAt"
+      FROM (VALUES ${Prisma.join(values)})
+        AS v("id", "healthScore", "isDegraded", "lastHealthCheck", "degradedAt")
+      WHERE m."id" = v."id"
+    `;
+  }
+}
+
 // ─── Domain Health Updates ──────────────────────────────────────────────
 
 interface DomainHealthUpdate {
@@ -43,15 +80,35 @@ interface DomainHealthUpdate {
   readonly totalActiveMailboxCount: number;
 }
 
-export async function updateDomainHealthFields(domainId: string, fields: DomainHealthUpdate) {
-  return prisma.domain.update({
-    where: { id: domainId },
-    data: {
-      isDegraded: fields.isDegraded,
-      degradedMailboxCount: fields.degradedMailboxCount,
-      totalActiveMailboxCount: fields.totalActiveMailboxCount,
-    },
+/** Bulk update domain health fields via raw SQL — avoids N individual UPDATEs */
+export async function bulkUpdateDomainHealthFields(
+  updates: ReadonlyArray<{ domainId: string } & DomainHealthUpdate>,
+) {
+  if (updates.length === 0) return;
+
+  const values = updates.map(
+    (u) => Prisma.sql`(${u.domainId}, ${u.isDegraded}::boolean, ${u.degradedMailboxCount}::int, ${u.totalActiveMailboxCount}::int)`,
+  );
+
+  await prisma.$executeRaw`
+    UPDATE "Domain" AS d SET
+      "isDegraded" = v."isDegraded",
+      "degradedMailboxCount" = v."degradedMailboxCount",
+      "totalActiveMailboxCount" = v."totalActiveMailboxCount"
+    FROM (VALUES ${Prisma.join(values)})
+      AS v("id", "isDegraded", "degradedMailboxCount", "totalActiveMailboxCount")
+    WHERE d."id" = v."id"
+  `;
+}
+
+// ─── Snapshot Retention ─────────────────────────────────────────────────
+
+/** Delete snapshots older than the given date — call periodically for retention */
+export async function deleteSnapshotsOlderThan(cutoffDate: Date): Promise<number> {
+  const result = await prisma.mailboxHealthSnapshot.deleteMany({
+    where: { checkedAt: { lt: cutoffDate } },
   });
+  return result.count;
 }
 
 // ─── Queries ────────────────────────────────────────────────────────────

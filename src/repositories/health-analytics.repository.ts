@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { Prisma } from "@/prisma/client";
+import { randomUUID } from "node:crypto";
 import type { AnalyticsGranularity, HealthAnalyticsPoint } from "@/types/health.types";
 
 // ─── Upsert Daily Summaries ────────────────────────────────────────────
@@ -22,45 +24,44 @@ interface DailySummaryInput {
 export async function upsertDailySummaries(summaries: readonly DailySummaryInput[]) {
   if (summaries.length === 0) return;
 
-  // Chunk into small batches to avoid transaction timeout
-  const CHUNK_SIZE = 10;
+  // Bulk upsert via raw SQL — handles thousands of rows efficiently
+  const CHUNK_SIZE = 500;
   for (let i = 0; i < summaries.length; i += CHUNK_SIZE) {
     const chunk = summaries.slice(i, i + CHUNK_SIZE);
-    await prisma.$transaction(
-      chunk.map((s) =>
-        prisma.mailboxDailySummary.upsert({
-          where: { mailboxId_date: { mailboxId: s.mailboxId, date: s.date } },
-          create: {
-            mailboxId: s.mailboxId,
-            date: s.date,
-            sent: s.sent,
-            landedInbox: s.landedInbox,
-            landedSpam: s.landedSpam,
-            replied: s.replied,
-            inboxRate: s.inboxRate,
-            spamRate: s.spamRate,
-            healthScore: s.healthScore,
-            isDegraded: s.isDegraded,
-            warmupScore: s.warmupScore,
-            dailyLimit: s.dailyLimit,
-            accountStatus: s.accountStatus,
-          },
-          update: {
-            sent: s.sent,
-            landedInbox: s.landedInbox,
-            landedSpam: s.landedSpam,
-            replied: s.replied,
-            inboxRate: s.inboxRate,
-            spamRate: s.spamRate,
-            healthScore: s.healthScore,
-            isDegraded: s.isDegraded,
-            warmupScore: s.warmupScore,
-            dailyLimit: s.dailyLimit,
-            accountStatus: s.accountStatus,
-          },
-        }),
-      ),
+
+    const values = chunk.map(
+      (s) => Prisma.sql`(
+        ${randomUUID()}, ${s.mailboxId}, ${s.date},
+        ${s.sent}, ${s.landedInbox}, ${s.landedSpam}, ${s.replied},
+        ${s.inboxRate}, ${s.spamRate}, ${s.healthScore}, ${s.isDegraded},
+        ${s.warmupScore}, ${s.dailyLimit}, ${s.accountStatus},
+        NOW(), NOW()
+      )`,
     );
+
+    await prisma.$executeRaw`
+      INSERT INTO "MailboxDailySummary" (
+        "id", "mailboxId", "date",
+        "sent", "landedInbox", "landedSpam", "replied",
+        "inboxRate", "spamRate", "healthScore", "isDegraded",
+        "warmupScore", "dailyLimit", "accountStatus",
+        "createdAt", "updatedAt"
+      )
+      VALUES ${Prisma.join(values)}
+      ON CONFLICT ("mailboxId", "date") DO UPDATE SET
+        "sent" = EXCLUDED."sent",
+        "landedInbox" = EXCLUDED."landedInbox",
+        "landedSpam" = EXCLUDED."landedSpam",
+        "replied" = EXCLUDED."replied",
+        "inboxRate" = EXCLUDED."inboxRate",
+        "spamRate" = EXCLUDED."spamRate",
+        "healthScore" = EXCLUDED."healthScore",
+        "isDegraded" = EXCLUDED."isDegraded",
+        "warmupScore" = EXCLUDED."warmupScore",
+        "dailyLimit" = EXCLUDED."dailyLimit",
+        "accountStatus" = EXCLUDED."accountStatus",
+        "updatedAt" = NOW()
+    `;
   }
 }
 
@@ -172,12 +173,22 @@ interface SnapshotRow {
   readonly accountStatus: string | null;
 }
 
-export async function findSnapshotsForBackfill(userId?: string): Promise<SnapshotRow[]> {
+export async function findSnapshotsForBackfill(
+  userId?: string,
+  targetDate?: Date,
+): Promise<SnapshotRow[]> {
   const params: unknown[] = [];
   let userFilter = "";
+  let dateFilter = "";
+
   if (userId) {
     params.push(userId);
     userFilter = `AND c."userId" = $${params.length}`;
+  }
+
+  if (targetDate) {
+    params.push(targetDate);
+    dateFilter = `AND DATE(s."checkedAt") = DATE($${params.length})`;
   }
 
   return prisma.$queryRawUnsafe<SnapshotRow[]>(`
@@ -199,7 +210,7 @@ export async function findSnapshotsForBackfill(userId?: string): Promise<Snapsho
     JOIN "Mailbox" m    ON m."id" = s."mailboxId"
     JOIN "Domain" d     ON d."id" = m."domainId"
     JOIN "Customer" c   ON c."id" = d."customerId"
-    WHERE m."deletedAt" IS NULL ${userFilter}
+    WHERE m."deletedAt" IS NULL ${userFilter} ${dateFilter}
     ORDER BY s."mailboxId", DATE(s."checkedAt"), s."checkedAt" DESC
   `, ...params);
 }

@@ -18,7 +18,6 @@ import { HealthCheckButton } from "@/components/health/health-check-button";
 import { HealthAnalyticsSection } from "@/components/health/health-analytics-section";
 import { HealthDiagnosisCard } from "@/components/health/health-diagnosis-card";
 import { ProviderComparisonCard } from "@/components/health/provider-comparison-card";
-import { HealthHeatmapCard } from "@/components/health/health-heatmap-card";
 
 interface HealthDashboardClientProps {
   readonly dashboard: HealthDashboardData;
@@ -37,7 +36,7 @@ export function HealthDashboardClient({
   mailboxOptions,
   sparklines,
   providerMetrics,
-  heatmapCells,
+  heatmapCells: _heatmapCells,
 }: HealthDashboardClientProps) {
   const { summary, degradedMailboxes, degradedDomains } = dashboard;
   const hasData = summary.totalActive > 0;

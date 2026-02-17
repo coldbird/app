@@ -66,6 +66,7 @@ export type MailboxDailySummaryMinAggregateOutputType = {
   dailyLimit: number | null
   accountStatus: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type MailboxDailySummaryMaxAggregateOutputType = {
@@ -84,6 +85,7 @@ export type MailboxDailySummaryMaxAggregateOutputType = {
   dailyLimit: number | null
   accountStatus: string | null
   createdAt: Date | null
+  updatedAt: Date | null
 }
 
 export type MailboxDailySummaryCountAggregateOutputType = {
@@ -102,6 +104,7 @@ export type MailboxDailySummaryCountAggregateOutputType = {
   dailyLimit: number
   accountStatus: number
   createdAt: number
+  updatedAt: number
   _all: number
 }
 
@@ -146,6 +149,7 @@ export type MailboxDailySummaryMinAggregateInputType = {
   dailyLimit?: true
   accountStatus?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type MailboxDailySummaryMaxAggregateInputType = {
@@ -164,6 +168,7 @@ export type MailboxDailySummaryMaxAggregateInputType = {
   dailyLimit?: true
   accountStatus?: true
   createdAt?: true
+  updatedAt?: true
 }
 
 export type MailboxDailySummaryCountAggregateInputType = {
@@ -182,6 +187,7 @@ export type MailboxDailySummaryCountAggregateInputType = {
   dailyLimit?: true
   accountStatus?: true
   createdAt?: true
+  updatedAt?: true
   _all?: true
 }
 
@@ -287,6 +293,7 @@ export type MailboxDailySummaryGroupByOutputType = {
   dailyLimit: number | null
   accountStatus: string | null
   createdAt: Date
+  updatedAt: Date
   _count: MailboxDailySummaryCountAggregateOutputType | null
   _avg: MailboxDailySummaryAvgAggregateOutputType | null
   _sum: MailboxDailySummarySumAggregateOutputType | null
@@ -328,6 +335,7 @@ export type MailboxDailySummaryWhereInput = {
   dailyLimit?: Prisma.IntNullableFilter<"MailboxDailySummary"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxDailySummary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
   mailbox?: Prisma.XOR<Prisma.MailboxScalarRelationFilter, Prisma.MailboxWhereInput>
 }
 
@@ -347,6 +355,7 @@ export type MailboxDailySummaryOrderByWithRelationInput = {
   dailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   mailbox?: Prisma.MailboxOrderByWithRelationInput
 }
 
@@ -370,6 +379,7 @@ export type MailboxDailySummaryWhereUniqueInput = Prisma.AtLeast<{
   dailyLimit?: Prisma.IntNullableFilter<"MailboxDailySummary"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxDailySummary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
   mailbox?: Prisma.XOR<Prisma.MailboxScalarRelationFilter, Prisma.MailboxWhereInput>
 }, "id" | "mailboxId_date">
 
@@ -389,6 +399,7 @@ export type MailboxDailySummaryOrderByWithAggregationInput = {
   dailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
   _count?: Prisma.MailboxDailySummaryCountOrderByAggregateInput
   _avg?: Prisma.MailboxDailySummaryAvgOrderByAggregateInput
   _max?: Prisma.MailboxDailySummaryMaxOrderByAggregateInput
@@ -415,6 +426,7 @@ export type MailboxDailySummaryScalarWhereWithAggregatesInput = {
   dailyLimit?: Prisma.IntNullableWithAggregatesFilter<"MailboxDailySummary"> | number | null
   accountStatus?: Prisma.StringNullableWithAggregatesFilter<"MailboxDailySummary"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MailboxDailySummary"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"MailboxDailySummary"> | Date | string
 }
 
 export type MailboxDailySummaryCreateInput = {
@@ -432,6 +444,7 @@ export type MailboxDailySummaryCreateInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
   mailbox: Prisma.MailboxCreateNestedOneWithoutDailySummariesInput
 }
 
@@ -451,6 +464,7 @@ export type MailboxDailySummaryUncheckedCreateInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MailboxDailySummaryUpdateInput = {
@@ -468,6 +482,7 @@ export type MailboxDailySummaryUpdateInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mailbox?: Prisma.MailboxUpdateOneRequiredWithoutDailySummariesNestedInput
 }
 
@@ -487,6 +502,7 @@ export type MailboxDailySummaryUncheckedUpdateInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MailboxDailySummaryCreateManyInput = {
@@ -505,6 +521,7 @@ export type MailboxDailySummaryCreateManyInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MailboxDailySummaryUpdateManyMutationInput = {
@@ -522,6 +539,7 @@ export type MailboxDailySummaryUpdateManyMutationInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MailboxDailySummaryUncheckedUpdateManyInput = {
@@ -540,6 +558,7 @@ export type MailboxDailySummaryUncheckedUpdateManyInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MailboxDailySummaryListRelationFilter = {
@@ -573,6 +592,7 @@ export type MailboxDailySummaryCountOrderByAggregateInput = {
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MailboxDailySummaryAvgOrderByAggregateInput = {
@@ -603,6 +623,7 @@ export type MailboxDailySummaryMaxOrderByAggregateInput = {
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MailboxDailySummaryMinOrderByAggregateInput = {
@@ -621,6 +642,7 @@ export type MailboxDailySummaryMinOrderByAggregateInput = {
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
 }
 
 export type MailboxDailySummarySumOrderByAggregateInput = {
@@ -692,6 +714,7 @@ export type MailboxDailySummaryCreateWithoutMailboxInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MailboxDailySummaryUncheckedCreateWithoutMailboxInput = {
@@ -709,6 +732,7 @@ export type MailboxDailySummaryUncheckedCreateWithoutMailboxInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MailboxDailySummaryCreateOrConnectWithoutMailboxInput = {
@@ -756,6 +780,7 @@ export type MailboxDailySummaryScalarWhereInput = {
   dailyLimit?: Prisma.IntNullableFilter<"MailboxDailySummary"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxDailySummary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"MailboxDailySummary"> | Date | string
 }
 
 export type MailboxDailySummaryCreateManyMailboxInput = {
@@ -773,6 +798,7 @@ export type MailboxDailySummaryCreateManyMailboxInput = {
   dailyLimit?: number | null
   accountStatus?: string | null
   createdAt?: Date | string
+  updatedAt?: Date | string
 }
 
 export type MailboxDailySummaryUpdateWithoutMailboxInput = {
@@ -790,6 +816,7 @@ export type MailboxDailySummaryUpdateWithoutMailboxInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MailboxDailySummaryUncheckedUpdateWithoutMailboxInput = {
@@ -807,6 +834,7 @@ export type MailboxDailySummaryUncheckedUpdateWithoutMailboxInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MailboxDailySummaryUncheckedUpdateManyWithoutMailboxInput = {
@@ -824,6 +852,7 @@ export type MailboxDailySummaryUncheckedUpdateManyWithoutMailboxInput = {
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -844,6 +873,7 @@ export type MailboxDailySummarySelect<ExtArgs extends runtime.Types.Extensions.I
   dailyLimit?: boolean
   accountStatus?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mailboxDailySummary"]>
 
@@ -863,6 +893,7 @@ export type MailboxDailySummarySelectCreateManyAndReturn<ExtArgs extends runtime
   dailyLimit?: boolean
   accountStatus?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mailboxDailySummary"]>
 
@@ -882,6 +913,7 @@ export type MailboxDailySummarySelectUpdateManyAndReturn<ExtArgs extends runtime
   dailyLimit?: boolean
   accountStatus?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mailboxDailySummary"]>
 
@@ -901,9 +933,10 @@ export type MailboxDailySummarySelectScalar = {
   dailyLimit?: boolean
   accountStatus?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
 }
 
-export type MailboxDailySummaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "mailboxId" | "date" | "sent" | "landedInbox" | "landedSpam" | "replied" | "inboxRate" | "spamRate" | "healthScore" | "isDegraded" | "warmupScore" | "dailyLimit" | "accountStatus" | "createdAt", ExtArgs["result"]["mailboxDailySummary"]>
+export type MailboxDailySummaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "mailboxId" | "date" | "sent" | "landedInbox" | "landedSpam" | "replied" | "inboxRate" | "spamRate" | "healthScore" | "isDegraded" | "warmupScore" | "dailyLimit" | "accountStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["mailboxDailySummary"]>
 export type MailboxDailySummaryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
 }
@@ -935,6 +968,7 @@ export type $MailboxDailySummaryPayload<ExtArgs extends runtime.Types.Extensions
     dailyLimit: number | null
     accountStatus: string | null
     createdAt: Date
+    updatedAt: Date
   }, ExtArgs["result"]["mailboxDailySummary"]>
   composites: {}
 }
@@ -1374,6 +1408,7 @@ export interface MailboxDailySummaryFieldRefs {
   readonly dailyLimit: Prisma.FieldRef<"MailboxDailySummary", 'Int'>
   readonly accountStatus: Prisma.FieldRef<"MailboxDailySummary", 'String'>
   readonly createdAt: Prisma.FieldRef<"MailboxDailySummary", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"MailboxDailySummary", 'DateTime'>
 }
     
 

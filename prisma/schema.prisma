@@ -504,6 +504,8 @@ model Mailbox {
   @@index([provider])
   @@index([status])
   @@index([deletedAt])
+  @@index([status, deletedAt])           // health check queries: active + not-deleted
+  @@index([isDegraded, status, deletedAt]) // degraded mailbox lookups
 }
 
 // ─── Sequencer Models ───────────────────────────────────────────────────────
@@ -681,8 +683,8 @@ model MailboxDailySummary {
   mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
 
   @@unique([mailboxId, date])
-  @@index([mailboxId, date])
   @@index([date])
 }
