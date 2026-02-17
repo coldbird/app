@@ -78,13 +78,19 @@ interface InstantlyAccountList {
 
 interface InstantlyWarmupAnalyticsResponse {
   readonly email_date_data?: Record<string, Record<string, {
-    readonly sent_count?: number;
-    readonly inbox_count?: number;
-    readonly spam_count?: number;
-    readonly reply_count?: number;
-    readonly health_score?: number;
+    readonly sent?: number;
+    readonly landed_inbox?: number;
+    readonly landed_spam?: number;
+    readonly received?: number;
   }>>;
-  readonly aggregate_data?: Record<string, unknown>;
+  readonly aggregate_data?: Record<string, {
+    readonly sent?: number;
+    readonly landed_inbox?: number;
+    readonly landed_spam?: number;
+    readonly received?: number;
+    readonly health_score?: number;
+    readonly health_score_label?: string;
+  }>;
 }
 
 interface InstantlyWebhook {
@@ -417,14 +423,19 @@ export const instantlyProvider: SequencerProvider = {
       for (const email of Object.keys(emailDateData)) {
         const dateMap = emailDateData[email] ?? {};
         for (const [date, stats] of Object.entries(dateMap)) {
+          const inbox = stats?.landed_inbox ?? 0;
+          const spam = stats?.landed_spam ?? 0;
+          const total = inbox + spam;
+          const healthScore = total > 0 ? Math.round((inbox / total) * 100) : 0;
+
           allEntries.push({
             email,
             date,
-            sent: stats?.sent_count ?? 0,
-            landed_inbox: stats?.inbox_count ?? 0,
-            landed_spam: stats?.spam_count ?? 0,
-            replied: stats?.reply_count ?? 0,
-            health_score: stats?.health_score ?? 0,
+            sent: stats?.sent ?? 0,
+            landed_inbox: inbox,
+            landed_spam: spam,
+            replied: stats?.received ?? 0,
+            health_score: healthScore,
           });
         }
       }

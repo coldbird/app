@@ -22,42 +22,46 @@ interface DailySummaryInput {
 export async function upsertDailySummaries(summaries: readonly DailySummaryInput[]) {
   if (summaries.length === 0) return;
 
-  // Use a transaction with upsert for each summary (idempotent)
-  await prisma.$transaction(
-    summaries.map((s) =>
-      prisma.mailboxDailySummary.upsert({
-        where: { mailboxId_date: { mailboxId: s.mailboxId, date: s.date } },
-        create: {
-          mailboxId: s.mailboxId,
-          date: s.date,
-          sent: s.sent,
-          landedInbox: s.landedInbox,
-          landedSpam: s.landedSpam,
-          replied: s.replied,
-          inboxRate: s.inboxRate,
-          spamRate: s.spamRate,
-          healthScore: s.healthScore,
-          isDegraded: s.isDegraded,
-          warmupScore: s.warmupScore,
-          dailyLimit: s.dailyLimit,
-          accountStatus: s.accountStatus,
-        },
-        update: {
-          sent: s.sent,
-          landedInbox: s.landedInbox,
-          landedSpam: s.landedSpam,
-          replied: s.replied,
-          inboxRate: s.inboxRate,
-          spamRate: s.spamRate,
-          healthScore: s.healthScore,
-          isDegraded: s.isDegraded,
-          warmupScore: s.warmupScore,
-          dailyLimit: s.dailyLimit,
-          accountStatus: s.accountStatus,
-        },
-      }),
-    ),
-  );
+  // Chunk into small batches to avoid transaction timeout
+  const CHUNK_SIZE = 10;
+  for (let i = 0; i < summaries.length; i += CHUNK_SIZE) {
+    const chunk = summaries.slice(i, i + CHUNK_SIZE);
+    await prisma.$transaction(
+      chunk.map((s) =>
+        prisma.mailboxDailySummary.upsert({
+          where: { mailboxId_date: { mailboxId: s.mailboxId, date: s.date } },
+          create: {
+            mailboxId: s.mailboxId,
+            date: s.date,
+            sent: s.sent,
+            landedInbox: s.landedInbox,
+            landedSpam: s.landedSpam,
+            replied: s.replied,
+            inboxRate: s.inboxRate,
+            spamRate: s.spamRate,
+            healthScore: s.healthScore,
+            isDegraded: s.isDegraded,
+            warmupScore: s.warmupScore,
+            dailyLimit: s.dailyLimit,
+            accountStatus: s.accountStatus,
+          },
+          update: {
+            sent: s.sent,
+            landedInbox: s.landedInbox,
+            landedSpam: s.landedSpam,
+            replied: s.replied,
+            inboxRate: s.inboxRate,
+            spamRate: s.spamRate,
+            healthScore: s.healthScore,
+            isDegraded: s.isDegraded,
+            warmupScore: s.warmupScore,
+            dailyLimit: s.dailyLimit,
+            accountStatus: s.accountStatus,
+          },
+        }),
+      ),
+    );
+  }
 }
 
 // ─── Aggregated Metrics (all user mailboxes, time-bucketed) ─────────────

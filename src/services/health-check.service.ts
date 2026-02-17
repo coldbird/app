@@ -12,6 +12,7 @@ import {
   updateMailboxHealthFields,
   updateDomainHealthFields,
 } from "@/repositories/health.repository";
+import { upsertDailySummaries } from "@/repositories/health-analytics.repository";
 import { findAllHealthSettings } from "@/repositories/health-settings.repository";
 import { findHealthSettingsByUserId } from "@/repositories/health-settings.repository";
 import { suspendMailbox } from "@/services/health-suspend.service";
@@ -250,6 +251,7 @@ export async function runHealthCheck(): Promise<ActionResult<HealthCheckResult>>
     }
 
     await persistHealthResults(healthResults, now);
+    await persistDailySummariesFromEntries(allAnalytics, mailboxes, healthResults);
     const { degradedCount, recoveredCount } = await applyHealthUpdates(healthResults, settingsMap, now);
 
     const domainIds = [...new Set(healthResults.map((r) => r.domainId))];
@@ -320,6 +322,11 @@ export async function runSingleMailboxCheck(
     }
 
     await persistHealthResults([computed], now);
+    await persistDailySummariesFromEntries(
+      new Map([[mb.emailAddress.toLowerCase(), result.data]]),
+      [mb],
+      [computed],
+    );
     await updateMailboxHealthFields(mb.id, {
       healthScore: computed.healthScore,
       isDegraded: computed.isDegraded,
@@ -427,6 +434,111 @@ async function persistHealthResults(
       checkedAt,
     })),
   );
+}
+
+/**
+ * Persist per-day daily summaries directly from raw analytics entries.
+ * Instantly returns per-day per-email data — we write each day as its own
+ * MailboxDailySummary row so the analytics dashboard has daily granularity.
+ * Uses idempotent upsert, safe to call multiple times for the same data.
+ */
+async function persistDailySummariesFromEntries(
+  allAnalytics: Map<string, WarmupAnalyticsEntry[]>,
+  mailboxes: ReadonlyArray<{ id: string; emailAddress: string }>,
+  healthResults: readonly ComputedMailboxHealth[],
+): Promise<void> {
+  // Build email → mailboxId lookup
+  const emailToMailboxId = new Map<string, string>();
+  for (const mb of mailboxes) {
+    emailToMailboxId.set(mb.emailAddress.toLowerCase(), mb.id);
+  }
+
+  // Build mailboxId → computed health for account-level metadata
+  const mailboxHealthMap = new Map<string, ComputedMailboxHealth>();
+  for (const r of healthResults) {
+    mailboxHealthMap.set(r.mailboxId, r);
+  }
+
+  const summaries: Array<{
+    mailboxId: string;
+    date: Date;
+    sent: number;
+    landedInbox: number;
+    landedSpam: number;
+    replied: number;
+    inboxRate: number;
+    spamRate: number;
+    healthScore: number;
+    isDegraded: boolean;
+    warmupScore: number | null;
+    dailyLimit: number | null;
+    accountStatus: string | null;
+  }> = [];
+
+  for (const [emailKey, entries] of allAnalytics) {
+    const mailboxId = emailToMailboxId.get(emailKey);
+    if (!mailboxId) continue;
+
+    const computed = mailboxHealthMap.get(mailboxId);
+
+    // Group entries by date (in case of duplicates)
+    const byDate = new Map<string, { sent: number; inbox: number; spam: number; replied: number }>();
+    for (const entry of entries) {
+      const existing = byDate.get(entry.date);
+      if (existing) {
+        existing.sent += entry.sent;
+        existing.inbox += entry.landed_inbox;
+        existing.spam += entry.landed_spam;
+        existing.replied += entry.replied;
+      } else {
+        byDate.set(entry.date, {
+          sent: entry.sent,
+          inbox: entry.landed_inbox,
+          spam: entry.landed_spam,
+          replied: entry.replied,
+        });
+      }
+    }
+
+    for (const [dateStr, day] of byDate) {
+      const delivered = day.inbox + day.spam;
+      const inboxRate = delivered > 0 ? day.inbox / delivered : 1;
+      const spamRate = delivered > 0 ? day.spam / delivered : 0;
+      const healthScore = Math.round(inboxRate * 10000) / 10000;
+
+      // Parse date string to a Date at midnight UTC
+      const dateParts = dateStr.split("-");
+      const date = new Date(Date.UTC(
+        parseInt(dateParts[0]!, 10),
+        parseInt(dateParts[1]!, 10) - 1,
+        parseInt(dateParts[2]!, 10),
+      ));
+
+      summaries.push({
+        mailboxId,
+        date,
+        sent: day.sent,
+        landedInbox: day.inbox,
+        landedSpam: day.spam,
+        replied: day.replied,
+        inboxRate,
+        spamRate,
+        healthScore,
+        isDegraded: inboxRate < HEALTH_CONSTANTS.INBOX_RATE_THRESHOLD,
+        warmupScore: computed?.warmupScore ?? null,
+        dailyLimit: computed?.dailyLimit ?? null,
+        accountStatus: computed?.accountStatus ?? null,
+      });
+    }
+  }
+
+  if (summaries.length === 0) return;
+
+  // Batch upsert in groups of 50
+  const BATCH_SIZE = 50;
+  for (let i = 0; i < summaries.length; i += BATCH_SIZE) {
+    await upsertDailySummaries(summaries.slice(i, i + BATCH_SIZE));
+  }
 }
 
 async function applyHealthUpdates(
@@ -633,6 +745,7 @@ export async function runUserHealthCheckWithProgress(
     });
 
     await persistHealthResults(healthResults, now);
+    await persistDailySummariesFromEntries(allAnalytics, mailboxes, healthResults);
     const { degradedCount, recoveredCount } = await applyHealthUpdates(healthResults, settingsMap, now);
 
     const domainIds = [...new Set(healthResults.map((r) => r.domainId))];

@@ -129,6 +129,8 @@ _(Updated each session)_
 
 - **Sentry cron monitoring**: All cron routes (`/api/cron/*`) use `Sentry.captureCheckIn()` with upsert monitor configs. Pattern: `in_progress` → work → `ok`/`error`. Each route defines a `MONITOR_SLUG` and `MONITOR_CONFIG` (schedule, checkinMargin, maxRuntime, timezone, failureIssueThreshold, recoveryThreshold). Exceptions are captured via `Sentry.captureException()` before re-throwing. Monitor slugs: `health-check` (every 6h), `health-summary` (daily 1AM UTC). Any new cron route MUST follow this pattern.
 
+- **Instantly warmup analytics field mapping** (fixed 2026-02-17): The Instantly API v2 `POST /accounts/warmup-analytics` returns `email_date_data` with fields `sent`, `landed_inbox`, `landed_spam`, `received` (NOT `sent_count`, `inbox_count`, `spam_count`, `reply_count`). The `health_score` field only exists in `aggregate_data` (per-email aggregate), not in per-day `email_date_data` — it must be computed per-day as `landed_inbox / (landed_inbox + landed_spam) * 100`. The field `received` maps to our `replied` in `WarmupAnalyticsEntry`. After deploying, existing zero-value rows in `MailboxDailySummary` will be overwritten on next health check cron run via the `(mailboxId, date)` upsert.
+
 ---
 
 *This file is auto-maintained. Do not remove sections — only append or update.*
