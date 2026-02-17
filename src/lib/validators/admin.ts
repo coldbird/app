@@ -41,9 +41,9 @@ export const confirmMailboxSchema = z.object({
 /** Schema for updating warmup config on a single mailbox */
 export const updateWarmupConfigSchema = z.object({
   mailboxId: idSchema,
-  dailyLimit: z.coerce.number().int().min(1).max(200),
-  increment: z.coerce.boolean(),
-  postInitialDailyLimit: z.coerce.number().int().min(1).max(500),
+  dailyWarmupLimit: z.coerce.number().int().min(1).max(200),
+  incrementPerDay: z.coerce.number().int().min(0).max(10),
+  disableSlowRamp: z.coerce.boolean(),
   openRate: z.coerce.number().int().min(1).max(100),
   replyRate: z.coerce.number().int().min(1).max(100),
   spamProtection: z.coerce.number().int().min(0).max(100),

@@ -9,6 +9,9 @@ import {
   addWarmupStrategy,
   editWarmupStrategy,
   removeWarmupStrategy,
+  pushStrategyToAllMailboxes,
+  getStrategyMailboxLinks,
+  pushStrategyToSingleLink,
 } from "@/services/warmup-strategy.service";
 import { withAuth, withAuthValidation } from "@/actions/helpers";
 
@@ -20,15 +23,14 @@ export async function createWarmupStrategyAction(
     name: formData.get("name"),
     isDefault: formData.get("isDefault") === "true",
     customerId: formData.get("customerId") || undefined,
-    initialDays: formData.get("initialDays"),
-    initialDailyLimit: formData.get("initialDailyLimit"),
-    initialIncreasePerDay: formData.get("initialIncreasePerDay") === "true",
-    postInitialDailyLimit: formData.get("postInitialDailyLimit"),
-    postInitialIncreasePerDay: formData.get("postInitialIncreasePerDay") === "true",
+    dailyWarmupLimit: formData.get("dailyWarmupLimit"),
+    incrementPerDay: formData.get("incrementPerDay"),
+    disableSlowRamp: formData.get("disableSlowRamp") === "true",
     weekdaysOnly: formData.get("weekdaysOnly") === "true",
     readEmulation: formData.get("readEmulation") === "true",
     warmCustomTrackingDomain: formData.get("warmCustomTrackingDomain") === "true",
     openRate: formData.get("openRate"),
+    replyRate: formData.get("replyRate"),
     spamProtection: formData.get("spamProtection"),
     markImportant: formData.get("markImportant"),
   };
@@ -47,14 +49,10 @@ export async function updateWarmupStrategyAction(
     name: formData.get("name") || undefined,
     isDefault: formData.has("isDefault") ? formData.get("isDefault") === "true" : undefined,
     customerId: formData.get("customerId") || undefined,
-    initialDays: formData.get("initialDays") || undefined,
-    initialDailyLimit: formData.get("initialDailyLimit") || undefined,
-    initialIncreasePerDay: formData.has("initialIncreasePerDay")
-      ? formData.get("initialIncreasePerDay") === "true"
-      : undefined,
-    postInitialDailyLimit: formData.get("postInitialDailyLimit") || undefined,
-    postInitialIncreasePerDay: formData.has("postInitialIncreasePerDay")
-      ? formData.get("postInitialIncreasePerDay") === "true"
+    dailyWarmupLimit: formData.get("dailyWarmupLimit") || undefined,
+    incrementPerDay: formData.get("incrementPerDay") ?? undefined,
+    disableSlowRamp: formData.has("disableSlowRamp")
+      ? formData.get("disableSlowRamp") === "true"
       : undefined,
     weekdaysOnly: formData.has("weekdaysOnly")
       ? formData.get("weekdaysOnly") === "true"
@@ -66,6 +64,7 @@ export async function updateWarmupStrategyAction(
       ? formData.get("warmCustomTrackingDomain") === "true"
       : undefined,
     openRate: formData.get("openRate") || undefined,
+    replyRate: formData.get("replyRate") || undefined,
     spamProtection: formData.get("spamProtection") || undefined,
     markImportant: formData.get("markImportant") || undefined,
   };
@@ -75,15 +74,14 @@ export async function updateWarmupStrategyAction(
       name: data.name,
       isDefault: data.isDefault,
       customerId: data.customerId,
-      initialDays: data.initialDays,
-      initialDailyLimit: data.initialDailyLimit,
-      initialIncreasePerDay: data.initialIncreasePerDay,
-      postInitialDailyLimit: data.postInitialDailyLimit,
-      postInitialIncreasePerDay: data.postInitialIncreasePerDay,
+      dailyWarmupLimit: data.dailyWarmupLimit,
+      incrementPerDay: data.incrementPerDay,
+      disableSlowRamp: data.disableSlowRamp,
       weekdaysOnly: data.weekdaysOnly,
       readEmulation: data.readEmulation,
       warmCustomTrackingDomain: data.warmCustomTrackingDomain,
       openRate: data.openRate,
+      replyRate: data.replyRate,
       spamProtection: data.spamProtection,
       markImportant: data.markImportant,
     }),
@@ -92,4 +90,23 @@ export async function updateWarmupStrategyAction(
 
 export async function deleteWarmupStrategyAction(id: string): Promise<ActionResult> {
   return withAuth((userId) => removeWarmupStrategy(id, userId));
+}
+
+export async function applyStrategyToAllMailboxesAction(
+  strategyId: string,
+): Promise<ActionResult<{ updated: number; failed: number }>> {
+  return withAuth((userId) => pushStrategyToAllMailboxes(strategyId, userId));
+}
+
+export async function getStrategyMailboxLinksAction(
+  strategyId: string,
+): Promise<ActionResult<Array<{ linkId: string; emailAddress: string; sequencerType: string }>>> {
+  return withAuth((userId) => getStrategyMailboxLinks(strategyId, userId));
+}
+
+export async function applyStrategyToSingleMailboxAction(
+  strategyId: string,
+  linkId: string,
+): Promise<ActionResult> {
+  return withAuth((userId) => pushStrategyToSingleLink(strategyId, linkId, userId));
 }

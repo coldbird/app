@@ -326,11 +326,9 @@ export async function adminUpdateMailboxWarmupConfig(
   const providerAccountId = link.providerAccountId ?? data.mailboxId;
 
   const warmupConfig: WarmupConfig = {
-    initialDays: 28, // Not sent to provider, but required by interface
-    initialDailyLimit: data.dailyLimit,
-    initialIncreasePerDay: data.increment,
-    postInitialDailyLimit: data.postInitialDailyLimit,
-    postInitialIncreasePerDay: false,
+    dailyWarmupLimit: data.dailyWarmupLimit,
+    incrementPerDay: data.incrementPerDay,
+    disableSlowRamp: data.disableSlowRamp,
     weekdaysOnly: data.weekdaysOnly,
     readEmulation: data.readEmulation,
     warmCustomTrackingDomain: data.warmCustomTrackingDomain,

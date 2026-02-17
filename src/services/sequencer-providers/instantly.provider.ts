@@ -56,15 +56,16 @@ interface InstantlyAccount {
   readonly warmup_status?: number;
   readonly stat_warmup_score?: number | null;
   readonly daily_limit?: number | null;
+  readonly enable_slow_ramp?: boolean;
   readonly warmup?: {
     readonly limit?: number;
     readonly reply_rate?: number;
     readonly increment?: string;
     readonly advanced?: {
       readonly open_rate?: number;
-      readonly spam_protection_rate?: number;
-      readonly mark_important_rate?: number;
-      readonly warm_custom_tracking_domain?: boolean;
+      readonly spam_save_rate?: number;
+      readonly important_rate?: number;
+      readonly warm_ctd?: boolean;
       readonly weekday_only?: boolean;
       readonly read_emulation?: boolean;
     };
@@ -273,6 +274,8 @@ export const instantlyProvider: SequencerProvider = {
     if (!result?.email) {
       return { success: false, error: "Account not found on Instantly." };
     }
+    // Map Instantly API field names to our internal interface names
+    const rawAdvanced = result.warmup?.advanced;
     return {
       success: true,
       data: {
@@ -281,7 +284,20 @@ export const instantlyProvider: SequencerProvider = {
         warmup_status: result.warmup_status ?? 0,
         warmup_score: result.stat_warmup_score ?? null,
         daily_limit: result.daily_limit ?? null,
-        warmup: result.warmup,
+        enable_slow_ramp: result.enable_slow_ramp,
+        warmup: result.warmup ? {
+          limit: result.warmup.limit,
+          reply_rate: result.warmup.reply_rate,
+          increment: result.warmup.increment,
+          advanced: rawAdvanced ? {
+            open_rate: rawAdvanced.open_rate,
+            spam_protection_rate: rawAdvanced.spam_save_rate,
+            mark_important_rate: rawAdvanced.important_rate,
+            warm_custom_tracking_domain: rawAdvanced.warm_ctd,
+            weekday_only: rawAdvanced.weekday_only,
+            read_emulation: rawAdvanced.read_emulation,
+          } : undefined,
+        } : undefined,
       },
     };
   },
@@ -310,21 +326,25 @@ export const instantlyProvider: SequencerProvider = {
     config: WarmupConfig,
   ): Promise<ActionResult> {
     // First update warmup settings on the account
+    // NOTE: Instantly API v2 uses different field names than our internal interface:
+    //   spam_save_rate (not spam_protection_rate)
+    //   important_rate (not mark_important_rate)
+    //   warm_ctd (not warm_custom_tracking_domain)
     const warmupPayload = {
       warmup: {
-        limit: config.initialDailyLimit,
+        limit: config.dailyWarmupLimit,
         reply_rate: config.replyRate,
-        increment: config.initialIncreasePerDay ? "enabled" : "disabled",
+        increment: String(config.incrementPerDay),
         advanced: {
           open_rate: config.openRate,
-          spam_protection_rate: config.spamProtection,
-          mark_important_rate: config.markImportant,
-          warm_custom_tracking_domain: config.warmCustomTrackingDomain,
+          spam_save_rate: config.spamProtection,
+          important_rate: config.markImportant,
+          warm_ctd: config.warmCustomTrackingDomain,
           weekday_only: config.weekdaysOnly,
           read_emulation: config.readEmulation,
         },
       },
-      daily_limit: config.postInitialDailyLimit,
+      enable_slow_ramp: !config.disableSlowRamp,
     };
 
     const patchResult = await httpPatch<InstantlyAccount>(

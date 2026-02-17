@@ -403,6 +403,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
                       <ConfigItem label="Limit" value={accountInfo.warmup.limit} />
                       <ConfigItem label="Reply Rate" value={formatRate(accountInfo.warmup.reply_rate)} />
                       <ConfigItem label="Increment" value={accountInfo.warmup.increment} />
+                      <ConfigItem label="Slow Ramp" value={accountInfo.enable_slow_ramp ? "Enabled" : "Disabled"} />
                       {accountInfo.warmup.advanced && (
                         <>
                           <ConfigItem label="Open Rate" value={formatRate(accountInfo.warmup.advanced.open_rate)} />
@@ -410,6 +411,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
                           <ConfigItem label="Mark Important" value={formatRate(accountInfo.warmup.advanced.mark_important_rate)} />
                           <ConfigItem label="Weekdays Only" value={accountInfo.warmup.advanced.weekday_only ? "Yes" : "No"} />
                           <ConfigItem label="Read Emulation" value={accountInfo.warmup.advanced.read_emulation ? "Yes" : "No"} />
+                          <ConfigItem label="Custom Tracking" value={accountInfo.warmup.advanced.warm_custom_tracking_domain ? "Yes" : "No"} />
                         </>
                       )}
                     </div>
@@ -569,9 +571,9 @@ function WarmupConfigDialog({
   const advanced = warmup?.advanced;
 
   // Form state — prefilled from current provider values
-  const [dailyLimit, setDailyLimit] = useState(warmup?.limit ?? 20);
-  const [increment, setIncrement] = useState(warmup?.increment === "enabled");
-  const [postInitialDailyLimit, setPostInitialDailyLimit] = useState(accountInfo.daily_limit ?? 30);
+  const [dailyWarmupLimit, setDailyWarmupLimit] = useState(warmup?.limit ?? 20);
+  const [incrementPerDay, setIncrementPerDay] = useState(Number(warmup?.increment) || 0);
+  const [disableSlowRamp, setDisableSlowRamp] = useState(!(accountInfo.enable_slow_ramp ?? false));
   const [replyRate, setReplyRate] = useState(extractRate(warmup?.reply_rate, 87));
   const [openRate, setOpenRate] = useState(extractRate(advanced?.open_rate, 87));
   const [spamProtection, setSpamProtection] = useState(extractRate(advanced?.spam_protection_rate, 100));
@@ -584,9 +586,9 @@ function WarmupConfigDialog({
   useEffect(() => {
     if (!open) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: sync form state when dialog closes
-      setDailyLimit(warmup?.limit ?? 20);
-      setIncrement(warmup?.increment === "enabled");
-      setPostInitialDailyLimit(accountInfo.daily_limit ?? 30);
+      setDailyWarmupLimit(warmup?.limit ?? 20);
+      setIncrementPerDay(Number(warmup?.increment) || 0);
+      setDisableSlowRamp(!(accountInfo.enable_slow_ramp ?? false));
       setReplyRate(extractRate(warmup?.reply_rate, 87));
       setOpenRate(extractRate(advanced?.open_rate, 87));
       setSpamProtection(extractRate(advanced?.spam_protection_rate, 100));
@@ -601,9 +603,9 @@ function WarmupConfigDialog({
     setSaving(true);
     const result = await adminUpdateMailboxWarmupConfigAction({
       mailboxId,
-      dailyLimit,
-      increment,
-      postInitialDailyLimit,
+      dailyWarmupLimit,
+      incrementPerDay,
+      disableSlowRamp,
       openRate,
       replyRate,
       spamProtection,
@@ -649,25 +651,14 @@ function WarmupConfigDialog({
           {/* Number inputs row */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="wc-daily-limit">Warmup Daily Limit</Label>
+              <Label htmlFor="wc-daily-limit">Daily Warmup Limit</Label>
               <Input
                 id="wc-daily-limit"
                 type="number"
                 min={1}
                 max={200}
-                value={dailyLimit}
-                onChange={(e) => setDailyLimit(Number(e.target.value))}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="wc-post-daily-limit">Sending Daily Limit</Label>
-              <Input
-                id="wc-post-daily-limit"
-                type="number"
-                min={1}
-                max={500}
-                value={postInitialDailyLimit}
-                onChange={(e) => setPostInitialDailyLimit(Number(e.target.value))}
+                value={dailyWarmupLimit}
+                onChange={(e) => setDailyWarmupLimit(Number(e.target.value))}
               />
             </div>
           </div>
@@ -726,8 +717,20 @@ function WarmupConfigDialog({
           <Separator />
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label htmlFor="wc-increment" className="text-sm">Auto Increment</Label>
-              <Switch id="wc-increment" checked={increment} onCheckedChange={setIncrement} />
+              <Label htmlFor="wc-increment" className="text-sm">Increment Per Day</Label>
+              <Input
+                id="wc-increment"
+                type="number"
+                min={0}
+                max={10}
+                value={incrementPerDay}
+                onChange={(e) => setIncrementPerDay(Number(e.target.value))}
+                className="w-20"
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="wc-slow-ramp" className="text-sm">Disable Slow Warmup</Label>
+              <Switch id="wc-slow-ramp" checked={disableSlowRamp} onCheckedChange={setDisableSlowRamp} />
             </div>
             <div className="flex items-center justify-between">
               <Label htmlFor="wc-weekdays" className="text-sm">Weekdays Only</Label>

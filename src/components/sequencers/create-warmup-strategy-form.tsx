@@ -67,44 +67,26 @@ export function CreateWarmupStrategyForm({ customers, onSuccess }: CreateWarmupS
 
       <Separator />
 
-      <p className="text-sm font-medium">Initial Phase</p>
+      <p className="text-sm font-medium">Warmup Settings</p>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="ws-initialDays">Duration (days)</Label>
-          <Input id="ws-initialDays" name="initialDays" type="number" defaultValue={28} min={1} max={90} />
+          <Label htmlFor="ws-dailyWarmupLimit">Daily Warmup Limit</Label>
+          <Input id="ws-dailyWarmupLimit" name="dailyWarmupLimit" type="number" defaultValue={20} min={1} max={200} />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="ws-initialDailyLimit">Daily Limit</Label>
-          <Input id="ws-initialDailyLimit" name="initialDailyLimit" type="number" defaultValue={20} min={1} max={200} />
+          <Label htmlFor="ws-incrementPerDay">Increase Per Day</Label>
+          <Input id="ws-incrementPerDay" name="incrementPerDay" type="number" defaultValue={0} min={0} max={10} />
+          <p className="text-xs text-muted-foreground">0 = disabled</p>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <Switch id="ws-initialIncrease" name="initialIncreasePerDay" value="true" />
-        <Label htmlFor="ws-initialIncrease" className="text-sm font-normal">
-          Increase per day
+        <Switch id="ws-disableSlowRamp" name="disableSlowRamp" value="true" defaultChecked />
+        <Label htmlFor="ws-disableSlowRamp" className="text-sm font-normal">
+          Disable slow warmup
         </Label>
-        <input type="hidden" name="initialIncreasePerDay" value="false" />
-      </div>
-
-      <Separator />
-
-      <p className="text-sm font-medium">Post-Initial Phase</p>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="ws-postDailyLimit">Daily Limit</Label>
-          <Input id="ws-postDailyLimit" name="postInitialDailyLimit" type="number" defaultValue={30} min={1} max={500} />
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <Switch id="ws-postIncrease" name="postInitialIncreasePerDay" value="true" defaultChecked />
-        <Label htmlFor="ws-postIncrease" className="text-sm font-normal">
-          Increase per day
-        </Label>
-        <input type="hidden" name="postInitialIncreasePerDay" value="false" />
+        <input type="hidden" name="disableSlowRamp" value="false" />
       </div>
 
       <Separator />
@@ -130,6 +112,14 @@ export function CreateWarmupStrategyForm({ customers, onSuccess }: CreateWarmupS
       </div>
 
       <div className="grid gap-4">
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-normal">Reply Rate</Label>
+            <span className="text-xs text-muted-foreground">87%</span>
+          </div>
+          <Input name="replyRate" type="hidden" defaultValue={87} />
+          <Slider defaultValue={[87]} min={1} max={100} step={1} />
+        </div>
         <div className="grid gap-2">
           <div className="flex items-center justify-between">
             <Label className="text-sm font-normal">Open Rate</Label>

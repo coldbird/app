@@ -39,9 +39,9 @@ import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 // ─── Constants ──────────────────────────────────────────────────────────────
 
 const DEFAULT_WARMUP_CONFIG = {
-  dailyLimit: 20,
-  increment: true,
-  postInitialDailyLimit: 30,
+  dailyWarmupLimit: 20,
+  incrementPerDay: 2,
+  disableSlowRamp: true,
   openRate: 87,
   replyRate: 87,
   spamProtection: 100,

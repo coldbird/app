@@ -27,19 +27,19 @@ export type AggregateWarmupStrategy = {
 }
 
 export type WarmupStrategyAvgAggregateOutputType = {
-  initialDays: number | null
-  initialDailyLimit: number | null
-  postInitialDailyLimit: number | null
+  dailyWarmupLimit: number | null
+  incrementPerDay: number | null
   openRate: number | null
+  replyRate: number | null
   spamProtection: number | null
   markImportant: number | null
 }
 
 export type WarmupStrategySumAggregateOutputType = {
-  initialDays: number | null
-  initialDailyLimit: number | null
-  postInitialDailyLimit: number | null
+  dailyWarmupLimit: number | null
+  incrementPerDay: number | null
   openRate: number | null
+  replyRate: number | null
   spamProtection: number | null
   markImportant: number | null
 }
@@ -50,15 +50,14 @@ export type WarmupStrategyMinAggregateOutputType = {
   name: string | null
   isDefault: boolean | null
   customerId: string | null
-  initialDays: number | null
-  initialDailyLimit: number | null
-  initialIncreasePerDay: boolean | null
-  postInitialDailyLimit: number | null
-  postInitialIncreasePerDay: boolean | null
+  dailyWarmupLimit: number | null
+  incrementPerDay: number | null
+  disableSlowRamp: boolean | null
   weekdaysOnly: boolean | null
   readEmulation: boolean | null
   warmCustomTrackingDomain: boolean | null
   openRate: number | null
+  replyRate: number | null
   spamProtection: number | null
   markImportant: number | null
   createdAt: Date | null
@@ -71,15 +70,14 @@ export type WarmupStrategyMaxAggregateOutputType = {
   name: string | null
   isDefault: boolean | null
   customerId: string | null
-  initialDays: number | null
-  initialDailyLimit: number | null
-  initialIncreasePerDay: boolean | null
-  postInitialDailyLimit: number | null
-  postInitialIncreasePerDay: boolean | null
+  dailyWarmupLimit: number | null
+  incrementPerDay: number | null
+  disableSlowRamp: boolean | null
   weekdaysOnly: boolean | null
   readEmulation: boolean | null
   warmCustomTrackingDomain: boolean | null
   openRate: number | null
+  replyRate: number | null
   spamProtection: number | null
   markImportant: number | null
   createdAt: Date | null
@@ -92,15 +90,14 @@ export type WarmupStrategyCountAggregateOutputType = {
   name: number
   isDefault: number
   customerId: number
-  initialDays: number
-  initialDailyLimit: number
-  initialIncreasePerDay: number
-  postInitialDailyLimit: number
-  postInitialIncreasePerDay: number
+  dailyWarmupLimit: number
+  incrementPerDay: number
+  disableSlowRamp: number
   weekdaysOnly: number
   readEmulation: number
   warmCustomTrackingDomain: number
   openRate: number
+  replyRate: number
   spamProtection: number
   markImportant: number
   createdAt: number
@@ -110,19 +107,19 @@ export type WarmupStrategyCountAggregateOutputType = {
 
 
 export type WarmupStrategyAvgAggregateInputType = {
-  initialDays?: true
-  initialDailyLimit?: true
-  postInitialDailyLimit?: true
+  dailyWarmupLimit?: true
+  incrementPerDay?: true
   openRate?: true
+  replyRate?: true
   spamProtection?: true
   markImportant?: true
 }
 
 export type WarmupStrategySumAggregateInputType = {
-  initialDays?: true
-  initialDailyLimit?: true
-  postInitialDailyLimit?: true
+  dailyWarmupLimit?: true
+  incrementPerDay?: true
   openRate?: true
+  replyRate?: true
   spamProtection?: true
   markImportant?: true
 }
@@ -133,15 +130,14 @@ export type WarmupStrategyMinAggregateInputType = {
   name?: true
   isDefault?: true
   customerId?: true
-  initialDays?: true
-  initialDailyLimit?: true
-  initialIncreasePerDay?: true
-  postInitialDailyLimit?: true
-  postInitialIncreasePerDay?: true
+  dailyWarmupLimit?: true
+  incrementPerDay?: true
+  disableSlowRamp?: true
   weekdaysOnly?: true
   readEmulation?: true
   warmCustomTrackingDomain?: true
   openRate?: true
+  replyRate?: true
   spamProtection?: true
   markImportant?: true
   createdAt?: true
@@ -154,15 +150,14 @@ export type WarmupStrategyMaxAggregateInputType = {
   name?: true
   isDefault?: true
   customerId?: true
-  initialDays?: true
-  initialDailyLimit?: true
-  initialIncreasePerDay?: true
-  postInitialDailyLimit?: true
-  postInitialIncreasePerDay?: true
+  dailyWarmupLimit?: true
+  incrementPerDay?: true
+  disableSlowRamp?: true
   weekdaysOnly?: true
   readEmulation?: true
   warmCustomTrackingDomain?: true
   openRate?: true
+  replyRate?: true
   spamProtection?: true
   markImportant?: true
   createdAt?: true
@@ -175,15 +170,14 @@ export type WarmupStrategyCountAggregateInputType = {
   name?: true
   isDefault?: true
   customerId?: true
-  initialDays?: true
-  initialDailyLimit?: true
-  initialIncreasePerDay?: true
-  postInitialDailyLimit?: true
-  postInitialIncreasePerDay?: true
+  dailyWarmupLimit?: true
+  incrementPerDay?: true
+  disableSlowRamp?: true
   weekdaysOnly?: true
   readEmulation?: true
   warmCustomTrackingDomain?: true
   openRate?: true
+  replyRate?: true
   spamProtection?: true
   markImportant?: true
   createdAt?: true
@@ -283,15 +277,14 @@ export type WarmupStrategyGroupByOutputType = {
   name: string
   isDefault: boolean
   customerId: string | null
-  initialDays: number
-  initialDailyLimit: number
-  initialIncreasePerDay: boolean
-  postInitialDailyLimit: number
-  postInitialIncreasePerDay: boolean
+  dailyWarmupLimit: number
+  incrementPerDay: number
+  disableSlowRamp: boolean
   weekdaysOnly: boolean
   readEmulation: boolean
   warmCustomTrackingDomain: boolean
   openRate: number
+  replyRate: number
   spamProtection: number
   markImportant: number
   createdAt: Date
@@ -327,15 +320,14 @@ export type WarmupStrategyWhereInput = {
   name?: Prisma.StringFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
-  initialDays?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  postInitialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  postInitialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  dailyWarmupLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
+  incrementPerDay?: Prisma.IntFilter<"WarmupStrategy"> | number
+  disableSlowRamp?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   weekdaysOnly?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   readEmulation?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   warmCustomTrackingDomain?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   openRate?: Prisma.IntFilter<"WarmupStrategy"> | number
+  replyRate?: Prisma.IntFilter<"WarmupStrategy"> | number
   spamProtection?: Prisma.IntFilter<"WarmupStrategy"> | number
   markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
@@ -351,15 +343,14 @@ export type WarmupStrategyOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  initialIncreasePerDay?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
-  postInitialIncreasePerDay?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
+  disableSlowRamp?: Prisma.SortOrder
   weekdaysOnly?: Prisma.SortOrder
   readEmulation?: Prisma.SortOrder
   warmCustomTrackingDomain?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -378,15 +369,14 @@ export type WarmupStrategyWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
-  initialDays?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  postInitialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  postInitialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  dailyWarmupLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
+  incrementPerDay?: Prisma.IntFilter<"WarmupStrategy"> | number
+  disableSlowRamp?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   weekdaysOnly?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   readEmulation?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   warmCustomTrackingDomain?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   openRate?: Prisma.IntFilter<"WarmupStrategy"> | number
+  replyRate?: Prisma.IntFilter<"WarmupStrategy"> | number
   spamProtection?: Prisma.IntFilter<"WarmupStrategy"> | number
   markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
@@ -402,15 +392,14 @@ export type WarmupStrategyOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  initialIncreasePerDay?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
-  postInitialIncreasePerDay?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
+  disableSlowRamp?: Prisma.SortOrder
   weekdaysOnly?: Prisma.SortOrder
   readEmulation?: Prisma.SortOrder
   warmCustomTrackingDomain?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -431,15 +420,14 @@ export type WarmupStrategyScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableWithAggregatesFilter<"WarmupStrategy"> | string | null
-  initialDays?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
-  initialDailyLimit?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
-  initialIncreasePerDay?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
-  postInitialDailyLimit?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
-  postInitialIncreasePerDay?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
+  dailyWarmupLimit?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
+  incrementPerDay?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
+  disableSlowRamp?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   weekdaysOnly?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   readEmulation?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   warmCustomTrackingDomain?: Prisma.BoolWithAggregatesFilter<"WarmupStrategy"> | boolean
   openRate?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
+  replyRate?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
   spamProtection?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
   markImportant?: Prisma.IntWithAggregatesFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WarmupStrategy"> | Date | string
@@ -450,15 +438,14 @@ export type WarmupStrategyCreateInput = {
   id?: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -474,15 +461,14 @@ export type WarmupStrategyUncheckedCreateInput = {
   name: string
   isDefault?: boolean
   customerId?: string | null
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -494,15 +480,14 @@ export type WarmupStrategyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -518,15 +503,14 @@ export type WarmupStrategyUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -540,15 +524,14 @@ export type WarmupStrategyCreateManyInput = {
   name: string
   isDefault?: boolean
   customerId?: string | null
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -559,15 +542,14 @@ export type WarmupStrategyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -580,15 +562,14 @@ export type WarmupStrategyUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -616,15 +597,14 @@ export type WarmupStrategyCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  initialIncreasePerDay?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
-  postInitialIncreasePerDay?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
+  disableSlowRamp?: Prisma.SortOrder
   weekdaysOnly?: Prisma.SortOrder
   readEmulation?: Prisma.SortOrder
   warmCustomTrackingDomain?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -632,10 +612,10 @@ export type WarmupStrategyCountOrderByAggregateInput = {
 }
 
 export type WarmupStrategyAvgOrderByAggregateInput = {
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
 }
@@ -646,15 +626,14 @@ export type WarmupStrategyMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  initialIncreasePerDay?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
-  postInitialIncreasePerDay?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
+  disableSlowRamp?: Prisma.SortOrder
   weekdaysOnly?: Prisma.SortOrder
   readEmulation?: Prisma.SortOrder
   warmCustomTrackingDomain?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -667,15 +646,14 @@ export type WarmupStrategyMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   isDefault?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  initialIncreasePerDay?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
-  postInitialIncreasePerDay?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
+  disableSlowRamp?: Prisma.SortOrder
   weekdaysOnly?: Prisma.SortOrder
   readEmulation?: Prisma.SortOrder
   warmCustomTrackingDomain?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -683,10 +661,10 @@ export type WarmupStrategyMinOrderByAggregateInput = {
 }
 
 export type WarmupStrategySumOrderByAggregateInput = {
-  initialDays?: Prisma.SortOrder
-  initialDailyLimit?: Prisma.SortOrder
-  postInitialDailyLimit?: Prisma.SortOrder
+  dailyWarmupLimit?: Prisma.SortOrder
+  incrementPerDay?: Prisma.SortOrder
   openRate?: Prisma.SortOrder
+  replyRate?: Prisma.SortOrder
   spamProtection?: Prisma.SortOrder
   markImportant?: Prisma.SortOrder
 }
@@ -795,15 +773,14 @@ export type WarmupStrategyCreateWithoutUserInput = {
   id?: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -817,15 +794,14 @@ export type WarmupStrategyUncheckedCreateWithoutUserInput = {
   name: string
   isDefault?: boolean
   customerId?: string | null
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -868,15 +844,14 @@ export type WarmupStrategyScalarWhereInput = {
   name?: Prisma.StringFilter<"WarmupStrategy"> | string
   isDefault?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   customerId?: Prisma.StringNullableFilter<"WarmupStrategy"> | string | null
-  initialDays?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  initialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
-  postInitialDailyLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
-  postInitialIncreasePerDay?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
+  dailyWarmupLimit?: Prisma.IntFilter<"WarmupStrategy"> | number
+  incrementPerDay?: Prisma.IntFilter<"WarmupStrategy"> | number
+  disableSlowRamp?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   weekdaysOnly?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   readEmulation?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   warmCustomTrackingDomain?: Prisma.BoolFilter<"WarmupStrategy"> | boolean
   openRate?: Prisma.IntFilter<"WarmupStrategy"> | number
+  replyRate?: Prisma.IntFilter<"WarmupStrategy"> | number
   spamProtection?: Prisma.IntFilter<"WarmupStrategy"> | number
   markImportant?: Prisma.IntFilter<"WarmupStrategy"> | number
   createdAt?: Prisma.DateTimeFilter<"WarmupStrategy"> | Date | string
@@ -887,15 +862,14 @@ export type WarmupStrategyCreateWithoutCustomerInput = {
   id?: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -909,15 +883,14 @@ export type WarmupStrategyUncheckedCreateWithoutCustomerInput = {
   userId: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -955,15 +928,14 @@ export type WarmupStrategyCreateWithoutMailboxesInput = {
   id?: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -978,15 +950,14 @@ export type WarmupStrategyUncheckedCreateWithoutMailboxesInput = {
   name: string
   isDefault?: boolean
   customerId?: string | null
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -1013,15 +984,14 @@ export type WarmupStrategyUpdateWithoutMailboxesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1036,15 +1006,14 @@ export type WarmupStrategyUncheckedUpdateWithoutMailboxesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1056,15 +1025,14 @@ export type WarmupStrategyCreateManyUserInput = {
   name: string
   isDefault?: boolean
   customerId?: string | null
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -1075,15 +1043,14 @@ export type WarmupStrategyUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1097,15 +1064,14 @@ export type WarmupStrategyUncheckedUpdateWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1118,15 +1084,14 @@ export type WarmupStrategyUncheckedUpdateManyWithoutUserInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1138,15 +1103,14 @@ export type WarmupStrategyCreateManyCustomerInput = {
   userId: string
   name: string
   isDefault?: boolean
-  initialDays?: number
-  initialDailyLimit?: number
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: number
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: number
+  replyRate?: number
   spamProtection?: number
   markImportant?: number
   createdAt?: Date | string
@@ -1157,15 +1121,14 @@ export type WarmupStrategyUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1179,15 +1142,14 @@ export type WarmupStrategyUncheckedUpdateWithoutCustomerInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1200,15 +1162,14 @@ export type WarmupStrategyUncheckedUpdateManyWithoutCustomerInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  initialDays?: Prisma.IntFieldUpdateOperationsInput | number
-  initialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  initialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  postInitialDailyLimit?: Prisma.IntFieldUpdateOperationsInput | number
-  postInitialIncreasePerDay?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
   weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
   warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
   openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
   spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1252,15 +1213,14 @@ export type WarmupStrategySelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
-  initialDays?: boolean
-  initialDailyLimit?: boolean
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: boolean
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: boolean
+  incrementPerDay?: boolean
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: boolean
+  replyRate?: boolean
   spamProtection?: boolean
   markImportant?: boolean
   createdAt?: boolean
@@ -1277,15 +1237,14 @@ export type WarmupStrategySelectCreateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
-  initialDays?: boolean
-  initialDailyLimit?: boolean
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: boolean
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: boolean
+  incrementPerDay?: boolean
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: boolean
+  replyRate?: boolean
   spamProtection?: boolean
   markImportant?: boolean
   createdAt?: boolean
@@ -1300,15 +1259,14 @@ export type WarmupStrategySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
-  initialDays?: boolean
-  initialDailyLimit?: boolean
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: boolean
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: boolean
+  incrementPerDay?: boolean
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: boolean
+  replyRate?: boolean
   spamProtection?: boolean
   markImportant?: boolean
   createdAt?: boolean
@@ -1323,22 +1281,21 @@ export type WarmupStrategySelectScalar = {
   name?: boolean
   isDefault?: boolean
   customerId?: boolean
-  initialDays?: boolean
-  initialDailyLimit?: boolean
-  initialIncreasePerDay?: boolean
-  postInitialDailyLimit?: boolean
-  postInitialIncreasePerDay?: boolean
+  dailyWarmupLimit?: boolean
+  incrementPerDay?: boolean
+  disableSlowRamp?: boolean
   weekdaysOnly?: boolean
   readEmulation?: boolean
   warmCustomTrackingDomain?: boolean
   openRate?: boolean
+  replyRate?: boolean
   spamProtection?: boolean
   markImportant?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type WarmupStrategyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "isDefault" | "customerId" | "initialDays" | "initialDailyLimit" | "initialIncreasePerDay" | "postInitialDailyLimit" | "postInitialIncreasePerDay" | "weekdaysOnly" | "readEmulation" | "warmCustomTrackingDomain" | "openRate" | "spamProtection" | "markImportant" | "createdAt" | "updatedAt", ExtArgs["result"]["warmupStrategy"]>
+export type WarmupStrategyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "isDefault" | "customerId" | "dailyWarmupLimit" | "incrementPerDay" | "disableSlowRamp" | "weekdaysOnly" | "readEmulation" | "warmCustomTrackingDomain" | "openRate" | "replyRate" | "spamProtection" | "markImportant" | "createdAt" | "updatedAt", ExtArgs["result"]["warmupStrategy"]>
 export type WarmupStrategyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
@@ -1367,15 +1324,14 @@ export type $WarmupStrategyPayload<ExtArgs extends runtime.Types.Extensions.Inte
     name: string
     isDefault: boolean
     customerId: string | null
-    initialDays: number
-    initialDailyLimit: number
-    initialIncreasePerDay: boolean
-    postInitialDailyLimit: number
-    postInitialIncreasePerDay: boolean
+    dailyWarmupLimit: number
+    incrementPerDay: number
+    disableSlowRamp: boolean
     weekdaysOnly: boolean
     readEmulation: boolean
     warmCustomTrackingDomain: boolean
     openRate: number
+    replyRate: number
     spamProtection: number
     markImportant: number
     createdAt: Date
@@ -1811,15 +1767,14 @@ export interface WarmupStrategyFieldRefs {
   readonly name: Prisma.FieldRef<"WarmupStrategy", 'String'>
   readonly isDefault: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly customerId: Prisma.FieldRef<"WarmupStrategy", 'String'>
-  readonly initialDays: Prisma.FieldRef<"WarmupStrategy", 'Int'>
-  readonly initialDailyLimit: Prisma.FieldRef<"WarmupStrategy", 'Int'>
-  readonly initialIncreasePerDay: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
-  readonly postInitialDailyLimit: Prisma.FieldRef<"WarmupStrategy", 'Int'>
-  readonly postInitialIncreasePerDay: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
+  readonly dailyWarmupLimit: Prisma.FieldRef<"WarmupStrategy", 'Int'>
+  readonly incrementPerDay: Prisma.FieldRef<"WarmupStrategy", 'Int'>
+  readonly disableSlowRamp: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly weekdaysOnly: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly readEmulation: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly warmCustomTrackingDomain: Prisma.FieldRef<"WarmupStrategy", 'Boolean'>
   readonly openRate: Prisma.FieldRef<"WarmupStrategy", 'Int'>
+  readonly replyRate: Prisma.FieldRef<"WarmupStrategy", 'Int'>
   readonly spamProtection: Prisma.FieldRef<"WarmupStrategy", 'Int'>
   readonly markImportant: Prisma.FieldRef<"WarmupStrategy", 'Int'>
   readonly createdAt: Prisma.FieldRef<"WarmupStrategy", 'DateTime'>

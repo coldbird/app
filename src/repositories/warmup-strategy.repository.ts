@@ -43,15 +43,14 @@ export async function createWarmupStrategy(data: {
   name: string;
   isDefault?: boolean;
   customerId?: string;
-  initialDays?: number;
-  initialDailyLimit?: number;
-  initialIncreasePerDay?: boolean;
-  postInitialDailyLimit?: number;
-  postInitialIncreasePerDay?: boolean;
+  dailyWarmupLimit?: number;
+  incrementPerDay?: number;
+  disableSlowRamp?: boolean;
   weekdaysOnly?: boolean;
   readEmulation?: boolean;
   warmCustomTrackingDomain?: boolean;
   openRate?: number;
+  replyRate?: number;
   spamProtection?: number;
   markImportant?: number;
 }) {
@@ -64,15 +63,14 @@ export async function updateWarmupStrategy(
     name?: string;
     isDefault?: boolean;
     customerId?: string | null;
-    initialDays?: number;
-    initialDailyLimit?: number;
-    initialIncreasePerDay?: boolean;
-    postInitialDailyLimit?: number;
-    postInitialIncreasePerDay?: boolean;
+    dailyWarmupLimit?: number;
+    incrementPerDay?: number;
+    disableSlowRamp?: boolean;
     weekdaysOnly?: boolean;
     readEmulation?: boolean;
     warmCustomTrackingDomain?: boolean;
     openRate?: number;
+    replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
   },
@@ -95,5 +93,27 @@ export async function unsetCustomerDefault(customerId: string, userId: string) {
   return prisma.warmupStrategy.updateMany({
     where: { userId, isDefault: true, customerId },
     data: { isDefault: false },
+  });
+}
+
+/**
+ * Finds all sequencer-mailbox links for mailboxes directly assigned to a warmup strategy
+ * that have an active warmup status (WARMING, WARMED, or PAUSED) and are not soft-deleted.
+ */
+export async function findActiveLinksForStrategy(strategyId: string) {
+  return prisma.sequencerMailbox.findMany({
+    where: {
+      mailbox: {
+        warmupStrategyId: strategyId,
+        deletedAt: null,
+      },
+      warmupStatus: { in: ["WARMING", "WARMED", "PAUSED"] },
+    },
+    select: {
+      id: true,
+      providerAccountId: true,
+      mailbox: { select: { id: true, emailAddress: true } },
+      sequencer: { select: { id: true, type: true, apiKey: true } },
+    },
   });
 }

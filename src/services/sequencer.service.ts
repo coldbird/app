@@ -294,16 +294,14 @@ async function startWarmupForLink(
 
   const provider = getProvider(sequencer.type);
   const warmupConfig = {
-    initialDays: strategy.initialDays,
-    initialDailyLimit: strategy.initialDailyLimit,
-    initialIncreasePerDay: strategy.initialIncreasePerDay,
-    postInitialDailyLimit: strategy.postInitialDailyLimit,
-    postInitialIncreasePerDay: strategy.postInitialIncreasePerDay,
+    dailyWarmupLimit: strategy.dailyWarmupLimit,
+    incrementPerDay: strategy.incrementPerDay,
+    disableSlowRamp: strategy.disableSlowRamp,
     weekdaysOnly: strategy.weekdaysOnly,
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
-    replyRate: strategy.openRate, // WarmupStrategy model lacks replyRate field — uses openRate as default
+    replyRate: strategy.replyRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   };
@@ -380,16 +378,14 @@ export async function enableMailboxWarmup(
   const providerAccountId = link.providerAccountId ?? mailbox.emailAddress;
 
   const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, {
-    initialDays: strategy.initialDays,
-    initialDailyLimit: strategy.initialDailyLimit,
-    initialIncreasePerDay: strategy.initialIncreasePerDay,
-    postInitialDailyLimit: strategy.postInitialDailyLimit,
-    postInitialIncreasePerDay: strategy.postInitialIncreasePerDay,
+    dailyWarmupLimit: strategy.dailyWarmupLimit,
+    incrementPerDay: strategy.incrementPerDay,
+    disableSlowRamp: strategy.disableSlowRamp,
     weekdaysOnly: strategy.weekdaysOnly,
     readEmulation: strategy.readEmulation,
     warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
     openRate: strategy.openRate,
-    replyRate: strategy.openRate, // WarmupStrategy model lacks replyRate field — uses openRate as default
+    replyRate: strategy.replyRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
   });
@@ -455,9 +451,9 @@ export async function updateMailboxWarmupConfig(
   mailboxId: string,
   userId: string,
   data: {
-    dailyLimit: number;
-    increment: boolean;
-    postInitialDailyLimit: number;
+    dailyWarmupLimit: number;
+    incrementPerDay: number;
+    disableSlowRamp: boolean;
     openRate: number;
     replyRate: number;
     spamProtection: number;
@@ -480,11 +476,9 @@ export async function updateMailboxWarmupConfig(
   const providerAccountId = link.providerAccountId ?? "";
 
   return provider.startWarmup(sequencer.apiKey, providerAccountId, {
-    initialDays: 28,
-    initialDailyLimit: data.dailyLimit,
-    initialIncreasePerDay: data.increment,
-    postInitialDailyLimit: data.postInitialDailyLimit,
-    postInitialIncreasePerDay: false,
+    dailyWarmupLimit: data.dailyWarmupLimit,
+    incrementPerDay: data.incrementPerDay,
+    disableSlowRamp: data.disableSlowRamp,
     weekdaysOnly: data.weekdaysOnly,
     readEmulation: data.readEmulation,
     warmCustomTrackingDomain: data.warmCustomTrackingDomain,

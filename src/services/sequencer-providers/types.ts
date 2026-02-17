@@ -2,11 +2,9 @@ import type { ActionResult } from "@/types";
 
 /** Configuration pushed to a sequencer for warmup */
 export interface WarmupConfig {
-  readonly initialDays: number;
-  readonly initialDailyLimit: number;
-  readonly initialIncreasePerDay: boolean;
-  readonly postInitialDailyLimit: number;
-  readonly postInitialIncreasePerDay: boolean;
+  readonly dailyWarmupLimit: number;
+  readonly incrementPerDay: number;
+  readonly disableSlowRamp: boolean;
   readonly weekdaysOnly: boolean;
   readonly readEmulation: boolean;
   readonly warmCustomTrackingDomain: boolean;
@@ -50,6 +48,7 @@ export interface ProviderAccountInfo {
   readonly warmup_status: number;
   readonly warmup_score: number | null;
   readonly daily_limit: number | null;
+  readonly enable_slow_ramp?: boolean;
   readonly warmup?: {
     readonly limit?: number;
     readonly reply_rate?: number;

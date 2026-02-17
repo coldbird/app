@@ -25,6 +25,8 @@ import { useServerAction } from "@/hooks/use-server-action";
 import { ConfirmDeleteDialog, EmptyState } from "@/components/shared";
 import { WarmupStrategyTable } from "./warmup-strategy-table";
 import { CreateWarmupStrategyForm } from "./create-warmup-strategy-form";
+import { EditWarmupStrategyForm } from "./edit-warmup-strategy-form";
+import { ApplyToAllDialog } from "./apply-to-all-dialog";
 import { deleteWarmupStrategyAction } from "@/actions/warmup-strategy.actions";
 import type { WarmupStrategyRow, CustomerOption } from "@/types";
 
@@ -36,7 +38,9 @@ interface WarmupStrategyListClientProps {
 export function WarmupStrategyListClient({ strategies, customers }: WarmupStrategyListClientProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<WarmupStrategyRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WarmupStrategyRow | null>(null);
+  const [applyTarget, setApplyTarget] = useState<WarmupStrategyRow | null>(null);
   const { execute: executeAction } = useServerAction({ successMessage: "Done." });
 
   const handleCreate = useCallback(() => {
@@ -44,6 +48,19 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
     router.refresh();
     toast.success("Warmup strategy created.");
   }, [router]);
+
+  const handleEditSuccess = useCallback(() => {
+    setEditTarget(null);
+    router.refresh();
+    toast.success("Warmup strategy updated.");
+  }, [router]);
+
+  const handleApplyToAll = useCallback(
+    (strategy: WarmupStrategyRow) => {
+      setApplyTarget(strategy);
+    },
+    [],
+  );
 
   const handleDelete = useCallback(
     (strategy: WarmupStrategyRow) => {
@@ -96,6 +113,8 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
         <CardContent className="p-0">
           <WarmupStrategyTable
             strategies={strategies}
+            onEdit={setEditTarget}
+            onApplyToAll={handleApplyToAll}
             onDelete={setDeleteTarget}
           />
         </CardContent>
@@ -108,6 +127,33 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
         description={`This will permanently remove "${deleteTarget?.name}".`}
         onConfirm={() => deleteTarget && handleDelete(deleteTarget)}
       />
+
+      <Dialog open={!!editTarget} onOpenChange={(open) => !open && setEditTarget(null)}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Warmup Strategy</DialogTitle>
+            <DialogDescription>
+              Update the warmup configuration for this strategy.
+            </DialogDescription>
+          </DialogHeader>
+          {editTarget && (
+            <EditWarmupStrategyForm
+              strategy={editTarget}
+              customers={customers}
+              onSuccess={handleEditSuccess}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {applyTarget && (
+        <ApplyToAllDialog
+          strategyId={applyTarget.id}
+          strategyName={applyTarget.name}
+          open={!!applyTarget}
+          onOpenChange={(open) => !open && setApplyTarget(null)}
+        />
+      )}
     </>
   );
 }

@@ -296,9 +296,9 @@ export async function adminRetryMailboxOnProviderAction(
 export async function adminUpdateMailboxWarmupConfigAction(
   data: {
     mailboxId: string;
-    dailyLimit: number;
-    increment: boolean;
-    postInitialDailyLimit: number;
+    dailyWarmupLimit: number;
+    incrementPerDay: number;
+    disableSlowRamp: boolean;
     openRate: number;
     replyRate: number;
     spamProtection: number;

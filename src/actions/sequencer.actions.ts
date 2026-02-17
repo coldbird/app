@@ -126,9 +126,9 @@ export async function getMailboxWarmupAnalyticsAction(
 export async function updateMailboxWarmupConfigAction(
   mailboxId: string,
   data: {
-    dailyLimit: number;
-    increment: boolean;
-    postInitialDailyLimit: number;
+    dailyWarmupLimit: number;
+    incrementPerDay: number;
+    disableSlowRamp: boolean;
     openRate: number;
     replyRate: number;
     spamProtection: number;

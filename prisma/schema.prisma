@@ -577,20 +577,17 @@ model WarmupStrategy {
   isDefault                Boolean @default(false)
   customerId               String?                     // null = global strategy
 
-  // Initial phase (e.g. first 28 days)
-  initialDays              Int     @default(28)
-  initialDailyLimit        Int     @default(20)
-  initialIncreasePerDay    Boolean @default(false)
-
-  // Post-initial phase
-  postInitialDailyLimit    Int     @default(30)
-  postInitialIncreasePerDay Boolean @default(true)
+  // Warmup settings
+  dailyWarmupLimit         Int     @default(20)
+  incrementPerDay          Int     @default(0)         // 0 = disabled, >0 = emails/day increase
 
   // Advanced settings
+  disableSlowRamp          Boolean @default(true)
   weekdaysOnly             Boolean @default(false)
   readEmulation            Boolean @default(true)
   warmCustomTrackingDomain Boolean @default(true)
   openRate                 Int     @default(87)
+  replyRate                Int     @default(87)
   spamProtection           Int     @default(100)
   markImportant            Int     @default(36)
 

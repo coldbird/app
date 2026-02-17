@@ -9,6 +9,7 @@ import {
   deleteWarmupStrategy,
   unsetGlobalDefault,
   unsetCustomerDefault,
+  findActiveLinksForStrategy,
 } from "@/repositories/warmup-strategy.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 
@@ -25,15 +26,14 @@ export async function addWarmupStrategy(
     name: string;
     isDefault?: boolean;
     customerId?: string;
-    initialDays?: number;
-    initialDailyLimit?: number;
-    initialIncreasePerDay?: boolean;
-    postInitialDailyLimit?: number;
-    postInitialIncreasePerDay?: boolean;
+    dailyWarmupLimit?: number;
+    incrementPerDay?: number;
+    disableSlowRamp?: boolean;
     weekdaysOnly?: boolean;
     readEmulation?: boolean;
     warmCustomTrackingDomain?: boolean;
     openRate?: number;
+    replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
   },
@@ -58,15 +58,14 @@ export async function editWarmupStrategy(
     name?: string;
     isDefault?: boolean;
     customerId?: string | null;
-    initialDays?: number;
-    initialDailyLimit?: number;
-    initialIncreasePerDay?: boolean;
-    postInitialDailyLimit?: number;
-    postInitialIncreasePerDay?: boolean;
+    dailyWarmupLimit?: number;
+    incrementPerDay?: number;
+    disableSlowRamp?: boolean;
     weekdaysOnly?: boolean;
     readEmulation?: boolean;
     warmCustomTrackingDomain?: boolean;
     openRate?: number;
+    replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
   },
@@ -122,4 +121,114 @@ export async function resolveWarmupStrategy(mailboxId: string, userId: string) {
 
   // 3. Global default
   return findDefaultWarmupStrategy(userId);
+}
+
+/**
+ * Returns the list of active mailbox links for a strategy so the UI can iterate them.
+ */
+export async function getStrategyMailboxLinks(
+  strategyId: string,
+  userId: string,
+): Promise<ActionResult<Array<{
+  linkId: string;
+  emailAddress: string;
+  sequencerType: string;
+}>>> {
+  const strategy = await findWarmupStrategyById(strategyId, userId);
+  if (!strategy) return { success: false, error: "Warmup strategy not found." };
+
+  const links = await findActiveLinksForStrategy(strategyId);
+  if (links.length === 0) {
+    return { success: false, error: "No active mailboxes are using this strategy." };
+  }
+
+  return {
+    success: true,
+    data: links.map((link) => ({
+      linkId: link.id,
+      emailAddress: link.mailbox.emailAddress,
+      sequencerType: link.sequencer.type,
+    })),
+  };
+}
+
+/**
+ * Push the current warmup strategy config to a single sequencer-mailbox link.
+ */
+export async function pushStrategyToSingleLink(
+  strategyId: string,
+  linkId: string,
+  userId: string,
+): Promise<ActionResult> {
+  const strategy = await findWarmupStrategyById(strategyId, userId);
+  if (!strategy) return { success: false, error: "Warmup strategy not found." };
+
+  const links = await findActiveLinksForStrategy(strategyId);
+  const link = links.find((l) => l.id === linkId);
+  if (!link) return { success: false, error: "Mailbox link not found or not active." };
+
+  const { getProvider } = await import("@/services/sequencer-providers");
+  const warmupConfig = {
+    dailyWarmupLimit: strategy.dailyWarmupLimit,
+    incrementPerDay: strategy.incrementPerDay,
+    disableSlowRamp: strategy.disableSlowRamp,
+    weekdaysOnly: strategy.weekdaysOnly,
+    readEmulation: strategy.readEmulation,
+    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
+    openRate: strategy.openRate,
+    replyRate: strategy.replyRate,
+    spamProtection: strategy.spamProtection,
+    markImportant: strategy.markImportant,
+  };
+
+  const provider = getProvider(link.sequencer.type);
+  const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
+  return provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
+}
+
+/**
+ * Push the current warmup strategy config to all active mailboxes using it.
+ */
+export async function pushStrategyToAllMailboxes(
+  strategyId: string,
+  userId: string,
+): Promise<ActionResult<{ updated: number; failed: number }>> {
+  const strategy = await findWarmupStrategyById(strategyId, userId);
+  if (!strategy) return { success: false, error: "Warmup strategy not found." };
+
+  const links = await findActiveLinksForStrategy(strategyId);
+  if (links.length === 0) {
+    return { success: false, error: "No active mailboxes are using this strategy." };
+  }
+
+  const { getProvider } = await import("@/services/sequencer-providers");
+  const warmupConfig = {
+    dailyWarmupLimit: strategy.dailyWarmupLimit,
+    incrementPerDay: strategy.incrementPerDay,
+    disableSlowRamp: strategy.disableSlowRamp,
+    weekdaysOnly: strategy.weekdaysOnly,
+    readEmulation: strategy.readEmulation,
+    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
+    openRate: strategy.openRate,
+    replyRate: strategy.replyRate,
+    spamProtection: strategy.spamProtection,
+    markImportant: strategy.markImportant,
+  };
+
+  let updated = 0;
+  let failed = 0;
+
+  for (const link of links) {
+    const provider = getProvider(link.sequencer.type);
+    const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
+    const result = await provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
+    if (result.success) {
+      updated++;
+    } else {
+      failed++;
+      console.warn(`[pushStrategy] Failed to update ${link.mailbox.emailAddress}: ${result.error}`);
+    }
+  }
+
+  return { success: true, data: { updated, failed } };
 }
