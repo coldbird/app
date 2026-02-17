@@ -325,11 +325,66 @@ export const instantlyProvider: SequencerProvider = {
     providerAccountId: string,
     config: WarmupConfig,
   ): Promise<ActionResult> {
-    // First update warmup settings on the account
+    const emailLower = providerAccountId.toLowerCase();
+
+    // Check current warmup status first
+    const account = await httpGet<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
+      authHeaders(apiKey),
+    );
+    const isWarmupActive = account?.warmup_status === 1;
+
+    // Update warmup settings on the account
     // NOTE: Instantly API v2 uses different field names than our internal interface:
     //   spam_save_rate (not spam_protection_rate)
     //   important_rate (not mark_important_rate)
     //   warm_ctd (not warm_custom_tracking_domain)
+    const warmupPayload = {
+      warmup: {
+        limit: config.dailyWarmupLimit,
+        reply_rate: config.replyRate,
+        increment: String(config.incrementPerDay),
+        advanced: {
+          open_rate: config.openRate,
+          spam_save_rate: config.spamProtection,
+          important_rate: config.markImportant,
+          warm_ctd: config.warmCustomTrackingDomain,
+          weekday_only: config.weekdaysOnly,
+          read_emulation: config.readEmulation,
+        },
+      },
+      enable_slow_ramp: !config.disableSlowRamp,
+    };
+
+    const patchResult = await httpPatch<InstantlyAccount>(
+      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
+      warmupPayload,
+      authHeaders(apiKey),
+    );
+    if (patchResult === null) {
+      return { success: false, error: "Failed to update warmup settings on Instantly \u2014 account may not be provisioned yet." };
+    }
+
+    // Only enable warmup if it's not already active
+    if (!isWarmupActive) {
+      const result = await httpPost<{ status?: string }>(
+        `${BASE_URL}/accounts/warmup/enable`,
+        { emails: [emailLower] },
+        authHeaders(apiKey),
+      );
+      if (result === null) {
+        return { success: false, error: "Failed to enable warmup on Instantly." };
+      }
+    }
+    return { success: true };
+  },
+
+  // ── Update Warmup Settings (no enable/disable toggle) ──
+  async updateWarmupSettings(
+    apiKey: string,
+    providerAccountId: string,
+    config: WarmupConfig,
+  ): Promise<ActionResult> {
     const warmupPayload = {
       warmup: {
         limit: config.dailyWarmupLimit,
@@ -353,17 +408,7 @@ export const instantlyProvider: SequencerProvider = {
       authHeaders(apiKey),
     );
     if (patchResult === null) {
-      return { success: false, error: "Failed to update warmup settings on Instantly \u2014 account may not be provisioned yet." };
-    }
-
-    // Then enable warmup
-    const result = await httpPost<{ status?: string }>(
-      `${BASE_URL}/accounts/warmup/enable`,
-      { emails: [providerAccountId.toLowerCase()] },
-      authHeaders(apiKey),
-    );
-    if (result === null) {
-      return { success: false, error: "Failed to enable warmup on Instantly." };
+      return { success: false, error: "Failed to update warmup settings on Instantly — account may not be provisioned yet." };
     }
     return { success: true };
   },

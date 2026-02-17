@@ -187,7 +187,7 @@ export async function pushStrategyToSingleLink(
 
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
-  return provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
+  return provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, warmupConfig);
 }
 
 /**
@@ -227,7 +227,7 @@ export async function pushStrategyToAllMailboxes(
   for (const link of links) {
     const provider = getProvider(link.sequencer.type);
     const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
-    const result = await provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
+    const result = await provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, warmupConfig);
     if (result.success) {
       updated++;
     } else {

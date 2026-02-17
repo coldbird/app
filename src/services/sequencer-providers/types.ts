@@ -100,6 +100,9 @@ export interface SequencerProvider {
   /** Start/enable warmup for a mailbox on the provider */
   startWarmup(apiKey: string, providerAccountId: string, config: WarmupConfig): Promise<ActionResult>;
 
+  /** Update warmup settings without toggling warmup on/off */
+  updateWarmupSettings(apiKey: string, providerAccountId: string, config: WarmupConfig): Promise<ActionResult>;
+
   /** Pause/disable warmup for a mailbox on the provider */
   pauseWarmup(apiKey: string, providerAccountId: string): Promise<ActionResult>;
 
