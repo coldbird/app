@@ -422,6 +422,7 @@ export type MailboxWhereInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxListRelationFilter
   healthSnapshots?: Prisma.MailboxHealthSnapshotListRelationFilter
   dailySummaries?: Prisma.MailboxDailySummaryListRelationFilter
+  bookings?: Prisma.BookingListRelationFilter
 }
 
 export type MailboxOrderByWithRelationInput = {
@@ -460,6 +461,7 @@ export type MailboxOrderByWithRelationInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxOrderByRelationAggregateInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotOrderByRelationAggregateInput
   dailySummaries?: Prisma.MailboxDailySummaryOrderByRelationAggregateInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
 }
 
 export type MailboxWhereUniqueInput = Prisma.AtLeast<{
@@ -501,6 +503,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   sequencerMailboxes?: Prisma.SequencerMailboxListRelationFilter
   healthSnapshots?: Prisma.MailboxHealthSnapshotListRelationFilter
   dailySummaries?: Prisma.MailboxDailySummaryListRelationFilter
+  bookings?: Prisma.BookingListRelationFilter
 }, "id" | "emailAddress">
 
 export type MailboxOrderByWithAggregationInput = {
@@ -608,6 +611,7 @@ export type MailboxCreateInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateInput = {
@@ -643,6 +647,7 @@ export type MailboxUncheckedCreateInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUpdateInput = {
@@ -678,6 +683,7 @@ export type MailboxUpdateInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateInput = {
@@ -713,6 +719,7 @@ export type MailboxUncheckedUpdateInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxCreateManyInput = {
@@ -1115,6 +1122,20 @@ export type MailboxUpdateOneRequiredWithoutDailySummariesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MailboxUpdateToOneWithWhereWithoutDailySummariesInput, Prisma.MailboxUpdateWithoutDailySummariesInput>, Prisma.MailboxUncheckedUpdateWithoutDailySummariesInput>
 }
 
+export type MailboxCreateNestedOneWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.MailboxCreateWithoutBookingsInput, Prisma.MailboxUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.MailboxCreateOrConnectWithoutBookingsInput
+  connect?: Prisma.MailboxWhereUniqueInput
+}
+
+export type MailboxUpdateOneRequiredWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.MailboxCreateWithoutBookingsInput, Prisma.MailboxUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.MailboxCreateOrConnectWithoutBookingsInput
+  upsert?: Prisma.MailboxUpsertWithoutBookingsInput
+  connect?: Prisma.MailboxWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MailboxUpdateToOneWithWhereWithoutBookingsInput, Prisma.MailboxUpdateWithoutBookingsInput>, Prisma.MailboxUncheckedUpdateWithoutBookingsInput>
+}
+
 export type MailboxCreateWithoutDomainInput = {
   id?: string
   emailAddress: string
@@ -1147,6 +1168,7 @@ export type MailboxCreateWithoutDomainInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutDomainInput = {
@@ -1181,6 +1203,7 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutDomainInput = {
@@ -1276,6 +1299,7 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
@@ -1310,6 +1334,7 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutVirtualProfileInput = {
@@ -1370,6 +1395,7 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
@@ -1404,6 +1430,7 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   deletedAt?: Date | string | null
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutSequencerMailboxesInput = {
@@ -1454,6 +1481,7 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
@@ -1488,6 +1516,7 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxCreateWithoutWarmupStrategyInput = {
@@ -1522,6 +1551,7 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
@@ -1556,6 +1586,7 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutWarmupStrategyInput = {
@@ -1616,6 +1647,7 @@ export type MailboxCreateWithoutHealthSnapshotsInput = {
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
@@ -1650,6 +1682,7 @@ export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
   deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutHealthSnapshotsInput = {
@@ -1700,6 +1733,7 @@ export type MailboxUpdateWithoutHealthSnapshotsInput = {
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
@@ -1734,6 +1768,7 @@ export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxCreateWithoutDailySummariesInput = {
@@ -1768,6 +1803,7 @@ export type MailboxCreateWithoutDailySummariesInput = {
   warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
   sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxUncheckedCreateWithoutDailySummariesInput = {
@@ -1802,6 +1838,7 @@ export type MailboxUncheckedCreateWithoutDailySummariesInput = {
   deletedAt?: Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutMailboxInput
 }
 
 export type MailboxCreateOrConnectWithoutDailySummariesInput = {
@@ -1852,6 +1889,7 @@ export type MailboxUpdateWithoutDailySummariesInput = {
   warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
@@ -1886,6 +1924,163 @@ export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
+}
+
+export type MailboxCreateWithoutBookingsInput = {
+  id?: string
+  emailAddress: string
+  password?: string | null
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
+  isAdmin?: boolean
+  smtpHost?: string | null
+  smtpPort?: number | null
+  smtpUsername?: string | null
+  smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
+  healthScore?: number | null
+  isDegraded?: boolean
+  lastHealthCheck?: Date | string | null
+  degradedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  domain: Prisma.DomainCreateNestedOneWithoutMailboxesInput
+  virtualProfile: Prisma.VirtualProfileCreateNestedOneWithoutMailboxesInput
+  warmupStrategy?: Prisma.WarmupStrategyCreateNestedOneWithoutMailboxesInput
+  sequencerMailboxes?: Prisma.SequencerMailboxCreateNestedManyWithoutMailboxInput
+  healthSnapshots?: Prisma.MailboxHealthSnapshotCreateNestedManyWithoutMailboxInput
+  dailySummaries?: Prisma.MailboxDailySummaryCreateNestedManyWithoutMailboxInput
+}
+
+export type MailboxUncheckedCreateWithoutBookingsInput = {
+  id?: string
+  emailAddress: string
+  password?: string | null
+  provider: $Enums.MailboxProvider
+  status?: $Enums.MailboxStatus
+  domainId: string
+  virtualProfileId: string
+  warmupStrategyId?: string | null
+  isAdmin?: boolean
+  smtpHost?: string | null
+  smtpPort?: number | null
+  smtpUsername?: string | null
+  smtpPassword?: string | null
+  imapHost?: string | null
+  imapPort?: number | null
+  imapUsername?: string | null
+  imapPassword?: string | null
+  appPassword?: string | null
+  totpSecret?: string | null
+  adminNotes?: string | null
+  adminConfirmed?: boolean
+  adminConfirmedAt?: Date | string | null
+  healthScore?: number | null
+  isDegraded?: boolean
+  lastHealthCheck?: Date | string | null
+  degradedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  sequencerMailboxes?: Prisma.SequencerMailboxUncheckedCreateNestedManyWithoutMailboxInput
+  healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedCreateNestedManyWithoutMailboxInput
+  dailySummaries?: Prisma.MailboxDailySummaryUncheckedCreateNestedManyWithoutMailboxInput
+}
+
+export type MailboxCreateOrConnectWithoutBookingsInput = {
+  where: Prisma.MailboxWhereUniqueInput
+  create: Prisma.XOR<Prisma.MailboxCreateWithoutBookingsInput, Prisma.MailboxUncheckedCreateWithoutBookingsInput>
+}
+
+export type MailboxUpsertWithoutBookingsInput = {
+  update: Prisma.XOR<Prisma.MailboxUpdateWithoutBookingsInput, Prisma.MailboxUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.MailboxCreateWithoutBookingsInput, Prisma.MailboxUncheckedCreateWithoutBookingsInput>
+  where?: Prisma.MailboxWhereInput
+}
+
+export type MailboxUpdateToOneWithWhereWithoutBookingsInput = {
+  where?: Prisma.MailboxWhereInput
+  data: Prisma.XOR<Prisma.MailboxUpdateWithoutBookingsInput, Prisma.MailboxUncheckedUpdateWithoutBookingsInput>
+}
+
+export type MailboxUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
+  isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  domain?: Prisma.DomainUpdateOneRequiredWithoutMailboxesNestedInput
+  virtualProfile?: Prisma.VirtualProfileUpdateOneRequiredWithoutMailboxesNestedInput
+  warmupStrategy?: Prisma.WarmupStrategyUpdateOneWithoutMailboxesNestedInput
+  sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
+  healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
+  dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+}
+
+export type MailboxUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  emailAddress?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
+  status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
+  domainId?: Prisma.StringFieldUpdateOperationsInput | string
+  virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
+  warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  smtpPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  imapUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imapPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  appPassword?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
+  healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
+  dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxCreateManyDomainInput = {
@@ -1951,6 +2146,7 @@ export type MailboxUpdateWithoutDomainInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutDomainInput = {
@@ -1985,6 +2181,7 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateManyWithoutDomainInput = {
@@ -2081,6 +2278,7 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
@@ -2115,6 +2313,7 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
@@ -2211,6 +2410,7 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
@@ -2245,6 +2445,7 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   sequencerMailboxes?: Prisma.SequencerMailboxUncheckedUpdateManyWithoutMailboxNestedInput
   healthSnapshots?: Prisma.MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxNestedInput
   dailySummaries?: Prisma.MailboxDailySummaryUncheckedUpdateManyWithoutMailboxNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutMailboxNestedInput
 }
 
 export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
@@ -2287,12 +2488,14 @@ export type MailboxCountOutputType = {
   sequencerMailboxes: number
   healthSnapshots: number
   dailySummaries: number
+  bookings: number
 }
 
 export type MailboxCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sequencerMailboxes?: boolean | MailboxCountOutputTypeCountSequencerMailboxesArgs
   healthSnapshots?: boolean | MailboxCountOutputTypeCountHealthSnapshotsArgs
   dailySummaries?: boolean | MailboxCountOutputTypeCountDailySummariesArgs
+  bookings?: boolean | MailboxCountOutputTypeCountBookingsArgs
 }
 
 /**
@@ -2324,6 +2527,13 @@ export type MailboxCountOutputTypeCountHealthSnapshotsArgs<ExtArgs extends runti
  */
 export type MailboxCountOutputTypeCountDailySummariesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MailboxDailySummaryWhereInput
+}
+
+/**
+ * MailboxCountOutputType without action
+ */
+export type MailboxCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
 }
 
 
@@ -2363,6 +2573,7 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   sequencerMailboxes?: boolean | Prisma.Mailbox$sequencerMailboxesArgs<ExtArgs>
   healthSnapshots?: boolean | Prisma.Mailbox$healthSnapshotsArgs<ExtArgs>
   dailySummaries?: boolean | Prisma.Mailbox$dailySummariesArgs<ExtArgs>
+  bookings?: boolean | Prisma.Mailbox$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.MailboxCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["mailbox"]>
 
@@ -2476,6 +2687,7 @@ export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   sequencerMailboxes?: boolean | Prisma.Mailbox$sequencerMailboxesArgs<ExtArgs>
   healthSnapshots?: boolean | Prisma.Mailbox$healthSnapshotsArgs<ExtArgs>
   dailySummaries?: boolean | Prisma.Mailbox$dailySummariesArgs<ExtArgs>
+  bookings?: boolean | Prisma.Mailbox$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.MailboxCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MailboxIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2498,6 +2710,7 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     sequencerMailboxes: Prisma.$SequencerMailboxPayload<ExtArgs>[]
     healthSnapshots: Prisma.$MailboxHealthSnapshotPayload<ExtArgs>[]
     dailySummaries: Prisma.$MailboxDailySummaryPayload<ExtArgs>[]
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2929,6 +3142,7 @@ export interface Prisma__MailboxClient<T, Null = never, ExtArgs extends runtime.
   sequencerMailboxes<T extends Prisma.Mailbox$sequencerMailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Mailbox$sequencerMailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SequencerMailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   healthSnapshots<T extends Prisma.Mailbox$healthSnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Mailbox$healthSnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxHealthSnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dailySummaries<T extends Prisma.Mailbox$dailySummariesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Mailbox$dailySummariesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxDailySummaryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  bookings<T extends Prisma.Mailbox$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Mailbox$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3471,6 +3685,30 @@ export type Mailbox$dailySummariesArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.MailboxDailySummaryScalarFieldEnum | Prisma.MailboxDailySummaryScalarFieldEnum[]
+}
+
+/**
+ * Mailbox.bookings
+ */
+export type Mailbox$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

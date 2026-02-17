@@ -12,6 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { QuickBookDialog } from "@/components/bookings/quick-book-dialog"
 
 const ROUTE_LABELS: Record<string, string> = {
   dashboard: "Dashboard",
@@ -19,6 +20,7 @@ const ROUTE_LABELS: Record<string, string> = {
   domains: "Domains",
   profiles: "Profiles",
   mailboxes: "Mailboxes",
+  bookings: "Bookings",
   analytics: "Analytics",
   settings: "Settings",
   account: "Account",
@@ -65,6 +67,9 @@ export function SiteHeader() {
             ))}
           </BreadcrumbList>
         </Breadcrumb>
+        <div className="ml-auto">
+          <QuickBookDialog variant="icon" />
+        </div>
       </div>
     </header>
   )

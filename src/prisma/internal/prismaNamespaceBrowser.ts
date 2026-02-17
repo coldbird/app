@@ -69,7 +69,9 @@ export const ModelName = {
   DomainProvider: 'DomainProvider',
   MailboxHealthSnapshot: 'MailboxHealthSnapshot',
   HealthSettings: 'HealthSettings',
-  MailboxDailySummary: 'MailboxDailySummary'
+  MailboxDailySummary: 'MailboxDailySummary',
+  Booking: 'Booking',
+  BookingAttendee: 'BookingAttendee'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -445,6 +447,38 @@ export const MailboxDailySummaryScalarFieldEnum = {
 } as const
 
 export type MailboxDailySummaryScalarFieldEnum = (typeof MailboxDailySummaryScalarFieldEnum)[keyof typeof MailboxDailySummaryScalarFieldEnum]
+
+
+export const BookingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  mailboxId: 'mailboxId',
+  subject: 'subject',
+  meetLink: 'meetLink',
+  message: 'message',
+  startTime: 'startTime',
+  duration: 'duration',
+  timezone: 'timezone',
+  includeUserAsGuest: 'includeUserAsGuest',
+  status: 'status',
+  icsUid: 'icsUid',
+  sequence: 'sequence',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const BookingAttendeeScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  email: 'email',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingAttendeeScalarFieldEnum = (typeof BookingAttendeeScalarFieldEnum)[keyof typeof BookingAttendeeScalarFieldEnum]
 
 
 export const SortOrder = {

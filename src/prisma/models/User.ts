@@ -216,6 +216,7 @@ export type UserWhereInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenListRelationFilter
   onboarding?: Prisma.XOR<Prisma.UserOnboardingNullableScalarRelationFilter, Prisma.UserOnboardingWhereInput> | null
   healthSettings?: Prisma.XOR<Prisma.HealthSettingsNullableScalarRelationFilter, Prisma.HealthSettingsWhereInput> | null
+  bookings?: Prisma.BookingListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -237,6 +238,7 @@ export type UserOrderByWithRelationInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenOrderByRelationAggregateInput
   onboarding?: Prisma.UserOnboardingOrderByWithRelationInput
   healthSettings?: Prisma.HealthSettingsOrderByWithRelationInput
+  bookings?: Prisma.BookingOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -261,6 +263,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   emailChangeTokens?: Prisma.EmailChangeTokenListRelationFilter
   onboarding?: Prisma.XOR<Prisma.UserOnboardingNullableScalarRelationFilter, Prisma.UserOnboardingWhereInput> | null
   healthSettings?: Prisma.XOR<Prisma.HealthSettingsNullableScalarRelationFilter, Prisma.HealthSettingsWhereInput> | null
+  bookings?: Prisma.BookingListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -310,6 +313,7 @@ export type UserCreateInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -331,6 +335,7 @@ export type UserUncheckedCreateInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -352,6 +357,7 @@ export type UserUpdateInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -373,6 +379,7 @@ export type UserUncheckedUpdateInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -602,6 +609,20 @@ export type UserUpdateOneRequiredWithoutHealthSettingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutHealthSettingsInput, Prisma.UserUpdateWithoutHealthSettingsInput>, Prisma.UserUncheckedUpdateWithoutHealthSettingsInput>
 }
 
+export type UserCreateNestedOneWithoutBookingsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookingsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutBookingsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutBookingsInput
+  upsert?: Prisma.UserUpsertWithoutBookingsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBookingsInput, Prisma.UserUpdateWithoutBookingsInput>, Prisma.UserUncheckedUpdateWithoutBookingsInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   id?: string
   name?: string | null
@@ -620,6 +641,7 @@ export type UserCreateWithoutAccountsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -640,6 +662,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -676,6 +699,7 @@ export type UserUpdateWithoutAccountsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -696,6 +720,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -716,6 +741,7 @@ export type UserCreateWithoutSessionsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -736,6 +762,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -772,6 +799,7 @@ export type UserUpdateWithoutSessionsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -792,6 +820,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmailChangeTokensInput = {
@@ -812,6 +841,7 @@ export type UserCreateWithoutEmailChangeTokensInput = {
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
@@ -832,6 +862,7 @@ export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailChangeTokensInput = {
@@ -868,6 +899,7 @@ export type UserUpdateWithoutEmailChangeTokensInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
@@ -888,6 +920,7 @@ export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDnsEditTokensInput = {
@@ -908,6 +941,7 @@ export type UserCreateWithoutDnsEditTokensInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDnsEditTokensInput = {
@@ -928,6 +962,7 @@ export type UserUncheckedCreateWithoutDnsEditTokensInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDnsEditTokensInput = {
@@ -964,6 +999,7 @@ export type UserUpdateWithoutDnsEditTokensInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
@@ -984,6 +1020,7 @@ export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOnboardingInput = {
@@ -1004,6 +1041,7 @@ export type UserCreateWithoutOnboardingInput = {
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -1024,6 +1062,7 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -1060,6 +1099,7 @@ export type UserUpdateWithoutOnboardingInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -1080,6 +1120,7 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCustomersInput = {
@@ -1100,6 +1141,7 @@ export type UserCreateWithoutCustomersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCustomersInput = {
@@ -1120,6 +1162,7 @@ export type UserUncheckedCreateWithoutCustomersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCustomersInput = {
@@ -1156,6 +1199,7 @@ export type UserUpdateWithoutCustomersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCustomersInput = {
@@ -1176,6 +1220,7 @@ export type UserUncheckedUpdateWithoutCustomersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSequencersInput = {
@@ -1196,6 +1241,7 @@ export type UserCreateWithoutSequencersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSequencersInput = {
@@ -1216,6 +1262,7 @@ export type UserUncheckedCreateWithoutSequencersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSequencersInput = {
@@ -1252,6 +1299,7 @@ export type UserUpdateWithoutSequencersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSequencersInput = {
@@ -1272,6 +1320,7 @@ export type UserUncheckedUpdateWithoutSequencersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWarmupStrategiesInput = {
@@ -1292,6 +1341,7 @@ export type UserCreateWithoutWarmupStrategiesInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
@@ -1312,6 +1362,7 @@ export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWarmupStrategiesInput = {
@@ -1348,6 +1399,7 @@ export type UserUpdateWithoutWarmupStrategiesInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
@@ -1368,6 +1420,7 @@ export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDomainProvidersInput = {
@@ -1388,6 +1441,7 @@ export type UserCreateWithoutDomainProvidersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDomainProvidersInput = {
@@ -1408,6 +1462,7 @@ export type UserUncheckedCreateWithoutDomainProvidersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
   healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDomainProvidersInput = {
@@ -1444,6 +1499,7 @@ export type UserUpdateWithoutDomainProvidersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomainProvidersInput = {
@@ -1464,6 +1520,7 @@ export type UserUncheckedUpdateWithoutDomainProvidersInput = {
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHealthSettingsInput = {
@@ -1484,6 +1541,7 @@ export type UserCreateWithoutHealthSettingsInput = {
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
   emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHealthSettingsInput = {
@@ -1504,6 +1562,7 @@ export type UserUncheckedCreateWithoutHealthSettingsInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
   onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHealthSettingsInput = {
@@ -1540,6 +1599,7 @@ export type UserUpdateWithoutHealthSettingsInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
   emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHealthSettingsInput = {
@@ -1560,6 +1620,107 @@ export type UserUncheckedUpdateWithoutHealthSettingsInput = {
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
   emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutBookingsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutBookingsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutBookingsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
+}
+
+export type UserUpsertWithoutBookingsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutBookingsInput, Prisma.UserUncheckedUpdateWithoutBookingsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutBookingsInput, Prisma.UserUncheckedCreateWithoutBookingsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutBookingsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutBookingsInput, Prisma.UserUncheckedUpdateWithoutBookingsInput>
+}
+
+export type UserUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutBookingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -1576,6 +1737,7 @@ export type UserCountOutputType = {
   domainProviders: number
   dnsEditTokens: number
   emailChangeTokens: number
+  bookings: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1587,6 +1749,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   domainProviders?: boolean | UserCountOutputTypeCountDomainProvidersArgs
   dnsEditTokens?: boolean | UserCountOutputTypeCountDnsEditTokensArgs
   emailChangeTokens?: boolean | UserCountOutputTypeCountEmailChangeTokensArgs
+  bookings?: boolean | UserCountOutputTypeCountBookingsArgs
 }
 
 /**
@@ -1655,6 +1818,13 @@ export type UserCountOutputTypeCountEmailChangeTokensArgs<ExtArgs extends runtim
   where?: Prisma.EmailChangeTokenWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountBookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1675,6 +1845,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   emailChangeTokens?: boolean | Prisma.User$emailChangeTokensArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
   healthSettings?: boolean | Prisma.User$healthSettingsArgs<ExtArgs>
+  bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1723,6 +1894,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   emailChangeTokens?: boolean | Prisma.User$emailChangeTokensArgs<ExtArgs>
   onboarding?: boolean | Prisma.User$onboardingArgs<ExtArgs>
   healthSettings?: boolean | Prisma.User$healthSettingsArgs<ExtArgs>
+  bookings?: boolean | Prisma.User$bookingsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1741,6 +1913,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     emailChangeTokens: Prisma.$EmailChangeTokenPayload<ExtArgs>[]
     onboarding: Prisma.$UserOnboardingPayload<ExtArgs> | null
     healthSettings: Prisma.$HealthSettingsPayload<ExtArgs> | null
+    bookings: Prisma.$BookingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2155,6 +2328,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   emailChangeTokens<T extends Prisma.User$emailChangeTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailChangeTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailChangeTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   onboarding<T extends Prisma.User$onboardingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$onboardingArgs<ExtArgs>>): Prisma.Prisma__UserOnboardingClient<runtime.Types.Result.GetResult<Prisma.$UserOnboardingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   healthSettings<T extends Prisma.User$healthSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$healthSettingsArgs<ExtArgs>>): Prisma.Prisma__HealthSettingsClient<runtime.Types.Result.GetResult<Prisma.$HealthSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  bookings<T extends Prisma.User$bookingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2807,6 +2981,30 @@ export type User$healthSettingsArgs<ExtArgs extends runtime.Types.Extensions.Int
    */
   include?: Prisma.HealthSettingsInclude<ExtArgs> | null
   where?: Prisma.HealthSettingsWhereInput
+}
+
+/**
+ * User.bookings
+ */
+export type User$bookingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Booking
+   */
+  select?: Prisma.BookingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Booking
+   */
+  omit?: Prisma.BookingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingInclude<ExtArgs> | null
+  where?: Prisma.BookingWhereInput
+  orderBy?: Prisma.BookingOrderByWithRelationInput | Prisma.BookingOrderByWithRelationInput[]
+  cursor?: Prisma.BookingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingScalarFieldEnum | Prisma.BookingScalarFieldEnum[]
 }
 
 /**

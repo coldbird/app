@@ -134,3 +134,13 @@ export type HealthSettings = Prisma.HealthSettingsModel
  * 
  */
 export type MailboxDailySummary = Prisma.MailboxDailySummaryModel
+/**
+ * Model Booking
+ * 
+ */
+export type Booking = Prisma.BookingModel
+/**
+ * Model BookingAttendee
+ * 
+ */
+export type BookingAttendee = Prisma.BookingAttendeeModel

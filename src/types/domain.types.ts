@@ -15,6 +15,7 @@ export {
   HealthStatus,
   DomainProviderType,
   DomainProviderStatus,
+  BookingStatus,
 } from "@/prisma/enums";
 
 export type {
@@ -31,6 +32,7 @@ export type {
   HealthStatus as HealthStatusType,
   DomainProviderType as DomainProviderTypeType,
   DomainProviderStatus as DomainProviderStatusType,
+  BookingStatus as BookingStatusType,
 } from "@/prisma/enums";
 
 // ─── Backward-compatible aliases ────────────────────────────────────────────
@@ -50,6 +52,7 @@ import {
   HealthStatus,
   DomainProviderType,
   DomainProviderStatus,
+  BookingStatus,
 } from "@/prisma/enums";
 
 export const CUSTOMER_STATUS = CustomerStatus;
@@ -65,6 +68,7 @@ export const WARMUP_STATUS = WarmupStatus;
 export const HEALTH_STATUS = HealthStatus;
 export const DOMAIN_PROVIDER_TYPE = DomainProviderType;
 export const DOMAIN_PROVIDER_STATUS = DomainProviderStatus;
+export const BOOKING_STATUS = BookingStatus;
 
 // ─── Domain Interfaces ──────────────────────────────────────────────────────
 

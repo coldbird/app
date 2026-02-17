@@ -40,6 +40,7 @@ export const DASHBOARD_ROUTES = {
   MAILBOXES: "/dashboard/mailboxes",
   SEQUENCERS: "/dashboard/sequencers",
   WARMUP_STRATEGIES: "/dashboard/warmup-strategies",
+  BOOKINGS: "/dashboard/bookings",
   ANALYTICS: "/dashboard/analytics",
   SETTINGS: "/dashboard/settings",
   ACCOUNT: "/dashboard/account",

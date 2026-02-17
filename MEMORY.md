@@ -63,6 +63,7 @@ _(Updated each session)_
 - [x] Settings page — redesigned: removed 4 coming-soon placeholders, uses PageHeader + Separator + HealthSettingsCard in clean max-w-2xl layout
 - [x] Admin mailbox detail page reorganization + Quick Activate
 - [x] Email suspension flow — automated mailbox health monitoring
+- [x] Booking feature — book calls from dashboard, send ICS invites via mailbox SMTP
 
 ---
 
@@ -78,9 +79,9 @@ _(Updated each session)_
 | 2026-02-16 | User-configurable health settings added. New HealthSettings model (autoSuspend, inboxRateThreshold, domainDegradationRatio) per user. Schema → repo → service updated to use per-user thresholds during cron health checks. Auto-suspend triggers on newly degraded mailboxes when enabled. Settings UI: switch toggle for auto-suspend + slider range bars for thresholds (50-100% inbox, 10-100% domain ratio). Displayed in health dashboard right column below domain summary. Zero tsc errors. |
 | 2026-02-17 | **Health pipeline scalability overhaul (Tier 1 + Tier 2).** Fixed for 100 users × 100 sequencers × 10K+ mailboxes. Changes: (1) Instantly batch 10→100 + retry with exponential backoff (2-3 retries, 429/5xx) + partial-success on batch failure. (2) `runSingleMailboxCheck` fixed: no longer loads ALL mailboxes — uses new `findActiveMailboxWithSequencer(id)` single-row query. (3) Raw SQL bulk upsert for `MailboxDailySummary` via `INSERT...ON CONFLICT` — replaces N individual Prisma transactions. (4) Bulk raw SQL UPDATE for mailbox health fields — replaces N sequential individual UPDATEs. (5) Bulk raw SQL UPDATE for domain health fields. (6) `createManyHealthSnapshots` chunked at 2000 rows to stay within Prisma's ~32K param limit. (7) API call concurrency limited to 10 parallel `getAccount()` calls per sequencer group. (8) `runHealthCheck` refactored: processes one user at a time via `findDistinctUserIdsWithActiveMailboxes()` + `findActiveMailboxesWithSequencerForUser()` — no longer loads all mailboxes globally. (9) `maxDuration` exports added to cron routes (300s health-check, 180s health-summary). (10) Snapshot retention: auto-deletes `MailboxHealthSnapshot` rows >90 days old during health-summary cron. (11) `findSnapshotsForBackfill` now accepts optional `targetDate` param pushed into SQL WHERE — `populateDailySummaries` no longer loads ALL snapshots then filters in JS. (12) Schema: removed redundant `@@index([mailboxId, date])` from `MailboxDailySummary` (already covered by `@@unique`), added `updatedAt` column, added composite indexes on `Mailbox(status, deletedAt)` and `Mailbox(isDegraded, status, deletedAt)`. Migration: `20260217025740_add_health_scalability_indexes`. Zero new tsc errors. |
 
----
+| 2026-02-17 | **Booking feature implemented.** New models: `Booking` (with icsUid, sequence, status, timezone, duration) + `BookingAttendee`. New enum `BookingStatus` (SCHEDULED/UPDATED/CANCELLED). Full stack: schema → migration → validators (`booking.ts`) → types (`booking.types.ts`) → repository → ICS generator (`lib/ics.ts`, RFC 5545) → SMTP sender (`lib/smtp-send.ts`, nodemailer via mailbox credentials) → service → actions → UI (BookingForm, QuickBookDialog, BookingListClient, EditBookingDialog). Route: `/dashboard/bookings`. Quick-book button in site header. Sidebar nav entry added. Create/update sends ICS REQUEST via mailbox SMTP; cancel sends ICS CANCEL. Supports edit (resend updated ICS with incremented SEQUENCE) and cancel (send cancellation ICS). Form: mailbox combobox, multi-email to-field with badges, date picker (shadcn calendar), time selectors, timezone auto-detect, duration (15/30/45/60), meet link, subject (auto-generated), message, include-user-as-guest checkbox. Zero tsc errors. |
 
-## Known Patterns & Gotchas
+---
 
 - Prisma client generated to `src/prisma/` (not default location) — import enums from `@/prisma/enums`
 - `prisma.config.ts` exists at root for Prisma config
@@ -143,3 +144,11 @@ _(Updated each session)_
 ---
 
 *This file is auto-maintained. Do not remove sections — only append or update.*
+
+### Booking Feature Patterns
+
+- **ICS generation** in `src/lib/ics.ts` — manual RFC 5545 string building, no external library. Supports REQUEST (create/update) and CANCEL methods. `icsUid` is stable per booking for proper update/cancel semantics; `sequence` increments on each update/cancel.
+- **SMTP sending** in `src/lib/smtp-send.ts` — uses `nodemailer.createTransport()` with credentials resolved per provider (GSUITE→appPassword, M365/SMTP→password). Uses nodemailer's native `icalEvent: { method, content }` for ICS attachment.
+- **Booking scoping** — Booking has direct `userId` (not scoped via domain/customer chain). Mailbox ownership verified at service layer via `findMailboxById(id, userId)`.
+- **Partial success pattern** — If booking is created in DB but SMTP send fails, returns `{ success: true, data, error: "..." }` so the UI can show a warning while still confirming the booking was saved.
+- **BookingAttendee** is a separate model (not JSON array) for clean multi-email storage and easy add/remove on edit. On update, old attendees are deleted and new ones created in a transaction.

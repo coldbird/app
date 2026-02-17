@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { IconTrash } from "@tabler/icons-react";
+import { IconTrash, IconLoader2 } from "@tabler/icons-react";
 
 interface ConfirmDeleteDialogProps {
   open: boolean;
@@ -20,6 +20,10 @@ interface ConfirmDeleteDialogProps {
   onConfirm: () => void;
   /** Show destructive styling (default: true) */
   destructive?: boolean;
+  /** Show loading spinner on confirm button */
+  isPending?: boolean;
+  /** Custom confirm button label */
+  confirmLabel?: string;
 }
 
 /**
@@ -33,6 +37,8 @@ export function ConfirmDeleteDialog({
   description,
   onConfirm,
   destructive = true,
+  isPending = false,
+  confirmLabel,
 }: ConfirmDeleteDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -42,13 +48,18 @@ export function ConfirmDeleteDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
+            disabled={isPending}
             className={destructive ? "bg-red-600 hover:bg-red-700 focus:ring-red-600" : undefined}
           >
-            {destructive && <IconTrash className="mr-2 size-4" />}
-            Delete
+            {isPending ? (
+              <IconLoader2 className="mr-2 size-4 animate-spin" />
+            ) : (
+              destructive && <IconTrash className="mr-2 size-4" />
+            )}
+            {confirmLabel ?? (isPending ? "Processing..." : "Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

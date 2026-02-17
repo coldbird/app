@@ -96,6 +96,12 @@ enum DomainProviderStatus {
   DISABLED
 }
 
+enum BookingStatus {
+  SCHEDULED
+  UPDATED
+  CANCELLED
+}
+
 enum OnboardingStep {
   PHONE_VERIFICATION
   WHATSAPP_CONSENT
@@ -183,6 +189,7 @@ model User {
   emailChangeTokens EmailChangeToken[]
   onboarding        UserOnboarding?
   healthSettings    HealthSettings?
+  bookings          Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -493,6 +500,7 @@ model Mailbox {
   sequencerMailboxes SequencerMailbox[]
   healthSnapshots    MailboxHealthSnapshot[]
   dailySummaries     MailboxDailySummary[]
+  bookings           Booking[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -687,4 +695,47 @@ model MailboxDailySummary {
 
   @@unique([mailboxId, date])
   @@index([date])
+}
+
+// ─── Booking (Quick-book meetings from dashboard) ───────────────────────────
+
+model Booking {
+  id                String        @id @default(cuid())
+  userId            String
+  mailboxId         String
+  subject           String
+  meetLink          String
+  message           String?       @db.Text
+  startTime         DateTime
+  duration          Int                                // minutes: 15, 30, 45, 60
+  timezone          String                             // IANA timezone e.g. "Asia/Kolkata"
+  includeUserAsGuest Boolean      @default(true)
+  status            BookingStatus @default(SCHEDULED)
+  icsUid            String        @unique              // RFC 5545 UID for update/cancel
+  sequence          Int           @default(0)           // RFC 5545 SEQUENCE counter
+  cancelledAt       DateTime?
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mailbox   Mailbox   @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  attendees BookingAttendee[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([mailboxId])
+  @@index([status])
+  @@index([startTime])
+}
+
+model BookingAttendee {
+  id        String @id @default(cuid())
+  bookingId String
+  email     String
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([bookingId])
 }

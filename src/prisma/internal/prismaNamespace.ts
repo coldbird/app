@@ -402,7 +402,9 @@ export const ModelName = {
   DomainProvider: 'DomainProvider',
   MailboxHealthSnapshot: 'MailboxHealthSnapshot',
   HealthSettings: 'HealthSettings',
-  MailboxDailySummary: 'MailboxDailySummary'
+  MailboxDailySummary: 'MailboxDailySummary',
+  Booking: 'Booking',
+  BookingAttendee: 'BookingAttendee'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1828,6 +1830,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Booking: {
+      payload: Prisma.$BookingPayload<ExtArgs>
+      fields: Prisma.BookingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        findFirst: {
+          args: Prisma.BookingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        findMany: {
+          args: Prisma.BookingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>[]
+        }
+        create: {
+          args: Prisma.BookingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        createMany: {
+          args: Prisma.BookingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>[]
+        }
+        delete: {
+          args: Prisma.BookingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        update: {
+          args: Prisma.BookingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingPayload>
+        }
+        aggregate: {
+          args: Prisma.BookingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBooking>
+        }
+        groupBy: {
+          args: Prisma.BookingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingCountAggregateOutputType> | number
+        }
+      }
+    }
+    BookingAttendee: {
+      payload: Prisma.$BookingAttendeePayload<ExtArgs>
+      fields: Prisma.BookingAttendeeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BookingAttendeeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BookingAttendeeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        findFirst: {
+          args: Prisma.BookingAttendeeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BookingAttendeeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        findMany: {
+          args: Prisma.BookingAttendeeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>[]
+        }
+        create: {
+          args: Prisma.BookingAttendeeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        createMany: {
+          args: Prisma.BookingAttendeeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BookingAttendeeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>[]
+        }
+        delete: {
+          args: Prisma.BookingAttendeeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        update: {
+          args: Prisma.BookingAttendeeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        deleteMany: {
+          args: Prisma.BookingAttendeeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BookingAttendeeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BookingAttendeeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>[]
+        }
+        upsert: {
+          args: Prisma.BookingAttendeeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BookingAttendeePayload>
+        }
+        aggregate: {
+          args: Prisma.BookingAttendeeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBookingAttendee>
+        }
+        groupBy: {
+          args: Prisma.BookingAttendeeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingAttendeeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BookingAttendeeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BookingAttendeeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2226,6 +2376,38 @@ export const MailboxDailySummaryScalarFieldEnum = {
 export type MailboxDailySummaryScalarFieldEnum = (typeof MailboxDailySummaryScalarFieldEnum)[keyof typeof MailboxDailySummaryScalarFieldEnum]
 
 
+export const BookingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  mailboxId: 'mailboxId',
+  subject: 'subject',
+  meetLink: 'meetLink',
+  message: 'message',
+  startTime: 'startTime',
+  duration: 'duration',
+  timezone: 'timezone',
+  includeUserAsGuest: 'includeUserAsGuest',
+  status: 'status',
+  icsUid: 'icsUid',
+  sequence: 'sequence',
+  cancelledAt: 'cancelledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const BookingAttendeeScalarFieldEnum = {
+  id: 'id',
+  bookingId: 'bookingId',
+  email: 'email',
+  createdAt: 'createdAt'
+} as const
+
+export type BookingAttendeeScalarFieldEnum = (typeof BookingAttendeeScalarFieldEnum)[keyof typeof BookingAttendeeScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2598,6 +2780,20 @@ export type EnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputT
 export type ListEnumDomainProviderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'BookingStatus'
+ */
+export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'BookingStatus[]'
+ */
+export type ListEnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2712,6 +2908,8 @@ export type GlobalOmitConfig = {
   mailboxHealthSnapshot?: Prisma.MailboxHealthSnapshotOmit
   healthSettings?: Prisma.HealthSettingsOmit
   mailboxDailySummary?: Prisma.MailboxDailySummaryOmit
+  booking?: Prisma.BookingOmit
+  bookingAttendee?: Prisma.BookingAttendeeOmit
 }
 
 /* Types for Logging */

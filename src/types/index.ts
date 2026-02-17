@@ -21,6 +21,7 @@ export type {
   WarmupStrategySummary,
   SequencerMailboxSummary,
   DomainProviderSummary,
+  BookingStatus,
 } from "./domain.types";
 export {
   CUSTOMER_STATUS,
@@ -36,6 +37,7 @@ export {
   HEALTH_STATUS,
   DOMAIN_PROVIDER_TYPE,
   DOMAIN_PROVIDER_STATUS,
+  BOOKING_STATUS,
 } from "./domain.types";
 
 export type {
@@ -51,6 +53,12 @@ export type {
   SequencerOption,
   DomainProviderRow,
 } from "./ui.types";
+
+export type {
+  MailboxOption,
+  BookingRow,
+  BookingDetail,
+} from "./booking.types";
 
 export type {
   HealthSummary,

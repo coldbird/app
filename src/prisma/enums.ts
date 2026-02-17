@@ -132,6 +132,15 @@ export const DomainProviderStatus = {
 export type DomainProviderStatus = (typeof DomainProviderStatus)[keyof typeof DomainProviderStatus]
 
 
+export const BookingStatus = {
+  SCHEDULED: 'SCHEDULED',
+  UPDATED: 'UPDATED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
+
+
 export const OnboardingStep = {
   PHONE_VERIFICATION: 'PHONE_VERIFICATION',
   WHATSAPP_CONSENT: 'WHATSAPP_CONSENT',
