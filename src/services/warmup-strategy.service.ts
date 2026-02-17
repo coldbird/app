@@ -12,6 +12,34 @@ import {
   findActiveLinksForStrategy,
 } from "@/repositories/warmup-strategy.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
+import type { WarmupConfig } from "@/services/sequencer-providers/types";
+
+/** Maps a WarmupStrategy record to the provider WarmupConfig interface */
+function toWarmupConfig(strategy: {
+  dailyWarmupLimit: number;
+  incrementPerDay: number;
+  disableSlowRamp: boolean;
+  weekdaysOnly: boolean;
+  readEmulation: boolean;
+  warmCustomTrackingDomain: boolean;
+  openRate: number;
+  replyRate: number;
+  spamProtection: number;
+  markImportant: number;
+}): WarmupConfig {
+  return {
+    dailyWarmupLimit: strategy.dailyWarmupLimit,
+    incrementPerDay: strategy.incrementPerDay,
+    disableSlowRamp: strategy.disableSlowRamp,
+    weekdaysOnly: strategy.weekdaysOnly,
+    readEmulation: strategy.readEmulation,
+    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
+    openRate: strategy.openRate,
+    replyRate: strategy.replyRate,
+    spamProtection: strategy.spamProtection,
+    markImportant: strategy.markImportant,
+  };
+}
 
 export async function listWarmupStrategies(userId: string): Promise<
   ActionResult<Awaited<ReturnType<typeof findAllWarmupStrategies>>>
@@ -172,18 +200,7 @@ export async function pushStrategyToSingleLink(
   if (!link) return { success: false, error: "Mailbox link not found or not active." };
 
   const { getProvider } = await import("@/services/sequencer-providers");
-  const warmupConfig = {
-    dailyWarmupLimit: strategy.dailyWarmupLimit,
-    incrementPerDay: strategy.incrementPerDay,
-    disableSlowRamp: strategy.disableSlowRamp,
-    weekdaysOnly: strategy.weekdaysOnly,
-    readEmulation: strategy.readEmulation,
-    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
-    openRate: strategy.openRate,
-    replyRate: strategy.replyRate,
-    spamProtection: strategy.spamProtection,
-    markImportant: strategy.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(strategy);
 
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
@@ -208,18 +225,7 @@ export async function pushStrategyToAllMailboxes(
   }
 
   const { getProvider } = await import("@/services/sequencer-providers");
-  const warmupConfig = {
-    dailyWarmupLimit: strategy.dailyWarmupLimit,
-    incrementPerDay: strategy.incrementPerDay,
-    disableSlowRamp: strategy.disableSlowRamp,
-    weekdaysOnly: strategy.weekdaysOnly,
-    readEmulation: strategy.readEmulation,
-    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
-    openRate: strategy.openRate,
-    replyRate: strategy.replyRate,
-    spamProtection: strategy.spamProtection,
-    markImportant: strategy.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(strategy);
 
   let updated = 0;
   let failed = 0;

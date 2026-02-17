@@ -109,6 +109,26 @@ interface InstantlyWebhookList {
 
 // ─── Provider Implementation ────────────────────────────────────────────────
 
+/** Build the Instantly warmup settings payload from our internal WarmupConfig */
+function buildWarmupPayload(config: WarmupConfig) {
+  return {
+    warmup: {
+      limit: config.dailyWarmupLimit,
+      reply_rate: config.replyRate,
+      increment: String(config.incrementPerDay),
+      advanced: {
+        open_rate: config.openRate,
+        spam_save_rate: config.spamProtection,
+        important_rate: config.markImportant,
+        warm_ctd: config.warmCustomTrackingDomain,
+        weekday_only: config.weekdaysOnly,
+        read_emulation: config.readEmulation,
+      },
+    },
+    enable_slow_ramp: !config.disableSlowRamp,
+  };
+}
+
 export const instantlyProvider: SequencerProvider = {
 
   // ── Validate API Key ──
@@ -326,39 +346,16 @@ export const instantlyProvider: SequencerProvider = {
     config: WarmupConfig,
   ): Promise<ActionResult> {
     const emailLower = providerAccountId.toLowerCase();
+    const accountUrl = `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`;
 
     // Check current warmup status first
-    const account = await httpGet<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
-      authHeaders(apiKey),
-    );
+    const account = await httpGet<InstantlyAccount>(accountUrl, authHeaders(apiKey));
     const isWarmupActive = account?.warmup_status === 1;
 
     // Update warmup settings on the account
-    // NOTE: Instantly API v2 uses different field names than our internal interface:
-    //   spam_save_rate (not spam_protection_rate)
-    //   important_rate (not mark_important_rate)
-    //   warm_ctd (not warm_custom_tracking_domain)
-    const warmupPayload = {
-      warmup: {
-        limit: config.dailyWarmupLimit,
-        reply_rate: config.replyRate,
-        increment: String(config.incrementPerDay),
-        advanced: {
-          open_rate: config.openRate,
-          spam_save_rate: config.spamProtection,
-          important_rate: config.markImportant,
-          warm_ctd: config.warmCustomTrackingDomain,
-          weekday_only: config.weekdaysOnly,
-          read_emulation: config.readEmulation,
-        },
-      },
-      enable_slow_ramp: !config.disableSlowRamp,
-    };
-
     const patchResult = await httpPatch<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
-      warmupPayload,
+      accountUrl,
+      buildWarmupPayload(config),
       authHeaders(apiKey),
     );
     if (patchResult === null) {
@@ -385,26 +382,11 @@ export const instantlyProvider: SequencerProvider = {
     providerAccountId: string,
     config: WarmupConfig,
   ): Promise<ActionResult> {
-    const warmupPayload = {
-      warmup: {
-        limit: config.dailyWarmupLimit,
-        reply_rate: config.replyRate,
-        increment: String(config.incrementPerDay),
-        advanced: {
-          open_rate: config.openRate,
-          spam_save_rate: config.spamProtection,
-          important_rate: config.markImportant,
-          warm_ctd: config.warmCustomTrackingDomain,
-          weekday_only: config.weekdaysOnly,
-          read_emulation: config.readEmulation,
-        },
-      },
-      enable_slow_ramp: !config.disableSlowRamp,
-    };
+    const emailLower = providerAccountId.toLowerCase();
 
     const patchResult = await httpPatch<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(providerAccountId.toLowerCase())}`,
-      warmupPayload,
+      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
+      buildWarmupPayload(config),
       authHeaders(apiKey),
     );
     if (patchResult === null) {
