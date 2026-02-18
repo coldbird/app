@@ -41,6 +41,7 @@ export const DASHBOARD_ROUTES = {
   SEQUENCERS: "/dashboard/sequencers",
   WARMUP_STRATEGIES: "/dashboard/warmup-strategies",
   BOOKINGS: "/dashboard/bookings",
+  REPLY: "/dashboard/reply",
   ANALYTICS: "/dashboard/analytics",
   SETTINGS: "/dashboard/settings",
   ACCOUNT: "/dashboard/account",

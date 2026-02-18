@@ -14,6 +14,7 @@ import {
   IconFlame,
   IconCloudDataConnection,
   IconCalendarEvent,
+  IconMessageReply,
 } from "@tabler/icons-react"
 
 import { Logo } from "@/components/shared"
@@ -76,6 +77,11 @@ const data = {
       title: "Bookings",
       url: "/dashboard/bookings",
       icon: IconCalendarEvent,
+    },
+    {
+      title: "Reply",
+      url: "/dashboard/reply",
+      icon: IconMessageReply,
     },
   ],
   navSecondary: [
