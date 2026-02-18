@@ -32,9 +32,8 @@ import {
   IconAlertTriangle,
   IconSelector,
 } from "@tabler/icons-react";
-import { cn } from "@/lib/utils";
+import { cn, generateSecurePassword } from "@/lib/utils";
 import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
-import { generateSecurePassword } from "@/lib/utils";
 import { checkMailboxUsernameAction } from "@/actions/mailbox.actions";
 import type { CustomerOption, DomainOption, ProfileOption } from "@/types";
 

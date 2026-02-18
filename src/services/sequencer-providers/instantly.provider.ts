@@ -117,7 +117,7 @@ const TRACKING_PREFIX = "coldbirds-instantly";
 const CTD_POLL_MAX_ATTEMPTS = 10;
 /** Delay between CTD status polls (ms) */
 const CTD_POLL_INTERVAL_MS = 3_000;
-/** Max retries for PATCH when Instantly rejects with CNAME-not-ready 400 */
+/** Max retries for PATCH when Instantly rejects with CTD-related 400 (CNAME or SSL) */
 const CTD_PATCH_MAX_RETRIES = 3;
 
 interface CtdStatusResponse {
@@ -127,11 +127,12 @@ interface CtdStatusResponse {
 }
 
 /**
- * Poll Instantly's CTD status endpoint until they confirm the CNAME is detected.
- * Uses `http.get` directly (not `httpGet`) to avoid silent error swallowing.
- * Returns `true` once verified, `false` after exhausting retries.
+ * Poll Instantly's CTD status endpoint until they confirm both CNAME and SSL
+ * are verified. Uses `http.get` directly (not `httpGet`) to avoid silent error
+ * swallowing. Returns `true` once both are verified, `false` after exhausting
+ * retries.
  */
-async function verifyCtdCname(
+async function verifyCtdStatus(
   apiKey: string,
   trackingFqdn: string,
 ): Promise<boolean> {
@@ -144,8 +145,8 @@ async function verifyCtdCname(
 
       console.log(`[CTD] Status check for ${trackingFqdn}: cname=${res.data?.cname}, ssl=${res.data?.ssl} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`);
 
-      if (res.data?.cname === true) {
-        console.log(`[CTD] Instantly verified CNAME for ${trackingFqdn} (attempt ${attempt + 1})`);
+      if (res.data?.cname === true && res.data?.ssl === true) {
+        console.log(`[CTD] Instantly verified CNAME + SSL for ${trackingFqdn} (attempt ${attempt + 1})`);
         return true;
       }
     } catch (err: unknown) {
@@ -158,14 +159,14 @@ async function verifyCtdCname(
 
     if (attempt < CTD_POLL_MAX_ATTEMPTS - 1) {
       console.log(
-        `[CTD] CNAME not yet detected for ${trackingFqdn}, retrying in ${CTD_POLL_INTERVAL_MS}ms `
+        `[CTD] CTD not fully verified for ${trackingFqdn}, retrying in ${CTD_POLL_INTERVAL_MS}ms `
         + `(attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`,
       );
       await new Promise((resolve) => setTimeout(resolve, CTD_POLL_INTERVAL_MS));
     }
   }
 
-  console.warn(`[CTD] CNAME verification timed out for ${trackingFqdn} after ${CTD_POLL_MAX_ATTEMPTS} attempts`);
+  console.warn(`[CTD] CTD verification timed out for ${trackingFqdn} after ${CTD_POLL_MAX_ATTEMPTS} attempts`);
   return false;
 }
 
@@ -190,7 +191,7 @@ async function resolveCtdConfig(
   if (!emailDomain) return { config: { ...config, warmCustomTrackingDomain: false } };
 
   const trackingFqdn = `${TRACKING_PREFIX}.${emailDomain}`;
-  const verified = await verifyCtdCname(apiKey, trackingFqdn);
+  const verified = await verifyCtdStatus(apiKey, trackingFqdn);
 
   if (verified) {
     return {
@@ -199,23 +200,23 @@ async function resolveCtdConfig(
     };
   }
 
-  console.warn(`[CTD] Falling back to CTD disabled for ${email} — CNAME not verified by Instantly`);
+  console.warn(`[CTD] Falling back to CTD disabled for ${email} — not fully verified by Instantly`);
   return {
     config: { ...config, warmCustomTrackingDomain: false },
-    message: `CTD skipped — CNAME not yet verified by Instantly for ${trackingFqdn}`,
+    message: `CTD skipped — not yet verified by Instantly for ${trackingFqdn}`,
   };
 }
 
 /**
- * PATCH an Instantly account with automatic retry on CNAME-related 400 errors.
+ * PATCH an Instantly account with automatic retry on CTD-related 400 errors.
  *
  * Instantly's `/accounts/{email}` PATCH endpoint sometimes rejects with
- * HTTP 400 "CNAME record not correctly set" even though the `/ctd/status`
- * endpoint already confirmed the CNAME. This is a race condition on their
- * side. We retry up to `CTD_PATCH_MAX_RETRIES` times with a delay between
- * each attempt to let their internal DNS cache catch up.
+ * HTTP 400 "CNAME record not correctly set" or "SSL not verified" even though
+ * the `/ctd/status` endpoint already confirmed both. This is a race condition
+ * on their side. We retry up to `CTD_PATCH_MAX_RETRIES` times with a delay
+ * between each attempt to let their internal state catch up.
  */
-async function patchWithCnameRetry(
+async function patchWithCtdRetry(
   url: string,
   payload: unknown,
   headers: { headers: Record<string, string> },
@@ -232,14 +233,15 @@ async function patchWithCnameRetry(
         ? JSON.stringify(body).toLowerCase()
         : "";
 
-      const isCnameRace = status === 400 && bodyStr.includes("cname");
+      const isCtdRace = status === 400
+        && (bodyStr.includes("cname") || bodyStr.includes("ssl") || bodyStr.includes("tracking"));
 
-      if (!isCnameRace || attempt === CTD_PATCH_MAX_RETRIES) {
-        throw err; // not CNAME-related or retries exhausted — let caller handle
+      if (!isCtdRace || attempt === CTD_PATCH_MAX_RETRIES) {
+        throw err; // not CTD-related or retries exhausted — let caller handle
       }
 
       console.warn(
-        `[CTD] PATCH rejected (CNAME not ready), retrying in ${CTD_POLL_INTERVAL_MS}ms `
+        `[CTD] PATCH rejected (CTD not ready), retrying in ${CTD_POLL_INTERVAL_MS}ms `
         + `(attempt ${attempt}/${CTD_PATCH_MAX_RETRIES})`,
       );
       await new Promise((resolve) => setTimeout(resolve, CTD_POLL_INTERVAL_MS));
@@ -538,9 +540,9 @@ export const instantlyProvider: SequencerProvider = {
     const account = await httpGet<InstantlyAccount>(accountUrl, authHeaders(apiKey));
     const isWarmupActive = account?.warmup_status === 1;
 
-    // Update warmup settings on the account (retry on CNAME race condition)
+    // Update warmup settings on the account (retry on CTD race condition)
     try {
-      await patchWithCnameRetry(
+      await patchWithCtdRetry(
         accountUrl,
         buildWarmupPayload(ctd.config, emailLower),
         authHeaders(apiKey),
@@ -580,7 +582,7 @@ export const instantlyProvider: SequencerProvider = {
     const payload = buildWarmupPayload(ctd.config, emailLower);
 
     try {
-      await patchWithCnameRetry(
+      await patchWithCtdRetry(
         `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
         payload,
         authHeaders(apiKey),
@@ -658,10 +660,10 @@ export const instantlyProvider: SequencerProvider = {
           result = res.data;
           break;
         } catch (err: unknown) {
-          const axErr = err as import("axios").AxiosError;
+          const axErr = err as AxiosError;
           const status = axErr?.response?.status;
           // Retry on 429 (rate limit) or 5xx (server error)
-          if (attempt < MAX_RETRIES && (status === 429 || (status != null && status >= 500))) {
+          if (attempt < MAX_RETRIES && (status === 429 || (status !== null && status !== undefined && status >= 500))) {
             const delay = Math.min(1000 * Math.pow(2, attempt - 1), 8000);
             console.warn(`[Instantly] Warmup analytics batch ${i / BATCH_SIZE + 1} — HTTP ${status}, retry ${attempt}/${MAX_RETRIES} in ${delay}ms`);
             await new Promise((r) => setTimeout(r, delay));

@@ -2,16 +2,16 @@
 // Single source of truth for status colors, provider config, gender options, etc.
 
 import {
-  CustomerStatus,
-  MailboxStatus,
-  MailboxProvider,
-  DnsStatus,
-  NameserverStatus,
-  SequencerType,
-  SequencerStatus,
-  WarmupStatus,
-  DomainProviderType,
-  DomainProviderStatus,
+  type CustomerStatus,
+  type MailboxStatus,
+  type MailboxProvider,
+  type DnsStatus,
+  type NameserverStatus,
+  type SequencerType,
+  type SequencerStatus,
+  type WarmupStatus,
+  type DomainProviderType,
+  type DomainProviderStatus,
 } from "@/prisma/enums";
 
 /** Mailbox status visual configuration */

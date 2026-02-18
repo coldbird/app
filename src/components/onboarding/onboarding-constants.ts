@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import type { IconProps } from "@tabler/icons-react";
 import {
+  type IconProps,
   IconBrandWhatsapp,
   IconBellOff,
   IconBuildingSkyscraper,

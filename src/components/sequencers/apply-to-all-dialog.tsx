@@ -9,6 +9,16 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
@@ -55,6 +65,7 @@ export function ApplyToAllDialog({
   const [links, setLinks] = useState<MailboxLinkItem[]>([]);
   const [results, setResults] = useState<Map<string, LinkResult>>(new Map());
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [showAbortConfirm, setShowAbortConfirm] = useState(false);
   const abortRef = useRef(false);
 
   const completedCount = Array.from(results.values()).filter(
@@ -69,6 +80,7 @@ export function ApplyToAllDialog({
     setLinks([]);
     setResults(new Map());
     setLoadError(null);
+    setShowAbortConfirm(false);
     abortRef.current = false;
   }, []);
 
@@ -98,7 +110,20 @@ export function ApplyToAllDialog({
 
     // Step 2: Iterate one by one
     for (const link of fetchedLinks) {
-      if (abortRef.current) break;
+      if (abortRef.current) {
+        // Mark remaining links as skipped so user sees what was not processed
+        setResults((prev) => {
+          const next = new Map(prev);
+          for (const remaining of fetchedLinks) {
+            const current = next.get(remaining.linkId);
+            if (current?.status === "pending") {
+              next.set(remaining.linkId, { status: "error", error: "Cancelled" });
+            }
+          }
+          return next;
+        });
+        break;
+      }
 
       // Mark in-progress
       setResults((prev) => {
@@ -125,14 +150,35 @@ export function ApplyToAllDialog({
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {
+      if (!nextOpen && phase === "running") {
+        // Show confirmation before aborting a running operation
+        setShowAbortConfirm(true);
+        return;
+      }
       if (!nextOpen) {
         abortRef.current = true;
         reset();
       }
       onOpenChange(nextOpen);
     },
-    [onOpenChange, reset],
+    [onOpenChange, reset, phase],
   );
+
+  const handleConfirmAbort = useCallback(() => {
+    abortRef.current = true;
+    setShowAbortConfirm(false);
+    setPhase("done");
+    // Mark all pending/in-progress as cancelled
+    setResults((prev) => {
+      const next = new Map(prev);
+      for (const [id, r] of next) {
+        if (r.status === "pending" || r.status === "in-progress") {
+          next.set(id, { status: "error", error: "Cancelled" });
+        }
+      }
+      return next;
+    });
+  }, []);
 
   // Auto-start when opened
   const handleDialogOpen = useCallback(() => {
@@ -251,6 +297,25 @@ export function ApplyToAllDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      {/* Abort confirmation */}
+      <AlertDialog open={showAbortConfirm} onOpenChange={setShowAbortConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Stop update?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will stop applying settings to the remaining mailboxes.
+              Mailboxes already updated will keep their new settings.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Continue updating</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmAbort}>
+              Stop update
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 }

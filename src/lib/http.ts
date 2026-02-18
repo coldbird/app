@@ -1,5 +1,4 @@
-import axios from "axios";
-import type { AxiosInstance, AxiosRequestConfig } from "axios";
+import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
 
 /**
  * Pre-configured Axios instance for external HTTP calls.
@@ -11,7 +10,8 @@ export const http: AxiosInstance = axios.create({
 });
 
 /**
- * Typed GET helper that returns `T | null` (mirrors the old cfFetch pattern).
+ * Typed GET helper that returns `T | null`.
+ * Logs error context to aid debugging — never silently swallows failures.
  */
 export async function httpGet<T>(
   url: string,
@@ -20,13 +20,16 @@ export async function httpGet<T>(
   try {
     const res = await http.get<T>(url, config);
     return res.data;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[httpGet] ${url} failed:`, message);
     return null;
   }
 }
 
 /**
  * Typed POST helper that returns `T | null`.
+ * Logs error context to aid debugging — never silently swallows failures.
  */
 export async function httpPost<T>(
   url: string,
@@ -36,13 +39,16 @@ export async function httpPost<T>(
   try {
     const res = await http.post<T>(url, data, config);
     return res.data;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[httpPost] ${url} failed:`, message);
     return null;
   }
 }
 
 /**
  * Typed PATCH helper that returns `T | null`.
+ * Logs error context to aid debugging — never silently swallows failures.
  */
 export async function httpPatch<T>(
   url: string,
@@ -52,13 +58,16 @@ export async function httpPatch<T>(
   try {
     const res = await http.patch<T>(url, data, config);
     return res.data;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[httpPatch] ${url} failed:`, message);
     return null;
   }
 }
 
 /**
  * Typed DELETE helper that returns `T | null`.
+ * Logs error context to aid debugging — never silently swallows failures.
  */
 export async function httpDelete<T>(
   url: string,
@@ -67,7 +76,9 @@ export async function httpDelete<T>(
   try {
     const res = await http.delete<T>(url, config);
     return res.data;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[httpDelete] ${url} failed:`, message);
     return null;
   }
 }

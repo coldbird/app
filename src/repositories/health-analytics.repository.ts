@@ -150,8 +150,8 @@ export async function getAggregatedMetrics({
     spamRate: Math.round(r.avg_spam_rate * 10000) / 10000,
     healthScore: Math.round(r.avg_health_score * 10000) / 10000,
     mailboxCount: Number(r.mailbox_count),
-    warmupScore: r.avg_warmup_score != null ? Math.round(r.avg_warmup_score * 100) / 100 : null,
-    dailyLimit: r.avg_daily_limit != null ? Math.round(r.avg_daily_limit) : null,
+    warmupScore: r.avg_warmup_score !== null && r.avg_warmup_score !== undefined ? Math.round(r.avg_warmup_score * 100) / 100 : null,
+    dailyLimit: r.avg_daily_limit !== null && r.avg_daily_limit !== undefined ? Math.round(r.avg_daily_limit) : null,
   }));
 }
 

@@ -1,3 +1,5 @@
+"use client";
+
 export async function downloadFileATag(filePath: string, name?: string): Promise<void> {
   const fileName = name ?? filePath.split("/").pop()?.split("?")[0] ?? "download";
 

@@ -17,8 +17,7 @@ import {
 import { EmptyState, Pagination } from "@/components/shared";
 import { AdminMailboxTable } from "./admin-mailbox-table";
 import { AdminSearchBar } from "./admin-search-bar";
-import { AdminFilterBar } from "./admin-filter-bar";
-import type { AdminFilters } from "./admin-filter-bar";
+import { AdminFilterBar, type AdminFilters } from "./admin-filter-bar";
 import { AdminDomainCombobox } from "./admin-domain-combobox";
 import { toggleMailboxIsAdminAction } from "@/actions/admin.actions";
 import { toast } from "sonner";

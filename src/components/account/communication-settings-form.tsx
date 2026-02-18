@@ -21,8 +21,8 @@ import {
   COUNTRY_CODES,
   findCountryByCode,
   DEFAULT_COUNTRY_CODE,
+  type CountryCode,
 } from "@/components/onboarding/country-codes";
-import type { CountryCode } from "@/components/onboarding/country-codes";
 
 interface CommunicationSettingsFormProps {
   readonly phone: string | null;

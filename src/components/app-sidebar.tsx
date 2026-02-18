@@ -15,8 +15,8 @@ import {
   IconCloudDataConnection,
   IconCalendarEvent,
 } from "@tabler/icons-react"
-import { Bird } from "lucide-react"
 
+import { Logo } from "@/components/shared"
 import { NavMain } from "@/components/nav-main"
 import { NavSecondary } from "@/components/nav-secondary"
 import { NavUser } from "@/components/nav-user"
@@ -113,8 +113,7 @@ export function AppSidebar({
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <a href="/dashboard">
-                <Bird className="!size-5" />
-                <span className="text-base font-semibold">coldBirds</span>
+                <Logo size="sm" />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

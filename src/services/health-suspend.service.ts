@@ -1,6 +1,6 @@
 import type { ActionResult } from "@/types";
 import { getProvider } from "@/services/sequencer-providers";
-import { findActiveMailboxesWithSequencer } from "@/repositories/health-check.repository";
+import { findActiveMailboxWithSequencer } from "@/repositories/health-check.repository";
 import {
   updateMailboxHealthFields,
   findDegradedMailboxes,
@@ -14,8 +14,7 @@ export async function suspendMailbox(mailboxId: string): Promise<ActionResult> {
     await updateMailboxStatus(mailboxId, "SUSPENDED");
 
     // Pause warmup on provider
-    const mailboxes = await findActiveMailboxesWithSequencer();
-    const mb = mailboxes.find((m) => m.id === mailboxId);
+    const mb = await findActiveMailboxWithSequencer(mailboxId);
     if (mb) {
       const seq = mb.sequencerMailboxes[0]?.sequencer;
       if (seq) {

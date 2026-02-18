@@ -15,8 +15,8 @@ import { findMailboxById } from "@/repositories/mailbox.repository";
 import type { WarmupConfig } from "@/services/sequencer-providers/types";
 import { guardCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 
-/** Maps a WarmupStrategy record to the provider WarmupConfig interface */
-function toWarmupConfig(strategy: {
+/** Maps a WarmupStrategy record (or equivalent data) to the provider WarmupConfig interface */
+export function toWarmupConfig(strategy: {
   dailyWarmupLimit: number;
   incrementPerDay: number;
   disableSlowRamp: boolean;

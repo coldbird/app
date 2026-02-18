@@ -1,7 +1,6 @@
 import Cloudflare from "cloudflare";
 import dns from "dns/promises";
-import type { ActionResult } from "@/types";
-import { DNS_STATUS } from "@/types";
+import { DNS_STATUS, type ActionResult } from "@/types";
 import { prisma } from "@/lib/db";
 import { updateDomainDnsStatus } from "@/services/domain.service";
 import { updateDomain } from "@/repositories/domain.repository";

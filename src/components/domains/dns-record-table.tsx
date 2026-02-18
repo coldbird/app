@@ -7,9 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { IconEdit, IconLock, IconCloud, IconCloudOff } from "@tabler/icons-react";
 import { DNS_RECORD_TYPE_CONFIG } from "@/lib/ui-constants";
-import { TTL_OPTIONS } from "@/types/dns-record.types";
+import { TTL_OPTIONS, type DnsRecord } from "@/types/dns-record.types";
 import { DnsRecordForm } from "@/components/domains/dns-record-form";
-import type { DnsRecord } from "@/types/dns-record.types";
 
 interface DnsRecordTableProps {
   readonly records: readonly DnsRecord[];

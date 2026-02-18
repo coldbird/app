@@ -91,7 +91,7 @@ function formatDate(dateStr: string | null) {
  * Old data stores as decimal (0.87 = 87%), new data stores as whole number (87 = 87%).
  */
 function formatRate(val: number | undefined | null): string {
-  if (val == null) return "—";
+  if (val === null || val === undefined) return "—";
   const pct = val <= 1 ? Math.round(val * 100) : Math.round(val);
   return `${pct}%`;
 }
@@ -100,7 +100,7 @@ function formatRate(val: number | undefined | null): string {
  * Extract the raw whole-number rate from an Instantly-returned value.
  */
 function extractRate(val: number | undefined | null, fallback: number): number {
-  if (val == null) return fallback;
+  if (val === null || val === undefined) return fallback;
   return val <= 1 ? Math.round(val * 100) : Math.round(val);
 }
 
@@ -248,11 +248,11 @@ export function MailboxWarmupPanel({
                 />
                 <StatusCard
                   label="Health Score"
-                  value={accountInfo.warmup_score != null ? `${accountInfo.warmup_score}%` : "—"}
+                  value={accountInfo.warmup_score !== null && accountInfo.warmup_score !== undefined ? `${accountInfo.warmup_score}%` : "—"}
                 />
                 <StatusCard
                   label="Daily Limit"
-                  value={accountInfo.daily_limit != null ? String(accountInfo.daily_limit) : "—"}
+                  value={accountInfo.daily_limit !== null && accountInfo.daily_limit !== undefined ? String(accountInfo.daily_limit) : "—"}
                 />
                 <StatusCard
                   label="Account"
@@ -384,7 +384,7 @@ export function MailboxWarmupPanel({
                             <td className="px-3 py-1.5 text-right text-red-500">{row.landed_spam}</td>
                             <td className="px-3 py-1.5 text-right">{row.replied}</td>
                             <td className="px-3 py-1.5 text-right font-semibold">
-                              {row.health_score != null ? `${row.health_score}%` : "—"}
+                              {row.health_score !== null && row.health_score !== undefined ? `${row.health_score}%` : "—"}
                             </td>
                           </tr>
                         ))}

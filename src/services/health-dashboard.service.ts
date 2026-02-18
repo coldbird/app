@@ -1,5 +1,5 @@
-import type { HealthSettingsData } from "@/types/health.types";
 import type {
+  HealthSettingsData,
   AnalyticsGranularity,
   HealthAnalyticsData,
   HealthAnalyticsTrends,
@@ -154,8 +154,8 @@ function computeTrends(
   const curReplyRate = curSent > 0 ? curReplied / curSent : 0;
   const prevReplyRate = prevSent > 0 ? prevReplied / prevSent : 0;
 
-  const curWarmup = current.filter((p) => p.warmupScore != null).map((p) => p.warmupScore!);
-  const prevWarmup = previous.filter((p) => p.warmupScore != null).map((p) => p.warmupScore!);
+  const curWarmup = current.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore!);
+  const prevWarmup = previous.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore!);
 
   return {
     inboxRate: buildTrend(avg(current.map((p) => p.inboxRate)), avg(previous.map((p) => p.inboxRate))),

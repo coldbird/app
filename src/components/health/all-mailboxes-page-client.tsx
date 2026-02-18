@@ -8,8 +8,7 @@ import type {
   MailboxHealthStatus,
 } from "@/types/health.types";
 import { getMailboxesHealthPaginatedAction } from "@/actions/health-views.actions";
-import { PageHeader } from "@/components/shared";
-import { Pagination } from "@/components/shared";
+import { PageHeader, Pagination } from "@/components/shared";
 import { AllMailboxesFilterBar } from "@/components/health/all-mailboxes-filter-bar";
 import { AllMailboxesTable } from "@/components/health/all-mailboxes-table";
 import { Button } from "@/components/ui/button";

@@ -1,4 +1,4 @@
-import { MailboxProvider } from "@/prisma/enums";
+import { type MailboxProvider } from "@/prisma/enums";
 
 /**
  * Provider-based mail server configuration.

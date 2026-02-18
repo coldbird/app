@@ -6,11 +6,11 @@ import {
   IconMail,
   IconUsers,
   IconLogout,
-  IconShieldCheck,
   IconTrash,
   IconHeartRateMonitor,
 } from "@tabler/icons-react";
 import Link from "next/link";
+import { Logo } from "@/components/shared";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -77,10 +77,7 @@ export function AdminSidebar(props: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/admin">
-                <div className="flex size-6 items-center justify-center rounded-md bg-primary/10">
-                  <IconShieldCheck className="!size-4 text-primary" />
-                </div>
-                <span className="text-base font-semibold">Admin Panel</span>
+                <Logo size="sm" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

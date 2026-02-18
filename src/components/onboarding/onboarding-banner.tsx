@@ -2,8 +2,7 @@
 
 import { IconRocket, IconArrowRight } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { ONBOARDING_STEPS, STEP_CONFIGS } from "@/components/onboarding/onboarding-constants";
-import type { OnboardingStepId } from "@/components/onboarding/onboarding-constants";
+import { ONBOARDING_STEPS, STEP_CONFIGS, type OnboardingStepId } from "@/components/onboarding/onboarding-constants";
 
 interface OnboardingBannerProps {
   readonly currentStep: string;

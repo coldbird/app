@@ -16,7 +16,7 @@ import {
   setZoneSecurityLevel,
 } from "@/services/cloudflare-dns.service";
 import { sendDnsEditOtpEmail } from "@/services/email.service";
-import { prisma } from "@/lib/db";
+import { findUserById } from "@/repositories/user.repository";
 
 const DNS_EDIT_SESSION_MINUTES = 60;
 
@@ -98,10 +98,7 @@ export async function requestDnsEditOtp(
   const domain = await getDomainWithZone(domainId, userId);
   if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { email: true },
-  });
+  const user = await findUserById(userId);
   if (!user) return { success: false, error: "User not found." };
 
   const code = generateOtpCode();

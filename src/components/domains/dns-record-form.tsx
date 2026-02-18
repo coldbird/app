@@ -15,8 +15,8 @@ import {
   PRIORITY_TYPES,
   TTL_OPTIONS,
   RECORD_TYPE_PLACEHOLDERS,
+  type DnsRecord,
 } from "@/types/dns-record.types";
-import type { DnsRecord } from "@/types/dns-record.types";
 
 interface DnsRecordFormProps {
   readonly domainId: string;

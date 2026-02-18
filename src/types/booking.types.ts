@@ -30,23 +30,9 @@ export interface BookingRow {
   readonly cancelledAt: string | null;
 }
 
-/** Booking detail for edit form (same shape but used for pre-filling) */
-export interface BookingDetail {
-  readonly id: string;
-  readonly subject: string;
-  readonly fromEmail: string;
-  readonly mailboxId: string;
-  readonly attendeeEmails: readonly string[];
-  readonly startTime: string;
-  readonly duration: number;
-  readonly timezone: string;
-  readonly meetLink: string;
-  readonly message: string | null;
-  readonly status: string;
-  readonly includeUserAsGuest: boolean;
+/** Booking detail for edit form — extends BookingRow with additional fields */
+export interface BookingDetail extends BookingRow {
   readonly icsUid: string;
   readonly sequence: number;
-  readonly createdAt: string;
   readonly updatedAt: string;
-  readonly cancelledAt: string | null;
 }

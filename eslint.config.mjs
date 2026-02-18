@@ -18,6 +18,19 @@ const eslintConfig = defineConfig([
           ignoreRestSiblings: true,
         },
       ],
+      // ── Strict type-safety rules ──────────────────────────────────
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-non-null-assertion": "warn",
+      "@typescript-eslint/consistent-type-imports": [
+        "error",
+        { prefer: "type-imports", fixStyle: "inline-type-imports" },
+      ],
+      "prefer-const": "error",
+      "no-var": "error",
+      // ── Code quality rules ────────────────────────────────────────
+      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "eqeqeq": ["error", "always"],
+      "no-duplicate-imports": "error",
     },
   },
   // shadcn/ui generated files — don't lint generated code
@@ -25,6 +38,14 @@ const eslintConfig = defineConfig([
     files: ["src/components/ui/**"],
     rules: {
       "react-hooks/purity": "off",
+    },
+  },
+  // Prisma generated files — don't lint generated code
+  {
+    files: ["src/prisma/**"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "no-console": "off",
     },
   },
   // Override default ignores of eslint-config-next.

@@ -75,7 +75,7 @@ export function HealthHeatmapCard({ cells }: HealthHeatmapCardProps) {
                     const rate = mb.data.get(d);
                     return (
                       <td key={d} className="px-0.5 py-0.5">
-                        {rate != null ? (
+                        {rate !== null && rate !== undefined ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <div

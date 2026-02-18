@@ -1,5 +1,5 @@
-import type { ActionResult } from "@/types";
-import type { ConnectionTestResult } from "@/services/mail-verify.service";
+import { LINK_METHOD, type ActionResult } from "@/types";
+import { verifyMailboxCredentials, type ConnectionTestResult } from "@/services/mail-verify.service";
 import {
   findMailboxesWithActiveNs,
   findAdminMailboxById,
@@ -19,14 +19,13 @@ import {
   getMailboxWarmupAnalytics,
   retryMailboxOnProvider,
 } from "@/services/sequencer.service";
-import { verifyMailboxCredentials } from "@/services/mail-verify.service";
 import {
   PROVIDER_MAIL_CONFIG,
   getMailPassword,
 } from "@/lib/mail-server-config";
-import { LINK_METHOD } from "@/types";
-import type { ProviderAccountInfo, WarmupAnalyticsEntry, WarmupConfig } from "@/services/sequencer-providers/types";
+import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
+import { toWarmupConfig } from "@/services/warmup-strategy.service";
 import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 
 // ─── List ───────────────────────────────────────────────────────────────────
@@ -326,18 +325,7 @@ export async function adminUpdateMailboxWarmupConfig(
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? data.mailboxId;
 
-  const warmupConfig: WarmupConfig = {
-    dailyWarmupLimit: data.dailyWarmupLimit,
-    incrementPerDay: data.incrementPerDay,
-    disableSlowRamp: data.disableSlowRamp,
-    weekdaysOnly: data.weekdaysOnly,
-    readEmulation: data.readEmulation,
-    warmCustomTrackingDomain: data.warmCustomTrackingDomain,
-    openRate: data.openRate,
-    replyRate: data.replyRate,
-    spamProtection: data.spamProtection,
-    markImportant: data.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(data);
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);

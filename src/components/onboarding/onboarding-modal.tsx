@@ -37,8 +37,8 @@ import {
   BUDGET_OPTIONS,
   GOAL_OPTIONS,
   OTHER_PLACEHOLDERS,
+  type OnboardingStepId,
 } from "@/components/onboarding/onboarding-constants";
-import type { OnboardingStepId } from "@/components/onboarding/onboarding-constants";
 
 interface OnboardingModalProps {
   readonly initialStep: string;

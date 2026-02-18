@@ -21,7 +21,7 @@ export async function getProviderComparison(
       totalSent,
       totalReplied,
       replyRate: totalSent > 0 ? Math.round((totalReplied / totalSent) * 10000) / 10000 : 0,
-      avgWarmupScore: r.avg_warmup_score != null ? Math.round(r.avg_warmup_score * 100) / 100 : null,
+      avgWarmupScore: r.avg_warmup_score !== null && r.avg_warmup_score !== undefined ? Math.round(r.avg_warmup_score * 100) / 100 : null,
       degradedCount: Number(r.degraded_count),
     };
   });

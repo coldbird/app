@@ -50,7 +50,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "Critical Inbox Rate",
     description: "Inbox placement rate has dropped below 50%. Most emails are landing in spam.",
     recommendation: "Pause all campaigns immediately. Reduce daily volume to minimum and let the mailbox recover for 5-7 days.",
-    evaluate: (ctx) => ctx.inboxRate != null && ctx.inboxRate < 0.5,
+    evaluate: (ctx) => ctx.inboxRate !== null && ctx.inboxRate !== undefined && ctx.inboxRate < 0.5,
   },
 
   // ── Warning ───────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     description: "Inbox placement rate is below 80%. Deliverability is degrading.",
     recommendation: "Review email content for spam triggers. Consider reducing daily send volume by 30-50%.",
     evaluate: (ctx) =>
-      ctx.inboxRate != null && ctx.inboxRate >= 0.5 && ctx.inboxRate < 0.8,
+      ctx.inboxRate !== null && ctx.inboxRate !== undefined && ctx.inboxRate >= 0.5 && ctx.inboxRate < 0.8,
   },
   {
     id: "warmup-too-young",
@@ -69,7 +69,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "Warmup Still in Progress",
     description: "This mailbox has been warming up for less than 14 days. Sending campaigns too early can damage reputation.",
     recommendation: "Wait until warmup reaches at least 14 days before starting cold outreach campaigns.",
-    evaluate: (ctx) => ctx.warmupAgeDays != null && ctx.warmupAgeDays < 14,
+    evaluate: (ctx) => ctx.warmupAgeDays !== null && ctx.warmupAgeDays !== undefined && ctx.warmupAgeDays < 14,
   },
   {
     id: "spam-rate-high",
@@ -77,7 +77,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "High Spam Rate",
     description: "More than 15% of emails are landing in spam folders.",
     recommendation: "Check SPF/DKIM/DMARC configuration. Review email content and reduce sending volume.",
-    evaluate: (ctx) => ctx.spamRate != null && ctx.spamRate > 0.15,
+    evaluate: (ctx) => ctx.spamRate !== null && ctx.spamRate !== undefined && ctx.spamRate > 0.15,
   },
   {
     id: "warmup-score-low",
@@ -85,7 +85,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "Low Warmup Reputation Score",
     description: "The provider's sender reputation score is below 50, indicating poor mailbox health.",
     recommendation: "Reduce daily limits and remove this mailbox from active campaigns until the score recovers above 60.",
-    evaluate: (ctx) => ctx.warmupScore != null && ctx.warmupScore < 50,
+    evaluate: (ctx) => ctx.warmupScore !== null && ctx.warmupScore !== undefined && ctx.warmupScore < 50,
   },
   {
     id: "degraded-prolonged",
@@ -93,7 +93,7 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "Prolonged Degradation",
     description: "This mailbox has been degraded for more than 7 days without recovery.",
     recommendation: "Consider suspending this mailbox and rotating to a backup. Investigate DNS records and provider reputation.",
-    evaluate: (ctx) => ctx.degradedDays != null && ctx.degradedDays > 7,
+    evaluate: (ctx) => ctx.degradedDays !== null && ctx.degradedDays !== undefined && ctx.degradedDays > 7,
   },
 
   // ── Info ───────────────────────────────────────────────────────────
@@ -111,6 +111,6 @@ export const DIAGNOSIS_RULES: readonly DiagnosisRule[] = [
     title: "Low Daily Send Limit",
     description: "The provider's daily send limit is below 20 emails, which may limit campaign throughput.",
     recommendation: "The limit will increase automatically during warmup. No manual action needed.",
-    evaluate: (ctx) => ctx.dailyLimit != null && ctx.dailyLimit < 20,
+    evaluate: (ctx) => ctx.dailyLimit !== null && ctx.dailyLimit !== undefined && ctx.dailyLimit < 20,
   },
 ] as const;

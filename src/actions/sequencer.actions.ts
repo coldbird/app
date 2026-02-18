@@ -1,6 +1,6 @@
 "use server";
 
-import type { ActionResult } from "@/types";
+import { LINK_METHOD, type ActionResult } from "@/types";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import {
   createSequencerSchema,
@@ -22,7 +22,6 @@ import {
   updateMailboxWarmupConfig,
   retryMailboxOnProvider,
 } from "@/services/sequencer.service";
-import { LINK_METHOD } from "@/types";
 import { withAuth, withAuthValidation } from "@/actions/helpers";
 
 export async function createSequencerAction(

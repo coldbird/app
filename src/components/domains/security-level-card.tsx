@@ -8,8 +8,7 @@ import { IconShieldBolt, IconAlertTriangle } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { getSecurityLevelAction, setSecurityLevelAction } from "@/actions/dns-record.actions";
 import { SECURITY_LEVEL_CONFIG } from "@/lib/ui-constants";
-import { SECURITY_LEVELS } from "@/types/dns-record.types";
-import type { SecurityLevel } from "@/types/dns-record.types";
+import { SECURITY_LEVELS, type SecurityLevel } from "@/types/dns-record.types";
 
 interface SecurityLevelSectionProps {
   readonly domainId: string;

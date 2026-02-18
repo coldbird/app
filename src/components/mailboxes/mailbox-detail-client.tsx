@@ -61,8 +61,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { updateMailboxPasswordAction, updateMailboxStatusAction } from "@/actions/mailbox.actions";
-import { verifyMailboxConnectionAction } from "@/actions/mailbox.actions";
+import { updateMailboxPasswordAction, updateMailboxStatusAction, verifyMailboxConnectionAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { MailboxWarmupPanel } from "./mailbox-warmup-panel";
 import { MAILBOX_PROVIDER_CONFIG } from "@/lib/ui-constants";

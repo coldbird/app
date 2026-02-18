@@ -1,5 +1,4 @@
-import type { ActionResult } from "@/types";
-import { LINK_METHOD } from "@/types";
+import { LINK_METHOD, type ActionResult } from "@/types";
 import type { HealthStatus, LinkMethod, SequencerType } from "@/prisma/enums";
 import {
   findSequencerById,
@@ -18,7 +17,7 @@ import {
 } from "@/repositories/sequencer.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { getProvider } from "@/services/sequencer-providers";
-import { resolveWarmupStrategy } from "@/services/warmup-strategy.service";
+import { resolveWarmupStrategy, toWarmupConfig } from "@/services/warmup-strategy.service";
 import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
 import { WEBHOOK_BASE_URL, WEBHOOK_ROUTES } from "@/lib/constants";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
@@ -294,18 +293,7 @@ async function startWarmupForLink(
   }
 
   const provider = getProvider(sequencer.type);
-  const warmupConfig = {
-    dailyWarmupLimit: strategy.dailyWarmupLimit,
-    incrementPerDay: strategy.incrementPerDay,
-    disableSlowRamp: strategy.disableSlowRamp,
-    weekdaysOnly: strategy.weekdaysOnly,
-    readEmulation: strategy.readEmulation,
-    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
-    openRate: strategy.openRate,
-    replyRate: strategy.replyRate,
-    spamProtection: strategy.spamProtection,
-    markImportant: strategy.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(strategy);
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
@@ -381,18 +369,7 @@ export async function enableMailboxWarmup(
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? mailbox.emailAddress;
 
-  const warmupConfig = {
-    dailyWarmupLimit: strategy.dailyWarmupLimit,
-    incrementPerDay: strategy.incrementPerDay,
-    disableSlowRamp: strategy.disableSlowRamp,
-    weekdaysOnly: strategy.weekdaysOnly,
-    readEmulation: strategy.readEmulation,
-    warmCustomTrackingDomain: strategy.warmCustomTrackingDomain,
-    openRate: strategy.openRate,
-    replyRate: strategy.replyRate,
-    spamProtection: strategy.spamProtection,
-    markImportant: strategy.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(strategy);
 
   const emailDomain = extractEmailDomain(mailbox.emailAddress);
   const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
@@ -484,18 +461,7 @@ export async function updateMailboxWarmupConfig(
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? "";
 
-  const warmupConfig = {
-    dailyWarmupLimit: data.dailyWarmupLimit,
-    incrementPerDay: data.incrementPerDay,
-    disableSlowRamp: data.disableSlowRamp,
-    weekdaysOnly: data.weekdaysOnly,
-    readEmulation: data.readEmulation,
-    warmCustomTrackingDomain: data.warmCustomTrackingDomain,
-    openRate: data.openRate,
-    replyRate: data.replyRate,
-    spamProtection: data.spamProtection,
-    markImportant: data.markImportant,
-  };
+  const warmupConfig = toWarmupConfig(data);
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);

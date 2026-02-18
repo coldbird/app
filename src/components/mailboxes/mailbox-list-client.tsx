@@ -25,8 +25,7 @@ import {
 import { IconPlus, IconMailOff, IconSearch } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
 import { ConfirmDeleteDialog, EmptyState, Pagination } from "@/components/shared";
-import { MailboxFilterBar } from "./mailbox-filter-bar";
-import type { MailboxFilters } from "./mailbox-filter-bar";
+import { MailboxFilterBar, type MailboxFilters } from "./mailbox-filter-bar";
 import { MailboxSearchBar } from "./mailbox-search-bar";
 import { MailboxDomainCombobox } from "./mailbox-domain-combobox";
 import { MailboxCustomerCombobox } from "./mailbox-customer-combobox";

@@ -1,6 +1,5 @@
 import type { MailboxDiagnosis, DiagnosisItem } from "@/types/health.types";
-import type { DiagnosisContext } from "@/lib/diagnosis-rules";
-import { DIAGNOSIS_RULES } from "@/lib/diagnosis-rules";
+import { DIAGNOSIS_RULES, type DiagnosisContext } from "@/lib/diagnosis-rules";
 import { findDegradedMailboxesForDiagnosis } from "@/repositories/health-diagnosis.repository";
 
 // ─── Diagnosis Engine ───────────────────────────────────────────────────
