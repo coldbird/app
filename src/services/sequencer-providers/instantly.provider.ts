@@ -117,6 +117,8 @@ const TRACKING_PREFIX = "coldbirds-instantly";
 const CTD_POLL_MAX_ATTEMPTS = 10;
 /** Delay between CTD status polls (ms) */
 const CTD_POLL_INTERVAL_MS = 3_000;
+/** Max retries for PATCH when Instantly rejects with CNAME-not-ready 400 */
+const CTD_PATCH_MAX_RETRIES = 3;
 
 interface CtdStatusResponse {
   readonly cname?: boolean;
@@ -202,6 +204,47 @@ async function resolveCtdConfig(
     config: { ...config, warmCustomTrackingDomain: false },
     message: `CTD skipped — CNAME not yet verified by Instantly for ${trackingFqdn}`,
   };
+}
+
+/**
+ * PATCH an Instantly account with automatic retry on CNAME-related 400 errors.
+ *
+ * Instantly's `/accounts/{email}` PATCH endpoint sometimes rejects with
+ * HTTP 400 "CNAME record not correctly set" even though the `/ctd/status`
+ * endpoint already confirmed the CNAME. This is a race condition on their
+ * side. We retry up to `CTD_PATCH_MAX_RETRIES` times with a delay between
+ * each attempt to let their internal DNS cache catch up.
+ */
+async function patchWithCnameRetry(
+  url: string,
+  payload: unknown,
+  headers: { headers: Record<string, string> },
+): Promise<void> {
+  for (let attempt = 1; attempt <= CTD_PATCH_MAX_RETRIES; attempt++) {
+    try {
+      await http.patch(url, payload, headers);
+      return; // success
+    } catch (err: unknown) {
+      const axErr = err as AxiosError<Record<string, unknown>>;
+      const status = axErr?.response?.status;
+      const body = axErr?.response?.data;
+      const bodyStr = typeof body === "object" && body !== null
+        ? JSON.stringify(body).toLowerCase()
+        : "";
+
+      const isCnameRace = status === 400 && bodyStr.includes("cname");
+
+      if (!isCnameRace || attempt === CTD_PATCH_MAX_RETRIES) {
+        throw err; // not CNAME-related or retries exhausted — let caller handle
+      }
+
+      console.warn(
+        `[CTD] PATCH rejected (CNAME not ready), retrying in ${CTD_POLL_INTERVAL_MS}ms `
+        + `(attempt ${attempt}/${CTD_PATCH_MAX_RETRIES})`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, CTD_POLL_INTERVAL_MS));
+    }
+  }
 }
 
 // ─── Provider Implementation ────────────────────────────────────────────────
@@ -495,14 +538,16 @@ export const instantlyProvider: SequencerProvider = {
     const account = await httpGet<InstantlyAccount>(accountUrl, authHeaders(apiKey));
     const isWarmupActive = account?.warmup_status === 1;
 
-    // Update warmup settings on the account
-    const patchResult = await httpPatch<InstantlyAccount>(
-      accountUrl,
-      buildWarmupPayload(ctd.config, emailLower),
-      authHeaders(apiKey),
-    );
-    if (patchResult === null) {
-      return { success: false, error: "Failed to update warmup settings on Instantly \u2014 account may not be provisioned yet." };
+    // Update warmup settings on the account (retry on CNAME race condition)
+    try {
+      await patchWithCnameRetry(
+        accountUrl,
+        buildWarmupPayload(ctd.config, emailLower),
+        authHeaders(apiKey),
+      );
+    } catch (err: unknown) {
+      const errMsg = extractApiError(err, "Failed to update warmup settings on Instantly \u2014 account may not be provisioned yet.");
+      return { success: false, error: errMsg };
     }
 
     // Only enable warmup if it's not already active
@@ -535,7 +580,7 @@ export const instantlyProvider: SequencerProvider = {
     const payload = buildWarmupPayload(ctd.config, emailLower);
 
     try {
-      await http.patch(
+      await patchWithCnameRetry(
         `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
         payload,
         authHeaders(apiKey),
