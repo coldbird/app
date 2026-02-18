@@ -13,6 +13,7 @@ import {
 } from "@/repositories/warmup-strategy.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import type { WarmupConfig } from "@/services/sequencer-providers/types";
+import { guardCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 
 /** Maps a WarmupStrategy record to the provider WarmupConfig interface */
 function toWarmupConfig(strategy: {
@@ -204,7 +205,13 @@ export async function pushStrategyToSingleLink(
 
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
-  return provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, warmupConfig);
+  const emailDomain = extractEmailDomain(link.mailbox.emailAddress);
+  const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
+  const result = await provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, ctdGuard.data ?? warmupConfig);
+  return {
+    ...result,
+    message: [ctdGuard.message, result.message].filter(Boolean).join(" → ") || undefined,
+  };
 }
 
 /**
@@ -233,7 +240,9 @@ export async function pushStrategyToAllMailboxes(
   for (const link of links) {
     const provider = getProvider(link.sequencer.type);
     const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
-    const result = await provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, warmupConfig);
+    const emailDomain = extractEmailDomain(link.mailbox.emailAddress);
+    const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
+    const result = await provider.updateWarmupSettings(link.sequencer.apiKey, providerAccountId, ctdGuard.data ?? warmupConfig);
     if (result.success) {
       updated++;
     } else {

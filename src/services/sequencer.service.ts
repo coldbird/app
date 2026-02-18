@@ -22,6 +22,7 @@ import { resolveWarmupStrategy } from "@/services/warmup-strategy.service";
 import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
 import { WEBHOOK_BASE_URL, WEBHOOK_ROUTES } from "@/lib/constants";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
+import { guardCtdConfig, enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 
 // ─── Sequencer CRUD ─────────────────────────────────────────────────────────
 
@@ -306,6 +307,9 @@ async function startWarmupForLink(
     markImportant: strategy.markImportant,
   };
 
+  const emailDomain = extractEmailDomain(providerAccountId);
+  const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
+
   // Instantly needs time to provision the account before warmup can be enabled.
   // Retry with increasing delays to handle the race condition.
   for (let attempt = 0; attempt <= WARMUP_MAX_RETRIES; attempt++) {
@@ -313,7 +317,7 @@ async function startWarmupForLink(
     console.log(`[warmup] Waiting ${waitMs}ms before enabling warmup for ${providerAccountId} (attempt ${attempt + 1}/${WARMUP_MAX_RETRIES + 1})`);
     await delay(waitMs);
 
-    const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, warmupConfig);
+    const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, ctdGuard.data ?? warmupConfig);
 
     if (result.success) {
       await updateSequencerMailboxStatus(linkId, "WARMING" as const, new Date());
@@ -377,7 +381,7 @@ export async function enableMailboxWarmup(
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? mailbox.emailAddress;
 
-  const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, {
+  const warmupConfig = {
     dailyWarmupLimit: strategy.dailyWarmupLimit,
     incrementPerDay: strategy.incrementPerDay,
     disableSlowRamp: strategy.disableSlowRamp,
@@ -388,7 +392,12 @@ export async function enableMailboxWarmup(
     replyRate: strategy.replyRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
-  });
+  };
+
+  const emailDomain = extractEmailDomain(mailbox.emailAddress);
+  const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
+
+  const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, ctdGuard.data ?? warmupConfig);
 
   if (result.success) {
     await updateSequencerMailboxStatus(link.id, "WARMING" as const, new Date());
@@ -475,7 +484,7 @@ export async function updateMailboxWarmupConfig(
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? "";
 
-  return provider.startWarmup(sequencer.apiKey, providerAccountId, {
+  const warmupConfig = {
     dailyWarmupLimit: data.dailyWarmupLimit,
     incrementPerDay: data.incrementPerDay,
     disableSlowRamp: data.disableSlowRamp,
@@ -486,7 +495,13 @@ export async function updateMailboxWarmupConfig(
     replyRate: data.replyRate,
     spamProtection: data.spamProtection,
     markImportant: data.markImportant,
-  });
+  };
+
+  const emailDomain = extractEmailDomain(providerAccountId);
+  const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);
+  if (!ctdResult.success) return { success: false, error: ctdResult.error };
+
+  return provider.startWarmup(sequencer.apiKey, providerAccountId, ctdResult.data ?? warmupConfig);
 }
 
 // ─── Health / Retry Operations ──────────────────────────────────────────────

@@ -4,6 +4,7 @@ export interface ActionResult<T = void> {
   readonly success: boolean;
   readonly data?: T;
   readonly error?: string;
+  readonly message?: string;
   readonly fieldErrors?: Record<string, string[]>;
 }
 

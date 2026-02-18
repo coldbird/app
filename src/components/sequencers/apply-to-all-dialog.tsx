@@ -35,6 +35,7 @@ type LinkStatus = "pending" | "in-progress" | "success" | "error";
 interface LinkResult {
   readonly status: LinkStatus;
   readonly error?: string;
+  readonly message?: string;
 }
 
 interface ApplyToAllDialogProps {
@@ -112,7 +113,7 @@ export function ApplyToAllDialog({
       setResults((prev) => {
         const next = new Map(prev);
         next.set(link.linkId, result.success
-          ? { status: "success" }
+          ? { status: "success", message: result.message }
           : { status: "error", error: result.error ?? "Unknown error" },
         );
         return next;
@@ -218,6 +219,16 @@ export function ApplyToAllDialog({
                           {link.sequencerType}
                         </Badge>
                       </div>
+                      {r?.status === "in-progress" && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Applying settings… (CTD verification may take up to 30s)
+                        </p>
+                      )}
+                      {r?.status === "success" && r.message && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {r.message}
+                        </p>
+                      )}
                       {r?.status === "error" && r.error && (
                         <p className="text-xs text-destructive mt-1 break-words">
                           {r.error}

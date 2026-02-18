@@ -10,6 +10,7 @@ import type {
   WarmupAnalyticsEntry,
   ProviderWebhook,
 } from "./types";
+import { extractEmailDomain } from "./ctd-guard";
 
 /** Extract a human-readable error message from an Axios error, including status code and full response detail */
 function extractApiError(err: unknown, fallback: string): string {
@@ -107,11 +108,129 @@ interface InstantlyWebhookList {
   readonly next_starting_after?: string;
 }
 
+/** Tracking subdomain prefix: coldbirds-{provider name} */
+const TRACKING_PREFIX = "coldbirds-instantly";
+
+// ─── CTD Verification ───────────────────────────────────────────────────────
+
+/** Max attempts to poll Instantly's CTD status endpoint */
+const CTD_POLL_MAX_ATTEMPTS = 10;
+/** Delay between CTD status polls (ms) */
+const CTD_POLL_INTERVAL_MS = 3_000;
+
+interface CtdStatusResponse {
+  readonly cname?: boolean;
+  readonly ssl?: boolean;
+  readonly host?: string;
+}
+
+/**
+ * Poll Instantly's CTD status endpoint until they confirm the CNAME is detected.
+ * Uses `http.get` directly (not `httpGet`) to avoid silent error swallowing.
+ * Returns `true` once verified, `false` after exhausting retries.
+ */
+async function verifyCtdCname(
+  apiKey: string,
+  trackingFqdn: string,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < CTD_POLL_MAX_ATTEMPTS; attempt++) {
+    try {
+      const res = await http.get<CtdStatusResponse>(
+        `${BASE_URL}/accounts/ctd/status`,
+        { params: { host: trackingFqdn }, ...authHeaders(apiKey) },
+      );
+
+      console.log(`[CTD] Status check for ${trackingFqdn}: cname=${res.data?.cname}, ssl=${res.data?.ssl} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`);
+
+      if (res.data?.cname === true) {
+        console.log(`[CTD] Instantly verified CNAME for ${trackingFqdn} (attempt ${attempt + 1})`);
+        return true;
+      }
+    } catch (err: unknown) {
+      const axErr = err as AxiosError;
+      console.warn(
+        `[CTD] Status check failed for ${trackingFqdn} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS}): `
+        + `${axErr?.response?.status ?? "network error"} — ${axErr?.message}`,
+      );
+    }
+
+    if (attempt < CTD_POLL_MAX_ATTEMPTS - 1) {
+      console.log(
+        `[CTD] CNAME not yet detected for ${trackingFqdn}, retrying in ${CTD_POLL_INTERVAL_MS}ms `
+        + `(attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`,
+      );
+      await new Promise((resolve) => setTimeout(resolve, CTD_POLL_INTERVAL_MS));
+    }
+  }
+
+  console.warn(`[CTD] CNAME verification timed out for ${trackingFqdn} after ${CTD_POLL_MAX_ATTEMPTS} attempts`);
+  return false;
+}
+
+/** Result of CTD resolution — resolved config + human-readable status message */
+interface CtdResolution {
+  readonly config: WarmupConfig;
+  readonly message?: string;
+}
+
+/**
+ * If CTD is requested, verify Instantly sees the CNAME. Falls back to CTD
+ * disabled when verification times out so the warmup PATCH doesn't fail.
+ */
+async function resolveCtdConfig(
+  config: WarmupConfig,
+  email: string,
+  apiKey: string,
+): Promise<CtdResolution> {
+  if (!config.warmCustomTrackingDomain) return { config };
+
+  const emailDomain = extractEmailDomain(email);
+  if (!emailDomain) return { config: { ...config, warmCustomTrackingDomain: false } };
+
+  const trackingFqdn = `${TRACKING_PREFIX}.${emailDomain}`;
+  const verified = await verifyCtdCname(apiKey, trackingFqdn);
+
+  if (verified) {
+    return {
+      config,
+      message: `CTD verified — ${trackingFqdn}`,
+    };
+  }
+
+  console.warn(`[CTD] Falling back to CTD disabled for ${email} — CNAME not verified by Instantly`);
+  return {
+    config: { ...config, warmCustomTrackingDomain: false },
+    message: `CTD skipped — CNAME not yet verified by Instantly for ${trackingFqdn}`,
+  };
+}
+
 // ─── Provider Implementation ────────────────────────────────────────────────
 
+/** Instantly account PATCH payload for warmup settings */
+interface InstantlyWarmupPayload {
+  readonly warmup: {
+    readonly limit: number;
+    readonly reply_rate: number;
+    readonly increment: string;
+    readonly advanced: {
+      readonly open_rate: number;
+      readonly spam_save_rate: number;
+      readonly important_rate: number;
+      readonly warm_ctd: boolean;
+      readonly weekday_only: boolean;
+      readonly read_emulation: boolean;
+    };
+  };
+  readonly enable_slow_ramp: boolean;
+  readonly tracking_domain_name?: string;
+  readonly tracking_domain_status?: string;
+  readonly remove_tracking_domain?: boolean;
+  readonly skip_cname_check?: boolean;
+}
+
 /** Build the Instantly warmup settings payload from our internal WarmupConfig */
-function buildWarmupPayload(config: WarmupConfig) {
-  return {
+function buildWarmupPayload(config: WarmupConfig, email?: string): InstantlyWarmupPayload {
+  const payload: InstantlyWarmupPayload = {
     warmup: {
       limit: config.dailyWarmupLimit,
       reply_rate: config.replyRate,
@@ -127,9 +246,30 @@ function buildWarmupPayload(config: WarmupConfig) {
     },
     enable_slow_ramp: !config.disableSlowRamp,
   };
+
+  // Include tracking domain fields when CTD is toggled
+  if (config.warmCustomTrackingDomain && email) {
+    const emailDomain = extractEmailDomain(email);
+    return {
+      ...payload,
+      tracking_domain_name: `${TRACKING_PREFIX}.${emailDomain}`,
+      tracking_domain_status: "active",
+      remove_tracking_domain: false,
+      skip_cname_check: false,
+    };
+  }
+
+  if (!config.warmCustomTrackingDomain) {
+    return { ...payload, remove_tracking_domain: true };
+  }
+
+  return payload;
 }
 
 export const instantlyProvider: SequencerProvider = {
+
+  trackingSubdomain: TRACKING_PREFIX,
+  trackingCnameTarget: "prox.itrackly.com",
 
   // ── Validate API Key ──
   async validateApiKey(apiKey: string): Promise<ActionResult> {
@@ -348,6 +488,9 @@ export const instantlyProvider: SequencerProvider = {
     const emailLower = providerAccountId.toLowerCase();
     const accountUrl = `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`;
 
+    // Verify Instantly has detected the CTD CNAME before enabling it
+    const ctd = await resolveCtdConfig(config, emailLower, apiKey);
+
     // Check current warmup status first
     const account = await httpGet<InstantlyAccount>(accountUrl, authHeaders(apiKey));
     const isWarmupActive = account?.warmup_status === 1;
@@ -355,7 +498,7 @@ export const instantlyProvider: SequencerProvider = {
     // Update warmup settings on the account
     const patchResult = await httpPatch<InstantlyAccount>(
       accountUrl,
-      buildWarmupPayload(config),
+      buildWarmupPayload(ctd.config, emailLower),
       authHeaders(apiKey),
     );
     if (patchResult === null) {
@@ -373,7 +516,7 @@ export const instantlyProvider: SequencerProvider = {
         return { success: false, error: "Failed to enable warmup on Instantly." };
       }
     }
-    return { success: true };
+    return { success: true, message: ctd.message };
   },
 
   // ── Update Warmup Settings (no enable/disable toggle) ──
@@ -384,15 +527,24 @@ export const instantlyProvider: SequencerProvider = {
   ): Promise<ActionResult> {
     const emailLower = providerAccountId.toLowerCase();
 
-    const patchResult = await httpPatch<InstantlyAccount>(
-      `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
-      buildWarmupPayload(config),
-      authHeaders(apiKey),
-    );
-    if (patchResult === null) {
-      return { success: false, error: "Failed to update warmup settings on Instantly — account may not be provisioned yet." };
+    // Verify Instantly has detected the CTD CNAME before enabling it
+    console.log(`[updateWarmupSettings] ${emailLower} — warmCustomTrackingDomain=${config.warmCustomTrackingDomain}`);
+    const ctd = await resolveCtdConfig(config, emailLower, apiKey);
+    console.log(`[updateWarmupSettings] ${emailLower} — CTD resolved: enabled=${ctd.config.warmCustomTrackingDomain}, message=${ctd.message ?? "none"}`);
+
+    const payload = buildWarmupPayload(ctd.config, emailLower);
+
+    try {
+      await http.patch(
+        `${BASE_URL}/accounts/${encodeURIComponent(emailLower)}`,
+        payload,
+        authHeaders(apiKey),
+      );
+    } catch (err: unknown) {
+      const errMsg = extractApiError(err, "Failed to update warmup settings on Instantly");
+      return { success: false, error: errMsg };
     }
-    return { success: true };
+    return { success: true, message: ctd.message };
   },
 
   // ── Disable Warmup (Pause) ──

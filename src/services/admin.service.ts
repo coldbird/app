@@ -26,6 +26,7 @@ import {
 } from "@/lib/mail-server-config";
 import { LINK_METHOD } from "@/types";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry, WarmupConfig } from "@/services/sequencer-providers/types";
+import { enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 
 // ─── List ───────────────────────────────────────────────────────────────────
@@ -338,5 +339,9 @@ export async function adminUpdateMailboxWarmupConfig(
     markImportant: data.markImportant,
   };
 
-  return provider.startWarmup(link.sequencer.apiKey, providerAccountId, warmupConfig);
+  const emailDomain = extractEmailDomain(providerAccountId);
+  const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);
+  if (!ctdResult.success) return { success: false, error: ctdResult.error };
+
+  return provider.startWarmup(link.sequencer.apiKey, providerAccountId, ctdResult.data ?? warmupConfig);
 }

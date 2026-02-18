@@ -585,7 +585,7 @@ model WarmupStrategy {
   disableSlowRamp          Boolean @default(true)
   weekdaysOnly             Boolean @default(false)
   readEmulation            Boolean @default(true)
-  warmCustomTrackingDomain Boolean @default(true)
+  warmCustomTrackingDomain Boolean @default(false)
   openRate                 Int     @default(87)
   replyRate                Int     @default(87)
   spamProtection           Int     @default(100)

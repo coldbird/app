@@ -78,6 +78,12 @@ export interface ProviderWebhook {
  * Dependency Inversion: services depend on this abstraction, not concrete providers.
  */
 export interface SequencerProvider {
+  /** Subdomain prefix for custom tracking domains (e.g. "coldbird-instantly") */
+  readonly trackingSubdomain: string;
+
+  /** CNAME target for the provider's tracking domain (e.g. "prox.itrackly.com") */
+  readonly trackingCnameTarget: string;
+
   /** Validate that the API key is valid and has correct permissions */
   validateApiKey(apiKey: string): Promise<ActionResult>;
 
