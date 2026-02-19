@@ -18,7 +18,8 @@ import {
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { findTagsByIds } from "@/repositories/tag.repository";
 import { getProvider } from "@/services/sequencer-providers";
-import { resolveWarmupStrategy, toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
+import { toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
+import { toIncomingConfig, persistWarmupOverrides, resolveWarmupConfig } from "@/services/warmup-overrides.service";
 import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
 import { WEBHOOK_BASE_URL, WEBHOOK_ROUTES } from "@/lib/constants";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
@@ -287,14 +288,14 @@ async function startWarmupForLink(
 ): Promise<void> {
   if (!providerAccountId) return;
 
-  const strategy = await resolveWarmupStrategy(mailbox.id, userId);
-  if (!strategy) {
+  const config = await resolveWarmupConfig(mailbox.id, userId);
+  if (!config) {
     console.warn(`[warmup] No warmup strategy found for mailbox ${mailbox.id}`);
     return;
   }
 
   const provider = getProvider(sequencer.type);
-  const warmupConfig = toWarmupConfig(strategy);
+  const warmupConfig = toWarmupConfig(config);
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
@@ -362,15 +363,15 @@ export async function enableMailboxWarmup(
   const mailbox = await findMailboxById(mailboxId, userId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
-  const strategy = await resolveWarmupStrategy(mailboxId, userId);
-  if (!strategy) {
+  const config = await resolveWarmupConfig(mailboxId, userId);
+  if (!config) {
     return { success: false, error: "No warmup strategy found for this mailbox." };
   }
 
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? mailbox.emailAddress;
 
-  const warmupConfig = toWarmupConfig(strategy);
+  const warmupConfig = toWarmupConfig(config);
 
   const emailDomain = extractEmailDomain(mailbox.emailAddress);
   const ctdGuard = await guardCtdConfig(warmupConfig, provider, emailDomain);
@@ -433,6 +434,7 @@ export async function getMailboxWarmupAnalytics(
 
 /**
  * Update warmup config on the provider for a connected mailbox.
+ * Also persists per-mailbox overrides (diff against resolved strategy) in the DB.
  */
 export async function updateMailboxWarmupConfig(
   mailboxId: string,
@@ -459,6 +461,9 @@ export async function updateMailboxWarmupConfig(
   const link = links[0];
   const sequencer = await findSequencerById(link.sequencer.id, userId);
   if (!sequencer) return { success: false, error: "Sequencer not found." };
+
+  // Resolve the base strategy to compute which fields are actual overrides
+  await persistWarmupOverrides(mailboxId, userId, toIncomingConfig(data));
 
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? "";

@@ -141,6 +141,46 @@ export async function updateMailboxWarmupConfigAction(
   return withAuth((userId) => updateMailboxWarmupConfig(mailboxId, userId, data));
 }
 
+/**
+ * Clear all per-mailbox warmup overrides — revert to strategy defaults.
+ * Does NOT push to the provider; use enableMailboxWarmupAction or applyStrategyToSingleMailboxAction after.
+ */
+export async function clearMailboxWarmupOverridesAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  return withAuth(async () => {
+    const { clearWarmupOverrides } = await import("@/services/warmup-overrides.service");
+    await clearWarmupOverrides(mailboxId);
+    return { success: true };
+  });
+}
+
+/**
+ * Get per-mailbox warmup override fields.
+ */
+export async function getMailboxWarmupOverridesAction(
+  mailboxId: string,
+): Promise<ActionResult<{
+  readonly warmupDailyLimit: number | null;
+  readonly warmupIncrementPerDay: number | null;
+  readonly warmupDisableSlowRamp: boolean | null;
+  readonly warmupWeekdaysOnly: boolean | null;
+  readonly warmupReadEmulation: boolean | null;
+  readonly warmupCustomTrackingDomain: boolean | null;
+  readonly warmupOpenRate: number | null;
+  readonly warmupReplyRate: number | null;
+  readonly warmupSpamProtection: number | null;
+  readonly warmupMarkImportant: number | null;
+  readonly warmupHasOverrides: boolean;
+}>> {
+  return withAuth(async () => {
+    const { getWarmupOverrides } = await import("@/services/warmup-overrides.service");
+    const overrides = await getWarmupOverrides(mailboxId);
+    if (!overrides) return { success: false, error: "Mailbox not found." };
+    return { success: true, data: overrides };
+  });
+}
+
 // ─── Health / Retry Actions ─────────────────────────────────────────────────
 
 export async function retryMailboxOnProviderAction(

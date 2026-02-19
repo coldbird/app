@@ -14,6 +14,7 @@ import {
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import type { WarmupConfig } from "@/services/sequencer-providers/types";
 import { guardCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
+import { mergeWarmupConfig } from "@/services/warmup-overrides.service";
 
 /** Shape of a providerIds JSON entry on the Tag model */
 interface TagProviderEntry {
@@ -227,8 +228,11 @@ export async function pushStrategyToSingleLink(
   if (!link) return { success: false, error: "Mailbox link not found or not active." };
 
   const { getProvider } = await import("@/services/sequencer-providers");
+
+  // Merge per-mailbox overrides on top of strategy
+  const merged = mergeWarmupConfig(strategy, link.mailbox);
   const providerTagIds = resolveProviderTagIds(strategy.tags, link.sequencer.id);
-  const warmupConfig = toWarmupConfig({ ...strategy, providerTagIds });
+  const warmupConfig = toWarmupConfig({ ...merged, providerTagIds });
 
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
@@ -264,8 +268,10 @@ export async function pushStrategyToAllMailboxes(
   let failed = 0;
 
   for (const link of links) {
+    // Merge per-mailbox overrides on top of strategy
+    const merged = mergeWarmupConfig(strategy, link.mailbox);
     const providerTagIds = resolveProviderTagIds(strategy.tags, link.sequencer.id);
-    const warmupConfig = toWarmupConfig({ ...strategy, providerTagIds });
+    const warmupConfig = toWarmupConfig({ ...merged, providerTagIds });
     const provider = getProvider(link.sequencer.type);
     const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
     const emailDomain = extractEmailDomain(link.mailbox.emailAddress);

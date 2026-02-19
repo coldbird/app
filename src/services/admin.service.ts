@@ -26,6 +26,7 @@ import {
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 import { toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
+import { persistWarmupOverrides, toIncomingConfig } from "@/services/warmup-overrides.service";
 import { findTagsByIds } from "@/repositories/tag.repository";
 import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 
@@ -310,6 +311,7 @@ export async function adminRetryMailboxOnProvider(
 /**
  * Admin: Update warmup config for a specific mailbox on its connected sequencer.
  * Pushes the new config to the provider (Instantly) without stopping/restarting warmup.
+ * Also persists per-mailbox overrides (diff against resolved strategy) in the DB.
  */
 export async function adminUpdateMailboxWarmupConfig(
   data: UpdateWarmupConfigInput,
@@ -320,6 +322,12 @@ export async function adminUpdateMailboxWarmupConfig(
   const links = await findSequencerMailboxesByMailbox(data.mailboxId);
   if (links.length === 0) {
     return { success: false, error: "Mailbox is not connected to any sequencer." };
+  }
+
+  // Persist per-mailbox overrides (diff against resolved strategy)
+  const userResult = await resolveUserIdForMailbox(data.mailboxId);
+  if (userResult.success && userResult.data) {
+    await persistWarmupOverrides(data.mailboxId, userResult.data, toIncomingConfig(data));
   }
 
   const link = links[0];

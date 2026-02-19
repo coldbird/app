@@ -185,6 +185,62 @@ export async function bulkUpdateMailboxStatus(ids: string[], status: MailboxStat
   });
 }
 
+// ─── Warmup Override Persistence ────────────────────────────────────────
+
+import type { WarmupOverrideFields } from "@/types/warmup.types";
+
+/** Persist per-mailbox warmup overrides. Null values = inherit from strategy. */
+export async function updateMailboxWarmupOverrides(
+  id: string,
+  overrides: WarmupOverrideFields,
+): Promise<void> {
+  const hasOverrides = Object.values(overrides).some((v) => v !== null && v !== undefined);
+  await prisma.mailbox.update({
+    where: { id },
+    data: { ...overrides, warmupHasOverrides: hasOverrides },
+  });
+}
+
+/** Clear all per-mailbox warmup overrides — revert to strategy values. */
+export async function clearMailboxWarmupOverrides(id: string): Promise<void> {
+  await prisma.mailbox.update({
+    where: { id },
+    data: {
+      warmupDailyLimit: null,
+      warmupIncrementPerDay: null,
+      warmupDisableSlowRamp: null,
+      warmupWeekdaysOnly: null,
+      warmupReadEmulation: null,
+      warmupCustomTrackingDomain: null,
+      warmupOpenRate: null,
+      warmupReplyRate: null,
+      warmupSpamProtection: null,
+      warmupMarkImportant: null,
+      warmupHasOverrides: false,
+    },
+  });
+}
+
+/** Fetch only the warmup override fields for a mailbox. */
+export async function findMailboxWarmupOverrides(id: string) {
+  return prisma.mailbox.findUnique({
+    where: { id },
+    select: {
+      warmupDailyLimit: true,
+      warmupIncrementPerDay: true,
+      warmupDisableSlowRamp: true,
+      warmupWeekdaysOnly: true,
+      warmupReadEmulation: true,
+      warmupCustomTrackingDomain: true,
+      warmupOpenRate: true,
+      warmupReplyRate: true,
+      warmupSpamProtection: true,
+      warmupMarkImportant: true,
+      warmupHasOverrides: true,
+    },
+  });
+}
+
 export async function countMailboxes(userId: string) {
   return prisma.mailbox.count({ where: { ...notDeleted, ...userScope(userId) } });
 }

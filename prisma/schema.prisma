@@ -489,6 +489,19 @@ model Mailbox {
   adminConfirmed   Boolean  @default(false)  // Whether admin has confirmed full setup
   adminConfirmedAt DateTime?         // Timestamp of admin confirmation
 
+  // Per-mailbox warmup overrides (null = inherit from strategy)
+  warmupDailyLimit         Int?      // Override: max warmup emails/day
+  warmupIncrementPerDay    Int?      // Override: daily ramp increment
+  warmupDisableSlowRamp    Boolean?  // Override: disable slow ramp
+  warmupWeekdaysOnly       Boolean?  // Override: weekdays only
+  warmupReadEmulation      Boolean?  // Override: read emulation
+  warmupCustomTrackingDomain Boolean? // Override: warm custom tracking domain
+  warmupOpenRate           Int?      // Override: target open rate %
+  warmupReplyRate          Int?      // Override: target reply rate %
+  warmupSpamProtection     Int?      // Override: spam protection %
+  warmupMarkImportant      Int?      // Override: mark important %
+  warmupHasOverrides       Boolean  @default(false) // True when any override is set
+
   // Health monitoring fields
   healthScore      Float?            // Latest inbox placement rate (0.0 – 1.0)
   isDegraded       Boolean  @default(false)  // True when inbox rate < threshold

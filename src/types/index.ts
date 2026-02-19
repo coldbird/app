@@ -72,3 +72,9 @@ export type {
   HealthDashboardData,
   HealthSettingsData,
 } from "./health.types";
+
+export type {
+  WarmupStrategyConfig,
+  MailboxWarmupOverrides,
+  WarmupOverrideFields,
+} from "./warmup.types";

@@ -29,12 +29,24 @@ export type AggregateMailbox = {
 export type MailboxAvgAggregateOutputType = {
   smtpPort: number | null
   imapPort: number | null
+  warmupDailyLimit: number | null
+  warmupIncrementPerDay: number | null
+  warmupOpenRate: number | null
+  warmupReplyRate: number | null
+  warmupSpamProtection: number | null
+  warmupMarkImportant: number | null
   healthScore: number | null
 }
 
 export type MailboxSumAggregateOutputType = {
   smtpPort: number | null
   imapPort: number | null
+  warmupDailyLimit: number | null
+  warmupIncrementPerDay: number | null
+  warmupOpenRate: number | null
+  warmupReplyRate: number | null
+  warmupSpamProtection: number | null
+  warmupMarkImportant: number | null
   healthScore: number | null
 }
 
@@ -61,6 +73,17 @@ export type MailboxMinAggregateOutputType = {
   adminNotes: string | null
   adminConfirmed: boolean | null
   adminConfirmedAt: Date | null
+  warmupDailyLimit: number | null
+  warmupIncrementPerDay: number | null
+  warmupDisableSlowRamp: boolean | null
+  warmupWeekdaysOnly: boolean | null
+  warmupReadEmulation: boolean | null
+  warmupCustomTrackingDomain: boolean | null
+  warmupOpenRate: number | null
+  warmupReplyRate: number | null
+  warmupSpamProtection: number | null
+  warmupMarkImportant: number | null
+  warmupHasOverrides: boolean | null
   healthScore: number | null
   isDegraded: boolean | null
   lastHealthCheck: Date | null
@@ -93,6 +116,17 @@ export type MailboxMaxAggregateOutputType = {
   adminNotes: string | null
   adminConfirmed: boolean | null
   adminConfirmedAt: Date | null
+  warmupDailyLimit: number | null
+  warmupIncrementPerDay: number | null
+  warmupDisableSlowRamp: boolean | null
+  warmupWeekdaysOnly: boolean | null
+  warmupReadEmulation: boolean | null
+  warmupCustomTrackingDomain: boolean | null
+  warmupOpenRate: number | null
+  warmupReplyRate: number | null
+  warmupSpamProtection: number | null
+  warmupMarkImportant: number | null
+  warmupHasOverrides: boolean | null
   healthScore: number | null
   isDegraded: boolean | null
   lastHealthCheck: Date | null
@@ -125,6 +159,17 @@ export type MailboxCountAggregateOutputType = {
   adminNotes: number
   adminConfirmed: number
   adminConfirmedAt: number
+  warmupDailyLimit: number
+  warmupIncrementPerDay: number
+  warmupDisableSlowRamp: number
+  warmupWeekdaysOnly: number
+  warmupReadEmulation: number
+  warmupCustomTrackingDomain: number
+  warmupOpenRate: number
+  warmupReplyRate: number
+  warmupSpamProtection: number
+  warmupMarkImportant: number
+  warmupHasOverrides: number
   healthScore: number
   isDegraded: number
   lastHealthCheck: number
@@ -139,12 +184,24 @@ export type MailboxCountAggregateOutputType = {
 export type MailboxAvgAggregateInputType = {
   smtpPort?: true
   imapPort?: true
+  warmupDailyLimit?: true
+  warmupIncrementPerDay?: true
+  warmupOpenRate?: true
+  warmupReplyRate?: true
+  warmupSpamProtection?: true
+  warmupMarkImportant?: true
   healthScore?: true
 }
 
 export type MailboxSumAggregateInputType = {
   smtpPort?: true
   imapPort?: true
+  warmupDailyLimit?: true
+  warmupIncrementPerDay?: true
+  warmupOpenRate?: true
+  warmupReplyRate?: true
+  warmupSpamProtection?: true
+  warmupMarkImportant?: true
   healthScore?: true
 }
 
@@ -171,6 +228,17 @@ export type MailboxMinAggregateInputType = {
   adminNotes?: true
   adminConfirmed?: true
   adminConfirmedAt?: true
+  warmupDailyLimit?: true
+  warmupIncrementPerDay?: true
+  warmupDisableSlowRamp?: true
+  warmupWeekdaysOnly?: true
+  warmupReadEmulation?: true
+  warmupCustomTrackingDomain?: true
+  warmupOpenRate?: true
+  warmupReplyRate?: true
+  warmupSpamProtection?: true
+  warmupMarkImportant?: true
+  warmupHasOverrides?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -203,6 +271,17 @@ export type MailboxMaxAggregateInputType = {
   adminNotes?: true
   adminConfirmed?: true
   adminConfirmedAt?: true
+  warmupDailyLimit?: true
+  warmupIncrementPerDay?: true
+  warmupDisableSlowRamp?: true
+  warmupWeekdaysOnly?: true
+  warmupReadEmulation?: true
+  warmupCustomTrackingDomain?: true
+  warmupOpenRate?: true
+  warmupReplyRate?: true
+  warmupSpamProtection?: true
+  warmupMarkImportant?: true
+  warmupHasOverrides?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -235,6 +314,17 @@ export type MailboxCountAggregateInputType = {
   adminNotes?: true
   adminConfirmed?: true
   adminConfirmedAt?: true
+  warmupDailyLimit?: true
+  warmupIncrementPerDay?: true
+  warmupDisableSlowRamp?: true
+  warmupWeekdaysOnly?: true
+  warmupReadEmulation?: true
+  warmupCustomTrackingDomain?: true
+  warmupOpenRate?: true
+  warmupReplyRate?: true
+  warmupSpamProtection?: true
+  warmupMarkImportant?: true
+  warmupHasOverrides?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -354,6 +444,17 @@ export type MailboxGroupByOutputType = {
   adminNotes: string | null
   adminConfirmed: boolean
   adminConfirmedAt: Date | null
+  warmupDailyLimit: number | null
+  warmupIncrementPerDay: number | null
+  warmupDisableSlowRamp: boolean | null
+  warmupWeekdaysOnly: boolean | null
+  warmupReadEmulation: boolean | null
+  warmupCustomTrackingDomain: boolean | null
+  warmupOpenRate: number | null
+  warmupReplyRate: number | null
+  warmupSpamProtection: number | null
+  warmupMarkImportant: number | null
+  warmupHasOverrides: boolean
   healthScore: number | null
   isDegraded: boolean
   lastHealthCheck: Date | null
@@ -409,6 +510,17 @@ export type MailboxWhereInput = {
   adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  warmupDailyLimit?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupIncrementPerDay?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupDisableSlowRamp?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupWeekdaysOnly?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupReadEmulation?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupCustomTrackingDomain?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupOpenRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupReplyRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -448,6 +560,17 @@ export type MailboxOrderByWithRelationInput = {
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   adminConfirmed?: Prisma.SortOrder
   adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupDisableSlowRamp?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupWeekdaysOnly?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupReadEmulation?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupCustomTrackingDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupHasOverrides?: Prisma.SortOrder
   healthScore?: Prisma.SortOrderInput | Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -490,6 +613,17 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  warmupDailyLimit?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupIncrementPerDay?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupDisableSlowRamp?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupWeekdaysOnly?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupReadEmulation?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupCustomTrackingDomain?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupOpenRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupReplyRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -529,6 +663,17 @@ export type MailboxOrderByWithAggregationInput = {
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   adminConfirmed?: Prisma.SortOrder
   adminConfirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupDisableSlowRamp?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupWeekdaysOnly?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupReadEmulation?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupCustomTrackingDomain?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrderInput | Prisma.SortOrder
+  warmupHasOverrides?: Prisma.SortOrder
   healthScore?: Prisma.SortOrderInput | Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -569,6 +714,17 @@ export type MailboxScalarWhereWithAggregatesInput = {
   adminNotes?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
   adminConfirmed?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   adminConfirmedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
+  warmupDailyLimit?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupIncrementPerDay?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupDisableSlowRamp?: Prisma.BoolNullableWithAggregatesFilter<"Mailbox"> | boolean | null
+  warmupWeekdaysOnly?: Prisma.BoolNullableWithAggregatesFilter<"Mailbox"> | boolean | null
+  warmupReadEmulation?: Prisma.BoolNullableWithAggregatesFilter<"Mailbox"> | boolean | null
+  warmupCustomTrackingDomain?: Prisma.BoolNullableWithAggregatesFilter<"Mailbox"> | boolean | null
+  warmupOpenRate?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupReplyRate?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupSpamProtection?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupMarkImportant?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
+  warmupHasOverrides?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   healthScore?: Prisma.FloatNullableWithAggregatesFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
@@ -598,6 +754,17 @@ export type MailboxCreateInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -637,6 +804,17 @@ export type MailboxUncheckedCreateInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -670,6 +848,17 @@ export type MailboxUpdateInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -709,6 +898,17 @@ export type MailboxUncheckedUpdateInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -745,6 +945,17 @@ export type MailboxCreateManyInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -774,6 +985,17 @@ export type MailboxUpdateManyMutationInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -806,6 +1028,17 @@ export type MailboxUncheckedUpdateManyInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -848,6 +1081,17 @@ export type MailboxCountOrderByAggregateInput = {
   adminNotes?: Prisma.SortOrder
   adminConfirmed?: Prisma.SortOrder
   adminConfirmedAt?: Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrder
+  warmupDisableSlowRamp?: Prisma.SortOrder
+  warmupWeekdaysOnly?: Prisma.SortOrder
+  warmupReadEmulation?: Prisma.SortOrder
+  warmupCustomTrackingDomain?: Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrder
+  warmupHasOverrides?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -860,6 +1104,12 @@ export type MailboxCountOrderByAggregateInput = {
 export type MailboxAvgOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
   imapPort?: Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
 }
 
@@ -886,6 +1136,17 @@ export type MailboxMaxOrderByAggregateInput = {
   adminNotes?: Prisma.SortOrder
   adminConfirmed?: Prisma.SortOrder
   adminConfirmedAt?: Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrder
+  warmupDisableSlowRamp?: Prisma.SortOrder
+  warmupWeekdaysOnly?: Prisma.SortOrder
+  warmupReadEmulation?: Prisma.SortOrder
+  warmupCustomTrackingDomain?: Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrder
+  warmupHasOverrides?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -918,6 +1179,17 @@ export type MailboxMinOrderByAggregateInput = {
   adminNotes?: Prisma.SortOrder
   adminConfirmed?: Prisma.SortOrder
   adminConfirmedAt?: Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrder
+  warmupDisableSlowRamp?: Prisma.SortOrder
+  warmupWeekdaysOnly?: Prisma.SortOrder
+  warmupReadEmulation?: Prisma.SortOrder
+  warmupCustomTrackingDomain?: Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrder
+  warmupHasOverrides?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -930,6 +1202,12 @@ export type MailboxMinOrderByAggregateInput = {
 export type MailboxSumOrderByAggregateInput = {
   smtpPort?: Prisma.SortOrder
   imapPort?: Prisma.SortOrder
+  warmupDailyLimit?: Prisma.SortOrder
+  warmupIncrementPerDay?: Prisma.SortOrder
+  warmupOpenRate?: Prisma.SortOrder
+  warmupReplyRate?: Prisma.SortOrder
+  warmupSpamProtection?: Prisma.SortOrder
+  warmupMarkImportant?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
 }
 
@@ -1028,6 +1306,10 @@ export type EnumMailboxProviderFieldUpdateOperationsInput = {
 
 export type EnumMailboxStatusFieldUpdateOperationsInput = {
   set?: $Enums.MailboxStatus
+}
+
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
 }
 
 export type NullableFloatFieldUpdateOperationsInput = {
@@ -1156,6 +1438,17 @@ export type MailboxCreateWithoutDomainInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1193,6 +1486,17 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1258,6 +1562,17 @@ export type MailboxScalarWhereInput = {
   adminNotes?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   adminConfirmed?: Prisma.BoolFilter<"Mailbox"> | boolean
   adminConfirmedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  warmupDailyLimit?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupIncrementPerDay?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupDisableSlowRamp?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupWeekdaysOnly?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupReadEmulation?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupCustomTrackingDomain?: Prisma.BoolNullableFilter<"Mailbox"> | boolean | null
+  warmupOpenRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupReplyRate?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
+  warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -1287,6 +1602,17 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1324,6 +1650,17 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1383,6 +1720,17 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1421,6 +1769,17 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1469,6 +1828,17 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1507,6 +1877,17 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1539,6 +1920,17 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1576,6 +1968,17 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1635,6 +2038,17 @@ export type MailboxCreateWithoutHealthSnapshotsInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1673,6 +2087,17 @@ export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1721,6 +2146,17 @@ export type MailboxUpdateWithoutHealthSnapshotsInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1759,6 +2195,17 @@ export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1791,6 +2238,17 @@ export type MailboxCreateWithoutDailySummariesInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1829,6 +2287,17 @@ export type MailboxUncheckedCreateWithoutDailySummariesInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1877,6 +2346,17 @@ export type MailboxUpdateWithoutDailySummariesInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1915,6 +2395,17 @@ export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1947,6 +2438,17 @@ export type MailboxCreateWithoutBookingsInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1985,6 +2487,17 @@ export type MailboxUncheckedCreateWithoutBookingsInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2033,6 +2546,17 @@ export type MailboxUpdateWithoutBookingsInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2071,6 +2595,17 @@ export type MailboxUncheckedUpdateWithoutBookingsInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2105,6 +2640,17 @@ export type MailboxCreateManyDomainInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2134,6 +2680,17 @@ export type MailboxUpdateWithoutDomainInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2171,6 +2728,17 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2206,6 +2774,17 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2237,6 +2816,17 @@ export type MailboxCreateManyVirtualProfileInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2266,6 +2856,17 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2303,6 +2904,17 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2338,6 +2950,17 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2369,6 +2992,17 @@ export type MailboxCreateManyWarmupStrategyInput = {
   adminNotes?: string | null
   adminConfirmed?: boolean
   adminConfirmedAt?: Date | string | null
+  warmupDailyLimit?: number | null
+  warmupIncrementPerDay?: number | null
+  warmupDisableSlowRamp?: boolean | null
+  warmupWeekdaysOnly?: boolean | null
+  warmupReadEmulation?: boolean | null
+  warmupCustomTrackingDomain?: boolean | null
+  warmupOpenRate?: number | null
+  warmupReplyRate?: number | null
+  warmupSpamProtection?: number | null
+  warmupMarkImportant?: number | null
+  warmupHasOverrides?: boolean
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2398,6 +3032,17 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2435,6 +3080,17 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2470,6 +3126,17 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminConfirmed?: Prisma.BoolFieldUpdateOperationsInput | boolean
   adminConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  warmupDailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupIncrementPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupDisableSlowRamp?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupWeekdaysOnly?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupReadEmulation?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupCustomTrackingDomain?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  warmupOpenRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupReplyRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2560,6 +3227,17 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   adminNotes?: boolean
   adminConfirmed?: boolean
   adminConfirmedAt?: boolean
+  warmupDailyLimit?: boolean
+  warmupIncrementPerDay?: boolean
+  warmupDisableSlowRamp?: boolean
+  warmupWeekdaysOnly?: boolean
+  warmupReadEmulation?: boolean
+  warmupCustomTrackingDomain?: boolean
+  warmupOpenRate?: boolean
+  warmupReplyRate?: boolean
+  warmupSpamProtection?: boolean
+  warmupMarkImportant?: boolean
+  warmupHasOverrides?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -2600,6 +3278,17 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   adminNotes?: boolean
   adminConfirmed?: boolean
   adminConfirmedAt?: boolean
+  warmupDailyLimit?: boolean
+  warmupIncrementPerDay?: boolean
+  warmupDisableSlowRamp?: boolean
+  warmupWeekdaysOnly?: boolean
+  warmupReadEmulation?: boolean
+  warmupCustomTrackingDomain?: boolean
+  warmupOpenRate?: boolean
+  warmupReplyRate?: boolean
+  warmupSpamProtection?: boolean
+  warmupMarkImportant?: boolean
+  warmupHasOverrides?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -2635,6 +3324,17 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   adminNotes?: boolean
   adminConfirmed?: boolean
   adminConfirmedAt?: boolean
+  warmupDailyLimit?: boolean
+  warmupIncrementPerDay?: boolean
+  warmupDisableSlowRamp?: boolean
+  warmupWeekdaysOnly?: boolean
+  warmupReadEmulation?: boolean
+  warmupCustomTrackingDomain?: boolean
+  warmupOpenRate?: boolean
+  warmupReplyRate?: boolean
+  warmupSpamProtection?: boolean
+  warmupMarkImportant?: boolean
+  warmupHasOverrides?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -2670,6 +3370,17 @@ export type MailboxSelectScalar = {
   adminNotes?: boolean
   adminConfirmed?: boolean
   adminConfirmedAt?: boolean
+  warmupDailyLimit?: boolean
+  warmupIncrementPerDay?: boolean
+  warmupDisableSlowRamp?: boolean
+  warmupWeekdaysOnly?: boolean
+  warmupReadEmulation?: boolean
+  warmupCustomTrackingDomain?: boolean
+  warmupOpenRate?: boolean
+  warmupReplyRate?: boolean
+  warmupSpamProtection?: boolean
+  warmupMarkImportant?: boolean
+  warmupHasOverrides?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -2679,7 +3390,7 @@ export type MailboxSelectScalar = {
   deletedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -2735,6 +3446,17 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     adminNotes: string | null
     adminConfirmed: boolean
     adminConfirmedAt: Date | null
+    warmupDailyLimit: number | null
+    warmupIncrementPerDay: number | null
+    warmupDisableSlowRamp: boolean | null
+    warmupWeekdaysOnly: boolean | null
+    warmupReadEmulation: boolean | null
+    warmupCustomTrackingDomain: boolean | null
+    warmupOpenRate: number | null
+    warmupReplyRate: number | null
+    warmupSpamProtection: number | null
+    warmupMarkImportant: number | null
+    warmupHasOverrides: boolean
     healthScore: number | null
     isDegraded: boolean
     lastHealthCheck: Date | null
@@ -3194,6 +3916,17 @@ export interface MailboxFieldRefs {
   readonly adminNotes: Prisma.FieldRef<"Mailbox", 'String'>
   readonly adminConfirmed: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly adminConfirmedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
+  readonly warmupDailyLimit: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupIncrementPerDay: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupDisableSlowRamp: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly warmupWeekdaysOnly: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly warmupReadEmulation: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly warmupCustomTrackingDomain: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly warmupOpenRate: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupReplyRate: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupSpamProtection: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupMarkImportant: Prisma.FieldRef<"Mailbox", 'Int'>
+  readonly warmupHasOverrides: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly healthScore: Prisma.FieldRef<"Mailbox", 'Float'>
   readonly isDegraded: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly lastHealthCheck: Prisma.FieldRef<"Mailbox", 'DateTime'>

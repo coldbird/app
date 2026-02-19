@@ -188,7 +188,23 @@ export async function findActiveLinksForStrategy(
     select: {
       id: true,
       providerAccountId: true,
-      mailbox: { select: { id: true, emailAddress: true } },
+      mailbox: {
+        select: {
+          id: true,
+          emailAddress: true,
+          warmupDailyLimit: true,
+          warmupIncrementPerDay: true,
+          warmupDisableSlowRamp: true,
+          warmupWeekdaysOnly: true,
+          warmupReadEmulation: true,
+          warmupCustomTrackingDomain: true,
+          warmupOpenRate: true,
+          warmupReplyRate: true,
+          warmupSpamProtection: true,
+          warmupMarkImportant: true,
+          warmupHasOverrides: true,
+        },
+      },
       sequencer: { select: { id: true, type: true, apiKey: true } },
     },
   });
