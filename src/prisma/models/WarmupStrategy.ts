@@ -335,6 +335,7 @@ export type WarmupStrategyWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   mailboxes?: Prisma.MailboxListRelationFilter
+  tags?: Prisma.TagListRelationFilter
 }
 
 export type WarmupStrategyOrderByWithRelationInput = {
@@ -358,6 +359,7 @@ export type WarmupStrategyOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   mailboxes?: Prisma.MailboxOrderByRelationAggregateInput
+  tags?: Prisma.TagOrderByRelationAggregateInput
 }
 
 export type WarmupStrategyWhereUniqueInput = Prisma.AtLeast<{
@@ -384,6 +386,7 @@ export type WarmupStrategyWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   mailboxes?: Prisma.MailboxListRelationFilter
+  tags?: Prisma.TagListRelationFilter
 }, "id">
 
 export type WarmupStrategyOrderByWithAggregationInput = {
@@ -453,6 +456,7 @@ export type WarmupStrategyCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUncheckedCreateInput = {
@@ -474,6 +478,7 @@ export type WarmupStrategyUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUpdateInput = {
@@ -495,6 +500,7 @@ export type WarmupStrategyUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateInput = {
@@ -516,6 +522,7 @@ export type WarmupStrategyUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyCreateManyInput = {
@@ -769,6 +776,44 @@ export type WarmupStrategyUpdateOneWithoutMailboxesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.WarmupStrategyUpdateToOneWithWhereWithoutMailboxesInput, Prisma.WarmupStrategyUpdateWithoutMailboxesInput>, Prisma.WarmupStrategyUncheckedUpdateWithoutMailboxesInput>
 }
 
+export type WarmupStrategyCreateNestedManyWithoutTagsInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput> | Prisma.WarmupStrategyCreateWithoutTagsInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput | Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+}
+
+export type WarmupStrategyUncheckedCreateNestedManyWithoutTagsInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput> | Prisma.WarmupStrategyCreateWithoutTagsInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput | Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+}
+
+export type WarmupStrategyUpdateManyWithoutTagsNestedInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput> | Prisma.WarmupStrategyCreateWithoutTagsInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput | Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput[]
+  upsert?: Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutTagsInput | Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutTagsInput[]
+  set?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  disconnect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  delete?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  update?: Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutTagsInput | Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutTagsInput[]
+  updateMany?: Prisma.WarmupStrategyUpdateManyWithWhereWithoutTagsInput | Prisma.WarmupStrategyUpdateManyWithWhereWithoutTagsInput[]
+  deleteMany?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
+}
+
+export type WarmupStrategyUncheckedUpdateManyWithoutTagsNestedInput = {
+  create?: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput> | Prisma.WarmupStrategyCreateWithoutTagsInput[] | Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput[]
+  connectOrCreate?: Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput | Prisma.WarmupStrategyCreateOrConnectWithoutTagsInput[]
+  upsert?: Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutTagsInput | Prisma.WarmupStrategyUpsertWithWhereUniqueWithoutTagsInput[]
+  set?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  disconnect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  delete?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  connect?: Prisma.WarmupStrategyWhereUniqueInput | Prisma.WarmupStrategyWhereUniqueInput[]
+  update?: Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutTagsInput | Prisma.WarmupStrategyUpdateWithWhereUniqueWithoutTagsInput[]
+  updateMany?: Prisma.WarmupStrategyUpdateManyWithWhereWithoutTagsInput | Prisma.WarmupStrategyUpdateManyWithWhereWithoutTagsInput[]
+  deleteMany?: Prisma.WarmupStrategyScalarWhereInput | Prisma.WarmupStrategyScalarWhereInput[]
+}
+
 export type WarmupStrategyCreateWithoutUserInput = {
   id?: string
   name: string
@@ -787,6 +832,7 @@ export type WarmupStrategyCreateWithoutUserInput = {
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUncheckedCreateWithoutUserInput = {
@@ -807,6 +853,7 @@ export type WarmupStrategyUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyCreateOrConnectWithoutUserInput = {
@@ -876,6 +923,7 @@ export type WarmupStrategyCreateWithoutCustomerInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUncheckedCreateWithoutCustomerInput = {
@@ -896,6 +944,7 @@ export type WarmupStrategyUncheckedCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutWarmupStrategyInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyCreateOrConnectWithoutCustomerInput = {
@@ -942,6 +991,7 @@ export type WarmupStrategyCreateWithoutMailboxesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
   customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
+  tags?: Prisma.TagCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyUncheckedCreateWithoutMailboxesInput = {
@@ -962,6 +1012,7 @@ export type WarmupStrategyUncheckedCreateWithoutMailboxesInput = {
   markImportant?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutWarmupStrategiesInput
 }
 
 export type WarmupStrategyCreateOrConnectWithoutMailboxesInput = {
@@ -998,6 +1049,7 @@ export type WarmupStrategyUpdateWithoutMailboxesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
+  tags?: Prisma.TagUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateWithoutMailboxesInput = {
@@ -1018,6 +1070,70 @@ export type WarmupStrategyUncheckedUpdateWithoutMailboxesInput = {
   markImportant?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tags?: Prisma.TagUncheckedUpdateManyWithoutWarmupStrategiesNestedInput
+}
+
+export type WarmupStrategyCreateWithoutTagsInput = {
+  id?: string
+  name: string
+  isDefault?: boolean
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
+  weekdaysOnly?: boolean
+  readEmulation?: boolean
+  warmCustomTrackingDomain?: boolean
+  openRate?: number
+  replyRate?: number
+  spamProtection?: number
+  markImportant?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutWarmupStrategiesInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutWarmupStrategiesInput
+  mailboxes?: Prisma.MailboxCreateNestedManyWithoutWarmupStrategyInput
+}
+
+export type WarmupStrategyUncheckedCreateWithoutTagsInput = {
+  id?: string
+  userId: string
+  name: string
+  isDefault?: boolean
+  customerId?: string | null
+  dailyWarmupLimit?: number
+  incrementPerDay?: number
+  disableSlowRamp?: boolean
+  weekdaysOnly?: boolean
+  readEmulation?: boolean
+  warmCustomTrackingDomain?: boolean
+  openRate?: number
+  replyRate?: number
+  spamProtection?: number
+  markImportant?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutWarmupStrategyInput
+}
+
+export type WarmupStrategyCreateOrConnectWithoutTagsInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  create: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput>
+}
+
+export type WarmupStrategyUpsertWithWhereUniqueWithoutTagsInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  update: Prisma.XOR<Prisma.WarmupStrategyUpdateWithoutTagsInput, Prisma.WarmupStrategyUncheckedUpdateWithoutTagsInput>
+  create: Prisma.XOR<Prisma.WarmupStrategyCreateWithoutTagsInput, Prisma.WarmupStrategyUncheckedCreateWithoutTagsInput>
+}
+
+export type WarmupStrategyUpdateWithWhereUniqueWithoutTagsInput = {
+  where: Prisma.WarmupStrategyWhereUniqueInput
+  data: Prisma.XOR<Prisma.WarmupStrategyUpdateWithoutTagsInput, Prisma.WarmupStrategyUncheckedUpdateWithoutTagsInput>
+}
+
+export type WarmupStrategyUpdateManyWithWhereWithoutTagsInput = {
+  where: Prisma.WarmupStrategyScalarWhereInput
+  data: Prisma.XOR<Prisma.WarmupStrategyUpdateManyMutationInput, Prisma.WarmupStrategyUncheckedUpdateManyWithoutTagsInput>
 }
 
 export type WarmupStrategyCreateManyUserInput = {
@@ -1057,6 +1173,7 @@ export type WarmupStrategyUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateWithoutUserInput = {
@@ -1077,6 +1194,7 @@ export type WarmupStrategyUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateManyWithoutUserInput = {
@@ -1135,6 +1253,7 @@ export type WarmupStrategyUpdateWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateWithoutCustomerInput = {
@@ -1155,6 +1274,7 @@ export type WarmupStrategyUncheckedUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutWarmupStrategyNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutWarmupStrategiesNestedInput
 }
 
 export type WarmupStrategyUncheckedUpdateManyWithoutCustomerInput = {
@@ -1176,6 +1296,68 @@ export type WarmupStrategyUncheckedUpdateManyWithoutCustomerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type WarmupStrategyUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutWarmupStrategiesNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutWarmupStrategiesNestedInput
+  mailboxes?: Prisma.MailboxUpdateManyWithoutWarmupStrategyNestedInput
+}
+
+export type WarmupStrategyUncheckedUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutWarmupStrategyNestedInput
+}
+
+export type WarmupStrategyUncheckedUpdateManyWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dailyWarmupLimit?: Prisma.IntFieldUpdateOperationsInput | number
+  incrementPerDay?: Prisma.IntFieldUpdateOperationsInput | number
+  disableSlowRamp?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekdaysOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  readEmulation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  warmCustomTrackingDomain?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  openRate?: Prisma.IntFieldUpdateOperationsInput | number
+  replyRate?: Prisma.IntFieldUpdateOperationsInput | number
+  spamProtection?: Prisma.IntFieldUpdateOperationsInput | number
+  markImportant?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 
 /**
  * Count Type WarmupStrategyCountOutputType
@@ -1183,10 +1365,12 @@ export type WarmupStrategyUncheckedUpdateManyWithoutCustomerInput = {
 
 export type WarmupStrategyCountOutputType = {
   mailboxes: number
+  tags: number
 }
 
 export type WarmupStrategyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mailboxes?: boolean | WarmupStrategyCountOutputTypeCountMailboxesArgs
+  tags?: boolean | WarmupStrategyCountOutputTypeCountTagsArgs
 }
 
 /**
@@ -1204,6 +1388,13 @@ export type WarmupStrategyCountOutputTypeDefaultArgs<ExtArgs extends runtime.Typ
  */
 export type WarmupStrategyCountOutputTypeCountMailboxesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.MailboxWhereInput
+}
+
+/**
+ * WarmupStrategyCountOutputType without action
+ */
+export type WarmupStrategyCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TagWhereInput
 }
 
 
@@ -1228,6 +1419,7 @@ export type WarmupStrategySelect<ExtArgs extends runtime.Types.Extensions.Intern
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
   mailboxes?: boolean | Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>
+  tags?: boolean | Prisma.WarmupStrategy$tagsArgs<ExtArgs>
   _count?: boolean | Prisma.WarmupStrategyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["warmupStrategy"]>
 
@@ -1300,6 +1492,7 @@ export type WarmupStrategyInclude<ExtArgs extends runtime.Types.Extensions.Inter
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.WarmupStrategy$customerArgs<ExtArgs>
   mailboxes?: boolean | Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>
+  tags?: boolean | Prisma.WarmupStrategy$tagsArgs<ExtArgs>
   _count?: boolean | Prisma.WarmupStrategyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type WarmupStrategyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1317,6 +1510,7 @@ export type $WarmupStrategyPayload<ExtArgs extends runtime.Types.Extensions.Inte
     user: Prisma.$UserPayload<ExtArgs>
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     mailboxes: Prisma.$MailboxPayload<ExtArgs>[]
+    tags: Prisma.$TagPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1733,6 +1927,7 @@ export interface Prisma__WarmupStrategyClient<T, Null = never, ExtArgs extends r
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.WarmupStrategy$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarmupStrategy$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   mailboxes<T extends Prisma.WarmupStrategy$mailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarmupStrategy$mailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tags<T extends Prisma.WarmupStrategy$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarmupStrategy$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2215,6 +2410,30 @@ export type WarmupStrategy$mailboxesArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.MailboxScalarFieldEnum | Prisma.MailboxScalarFieldEnum[]
+}
+
+/**
+ * WarmupStrategy.tags
+ */
+export type WarmupStrategy$tagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tag
+   */
+  select?: Prisma.TagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tag
+   */
+  omit?: Prisma.TagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TagInclude<ExtArgs> | null
+  where?: Prisma.TagWhereInput
+  orderBy?: Prisma.TagOrderByWithRelationInput | Prisma.TagOrderByWithRelationInput[]
+  cursor?: Prisma.TagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TagScalarFieldEnum | Prisma.TagScalarFieldEnum[]
 }
 
 /**

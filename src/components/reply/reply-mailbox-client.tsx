@@ -21,6 +21,10 @@ interface Props {
     readonly id: string;
     readonly emailAddress: string;
     readonly provider: string;
+    readonly status: string;
+    readonly sequencerName: string | null;
+    readonly warmupStartedAt: string | null;
+    readonly warmupStatus: string | null;
     readonly profileName: string | null;
     readonly profilePhotoUrl: string | null;
     readonly customerName: string | null;
@@ -29,6 +33,7 @@ interface Props {
   readonly initialFolder: string;
   readonly initialQuery: string;
   readonly initialMessageId: string | null;
+  readonly initialHideWarmup: boolean;
 }
 
 export function ReplyMailboxClient({
@@ -37,6 +42,7 @@ export function ReplyMailboxClient({
   initialFolder,
   initialQuery,
   initialMessageId,
+  initialHideWarmup,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -46,6 +52,7 @@ export function ReplyMailboxClient({
     initialMessageId,
   );
   const [searchQuery, setSearchQuery] = useState(initialQuery);
+  const [hideWarmup, setHideWarmup] = useState(initialHideWarmup);
   const [refreshKey, setRefreshKey] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -79,15 +86,16 @@ export function ReplyMailboxClient({
 
   // ─── URL sync ─────────────────────────────────────────────────────────
   const buildUrl = useCallback(
-    (folder: string, query: string, msgId: string | null) => {
+    (folder: string, query: string, msgId: string | null, warmupHidden = hideWarmup) => {
       const base = `${DASHBOARD_ROUTES.REPLY}/${mailbox.id}/${encodeURIComponent(folder)}`;
       const params = new URLSearchParams();
       if (query) params.set("query", query);
       if (msgId) params.set("mail_show", msgId);
+      if (!warmupHidden) params.set("warmup", "show");
       const qs = params.toString();
       return qs ? `${base}?${qs}` : base;
     },
-    [mailbox.id],
+    [mailbox.id, hideWarmup],
   );
 
   const syncUrl = useCallback(
@@ -116,6 +124,12 @@ export function ReplyMailboxClient({
   function handleSearchChange(query: string) {
     setSearchQuery(query);
     syncUrl(selectedFolder, query, selectedMessageId);
+  }
+
+  function handleHideWarmupChange(hidden: boolean) {
+    setHideWarmup(hidden);
+    const url = buildUrl(selectedFolder, searchQuery, selectedMessageId, hidden);
+    router.replace(url, { scroll: false });
   }
 
   return (
@@ -149,6 +163,8 @@ export function ReplyMailboxClient({
               searchQuery={searchQuery}
               onSearchChange={handleSearchChange}
               refreshKey={refreshKey}
+              hideWarmup={hideWarmup}
+              onHideWarmupChange={handleHideWarmupChange}
             />
           </ResizablePanel>
 

@@ -42,11 +42,13 @@ function extractApiError(err: unknown, fallback: string): string {
 
 // ─── Instantly API v2 ───────────────────────────────────────────────────────
 
-const BASE_URL = "https://api.instantly.ai/api/v2";
+import { INSTANTLY_BASE_URL, instantlyAuthHeaders } from "@/lib/constants";
 
-/** Build `Authorization: Bearer <key>` headers */
+const BASE_URL = INSTANTLY_BASE_URL;
+
+/** @deprecated Use instantlyAuthHeaders from @/lib/constants */
 function authHeaders(apiKey: string) {
-  return { headers: { Authorization: `Bearer ${apiKey}` } };
+  return instantlyAuthHeaders(apiKey);
 }
 
 // ─── Instantly Response Types ───────────────────────────────────────────────
@@ -62,6 +64,7 @@ interface InstantlyAccount {
     readonly limit?: number;
     readonly reply_rate?: number;
     readonly increment?: string;
+    readonly warmup_custom_ftag?: string;
     readonly advanced?: {
       readonly open_rate?: number;
       readonly spam_save_rate?: number;
@@ -257,6 +260,7 @@ interface InstantlyWarmupPayload {
     readonly limit: number;
     readonly reply_rate: number;
     readonly increment: string;
+    readonly warmup_custom_ftag?: string;
     readonly advanced: {
       readonly open_rate: number;
       readonly spam_save_rate: number;
@@ -280,6 +284,7 @@ function buildWarmupPayload(config: WarmupConfig, email?: string): InstantlyWarm
       limit: config.dailyWarmupLimit,
       reply_rate: config.replyRate,
       increment: String(config.incrementPerDay),
+      ...(config.warmupTags?.length ? { warmup_custom_ftag: config.warmupTags.join(",") } : {}),
       advanced: {
         open_rate: config.openRate,
         spam_save_rate: config.spamProtection,
@@ -490,6 +495,7 @@ export const instantlyProvider: SequencerProvider = {
         warmup_score: result.stat_warmup_score ?? null,
         daily_limit: result.daily_limit ?? null,
         enable_slow_ramp: result.enable_slow_ramp,
+        warmup_tag: result.warmup?.warmup_custom_ftag ?? undefined,
         warmup: result.warmup ? {
           limit: result.warmup.limit,
           reply_rate: result.warmup.reply_rate,

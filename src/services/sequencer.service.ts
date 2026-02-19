@@ -16,8 +16,9 @@ import {
   updateSequencerMailboxHealth,
 } from "@/repositories/sequencer.repository";
 import { findMailboxById } from "@/repositories/mailbox.repository";
+import { findTagsByIds } from "@/repositories/tag.repository";
 import { getProvider } from "@/services/sequencer-providers";
-import { resolveWarmupStrategy, toWarmupConfig } from "@/services/warmup-strategy.service";
+import { resolveWarmupStrategy, toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
 import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
 import { WEBHOOK_BASE_URL, WEBHOOK_ROUTES } from "@/lib/constants";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
@@ -447,6 +448,7 @@ export async function updateMailboxWarmupConfig(
     weekdaysOnly: boolean;
     readEmulation: boolean;
     warmCustomTrackingDomain: boolean;
+    tagIds?: string[];
   },
 ): Promise<ActionResult> {
   const links = await findSequencerMailboxesByMailbox(mailboxId);
@@ -461,7 +463,10 @@ export async function updateMailboxWarmupConfig(
   const provider = getProvider(sequencer.type);
   const providerAccountId = link.providerAccountId ?? "";
 
-  const warmupConfig = toWarmupConfig(data);
+  // Resolve tag IDs to provider-specific tag IDs for the sequencer
+  const tags = data.tagIds?.length ? await findTagsByIds(data.tagIds) : [];
+  const providerTagIds = resolveProviderTagIds(tags, sequencer.id);
+  const warmupConfig = toWarmupConfig({ ...data, providerTagIds });
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);

@@ -7,6 +7,7 @@ export const fetchEmailsSchema = z.object({
   folder: z.string().min(1, "Folder is required.").default("INBOX"),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
+  hideWarmup: z.boolean().default(true),
 });
 
 export const fetchEmailSchema = z.object({

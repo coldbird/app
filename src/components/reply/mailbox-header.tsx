@@ -9,17 +9,51 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { IconChevronDown, IconRefresh, IconSearch } from "@tabler/icons-react";
+import {
+  IconChevronDown,
+  IconFlame,
+  IconPlugConnected,
+  IconRefresh,
+  IconSearch,
+} from "@tabler/icons-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { DASHBOARD_ROUTES } from "@/lib/constants";
 import { getReplyMailboxOptions } from "@/actions/reply.actions";
 
 interface MailboxInfo {
   readonly id: string;
   readonly emailAddress: string;
+  readonly status: string;
+  readonly sequencerName: string | null;
+  readonly warmupStartedAt: string | null;
+  readonly warmupStatus: string | null;
   readonly profileName: string | null;
   readonly profilePhotoUrl: string | null;
   readonly customerName: string | null;
+}
+
+function getStatusVariant(
+  status: string,
+): "default" | "secondary" | "destructive" | "outline" {
+  switch (status) {
+    case "ACTIVE":
+    case "WARMING":
+      return "default";
+    case "PAUSED":
+    case "SUSPENDED":
+    case "DISABLED":
+      return "destructive";
+    default:
+      return "secondary";
+  }
+}
+
+function computeWarmupDays(warmupStartedAt: string | null): number | null {
+  if (!warmupStartedAt) return null;
+  const start = new Date(warmupStartedAt);
+  const now = new Date();
+  return Math.floor((now.getTime() - start.getTime()) / 86_400_000);
 }
 
 interface Props {
@@ -45,6 +79,8 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
       });
     }
   }, [switcherOpen, mailboxOptionsLoaded]);
+
+  const warmupDays = computeWarmupDays(mailbox.warmupStartedAt);
 
   const filteredOptions = useMemo(() => {
     if (!switcherSearch.trim()) return mailboxOptions;
@@ -145,6 +181,34 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
           </div>
         </PopoverContent>
       </Popover>
+
+      {/* Mailbox metadata badges */}
+      <div className="flex items-center gap-2">
+        <Badge
+          variant={getStatusVariant(mailbox.status)}
+          className="px-1.5 py-0 text-[10px]"
+        >
+          {mailbox.status}
+        </Badge>
+        {mailbox.sequencerName ? (
+          <Badge
+            variant="outline"
+            className="text-muted-foreground gap-1 px-1.5 py-0 text-[10px]"
+          >
+            <IconPlugConnected className="size-2.5" />
+            {mailbox.sequencerName}
+          </Badge>
+        ) : null}
+        {warmupDays !== null && mailbox.warmupStatus === "WARMING" ? (
+          <Badge
+            variant="outline"
+            className="text-muted-foreground gap-1 px-1.5 py-0 text-[10px]"
+          >
+            <IconFlame className="size-2.5" />
+            {warmupDays}d warming
+          </Badge>
+        ) : null}
+      </div>
 
       <Button
         variant="ghost"

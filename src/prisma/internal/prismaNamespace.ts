@@ -399,6 +399,7 @@ export const ModelName = {
   Sequencer: 'Sequencer',
   SequencerMailbox: 'SequencerMailbox',
   WarmupStrategy: 'WarmupStrategy',
+  Tag: 'Tag',
   DomainProvider: 'DomainProvider',
   MailboxHealthSnapshot: 'MailboxHealthSnapshot',
   HealthSettings: 'HealthSettings',
@@ -420,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1534,6 +1535,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Tag: {
+      payload: Prisma.$TagPayload<ExtArgs>
+      fields: Prisma.TagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        findFirst: {
+          args: Prisma.TagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        findMany: {
+          args: Prisma.TagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>[]
+        }
+        create: {
+          args: Prisma.TagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        createMany: {
+          args: Prisma.TagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>[]
+        }
+        delete: {
+          args: Prisma.TagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        update: {
+          args: Prisma.TagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        deleteMany: {
+          args: Prisma.TagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>[]
+        }
+        upsert: {
+          args: Prisma.TagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TagPayload>
+        }
+        aggregate: {
+          args: Prisma.TagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTag>
+        }
+        groupBy: {
+          args: Prisma.TagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TagCountAggregateOutputType> | number
+        }
+      }
+    }
     DomainProvider: {
       payload: Prisma.$DomainProviderPayload<ExtArgs>
       fields: Prisma.DomainProviderFieldRefs
@@ -2303,6 +2378,19 @@ export const WarmupStrategyScalarFieldEnum = {
 export type WarmupStrategyScalarFieldEnum = (typeof WarmupStrategyScalarFieldEnum)[keyof typeof WarmupStrategyScalarFieldEnum]
 
 
+export const TagScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  label: 'label',
+  description: 'description',
+  providerIds: 'providerIds',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TagScalarFieldEnum = (typeof TagScalarFieldEnum)[keyof typeof TagScalarFieldEnum]
+
+
 export const DomainProviderScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2415,6 +2503,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -2429,6 +2524,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -2753,6 +2857,20 @@ export type ListEnumHealthStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+/**
  * Reference to a field of type 'DomainProviderType'
  */
 export type EnumDomainProviderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DomainProviderType'>
@@ -2903,6 +3021,7 @@ export type GlobalOmitConfig = {
   sequencer?: Prisma.SequencerOmit
   sequencerMailbox?: Prisma.SequencerMailboxOmit
   warmupStrategy?: Prisma.WarmupStrategyOmit
+  tag?: Prisma.TagOmit
   domainProvider?: Prisma.DomainProviderOmit
   mailboxHealthSnapshot?: Prisma.MailboxHealthSnapshotOmit
   healthSettings?: Prisma.HealthSettingsOmit

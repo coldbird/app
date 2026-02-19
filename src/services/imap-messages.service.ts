@@ -116,6 +116,7 @@ export async function fetchEmailByUid(
           ? parsed.references.join(" ")
           : parsed.references ?? undefined,
         isRead: flags.includes("\\Seen"),
+        isWarmup: false,
         htmlBody: parsed.html || "",
         textBody: parsed.text ?? "",
         attachments,

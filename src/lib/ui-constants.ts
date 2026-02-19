@@ -110,6 +110,11 @@ export const SEQUENCER_TYPE_CONFIG: Record<string, { icon: string; label: string
 /** Sequencer type values for iteration */
 export const SEQUENCER_TYPE_OPTIONS = ["INSTANTLY", "SMARTLEAD", "PLUSVIBE", "EMAIL_BISON"] as const;
 
+/** Get human-readable label for a sequencer type (e.g. "INSTANTLY" → "Instantly") */
+export function formatSequencerType(type: string): string {
+  return SEQUENCER_TYPE_CONFIG[type]?.label ?? type;
+}
+
 /** Sequencer status visual configuration */
 export const SEQUENCER_STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
   ACTIVE: { color: "text-green-600", bg: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", label: "Active" },

@@ -6,9 +6,11 @@ import type {
   EmailMessage,
   PaginatedEmails,
   ReplyMailboxOption,
+  WarmupFilterConfig,
 } from "@/types/reply.types";
 import { withAuth, withAuthValidation } from "@/actions/helpers";
 import { findMailboxById, findMailboxOptions } from "@/repositories/mailbox.repository";
+import { findUserDomainNames } from "@/repositories/domain.repository";
 import { resolveImapConfig } from "@/lib/resolve-mail-config";
 import { listFolders, fetchEmails } from "@/services/imap.service";
 import {
@@ -61,6 +63,11 @@ export async function getMailboxFolders(
 
 // ─── Email list ─────────────────────────────────────────────────────────────
 
+async function buildWarmupConfig(userId: string): Promise<WarmupFilterConfig> {
+  const userDomains = await findUserDomainNames(userId);
+  return { userDomains };
+}
+
 export async function getEmails(
   rawData: unknown,
 ): Promise<ActionResult<PaginatedEmails>> {
@@ -70,21 +77,27 @@ export async function getEmails(
       return { success: false, error: "Mailbox not found or IMAP not configured." };
     }
 
+    const warmupConfig = await buildWarmupConfig(userId);
     const result = await fetchEmails(
       resolved.imapConfig,
       data.folder,
       data.page,
       data.pageSize,
+      warmupConfig,
+      data.hideWarmup,
     );
+
+    const effectiveTotal = result.filteredTotal ?? result.total;
 
     return {
       success: true,
       data: {
         emails: result.emails,
         total: result.total,
+        filteredTotal: result.filteredTotal,
         page: data.page,
         pageSize: data.pageSize,
-        totalPages: Math.ceil(result.total / data.pageSize),
+        totalPages: Math.ceil(effectiveTotal / data.pageSize),
       },
     };
   });

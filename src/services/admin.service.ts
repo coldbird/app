@@ -25,7 +25,8 @@ import {
 } from "@/lib/mail-server-config";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
-import { toWarmupConfig } from "@/services/warmup-strategy.service";
+import { toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
+import { findTagsByIds } from "@/repositories/tag.repository";
 import type { UpdateWarmupConfigInput } from "@/lib/validators/admin";
 
 // ─── List ───────────────────────────────────────────────────────────────────
@@ -325,7 +326,10 @@ export async function adminUpdateMailboxWarmupConfig(
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? data.mailboxId;
 
-  const warmupConfig = toWarmupConfig(data);
+  // Resolve tag IDs to provider-specific tag IDs for the sequencer
+  const tags = data.tagIds?.length ? await findTagsByIds(data.tagIds) : [];
+  const providerTagIds = resolveProviderTagIds(tags, link.sequencer.id);
+  const warmupConfig = toWarmupConfig({ ...data, providerTagIds });
 
   const emailDomain = extractEmailDomain(providerAccountId);
   const ctdResult = await enforceCtdConfig(warmupConfig, provider, emailDomain);

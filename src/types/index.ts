@@ -50,6 +50,8 @@ export type {
   WarmupStrategyRow,
   SequencerOption,
   DomainProviderRow,
+  TagProviderEntry,
+  TagRow,
 } from "./ui.types";
 
 export type {

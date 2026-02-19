@@ -250,3 +250,12 @@ export async function findResumableDomains(
     orderBy: { createdAt: "desc" },
   });
 }
+
+/** Return all active domain names owned by a user (for warmup classifier). */
+export async function findUserDomainNames(userId: string): Promise<string[]> {
+  const domains = await prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: { name: true },
+  });
+  return domains.map((d) => d.name);
+}

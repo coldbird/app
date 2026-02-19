@@ -15,6 +15,7 @@ import {
   IconCloudDataConnection,
   IconCalendarEvent,
   IconMessageReply,
+  IconTag,
 } from "@tabler/icons-react"
 
 import { Logo } from "@/components/shared"
@@ -72,6 +73,11 @@ const data = {
       title: "Warmup Strategies",
       url: "/dashboard/warmup-strategies",
       icon: IconFlame,
+    },
+    {
+      title: "Tags",
+      url: "/dashboard/tags",
+      icon: IconTag,
     },
     {
       title: "Bookings",

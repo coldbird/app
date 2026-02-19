@@ -27,7 +27,9 @@ import {
   getMailboxWarmupAnalyticsAction,
   updateMailboxWarmupConfigAction,
 } from "@/actions/sequencer.actions";
+import { listTagOptionsAction } from "@/actions/tag.actions";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
+import { TagMultiSelect, type TagOption } from "@/components/shared";
 import {
   WARMUP_STATUS_CONFIG,
   SEQUENCER_TYPE_CONFIG,
@@ -338,6 +340,7 @@ export function MailboxWarmupPanel({
                       <ConfigItem label="Custom Tracking Domain" value={accountInfo.warmup.advanced.warm_custom_tracking_domain ? "Yes" : "No"} />
                     </>
                   )}
+                  <ConfigItem label="Warmup Tags" value={accountInfo.warmup_tag || "—"} />
                 </div>
               </div>
             )}
@@ -460,6 +463,7 @@ function WarmupConfigDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [tagOptions, setTagOptions] = useState<TagOption[]>([]);
 
   const warmup = accountInfo.warmup;
   const advanced = warmup?.advanced;
@@ -474,6 +478,7 @@ function WarmupConfigDialog({
   const [weekdaysOnly, setWeekdaysOnly] = useState(advanced?.weekday_only ?? false);
   const [readEmulation, setReadEmulation] = useState(advanced?.read_emulation ?? true);
   const [warmCustomTrackingDomain, setWarmCustomTrackingDomain] = useState(advanced?.warm_custom_tracking_domain ?? false);
+  const [tagIds, setTagIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!open) {
@@ -488,6 +493,22 @@ function WarmupConfigDialog({
       setWeekdaysOnly(advanced?.weekday_only ?? false);
       setReadEmulation(advanced?.read_emulation ?? true);
       setWarmCustomTrackingDomain(advanced?.warm_custom_tracking_domain ?? false);
+      setTagIds([]);
+    } else {
+      // Load tag options when dialog opens, then resolve provider labels to IDs
+      listTagOptionsAction().then((result) => {
+        if (result.success && result.data) {
+          setTagOptions(result.data);
+          // Resolve provider warmup_tag labels to tag IDs
+          const providerLabels = accountInfo.warmup_tag
+            ? accountInfo.warmup_tag.split(",").map((t) => t.trim()).filter(Boolean)
+            : [];
+          const resolved = providerLabels
+            .map((label) => result.data!.find((t) => t.label === label)?.id)
+            .filter((id): id is string => id !== undefined);
+          setTagIds(resolved);
+        }
+      });
     }
   }, [accountInfo, warmup, advanced, open]);
 
@@ -504,6 +525,7 @@ function WarmupConfigDialog({
       weekdaysOnly,
       readEmulation,
       warmCustomTrackingDomain,
+      tagIds,
     });
     setSaving(false);
 
@@ -630,6 +652,17 @@ function WarmupConfigDialog({
               <Label htmlFor="wu-custom-domain" className="text-sm">Warm Custom Tracking Domain</Label>
               <Switch id="wu-custom-domain" checked={warmCustomTrackingDomain} onCheckedChange={setWarmCustomTrackingDomain} />
             </div>
+          </div>
+          <Separator />
+          <div className="space-y-2">
+            <Label className="text-sm">Warmup Tags</Label>
+            <TagMultiSelect
+              options={tagOptions}
+              value={tagIds}
+              onChange={setTagIds}
+              placeholder="Select warmup tags…"
+            />
+            <p className="text-xs text-muted-foreground">Tags are managed in Dashboard → Tags</p>
           </div>
         </div>
         <DialogFooter>

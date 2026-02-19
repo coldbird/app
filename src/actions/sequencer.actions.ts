@@ -135,6 +135,7 @@ export async function updateMailboxWarmupConfigAction(
     weekdaysOnly: boolean;
     readEmulation: boolean;
     warmCustomTrackingDomain: boolean;
+    tagIds?: string[];
   },
 ): Promise<ActionResult> {
   return withAuth((userId) => updateMailboxWarmupConfig(mailboxId, userId, data));

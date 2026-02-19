@@ -190,6 +190,7 @@ model User {
   onboarding        UserOnboarding?
   healthSettings    HealthSettings?
   bookings          Booking[]
+  tags              Tag[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -594,6 +595,7 @@ model WarmupStrategy {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
   mailboxes Mailbox[]
+  tags      Tag[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -601,6 +603,25 @@ model WarmupStrategy {
   @@index([userId])
   @@index([customerId])
   @@index([isDefault])
+}
+
+// ─── Custom Tag ─────────────────────────────────────────────────────────────
+
+model Tag {
+  id          String  @id @default(cuid())
+  userId      String
+  label       String
+  description String? @db.Text
+  providerIds Json    @default("[]")
+
+  user              User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  warmupStrategies  WarmupStrategy[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, label])
+  @@index([userId])
 }
 
 // ─── Domain Provider Models ─────────────────────────────────────────────────

@@ -15,6 +15,28 @@ import { findMailboxById } from "@/repositories/mailbox.repository";
 import type { WarmupConfig } from "@/services/sequencer-providers/types";
 import { guardCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 
+/** Shape of a providerIds JSON entry on the Tag model */
+interface TagProviderEntry {
+  readonly sequencerId: string;
+  readonly providerName: string;
+  readonly providerTagId: string;
+}
+
+/**
+ * Resolves provider-specific tag IDs for a given sequencer.
+ * Falls back to tag labels when no provider mapping exists.
+ */
+export function resolveProviderTagIds(
+  tags: readonly { label: string; providerIds?: unknown }[],
+  sequencerId: string,
+): string[] {
+  return tags.map((tag) => {
+    const entries = (tag.providerIds ?? []) as TagProviderEntry[];
+    const match = entries.find((e) => e.sequencerId === sequencerId);
+    return match?.providerTagId ?? tag.label;
+  });
+}
+
 /** Maps a WarmupStrategy record (or equivalent data) to the provider WarmupConfig interface */
 export function toWarmupConfig(strategy: {
   dailyWarmupLimit: number;
@@ -27,6 +49,7 @@ export function toWarmupConfig(strategy: {
   replyRate: number;
   spamProtection: number;
   markImportant: number;
+  providerTagIds?: readonly string[];
 }): WarmupConfig {
   return {
     dailyWarmupLimit: strategy.dailyWarmupLimit,
@@ -39,6 +62,7 @@ export function toWarmupConfig(strategy: {
     replyRate: strategy.replyRate,
     spamProtection: strategy.spamProtection,
     markImportant: strategy.markImportant,
+    warmupTags: strategy.providerTagIds?.length ? [...strategy.providerTagIds] : undefined,
   };
 }
 
@@ -65,6 +89,7 @@ export async function addWarmupStrategy(
     replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
+    tagIds?: string[];
   },
 ): Promise<ActionResult> {
   // If setting as default, unset existing defaults at the same scope
@@ -97,6 +122,7 @@ export async function editWarmupStrategy(
     replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
+    tagIds?: string[];
   },
 ): Promise<ActionResult> {
   const existing = await findWarmupStrategyById(id, userId);
@@ -201,7 +227,8 @@ export async function pushStrategyToSingleLink(
   if (!link) return { success: false, error: "Mailbox link not found or not active." };
 
   const { getProvider } = await import("@/services/sequencer-providers");
-  const warmupConfig = toWarmupConfig(strategy);
+  const providerTagIds = resolveProviderTagIds(strategy.tags, link.sequencer.id);
+  const warmupConfig = toWarmupConfig({ ...strategy, providerTagIds });
 
   const provider = getProvider(link.sequencer.type);
   const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
@@ -232,12 +259,13 @@ export async function pushStrategyToAllMailboxes(
   }
 
   const { getProvider } = await import("@/services/sequencer-providers");
-  const warmupConfig = toWarmupConfig(strategy);
 
   let updated = 0;
   let failed = 0;
 
   for (const link of links) {
+    const providerTagIds = resolveProviderTagIds(strategy.tags, link.sequencer.id);
+    const warmupConfig = toWarmupConfig({ ...strategy, providerTagIds });
     const provider = getProvider(link.sequencer.type);
     const providerAccountId = link.providerAccountId ?? link.mailbox.emailAddress;
     const emailDomain = extractEmailDomain(link.mailbox.emailAddress);

@@ -10,3 +10,4 @@ export { ComingSoonGrid } from "./coming-soon-grid";
 export { ImageUpload, type GetUploadUrlFn } from "./image-upload";
 export { SettingsCard } from "./settings-card";
 export { Logo } from "./logo";
+export { TagMultiSelect, type TagOption } from "./tag-multi-select";

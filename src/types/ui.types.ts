@@ -114,6 +114,7 @@ export interface WarmupStrategyRow {
   readonly replyRate: number;
   readonly spamProtection: number;
   readonly markImportant: number;
+  readonly tags: readonly { readonly id: string; readonly label: string }[];
   readonly createdAt: string;
   readonly customer: { readonly id: string; readonly name: string } | null;
 }
@@ -133,6 +134,22 @@ export interface DomainProviderRow {
   readonly status: string;
   readonly apiKey: string;
   readonly lastValidatedAt: string | null;
+  readonly createdAt: string;
+}
+
+/** Tag provider entry stored in providerIds JSON */
+export interface TagProviderEntry {
+  readonly sequencerId: string;
+  readonly providerName: string;
+  readonly providerTagId: string;
+}
+
+/** Tag row used in tag list views */
+export interface TagRow {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string | null;
+  readonly providerIds: readonly TagProviderEntry[];
   readonly createdAt: string;
 }
 

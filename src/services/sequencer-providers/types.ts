@@ -12,6 +12,7 @@ export interface WarmupConfig {
   readonly replyRate: number;
   readonly spamProtection: number;
   readonly markImportant: number;
+  readonly warmupTags?: readonly string[];
 }
 
 /** Standardized result from adding a mailbox to a provider */
@@ -49,6 +50,7 @@ export interface ProviderAccountInfo {
   readonly warmup_score: number | null;
   readonly daily_limit: number | null;
   readonly enable_slow_ramp?: boolean;
+  readonly warmup_tag?: string;
   readonly warmup?: {
     readonly limit?: number;
     readonly reply_rate?: number;

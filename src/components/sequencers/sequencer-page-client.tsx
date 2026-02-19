@@ -6,12 +6,14 @@ import { IconPlugConnected, IconFlame } from "@tabler/icons-react";
 import { SequencerListClient } from "./sequencer-list-client";
 import { WarmupStrategyListClient } from "./warmup-strategy-list-client";
 import type { SequencerRow, WarmupStrategyRow, CustomerOption, DomainOption } from "@/types";
+import type { TagOption } from "@/components/shared";
 
 interface SequencerPageClientProps {
   readonly sequencers: SequencerRow[];
   readonly strategies: WarmupStrategyRow[];
   readonly customers: CustomerOption[];
   readonly domains: DomainOption[];
+  readonly tagOptions: readonly TagOption[];
 }
 
 export function SequencerPageClient({
@@ -19,6 +21,7 @@ export function SequencerPageClient({
   strategies,
   customers,
   domains,
+  tagOptions,
 }: SequencerPageClientProps) {
   const [tab, setTab] = useState("sequencers");
 
@@ -40,7 +43,7 @@ export function SequencerPageClient({
       </TabsContent>
 
       <TabsContent value="warmup" className="mt-0">
-        <WarmupStrategyListClient strategies={strategies} customers={customers} />
+        <WarmupStrategyListClient strategies={strategies} customers={customers} tagOptions={tagOptions} />
       </TabsContent>
     </Tabs>
   );

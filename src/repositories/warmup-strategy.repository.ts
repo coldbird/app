@@ -5,6 +5,7 @@ export async function findAllWarmupStrategies(userId: string) {
     where: { userId },
     include: {
       customer: { select: { id: true, name: true } },
+      tags: { select: { id: true, label: true, providerIds: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -15,6 +16,7 @@ export async function findWarmupStrategyById(id: string, userId: string) {
     where: { id, userId },
     include: {
       customer: { select: { id: true, name: true } },
+      tags: { select: { id: true, label: true, providerIds: true } },
     },
   });
 }
@@ -22,12 +24,18 @@ export async function findWarmupStrategyById(id: string, userId: string) {
 export async function findDefaultWarmupStrategy(userId: string) {
   return prisma.warmupStrategy.findFirst({
     where: { userId, isDefault: true, customerId: null },
+    include: {
+      tags: { select: { id: true, label: true, providerIds: true } },
+    },
   });
 }
 
 export async function findWarmupStrategiesByCustomerId(customerId: string, userId: string) {
   return prisma.warmupStrategy.findMany({
     where: { customerId, userId },
+    include: {
+      tags: { select: { id: true, label: true, providerIds: true } },
+    },
     orderBy: { createdAt: "desc" },
   });
 }
@@ -35,6 +43,9 @@ export async function findWarmupStrategiesByCustomerId(customerId: string, userI
 export async function findDefaultStrategyForCustomer(customerId: string, userId: string) {
   return prisma.warmupStrategy.findFirst({
     where: { customerId, userId, isDefault: true },
+    include: {
+      tags: { select: { id: true, label: true, providerIds: true } },
+    },
   });
 }
 
@@ -53,8 +64,15 @@ export async function createWarmupStrategy(data: {
   replyRate?: number;
   spamProtection?: number;
   markImportant?: number;
+  tagIds?: string[];
 }) {
-  return prisma.warmupStrategy.create({ data });
+  const { tagIds, ...rest } = data;
+  return prisma.warmupStrategy.create({
+    data: {
+      ...rest,
+      ...(tagIds?.length ? { tags: { connect: tagIds.map((id) => ({ id })) } } : {}),
+    },
+  });
 }
 
 export async function updateWarmupStrategy(
@@ -73,9 +91,17 @@ export async function updateWarmupStrategy(
     replyRate?: number;
     spamProtection?: number;
     markImportant?: number;
+    tagIds?: string[];
   },
 ) {
-  return prisma.warmupStrategy.update({ where: { id }, data });
+  const { tagIds, ...rest } = data;
+  return prisma.warmupStrategy.update({
+    where: { id },
+    data: {
+      ...rest,
+      ...(tagIds !== undefined ? { tags: { set: tagIds.map((id) => ({ id })) } } : {}),
+    },
+  });
 }
 
 export async function deleteWarmupStrategy(id: string) {

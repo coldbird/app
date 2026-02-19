@@ -51,6 +51,7 @@ export const updateWarmupConfigSchema = z.object({
   weekdaysOnly: z.coerce.boolean(),
   readEmulation: z.coerce.boolean(),
   warmCustomTrackingDomain: z.coerce.boolean(),
+  tagIds: z.array(z.string()).optional().default([]),
 });
 
 export type UpdateMailboxAdminInput = z.infer<typeof updateMailboxAdminSchema>;

@@ -4,11 +4,14 @@ import { useState, useEffect, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   IconSearch,
   IconX,
   IconChevronLeft,
   IconChevronRight,
+  IconFlame,
 } from "@tabler/icons-react";
 import { getEmails } from "@/actions/reply.actions";
 import { searchMailboxEmails } from "@/actions/reply-mail.actions";
@@ -23,6 +26,8 @@ interface Props {
   readonly searchQuery: string;
   readonly onSearchChange: (query: string) => void;
   readonly refreshKey: number;
+  readonly hideWarmup: boolean;
+  readonly onHideWarmupChange: (hidden: boolean) => void;
 }
 
 export function EmailList({
@@ -33,6 +38,8 @@ export function EmailList({
   searchQuery,
   onSearchChange,
   refreshKey,
+  hideWarmup,
+  onHideWarmupChange,
 }: Props) {
   const [emails, setEmails] = useState<EmailHeader[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,34 +47,44 @@ export function EmailList({
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [isSearching, setIsSearching] = useState(!!searchQuery);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const pageSize = 25;
 
-  // Reset page when folder changes (React recommended "previous value" pattern)
+  // Reset page when folder or hideWarmup changes (React recommended "previous value" pattern)
   const [prevFolder, setPrevFolder] = useState(folder);
+  const [prevHideWarmup, setPrevHideWarmup] = useState(hideWarmup);
   if (prevFolder !== folder) {
     setPrevFolder(folder);
     setPage(1);
     setIsSearching(false);
   }
+  if (prevHideWarmup !== hideWarmup) {
+    setPrevHideWarmup(hideWarmup);
+    setPage(1);
+  }
 
-  // Fetch emails when folder, page, or refreshKey changes
+  // Fetch emails when folder, page, hideWarmup, or refreshKey changes
   useEffect(() => {
     if (isSearching) return;
     let active = true;
+    const fetchKey = `${mailboxId}:${folder}:${page}:${hideWarmup}`;
+    const isBackground = loadedKey === fetchKey;
     async function fetchData() {
-      setLoading(true);
-      const result = await getEmails({ mailboxId, folder, page, pageSize });
+      if (!isBackground) setLoading(true);
+      const result = await getEmails({ mailboxId, folder, page, pageSize, hideWarmup });
       if (!active) return;
       if (result.success && result.data) {
         setEmails([...result.data.emails]);
-        setTotal(result.data.total);
+        setTotal(result.data.filteredTotal ?? result.data.total);
         setTotalPages(result.data.totalPages);
       }
+      setLoadedKey(fetchKey);
       setLoading(false);
     }
     void fetchData();
     return () => { active = false; };
-  }, [mailboxId, folder, page, isSearching, refreshKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadedKey is read-only here; including it would cause infinite loops
+  }, [mailboxId, folder, page, isSearching, refreshKey, hideWarmup]);
 
   const handleSearch = useCallback(async () => {
     if (!searchQuery.trim()) {
@@ -114,6 +131,22 @@ export function EmailList({
             <IconX className="size-3.5" />
           </Button>
         )}
+      </div>
+
+      {/* Warmup filter toggle */}
+      <div className="flex items-center justify-between border-b px-3 py-1.5">
+        <div className="flex items-center gap-1.5">
+          <IconFlame className="text-muted-foreground size-3.5" />
+          <Label htmlFor="warmup-toggle" className="text-muted-foreground cursor-pointer text-xs">
+            Hide warmup
+          </Label>
+        </div>
+        <Switch
+          id="warmup-toggle"
+          checked={hideWarmup}
+          onCheckedChange={onHideWarmupChange}
+          className="scale-75"
+        />
       </div>
 
       {/* Email list */}

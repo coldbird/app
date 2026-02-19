@@ -306,6 +306,7 @@ export async function adminUpdateMailboxWarmupConfigAction(
     weekdaysOnly: boolean;
     readEmulation: boolean;
     warmCustomTrackingDomain: boolean;
+    tagIds?: string[];
   },
 ): Promise<ActionResult> {
   return withValidation(updateWarmupConfigSchema, data, (validated) =>

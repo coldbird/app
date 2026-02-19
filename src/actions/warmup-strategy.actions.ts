@@ -33,6 +33,7 @@ export async function createWarmupStrategyAction(
     replyRate: formData.get("replyRate"),
     spamProtection: formData.get("spamProtection"),
     markImportant: formData.get("markImportant"),
+    tagIds: JSON.parse(formData.get("tagIds") as string || '[]'),
   };
 
   return withAuthValidation(createWarmupStrategySchema, raw, (data, userId) =>
@@ -67,6 +68,9 @@ export async function updateWarmupStrategyAction(
     replyRate: formData.get("replyRate") || undefined,
     spamProtection: formData.get("spamProtection") || undefined,
     markImportant: formData.get("markImportant") || undefined,
+    tagIds: formData.has("tagIds")
+      ? JSON.parse(formData.get("tagIds") as string || '[]')
+      : undefined,
   };
 
   return withAuthValidation(updateWarmupStrategySchema, raw, (data, userId) =>
@@ -84,6 +88,7 @@ export async function updateWarmupStrategyAction(
       replyRate: data.replyRate,
       spamProtection: data.spamProtection,
       markImportant: data.markImportant,
+      tagIds: data.tagIds,
     }),
   );
 }

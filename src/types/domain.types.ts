@@ -176,6 +176,7 @@ export interface WarmupStrategySummary {
   readonly replyRate: number;
   readonly spamProtection: number;
   readonly markImportant: number;
+  readonly tags: readonly { readonly id: string; readonly label: string }[];
   readonly createdAt: Date;
   readonly updatedAt: Date;
 }

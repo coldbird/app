@@ -13,24 +13,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SubmitButton, FormErrorBanner, FieldError } from "@/components/shared";
+import { SubmitButton, FormErrorBanner, FieldError, TagMultiSelect, type TagOption } from "@/components/shared";
 import { updateWarmupStrategyAction } from "@/actions/warmup-strategy.actions";
 import type { ActionResult, CustomerOption, WarmupStrategyRow } from "@/types";
 
 interface EditWarmupStrategyFormProps {
   readonly strategy: WarmupStrategyRow;
   readonly customers: CustomerOption[];
+  readonly tagOptions: readonly TagOption[];
   readonly onSuccess: () => void;
 }
 
 const initialState: ActionResult = { success: false };
 
-export function EditWarmupStrategyForm({ strategy, customers, onSuccess }: EditWarmupStrategyFormProps) {
+export function EditWarmupStrategyForm({ strategy, customers, tagOptions, onSuccess }: EditWarmupStrategyFormProps) {
   // Controlled slider + hidden input sync
   const [replyRate, setReplyRate] = useState(strategy.replyRate);
   const [openRate, setOpenRate] = useState(strategy.openRate);
   const [spamProtection, setSpamProtection] = useState(strategy.spamProtection);
   const [markImportant, setMarkImportant] = useState(strategy.markImportant);
+  const [tagIds, setTagIds] = useState<string[]>(strategy.tags.map((t) => t.id));
 
   const [state, formAction] = useActionState(async (_prev: ActionResult, formData: FormData) => {
     const result = await updateWarmupStrategyAction(_prev, formData);
@@ -157,6 +159,20 @@ export function EditWarmupStrategyForm({ strategy, customers, onSuccess }: EditW
           <input name="markImportant" type="hidden" value={markImportant} />
           <Slider value={[markImportant]} onValueChange={handleSlider(setMarkImportant)} min={1} max={100} step={1} />
         </div>
+      </div>
+
+      <Separator />
+
+      <div className="grid gap-2">
+        <Label>Warmup Tags</Label>
+        <TagMultiSelect
+          options={tagOptions}
+          value={tagIds}
+          onChange={setTagIds}
+          placeholder="Select warmup tags…"
+        />
+        <input type="hidden" name="tagIds" value={JSON.stringify(tagIds)} />
+        <p className="text-xs text-muted-foreground">Tags are managed in Dashboard → Tags</p>
       </div>
 
       <SubmitButton isPending={false}>Save Changes</SubmitButton>

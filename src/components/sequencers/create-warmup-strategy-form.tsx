@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState, useActionState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -13,18 +13,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { SubmitButton, FormErrorBanner, FieldError } from "@/components/shared";
+import { SubmitButton, FormErrorBanner, FieldError, TagMultiSelect, type TagOption } from "@/components/shared";
 import { createWarmupStrategyAction } from "@/actions/warmup-strategy.actions";
 import type { ActionResult, CustomerOption } from "@/types";
 
 interface CreateWarmupStrategyFormProps {
   readonly customers: CustomerOption[];
+  readonly tagOptions: readonly TagOption[];
   readonly onSuccess: () => void;
 }
 
 const initialState: ActionResult = { success: false };
 
-export function CreateWarmupStrategyForm({ customers, onSuccess }: CreateWarmupStrategyFormProps) {
+export function CreateWarmupStrategyForm({ customers, tagOptions, onSuccess }: CreateWarmupStrategyFormProps) {
+  const [tagIds, setTagIds] = useState<string[]>([]);
+
   const [state, formAction] = useActionState(async (_prev: ActionResult, formData: FormData) => {
     const result = await createWarmupStrategyAction(_prev, formData);
     if (result.success) onSuccess();
@@ -144,6 +147,20 @@ export function CreateWarmupStrategyForm({ customers, onSuccess }: CreateWarmupS
           <Input name="markImportant" type="hidden" defaultValue={36} />
           <Slider defaultValue={[36]} min={1} max={100} step={1} />
         </div>
+      </div>
+
+      <Separator />
+
+      <div className="grid gap-2">
+        <Label>Warmup Tags</Label>
+        <TagMultiSelect
+          options={tagOptions}
+          value={tagIds}
+          onChange={setTagIds}
+          placeholder="Select warmup tags…"
+        />
+        <input type="hidden" name="tagIds" value={JSON.stringify(tagIds)} />
+        <p className="text-xs text-muted-foreground">Tags are managed in Dashboard → Tags</p>
       </div>
 
       <SubmitButton isPending={false}>Create Strategy</SubmitButton>

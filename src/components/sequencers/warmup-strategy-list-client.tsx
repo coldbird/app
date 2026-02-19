@@ -22,7 +22,7 @@ import {
 import { IconPlus, IconFlameOff } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useServerAction } from "@/hooks/use-server-action";
-import { ConfirmDeleteDialog, EmptyState } from "@/components/shared";
+import { ConfirmDeleteDialog, EmptyState, type TagOption } from "@/components/shared";
 import { WarmupStrategyTable } from "./warmup-strategy-table";
 import { CreateWarmupStrategyForm } from "./create-warmup-strategy-form";
 import { EditWarmupStrategyForm } from "./edit-warmup-strategy-form";
@@ -33,9 +33,10 @@ import type { WarmupStrategyRow, CustomerOption } from "@/types";
 interface WarmupStrategyListClientProps {
   readonly strategies: WarmupStrategyRow[];
   readonly customers: CustomerOption[];
+  readonly tagOptions: readonly TagOption[];
 }
 
-export function WarmupStrategyListClient({ strategies, customers }: WarmupStrategyListClientProps) {
+export function WarmupStrategyListClient({ strategies, customers, tagOptions }: WarmupStrategyListClientProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<WarmupStrategyRow | null>(null);
@@ -105,7 +106,7 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
                     Define how mailboxes should be warmed up over time.
                   </DialogDescription>
                 </DialogHeader>
-                <CreateWarmupStrategyForm customers={customers} onSuccess={handleCreate} />
+                <CreateWarmupStrategyForm customers={customers} tagOptions={tagOptions} onSuccess={handleCreate} />
               </DialogContent>
             </Dialog>
           </CardAction>
@@ -140,6 +141,7 @@ export function WarmupStrategyListClient({ strategies, customers }: WarmupStrate
             <EditWarmupStrategyForm
               strategy={editTarget}
               customers={customers}
+              tagOptions={tagOptions}
               onSuccess={handleEditSuccess}
             />
           )}

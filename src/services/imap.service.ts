@@ -4,7 +4,12 @@
  */
 
 import { ImapFlow, type FetchMessageObject } from "imapflow";
-import type { MailboxConnectionConfig, EmailFolder, EmailHeader, EmailAddress } from "@/types/reply.types";
+import type { MailboxConnectionConfig, EmailFolder, EmailHeader, EmailAddress, WarmupFilterConfig } from "@/types/reply.types";
+import {
+  isWarmupEmail,
+  parseClassificationHeaders,
+  WARMUP_CLASSIFICATION_HEADERS,
+} from "@/services/warmup-classifier.service";
 
 // ─── Connection helper ──────────────────────────────────────────────────────
 
@@ -82,12 +87,82 @@ function extractEnvelopeAddresses(
   }));
 }
 
+/** Shared headers always fetched from IMAP. */
+const BASE_HEADERS = ["message-id", "in-reply-to", "references"] as const;
+
+/** Build the headers list depending on whether warmup classification is needed. */
+function buildFetchHeaders(warmupConfig?: WarmupFilterConfig): string[] {
+  if (warmupConfig) {
+    return [...BASE_HEADERS, ...WARMUP_CLASSIFICATION_HEADERS];
+  }
+  return [...BASE_HEADERS];
+}
+
+/** Parse a raw FetchMessageObject into an EmailHeader. */
+function toEmailHeader(
+  msg: FetchMessageObject,
+  warmupConfig?: WarmupFilterConfig,
+): EmailHeader {
+  const env = msg.envelope;
+  const rawHeaders = msg.headers?.toString() ?? "";
+  const headers = Object.fromEntries(
+    rawHeaders
+      .split("\r\n")
+      .filter(Boolean)
+      .map((line: string) => {
+        const idx = line.indexOf(":");
+        return idx > 0
+          ? [line.slice(0, idx).toLowerCase().trim(), line.slice(idx + 1).trim()]
+          : [line.toLowerCase(), ""];
+      }),
+  );
+
+  const flags = [...(msg.flags ?? [])];
+  const from = extractEnvelopeAddresses(env?.from)?.[0] ?? { name: "", address: "" };
+  const to = extractEnvelopeAddresses(env?.to);
+  const subject = env?.subject ?? "(No Subject)";
+
+  let isWarmup = false;
+  if (warmupConfig) {
+    const classHeaders = parseClassificationHeaders(rawHeaders);
+    isWarmup = isWarmupEmail(from, to, subject, classHeaders, warmupConfig);
+  }
+
+  return {
+    uid: msg.uid,
+    messageId: env?.messageId ?? headers["message-id"] ?? "",
+    subject,
+    from,
+    to,
+    date: env?.date?.toISOString() ?? new Date().toISOString(),
+    flags,
+    snippet: env?.subject?.slice(0, 100) ?? "",
+    inReplyTo: env?.inReplyTo ?? headers["in-reply-to"],
+    references: headers["references"],
+    isRead: flags.includes("\\Seen"),
+    isWarmup,
+  };
+}
+
+/**
+ * Fetch emails with optional warmup filtering.
+ *
+ * When `warmupConfig` is provided AND `hideWarmup` is true:
+ *   - Fetches ALL envelopes in the folder (UID-based)
+ *   - Classifies each email as warmup or not
+ *   - Paginates over the **filtered** set (non-warmup only)
+ *   - Returns `filteredTotal` for accurate pagination
+ *
+ * When warmup filtering is off, uses fast sequence-number pagination.
+ */
 export async function fetchEmails(
   config: MailboxConnectionConfig,
   folder: string,
   page: number,
   pageSize: number,
-): Promise<{ emails: EmailHeader[]; total: number }> {
+  warmupConfig?: WarmupFilterConfig,
+  hideWarmup = false,
+): Promise<{ emails: EmailHeader[]; total: number; filteredTotal?: number }> {
   const client = createClient(config);
   try {
     await client.connect();
@@ -98,7 +173,16 @@ export async function fetchEmails(
       const total = mb ? (mb.exists ?? 0) : 0;
       if (total === 0) return { emails: [], total: 0 };
 
-      // Calculate range for pagination (newest first)
+      const fetchHeaders = buildFetchHeaders(warmupConfig);
+
+      // ─── Filtered mode: classify all, then paginate ───────────────
+      if (warmupConfig && hideWarmup) {
+        return await fetchFilteredEmails(
+          client, total, page, pageSize, fetchHeaders, warmupConfig,
+        );
+      }
+
+      // ─── Normal mode: sequence-number range pagination ────────────
       const end = total - (page - 1) * pageSize;
       const start = Math.max(1, end - pageSize + 1);
       if (end <= 0) return { emails: [], total };
@@ -110,54 +194,18 @@ export async function fetchEmails(
         envelope: true,
         flags: true,
         bodyStructure: true,
-        headers: ["message-id", "in-reply-to", "references"],
+        headers: fetchHeaders,
       })) {
         messages.push(msg);
       }
 
-      // Sort newest first
       messages.sort((a, b) => {
         const dateA = a.envelope?.date?.getTime() ?? 0;
         const dateB = b.envelope?.date?.getTime() ?? 0;
         return dateB - dateA;
       });
 
-      const emails: EmailHeader[] = messages.map((msg) => {
-        const env = msg.envelope;
-        const headers = msg.headers
-          ? Object.fromEntries(
-              msg.headers.toString()
-                .split("\r\n")
-                .filter(Boolean)
-                .map((line: string) => {
-                  const idx = line.indexOf(":");
-                  return idx > 0
-                    ? [line.slice(0, idx).toLowerCase().trim(), line.slice(idx + 1).trim()]
-                    : [line.toLowerCase(), ""];
-                }),
-            )
-          : {};
-
-        const flags = [...(msg.flags ?? [])];
-
-        return {
-          uid: msg.uid,
-          messageId: env?.messageId ?? headers["message-id"] ?? "",
-          subject: env?.subject ?? "(No Subject)",
-          from: extractEnvelopeAddresses(env?.from)?.[0] ?? {
-            name: "",
-            address: "",
-          },
-          to: extractEnvelopeAddresses(env?.to),
-          date: env?.date?.toISOString() ?? new Date().toISOString(),
-          flags,
-          snippet: env?.subject?.slice(0, 100) ?? "",
-          inReplyTo: env?.inReplyTo ?? headers["in-reply-to"],
-          references: headers["references"],
-          isRead: flags.includes("\\Seen"),
-        };
-      });
-
+      const emails = messages.map((msg) => toEmailHeader(msg, warmupConfig));
       return { emails, total };
     } finally {
       lock.release();
@@ -169,4 +217,47 @@ export async function fetchEmails(
       // Ignore
     }
   }
+}
+
+/**
+ * Fetch all envelopes, classify, filter out warmup, paginate.
+ * Used when hideWarmup is active.
+ */
+async function fetchFilteredEmails(
+  client: ImapFlow,
+  total: number,
+  page: number,
+  pageSize: number,
+  fetchHeaders: string[],
+  warmupConfig: WarmupFilterConfig,
+): Promise<{ emails: EmailHeader[]; total: number; filteredTotal: number }> {
+  const allMessages: FetchMessageObject[] = [];
+
+  // Fetch all emails envelope+flags+headers in one pass
+  const range = `1:${total}`;
+  for await (const msg of client.fetch(range, {
+    envelope: true,
+    flags: true,
+    bodyStructure: true,
+    headers: fetchHeaders,
+  })) {
+    allMessages.push(msg);
+  }
+
+  // Classify and filter
+  const allHeaders = allMessages.map((msg) => toEmailHeader(msg, warmupConfig));
+  const filtered = allHeaders.filter((e) => !e.isWarmup);
+
+  // Sort newest first
+  filtered.sort((a, b) => {
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+    return dateB - dateA;
+  });
+
+  const filteredTotal = filtered.length;
+  const startIdx = (page - 1) * pageSize;
+  const pageEmails = filtered.slice(startIdx, startIdx + pageSize);
+
+  return { emails: pageEmails, total, filteredTotal };
 }

@@ -12,13 +12,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { IconScale } from "@tabler/icons-react";
-
-const PROVIDER_LABELS: Record<string, string> = {
-  INSTANTLY: "Instantly",
-  SMARTLEAD: "Smartlead",
-  PLUSVIBE: "PlusVibe",
-  EMAIL_BISON: "Email Bison",
-};
+import { formatSequencerType } from "@/lib/ui-constants";
 
 interface ProviderComparisonCardProps {
   readonly data: readonly ProviderMetrics[];
@@ -56,7 +50,7 @@ export function ProviderComparisonCard({ data }: ProviderComparisonCardProps) {
             {data.map((p) => (
               <TableRow key={p.provider}>
                 <TableCell className="font-medium">
-                  {PROVIDER_LABELS[p.provider] ?? p.provider}
+                  {formatSequencerType(p.provider)}
                 </TableCell>
                 <TableCell className="text-center">{p.mailboxCount}</TableCell>
                 <TableCell className="text-center">

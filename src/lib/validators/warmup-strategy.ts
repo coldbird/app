@@ -17,6 +17,7 @@ export const createWarmupStrategySchema = z.object({
   replyRate: z.coerce.number().int().min(1).max(100).optional().default(87),
   spamProtection: z.coerce.number().int().min(1).max(100).optional().default(100),
   markImportant: z.coerce.number().int().min(1).max(100).optional().default(36),
+  tagIds: z.array(z.string()).optional().default([]),
 });
 
 export const updateWarmupStrategySchema = z.object({
@@ -34,6 +35,7 @@ export const updateWarmupStrategySchema = z.object({
   replyRate: z.coerce.number().int().min(1).max(100).optional(),
   spamProtection: z.coerce.number().int().min(1).max(100).optional(),
   markImportant: z.coerce.number().int().min(1).max(100).optional(),
+  tagIds: z.array(z.string()).optional(),
 });
 
 export type CreateWarmupStrategyInput = z.infer<typeof createWarmupStrategySchema>;

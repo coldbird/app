@@ -31,6 +31,12 @@ export interface EmailHeader {
   readonly inReplyTo?: string;
   readonly references?: string;
   readonly isRead: boolean;
+  readonly isWarmup: boolean;
+}
+
+/** Configuration for the warmup email classifier. */
+export interface WarmupFilterConfig {
+  readonly userDomains: readonly string[];
 }
 
 /** An email address with optional display name. */
@@ -71,6 +77,7 @@ export interface EmailThread {
 export interface PaginatedEmails {
   readonly emails: readonly EmailHeader[];
   readonly total: number;
+  readonly filteredTotal?: number;
   readonly page: number;
   readonly pageSize: number;
   readonly totalPages: number;

@@ -1,16 +1,20 @@
 import { auth } from "@/lib/auth";
 import { findAllWarmupStrategies } from "@/repositories/warmup-strategy.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
+import { findAllTags } from "@/repositories/tag.repository";
 import { WarmupStrategyListClient } from "@/components/sequencers/warmup-strategy-list-client";
 import { serializeForClient } from "@/lib/utils";
 
 export default async function WarmupStrategiesPage() {
   const session = await auth();
   const userId = session!.user!.id;
-  const [strategies, customers] = await Promise.all([
+  const [strategies, customers, tags] = await Promise.all([
     findAllWarmupStrategies(userId),
     findAllCustomers(userId),
+    findAllTags(userId),
   ]);
+
+  const tagOptions = tags.map((t) => ({ id: t.id, label: t.label }));
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
@@ -24,6 +28,7 @@ export default async function WarmupStrategiesPage() {
                 name: c.name,
               })),
             )}
+            tagOptions={tagOptions}
           />
         </div>
       </div>

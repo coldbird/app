@@ -9,7 +9,7 @@ import type { EmailFolder } from "@/types/reply.types";
 
 interface Props {
   params: Promise<{ mailboxId: string; folderName: string }>;
-  searchParams: Promise<{ query?: string; mail_show?: string }>;
+  searchParams: Promise<{ query?: string; mail_show?: string; warmup?: string }>;
 }
 
 export default async function ReplyMailboxFolderPage({
@@ -17,7 +17,7 @@ export default async function ReplyMailboxFolderPage({
   searchParams,
 }: Props) {
   const { mailboxId, folderName } = await params;
-  const { query, mail_show: mailShow } = await searchParams;
+  const { query, mail_show: mailShow, warmup } = await searchParams;
   const session = await auth();
   if (!session?.user?.id) redirect("/auth/login");
 
@@ -37,10 +37,16 @@ export default async function ReplyMailboxFolderPage({
     }
   }
 
+  const primarySequencer = mailbox.sequencerMailboxes?.[0] ?? null;
+
   const serialized = serializeForClient({
     id: mailbox.id,
     emailAddress: mailbox.emailAddress,
     provider: mailbox.provider,
+    status: mailbox.status,
+    sequencerName: primarySequencer?.sequencer.name ?? null,
+    warmupStartedAt: primarySequencer?.warmupStartedAt?.toISOString() ?? null,
+    warmupStatus: primarySequencer?.warmupStatus ?? null,
     profileName: mailbox.virtualProfile
       ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`
       : null,
@@ -55,6 +61,7 @@ export default async function ReplyMailboxFolderPage({
       initialFolder={decodedFolder}
       initialQuery={query ?? ""}
       initialMessageId={mailShow ?? null}
+      initialHideWarmup={warmup !== "show"}
     />
   );
 }

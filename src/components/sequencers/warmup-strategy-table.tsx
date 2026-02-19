@@ -95,6 +95,11 @@ export function WarmupStrategyTable({ strategies, onEdit, onApplyToAll, onDelete
                   <Badge variant="outline" className="text-[10px]">
                     Important {s.markImportant}%
                   </Badge>
+                  {s.tags.length > 0 && s.tags.map((tag) => (
+                    <Badge key={tag.id} variant="secondary" className="text-[10px]">
+                      {tag.label}
+                    </Badge>
+                  ))}
                 </div>
               </TableCell>
               <TableCell className="pr-4">

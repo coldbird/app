@@ -40,6 +40,7 @@ export const DASHBOARD_ROUTES = {
   MAILBOXES: "/dashboard/mailboxes",
   SEQUENCERS: "/dashboard/sequencers",
   WARMUP_STRATEGIES: "/dashboard/warmup-strategies",
+  TAGS: "/dashboard/tags",
   BOOKINGS: "/dashboard/bookings",
   REPLY: "/dashboard/reply",
   ANALYTICS: "/dashboard/analytics",
@@ -48,6 +49,15 @@ export const DASHBOARD_ROUTES = {
 } as const;
 
 export const ADMIN_ROUTE = "/admin" as const;
+
+// ─── Provider API Configuration ─────────────────────────────────────────────
+
+export const INSTANTLY_BASE_URL = "https://api.instantly.ai/api/v2";
+
+/** Build `Authorization: Bearer <key>` headers for Instantly API. */
+export function instantlyAuthHeaders(apiKey: string) {
+  return { headers: { Authorization: `Bearer ${apiKey}` } };
+}
 
 // ─── Webhook Configuration ──────────────────────────────────────────────────
 

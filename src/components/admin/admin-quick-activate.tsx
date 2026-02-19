@@ -49,7 +49,8 @@ const DEFAULT_WARMUP_CONFIG = {
   weekdaysOnly: false,
   readEmulation: true,
   warmCustomTrackingDomain: false,
-} as const;
+  tagIds: [] as string[],
+};
 
 type StepStatus = "pending" | "running" | "success" | "failed" | "waiting";
 
