@@ -122,7 +122,7 @@ prisma/
 - **One concern per directory.** Don't mix services into components or repositories into actions.
 - **Feature folders** inside `components/` are allowed for composite UI grouping.
 - **No barrel exports** (`index.ts` re-exporting everything) except in `types/`.
-- **Co-locate tests** next to source files: `[name].test.ts` beside `[name].ts`.
+- **Co-locate tests** next to source files: `[name].spec.ts` beside `[name].ts` (or `[name].spec.tsx` for components).
 
 ### 4.2 Anti-Duplication Rules — STRICTLY ENFORCED
 
@@ -488,11 +488,13 @@ Before writing any feature code, the agent MUST:
 3. [ ] Identify which layers are affected (UI, Actions, Services, Repositories, DB).
 4. [ ] Plan the types/interfaces first.
 5. [ ] Plan the database schema changes (if any).
-6. [ ] Implement bottom-up: Schema → Repository → Service → Action → UI.
-7. [ ] Validate the feature works end-to-end.
-8. [ ] Ensure no TypeScript errors (`tsc --noEmit`).
-9. [ ] Ensure no lint errors (`eslint`).
-10. [ ] If a new cron endpoint was added: update `docs/CRON.md` and `scripts/deploy-crons.sh`.
+6. [ ] **Write tests FIRST** (TDD): Define expected inputs, outputs, and behaviors as failing unit tests.
+7. [ ] Implement bottom-up: Schema → Repository → Service → Action → UI — making tests pass at each layer.
+8. [ ] Validate the feature works end-to-end.
+9. [ ] Ensure no TypeScript errors (`tsc --noEmit`).
+10. [ ] Ensure no lint errors (`eslint`).
+11. [ ] Ensure all tests pass (`npm test`).
+12. [ ] If a new cron endpoint was added: update `docs/CRON.md` and `scripts/deploy-crons.sh`.
 
 ---
 
@@ -521,6 +523,9 @@ Before writing any feature code, the agent MUST:
 - ❌ Use `JSON.parse(JSON.stringify(...))` — use `serializeForClient()`.
 - ❌ Reimplement error banners, field errors, or delete dialogs — use shared components.
 - ❌ Use `useTransition` + toast + router.refresh manually — use `useServerAction` hook.
+- ❌ Write feature code without corresponding tests.
+- ❌ Skip writing tests for new services, repositories, actions, hooks, or utility functions.
+- ❌ Use `test` instead of `spec` in test filenames — always use `[name].spec.ts`.
 
 ---
 
@@ -550,6 +555,10 @@ Before writing any feature code, the agent MUST:
 - ✅ Use `serializeForClient()` in server pages to pass data to client components.
 - ✅ Use Tabler Icons (`@tabler/icons-react`) in all feature components.
 - ✅ Use constants from `ui-constants.ts` for status configs, badge variants, dropdown options.
+- ✅ **Write tests first** (TDD) — define expected behavior before writing implementation.
+- ✅ Co-locate test files: `[name].spec.ts` next to `[name].ts`. Use `describe`/`it` blocks with clear intent.
+- ✅ Every new service, repository, action, hook, and utility MUST have a corresponding `.spec.ts` file.
+- ✅ Run `npm test` and ensure all tests pass before marking a task complete.
 - ✅ When creating a new cron API route (`src/app/api/cron/`): add it to `docs/CRON.md` (endpoint, schedule, purpose, manual curl) AND `scripts/deploy-crons.sh` (crontab entry + log file).
 - ✅ Every cron API route MUST include Sentry cron check-ins using `Sentry.captureCheckIn()` with upsert monitor config. Pattern: send `in_progress` before work, `ok` on success, `error` on failure/exception. Always pass a `MONITOR_CONFIG` object with `schedule`, `checkinMargin`, `maxRuntime`, `timezone`, `failureIssueThreshold`, and `recoveryThreshold`. Catch exceptions with `Sentry.captureException(err)` before re-throwing. See existing cron routes for reference.
 
@@ -578,7 +587,331 @@ Before writing any feature code, the agent MUST:
    - No `any` types introduced. No `as` type assertions unless absolutely necessary with a comment explaining why.
    - All new functions have explicit return types or are inferable without ambiguity.
 
-**Do not mark a task as complete until all three checks pass.**
+4. **Test Verification**
+   - Every new file (service, repository, action, hook, utility) has a co-located `.spec.ts` test file.
+   - Run `npm test` — all tests pass, zero failures.
+   - Tests clearly describe WHAT they test (use descriptive `describe`/`it` blocks).
+   - Test coverage meets expected boundaries: services/repos ≥90%, actions ≥80%, components ≥70%.
+
+**Do not mark a task as complete until all four checks pass.**
+
+---
+
+## 18. Testing Standards
+
+### 18.1 Philosophy — Test-Driven Development (TDD)
+
+Every new feature follows the **Red → Green → Refactor** cycle:
+
+1. **Red:** Write failing tests that define expected behavior, inputs, outputs, and edge cases.
+2. **Green:** Write the minimum implementation to make all tests pass.
+3. **Refactor:** Clean up the implementation while keeping tests green.
+
+Tests are **not an afterthought** — they are the **first artifact** of every feature. The test file defines the contract before the implementation exists.
+
+### 18.2 Test File Naming & Location
+
+| Source File | Test File | Location |
+|---|---|---|
+| `mailbox.service.ts` | `mailbox.service.spec.ts` | Same directory |
+| `mailbox.repository.ts` | `mailbox.repository.spec.ts` | Same directory |
+| `mailbox.actions.ts` | `mailbox.actions.spec.ts` | Same directory |
+| `use-server-action.ts` | `use-server-action.spec.ts` | Same directory |
+| `utils.ts` | `utils.spec.ts` | Same directory |
+| `mailbox-card.tsx` | `mailbox-card.spec.tsx` | Same directory |
+
+- **File naming:** Always `[module-name].spec.ts` (or `.spec.tsx` for components). Never `.test.ts`.
+- **Co-located:** Test files live next to the source file they test. Never in a separate `__tests__/` directory.
+
+### 18.3 Test Structure
+
+Every test file follows this structure:
+
+```typescript
+// mailbox.service.spec.ts
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+
+// Mock dependencies (repositories, external services)
+jest.mock("@/repositories/mailbox.repository");
+jest.mock("@/lib/db");
+
+import { createMailbox, getMailboxById } from "./mailbox.service";
+import type { CreateMailboxInput } from "@/types/mailbox.types";
+
+describe("MailboxService", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe("createMailbox", () => {
+    it("should create a mailbox with valid input", async () => {
+      // Arrange
+      const input: CreateMailboxInput = { /* ... */ };
+      // Act
+      const result = await createMailbox(input);
+      // Assert
+      expect(result).toBeDefined();
+      expect(result.emailAddress).toBe(input.emailAddress);
+    });
+
+    it("should throw when email already exists", async () => {
+      // Arrange, Act, Assert
+    });
+  });
+});
+```
+
+Rules:
+- **`describe` blocks** group by module/class, then by function/method.
+- **`it` blocks** describe behavior in plain English: `"should [expected behavior] when [condition]"`.
+- **AAA pattern:** Every test body follows Arrange → Act → Assert.
+- **One assertion concept per test.** Multiple `expect` calls are fine if they assert the same logical outcome.
+- **No test logic** — no `if/else`, no loops in tests. Each scenario gets its own `it` block.
+
+### 18.4 What to Test — Per Layer
+
+| Layer | What to Test | What to Mock |
+|---|---|---|
+| **Repository** | Query correctness, filtering, soft-delete scoping, edge cases | Prisma client (`@/lib/db`) |
+| **Service** | Business logic, validation rules, error handling, edge cases | Repositories, external services |
+| **Action** | Auth checks, validation (Zod), correct service delegation, ActionResult shape | Services, auth helpers |
+| **Hook** | State transitions, callback invocations, return values | Server actions, router |
+| **Utility** | Pure function correctness, edge cases, type narrowing | Nothing (pure functions) |
+| **Component** | Rendering, user interactions, conditional display, accessibility | Server actions, hooks, data |
+
+### 18.5 Test Coverage Targets
+
+| Layer | Minimum Coverage |
+|---|---|
+| Services | ≥ 90% |
+| Repositories | ≥ 90% |
+| Actions | ≥ 80% |
+| Hooks | ≥ 80% |
+| Utilities | ≥ 95% |
+| Components | ≥ 70% |
+
+### 18.6 Mocking Rules
+
+- **Mock at boundaries only.** Mock repositories in services, mock services in actions. Never mock internal functions of the module under test.
+- **Use `jest.mock()`** for module-level mocking. Use `jest.spyOn()` for selective method mocking.
+- **Type your mocks.** Use `jest.MockedFunction<typeof fn>` to preserve type safety.
+- **Reset mocks** in `beforeEach` with `jest.clearAllMocks()`.
+- **Never mock what you own** at the same layer — test the real code. Only mock cross-layer dependencies.
+
+### 18.7 Frontend (Component) Testing
+
+- Use `@testing-library/react` for component tests.
+- Test **behavior**, not implementation details. Query by role, label, or text — not by class or test-id.
+- Test: renders correctly, responds to user events, shows loading/error states, calls actions on submit.
+- Do NOT test: CSS styles, internal state values, component lifecycle details.
+
+### 18.8 Test-First Feature Workflow
+
+When implementing a new feature:
+
+```
+1. Define types/interfaces
+2. Write repository.spec.ts  → define expected queries/returns
+3. Write service.spec.ts     → define business logic expectations  
+4. Write actions.spec.ts     → define validation + auth + delegation
+5. Write component.spec.tsx  → define UI behavior expectations
+6. Implement: schema → repo → service → action → UI (making tests pass at each step)
+7. Run full suite: npm test
+8. Verify: tsc --noEmit && eslint
+```
+
+### 18.9 Running Tests
+
+```bash
+# Run all tests
+npm test
+
+# Run tests for a specific file
+npx jest src/services/mailbox.service.spec.ts
+
+# Run tests matching a pattern
+npx jest --testPathPattern="mailbox"
+
+# Run with coverage report
+npx jest --coverage
+
+# Watch mode during development
+npx jest --watch
+```
+
+### 18.10 Anti-Patterns — Never Do
+
+- ❌ Write implementation before tests.
+- ❌ Write tests that test implementation details instead of behavior.
+- ❌ Use `.test.ts` naming — always use `.spec.ts`.
+- ❌ Put tests in a separate `__tests__/` directory — co-locate with source.
+- ❌ Skip writing tests for "simple" functions — all exported functions need tests.
+- ❌ Write tests that depend on execution order of other tests.
+- ❌ Use `any` in test files — tests follow the same strict TypeScript rules.
+- ❌ Leave `it.skip` or `it.todo` in committed code without a linked issue.
+- ❌ Mock the module under test — only mock its dependencies.
+- ❌ Write snapshot tests for dynamic content — use explicit assertions.
+
+### 18.11 PO-Driven Feature Testing Workflow
+
+When a Product Owner (PO) requests a feature, the agent follows this structured workflow to ensure every PO expectation is tested, no breaking changes are introduced, and all code meets strict quality standards.
+
+#### Step A — Requirement Intake
+
+1. PO provides: feature name, expected behaviors (user stories or acceptance criteria), edge cases, constraints.
+2. Agent translates each requirement into a testable statement using the **Given/When/Then** format:
+   - `"Given [context], when [action], then [expected outcome]"`
+3. Agent lists all requirements back to confirm understanding before writing any code.
+
+#### Step B — Acceptance Test Design (Before Any Code)
+
+1. Agent creates test files for each affected layer, with `describe` blocks mapping 1:1 to PO requirements.
+2. Each `it` block is a PO-stated behavior — written as a concrete, runnable failing test.
+3. Agent identifies and adds:
+   - **Edge cases** the PO may not have stated (null inputs, empty lists, boundary values).
+   - **Error paths** (auth failures, validation errors, missing data).
+   - **Regression guards** for existing behavior that could break.
+4. Tests are organized:
+
+```typescript
+describe("FeatureName", () => {
+  describe("PO Requirement: [exact requirement text]", () => {
+    it("should [expected behavior] when [condition]", () => { /* ... */ });
+    it("should [expected behavior] when [edge case]", () => { /* ... */ });
+  });
+
+  describe("Breaking Point Analysis", () => {
+    it("should not break [existing behavior] when new feature is active", () => { /* ... */ });
+  });
+
+  describe("Error Handling", () => {
+    it("should return error when [invalid input]", () => { /* ... */ });
+    it("should return auth error when unauthenticated", () => { /* ... */ });
+  });
+});
+```
+
+#### Step C — Breaking Point Analysis
+
+Before writing implementation, agent reviews existing code the feature touches:
+
+1. **Identify affected modules** — which repos, services, actions, components change?
+2. **Document breaking points** as comments at the top of test files:
+   ```typescript
+   /**
+    * Breaking Point Analysis:
+    * - mailbox.repository.ts: new query field added — existing findAll must still work
+    * - mailbox.service.ts: new validation rule — existing create must not regress
+    * - MailboxCard component: new prop — existing renders must not break
+    */
+   ```
+3. **Write regression tests** for each breaking point — these run alongside the new feature tests.
+
+#### Step D — Layer-by-Layer Test Writing (Red Phase)
+
+Bottom-up, using typed mock factories from `@/test-utils`:
+
+| Order | File | Pattern |
+|-------|------|---------|
+| 1 | `[name].repository.spec.ts` | Mock `@/lib/db`, test query shapes, filters, soft-delete scoping, user scoping |
+| 2 | `[name].service.spec.ts` | Mock repos, test business logic, validation, error handling, ActionResult shapes |
+| 3 | `[name].actions.spec.ts` | Mock services + `@/lib/auth`, test auth guards, Zod validation, service delegation |
+| 4 | `[name].spec.tsx` | Mock actions/hooks, test rendering, user interactions, loading/error states |
+
+Every test uses:
+- **AAA pattern** (Arrange → Act → Assert)
+- **Typed factories** (`buildMailbox()`, `buildCustomer()`, etc.)
+- **Action helpers** (`mockSession()`, `expectActionSuccess()`, `expectFieldErrors()`)
+
+#### Step E — Implementation (Green Phase)
+
+1. Implement bottom-up: Schema → Repository → Service → Action → UI.
+2. After each layer, run that layer's tests: `npx jest [file].spec.ts`.
+3. **No advancing to the next layer with failing tests.** Fix until green.
+4. When all layer tests pass, run full suite: `npm test`.
+
+#### Step F — Refactor + SOLID Audit
+
+1. Refactor implementation while keeping all tests green.
+2. Run the full SOLID audit (Section 17, check 1).
+3. Check file sizes (components < 150 lines, services < 200 lines).
+4. Extract shared logic if any patterns duplicated across files.
+
+#### Step G — Full Verification Pipeline
+
+Run in order — all must pass:
+
+```bash
+# 1. All tests pass
+npm test
+
+# 2. Zero TypeScript errors
+npx tsc --noEmit
+
+# 3. Zero ESLint errors on changed files
+npx eslint src/path/to/changed/files
+
+# 4. No regressions — existing tests still pass
+npm test -- --changedSince=main
+```
+
+#### Step H — PO Behavior Confirmation Report
+
+Agent produces a checklist mapping each PO requirement to test results:
+
+```
+PO Requirement Verification:
+✅ "Users can create a booking" → booking.service.spec.ts > createBooking > should create with valid input
+✅ "Booking sends ICS invite"   → booking.service.spec.ts > createBooking > should send ICS email
+✅ "Cancel sends cancellation"  → booking.service.spec.ts > cancelBooking > should send CANCEL ICS
+❌ Unresolved: [none]
+
+Breaking Changes: None detected (12 regression tests pass)
+Coverage: services 94%, actions 88%, components 76%
+```
+
+**A task is NOT complete until every PO requirement has a corresponding passing test.**
+
+### 18.12 Test Utilities (`src/test-utils/`)
+
+Pre-built utilities to eliminate boilerplate in test files:
+
+| File | Exports | Purpose |
+|------|---------|---------|
+| `factories.ts` | `buildCustomer()`, `buildDomain()`, `buildMailbox()`, `buildSequencer()`, `buildWarmupStrategy()`, `buildVirtualProfile()`, `buildBooking()`, `buildHealthSettings()`, `buildSuccessResult()`, `buildErrorResult()`, `resetFactoryCounter()` | Typed factory functions with sensible defaults. Accept partial overrides. |
+| `action-helpers.ts` | `mockSession()`, `mockNoSession()`, `expectActionSuccess()`, `expectActionError()`, `expectFieldErrors()` | Auth mocking and ActionResult assertion helpers. |
+| `index.ts` | Re-exports all | Barrel import: `import { buildMailbox, mockSession } from "@/test-utils"` |
+
+#### Usage Example:
+
+```typescript
+import { describe, it, expect, beforeEach } from "@jest/globals";
+import { buildMailbox, mockSession, expectActionSuccess } from "@/test-utils";
+
+jest.mock("@/lib/auth");
+jest.mock("@/services/mailbox.service");
+
+import { createMailboxAction } from "./mailbox.actions";
+
+describe("createMailboxAction", () => {
+  beforeEach(() => {
+    mockSession("user_1");
+  });
+
+  it("should create mailbox and return success", async () => {
+    // Arrange
+    const mailbox = buildMailbox({ emailAddress: "new@example.com" });
+    const mockCreate = require("@/services/mailbox.service").createMailbox;
+    mockCreate.mockResolvedValue({ success: true, data: mailbox });
+
+    // Act
+    const result = await createMailboxAction(/* ... */);
+
+    // Assert
+    expectActionSuccess(result);
+  });
+});
+```
 
 ---
 

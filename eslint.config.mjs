@@ -48,6 +48,14 @@ const eslintConfig = defineConfig([
       "no-console": "off",
     },
   },
+  // Test files — relax rules that conflict with Jest patterns
+  {
+    files: ["**/*.spec.ts", "**/*.spec.tsx"],
+    rules: {
+      // require() is needed for dynamic mock access in test helpers
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
