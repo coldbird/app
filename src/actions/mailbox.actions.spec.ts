@@ -1,0 +1,189 @@
+/**
+ * Mailbox Actions Tests — CRUD + connection verification + bulk operations
+ */
+
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+
+jest.mock("@/lib/auth");
+jest.mock("@/services/mailbox.service");
+jest.mock("@/services/mail-verify.service");
+jest.mock("@/repositories/mailbox.repository");
+
+import {
+  listMailboxesAction,
+  getMailboxAction,
+  createMailboxAction,
+  updateMailboxPasswordAction,
+  updateMailboxStatusAction,
+  deleteMailboxAction,
+  bulkUpdateMailboxStatusAction,
+  checkEmailExistsAction,
+  verifyMailboxConnectionAction,
+} from "./mailbox.actions";
+
+import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
+import { buildMailbox } from "@/test-utils";
+
+const mailboxService = require("@/services/mailbox.service") as {
+  listMailboxes: jest.Mock<any>;
+  getMailbox: jest.Mock<any>;
+  addMailbox: jest.Mock<any>;
+  changeMailboxPassword: jest.Mock<any>;
+  changeMailboxStatus: jest.Mock<any>;
+  removeMailbox: jest.Mock<any>;
+  bulkChangeMailboxStatus: jest.Mock<any>;
+};
+
+const mailVerify = require("@/services/mail-verify.service") as {
+  verifyMailboxCredentials: jest.Mock<any>;
+};
+
+const mailboxRepo = require("@/repositories/mailbox.repository") as {
+  findMailboxByEmail: jest.Mock<any>;
+  findMailboxById: jest.Mock<any>;
+};
+
+const INIT = { success: false, error: "" };
+
+describe("MailboxActions", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSession("user_1");
+  });
+
+  describe("listMailboxesAction", () => {
+    it("should list mailboxes when authenticated", async () => {
+      mailboxService.listMailboxes.mockResolvedValue({
+        success: true,
+        data: [buildMailbox()],
+      });
+
+      const result = await listMailboxesAction();
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when unauthenticated", async () => {
+      mockNoSession();
+
+      const result = await listMailboxesAction();
+
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("getMailboxAction", () => {
+    it("should get mailbox by id", async () => {
+      mailboxService.getMailbox.mockResolvedValue({
+        success: true,
+        data: buildMailbox({ id: "mb_1" }),
+      });
+
+      const result = await getMailboxAction("mb_1");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("createMailboxAction", () => {
+    it("should create mailbox with valid GSUITE data", async () => {
+      mailboxService.addMailbox.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("domainId", "dom_1");
+      formData.set("virtualProfileId", "vp_1");
+      formData.set("emailAddress", "john@example.com");
+      formData.set("password", "StrongPass123!");
+      formData.set("provider", "GSUITE");
+
+      const result = await createMailboxAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("updateMailboxPasswordAction", () => {
+    it("should update mailbox password", async () => {
+      mailboxService.changeMailboxPassword.mockResolvedValue({ success: true });
+
+      const result = await updateMailboxPasswordAction("mb_1", "NewPass123!");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("updateMailboxStatusAction", () => {
+    it("should update mailbox status", async () => {
+      mailboxService.changeMailboxStatus.mockResolvedValue({ success: true });
+
+      const result = await updateMailboxStatusAction("mb_1", "ACTIVE");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("deleteMailboxAction", () => {
+    it("should soft-delete mailbox", async () => {
+      mailboxService.removeMailbox.mockResolvedValue({ success: true });
+
+      const result = await deleteMailboxAction("mb_1");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("bulkUpdateMailboxStatusAction", () => {
+    it("should bulk update mailbox statuses", async () => {
+      mailboxService.bulkChangeMailboxStatus.mockResolvedValue({
+        success: true,
+        data: { updated: 3, failed: 0 },
+      });
+
+      const result = await bulkUpdateMailboxStatusAction(
+        ["mb_1", "mb_2", "mb_3"],
+        "ACTIVE",
+      );
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("checkEmailExistsAction", () => {
+    it("should return exists=true for existing email", async () => {
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(buildMailbox());
+
+      const result = await checkEmailExistsAction("existing@example.com");
+
+      expect(result.success).toBe(true);
+      expect(result.data?.exists).toBe(true);
+    });
+
+    it("should return exists=false for new email", async () => {
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
+
+      const result = await checkEmailExistsAction("new@example.com");
+
+      expect(result.success).toBe(true);
+      expect(result.data?.exists).toBe(false);
+    });
+  });
+
+  describe("verifyMailboxConnectionAction", () => {
+    it("should verify mailbox credentials", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+      );
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: {
+          imap: { success: true },
+          smtp: { success: true },
+        },
+      });
+
+      const result = await verifyMailboxConnectionAction("mb_1");
+
+      expect(result.success).toBe(true);
+    });
+  });
+});

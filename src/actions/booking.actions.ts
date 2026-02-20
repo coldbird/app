@@ -41,11 +41,11 @@ export async function createBookingAction(
   const raw = {
     mailboxId: formData.get("mailboxId"),
     toEmails: JSON.parse(formData.get("toEmails") as string || "[]"),
-    subject: formData.get("subject"),
+    subject: formData.get("subject") ?? undefined,
     startTime: formData.get("startTime"),
     duration: formData.get("duration"),
     meetLink: formData.get("meetLink"),
-    message: formData.get("message"),
+    message: formData.get("message") ?? undefined,
     timezone: formData.get("timezone"),
     includeUserAsGuest: formData.get("includeUserAsGuest"),
   };
@@ -65,11 +65,11 @@ export async function updateBookingAction(
     bookingId: formData.get("bookingId"),
     mailboxId: formData.get("mailboxId"),
     toEmails: JSON.parse(formData.get("toEmails") as string || "[]"),
-    subject: formData.get("subject"),
+    subject: formData.get("subject") ?? undefined,
     startTime: formData.get("startTime"),
     duration: formData.get("duration"),
     meetLink: formData.get("meetLink"),
-    message: formData.get("message"),
+    message: formData.get("message") ?? undefined,
     timezone: formData.get("timezone"),
     includeUserAsGuest: formData.get("includeUserAsGuest"),
   };

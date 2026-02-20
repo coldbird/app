@@ -1,0 +1,178 @@
+/**
+ * Reply Mail Actions Tests — Compose, search, toggle read, delete
+ */
+
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+
+jest.mock("@/lib/auth");
+jest.mock("@/services/imap-messages.service");
+jest.mock("@/services/imap.service");
+jest.mock("@/services/reply-send.service");
+jest.mock("@/repositories/mailbox.repository");
+jest.mock("@/lib/resolve-mail-config");
+
+import {
+  searchMailboxEmails,
+  sendEmail,
+  toggleEmailRead,
+  deleteMailboxEmail,
+  getRawEmailSource,
+} from "./reply-mail.actions";
+
+import { mockSession } from "@/test-utils/action-helpers";
+import { buildMailbox } from "@/test-utils";
+
+const imapMessages = require("@/services/imap-messages.service") as {
+  searchEmails: jest.Mock<any>;
+  resolveUidByMessageId: jest.Mock<any>;
+  markAsRead: jest.Mock<any>;
+  markAsUnread: jest.Mock<any>;
+  deleteEmail: jest.Mock<any>;
+  fetchRawEmail: jest.Mock<any>;
+};
+
+const imapService = require("@/services/imap.service") as {
+  fetchEmails: jest.Mock<any>;
+};
+
+const replySend = require("@/services/reply-send.service") as {
+  sendReplyEmail: jest.Mock<any>;
+};
+
+const mailboxRepo = require("@/repositories/mailbox.repository") as {
+  findMailboxById: jest.Mock<any>;
+};
+
+const resolveMailConfig = require("@/lib/resolve-mail-config") as {
+  resolveImapConfig: jest.Mock<any>;
+  resolveSmtpConfig: jest.Mock<any>;
+};
+
+describe("ReplyMailActions", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSession("user_1");
+    mailboxRepo.findMailboxById.mockResolvedValue(
+      buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+    );
+    resolveMailConfig.resolveImapConfig.mockReturnValue({
+      host: "imap.gmail.com",
+      port: 993,
+      auth: { user: "test@example.com", pass: "pass" },
+    });
+    resolveMailConfig.resolveSmtpConfig.mockReturnValue({
+      host: "smtp.gmail.com",
+      port: 587,
+      auth: { user: "test@example.com", pass: "pass" },
+    });
+  });
+
+  describe("searchMailboxEmails", () => {
+    it("should search emails by query", async () => {
+      imapMessages.searchEmails.mockResolvedValue([1]);
+      imapService.fetchEmails.mockResolvedValue({
+        emails: [{ uid: 1, subject: "Matching email" }],
+        total: 1,
+      });
+
+      const result = await searchMailboxEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        query: "test",
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("sendEmail", () => {
+    it("should send reply via SMTP", async () => {
+      replySend.sendReplyEmail.mockResolvedValue({ success: true });
+
+      const result = await sendEmail({
+        mailboxId: "mb_1",
+        to: "recipient@example.com",
+        subject: "Re: Hello",
+        htmlBody: "<p>Reply body</p>",
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should handle SMTP send failure", async () => {
+      replySend.sendReplyEmail.mockResolvedValue({
+        success: false,
+        error: "SMTP connection refused",
+      });
+
+      const result = await sendEmail({
+        mailboxId: "mb_1",
+        to: "recipient@example.com",
+        subject: "Test",
+        htmlBody: "<p>Body</p>",
+      });
+
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("toggleEmailRead", () => {
+    it("should mark email as read", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(1);
+      imapMessages.markAsRead.mockResolvedValue(undefined);
+
+      const result = await toggleEmailRead({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+        markRead: true,
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should mark email as unread", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(1);
+      imapMessages.markAsUnread.mockResolvedValue(undefined);
+
+      const result = await toggleEmailRead({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+        markRead: false,
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("deleteMailboxEmail", () => {
+    it("should delete an email", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(1);
+      imapMessages.deleteEmail.mockResolvedValue(undefined);
+
+      const result = await deleteMailboxEmail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("getRawEmailSource", () => {
+    it("should fetch raw email source", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(1);
+      imapMessages.fetchRawEmail.mockResolvedValue("From: a@b.com\r\nSubject: Test\r\n\r\nBody");
+
+      const result = await getRawEmailSource({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+});

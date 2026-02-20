@@ -1,0 +1,136 @@
+/**
+ * Reply Actions Tests — Email reading, IMAP folder navigation
+ */
+
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+
+jest.mock("@/lib/auth");
+jest.mock("@/services/imap.service");
+jest.mock("@/services/imap-messages.service");
+jest.mock("@/repositories/mailbox.repository");
+jest.mock("@/repositories/domain.repository");
+jest.mock("@/lib/resolve-mail-config");
+
+import {
+  getReplyMailboxOptions,
+  getMailboxFolders,
+  getEmails,
+  getEmailDetail,
+} from "./reply.actions";
+
+import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
+import { buildMailbox } from "@/test-utils";
+
+const imapService = require("@/services/imap.service") as {
+  listFolders: jest.Mock<any>;
+  fetchEmails: jest.Mock<any>;
+};
+
+const imapMessages = require("@/services/imap-messages.service") as {
+  fetchEmailByUid: jest.Mock<any>;
+  resolveUidByMessageId: jest.Mock<any>;
+  markAsRead: jest.Mock<any>;
+};
+
+const mailboxRepo = require("@/repositories/mailbox.repository") as {
+  findMailboxById: jest.Mock<any>;
+  findMailboxOptions: jest.Mock<any>;
+};
+
+const domainRepo = require("@/repositories/domain.repository") as {
+  findUserDomainNames: jest.Mock<any>;
+};
+
+const resolveMailConfig = require("@/lib/resolve-mail-config") as {
+  resolveImapConfig: jest.Mock<any>;
+};
+
+describe("ReplyActions", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockSession("user_1");
+    resolveMailConfig.resolveImapConfig.mockReturnValue({
+      host: "imap.gmail.com",
+      port: 993,
+      auth: { user: "test@example.com", pass: "pass" },
+    });
+  });
+
+  describe("getReplyMailboxOptions", () => {
+    it("should return mailbox options for reply view", async () => {
+      mailboxRepo.findMailboxOptions.mockResolvedValue([
+        { id: "mb_1", emailAddress: "a@example.com" },
+      ]);
+
+      const result = await getReplyMailboxOptions();
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when unauthenticated", async () => {
+      mockNoSession();
+
+      const result = await getReplyMailboxOptions();
+
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("getMailboxFolders", () => {
+    it("should return IMAP folders", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapService.listFolders.mockResolvedValue([
+        { name: "INBOX", messages: 100, unseen: 5 },
+        { name: "Sent", messages: 50, unseen: 0 },
+      ]);
+
+      const result = await getMailboxFolders("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(2);
+    });
+  });
+
+  describe("getEmails", () => {
+    it("should fetch emails with pagination", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      domainRepo.findUserDomainNames.mockResolvedValue(["example.com"]);
+      imapService.fetchEmails.mockResolvedValue({
+        emails: [
+          { uid: 1, from: { address: "from@test.com" }, subject: "Test" },
+        ],
+        total: 100,
+      });
+
+      const result = await getEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        page: 1,
+        pageSize: 25,
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("getEmailDetail", () => {
+    it("should fetch email detail by uid", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapMessages.resolveUidByMessageId.mockResolvedValue(1);
+      imapMessages.fetchEmailByUid.mockResolvedValue({
+        uid: 1,
+        from: { address: "from@test.com" },
+        subject: "Test",
+        htmlBody: "<p>Hello</p>",
+      });
+
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(true);
+    });
+  });
+});

@@ -29,7 +29,7 @@ export async function createVirtualProfileAction(
   const raw = {
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
-    photoUrl: formData.get("photoUrl"),
+    photoUrl: formData.get("photoUrl") ?? undefined,
     gender: formData.get("gender") || undefined,
     age: formData.get("age") ? Number(formData.get("age")) : undefined,
     customerId: formData.get("customerId"),
@@ -55,7 +55,7 @@ export async function updateVirtualProfileAction(
     id: formData.get("id"),
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
-    photoUrl: formData.get("photoUrl"),
+    photoUrl: formData.get("photoUrl") ?? undefined,
     gender: formData.get("gender") || undefined,
     age: formData.get("age") ? Number(formData.get("age")) : undefined,
   };

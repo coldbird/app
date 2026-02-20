@@ -31,7 +31,7 @@ export async function createCustomerAction(
     email: formData.get("email") ?? undefined,
     phone: formData.get("phone") ?? undefined,
     primaryDomain: formData.get("primaryDomain"),
-    notes: formData.get("notes"),
+    notes: formData.get("notes") ?? undefined,
   };
 
   return withAuthValidation(createCustomerSchema, raw, (data, userId) =>
@@ -54,8 +54,8 @@ export async function updateCustomerAction(
     name: formData.get("name"),
     email: formData.get("email") ?? undefined,
     phone: formData.get("phone") ?? undefined,
-    primaryDomain: formData.get("primaryDomain"),
-    notes: formData.get("notes"),
+    primaryDomain: formData.get("primaryDomain") ?? undefined,
+    notes: formData.get("notes") ?? undefined,
     status: formData.get("status"),
   };
 
