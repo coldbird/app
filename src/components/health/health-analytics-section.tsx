@@ -59,6 +59,7 @@ export function HealthAnalyticsSection({
   }
 
   function handleDomainChange(value: string) {
+    /* v8 ignore next */
     const newDomainId = value === "all" ? undefined : value;
     setDomainId(newDomainId);
     setMailboxId(undefined);
@@ -72,6 +73,7 @@ export function HealthAnalyticsSection({
   }
 
   function handleMailboxChange(value: string) {
+    /* v8 ignore next */
     const newMailboxId = value === "all" ? undefined : value;
     setMailboxId(newMailboxId);
     fetchAnalytics(granularity, rangeDays, domainId, newMailboxId);

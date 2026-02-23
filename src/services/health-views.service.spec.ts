@@ -146,4 +146,148 @@ describe("HealthViewsService", () => {
       expect(result.hasMore).toBe(false);
     });
   });
+
+  // ─── toHealthItem — branch coverage (null coalescing) ─────────────────────
+
+  describe("toHealthItem branch coverage", () => {
+    it("should return null for lastHealthCheck when it is null", async () => {
+      healthViewsRepo.findAllMailboxesWithHealth.mockResolvedValue([
+        {
+          id: "mb_1",
+          emailAddress: "a@example.com",
+          healthScore: null,
+          isDegraded: false,
+          lastHealthCheck: null,
+          domain: { name: "example.com" },
+          sequencerMailboxes: [],
+          healthSnapshots: [],
+        },
+      ]);
+      healthViewsRepo.getSparklineData.mockResolvedValue(new Map());
+
+      const result = await getAllMailboxesHealth("user_1");
+
+      expect(result[0].lastHealthCheck).toBeNull();
+      expect(result[0].provider).toBeNull();
+      expect(result[0].warmupStartedAt).toBeNull();
+      expect(result[0].accountStatus).toBeNull();
+      expect(result[0].sparkline).toEqual([]);
+    });
+
+    it("should format lastHealthCheck as ISO string when present", async () => {
+      const checkDate = new Date("2026-02-19T12:00:00Z");
+      healthViewsRepo.findAllMailboxesWithHealth.mockResolvedValue([
+        {
+          id: "mb_1",
+          emailAddress: "a@example.com",
+          healthScore: 0.9,
+          isDegraded: false,
+          lastHealthCheck: checkDate,
+          domain: { name: "example.com" },
+          sequencerMailboxes: [
+            { warmupStartedAt: new Date("2026-01-01"), sequencer: { type: "INSTANTLY" } },
+          ],
+          healthSnapshots: [{ accountStatus: "active" }],
+        },
+      ]);
+      healthViewsRepo.getSparklineData.mockResolvedValue(new Map([
+        ["mb_1", [{ date: "2026-02-19", score: 0.9 }]],
+      ]));
+
+      const result = await getAllMailboxesHealth("user_1");
+
+      expect(result[0].lastHealthCheck).toBe(checkDate.toISOString());
+      expect(result[0].provider).toBe("INSTANTLY");
+      expect(result[0].warmupStartedAt).toBe(new Date("2026-01-01").toISOString());
+      expect(result[0].accountStatus).toBe("active");
+      expect(result[0].sparkline).toHaveLength(1);
+    });
+
+    it("should handle sequencer without warmupStartedAt", async () => {
+      healthViewsRepo.findAllMailboxesWithHealth.mockResolvedValue([
+        {
+          id: "mb_1",
+          emailAddress: "a@example.com",
+          healthScore: 0.8,
+          isDegraded: false,
+          lastHealthCheck: new Date(),
+          domain: { name: "example.com" },
+          sequencerMailboxes: [
+            { warmupStartedAt: null, sequencer: { type: "INSTANTLY" } },
+          ],
+          healthSnapshots: [{ accountStatus: null }],
+        },
+      ]);
+      healthViewsRepo.getSparklineData.mockResolvedValue(new Map());
+
+      const result = await getAllMailboxesHealth("user_1");
+
+      expect(result[0].provider).toBe("INSTANTLY");
+      expect(result[0].warmupStartedAt).toBeNull();
+      expect(result[0].accountStatus).toBeNull();
+    });
+  });
+
+  // ─── getMailboxesHealthPaginated — branch coverage ─────────────────
+
+  describe("getMailboxesHealthPaginated — branch coverage", () => {
+    it("should return hasMore=false when items fit in one page", async () => {
+      healthViewsRepo.findMailboxesHealthPaginated.mockResolvedValue({
+        items: [
+          {
+            id: "mb_1",
+            emailAddress: "a@example.com",
+            healthScore: 0.9,
+            isDegraded: false,
+            lastHealthCheck: null,
+            domain: { name: "example.com" },
+            sequencerMailboxes: [],
+            healthSnapshots: [],
+          },
+        ],
+        total: 1,
+        page: 1,
+        pageSize: 25,
+      });
+      healthViewsRepo.getSparklineData.mockResolvedValue(new Map());
+
+      const result = await getMailboxesHealthPaginated("user_1", { page: 1 });
+
+      expect(result.hasMore).toBe(false);
+      expect(result.items).toHaveLength(1);
+    });
+
+    it("should return hasMore=true when more items exist beyond current page", async () => {
+      healthViewsRepo.findMailboxesHealthPaginated.mockResolvedValue({
+        items: [
+          {
+            id: "mb_1",
+            emailAddress: "a@example.com",
+            healthScore: 0.9,
+            isDegraded: false,
+            lastHealthCheck: new Date("2026-01-15"),
+            domain: { name: "example.com" },
+            sequencerMailboxes: [
+              { warmupStartedAt: new Date("2026-01-01"), sequencer: { type: "INSTANTLY" } },
+            ],
+            healthSnapshots: [{ accountStatus: "active" }],
+          },
+        ],
+        total: 50,
+        page: 1,
+        pageSize: 25,
+      });
+      healthViewsRepo.getSparklineData.mockResolvedValue(
+        new Map([["mb_1", [0.8, 0.85, 0.9]]]),
+      );
+
+      const result = await getMailboxesHealthPaginated("user_1", { page: 1 });
+
+      expect(result.hasMore).toBe(true);
+      expect(result.items[0].sparkline).toEqual([0.8, 0.85, 0.9]);
+      expect(result.items[0].accountStatus).toBe("active");
+      expect(result.items[0].warmupStartedAt).toBeDefined();
+      expect(result.items[0].lastHealthCheck).toBeDefined();
+    });
+  });
 });

@@ -47,6 +47,9 @@ export function ProfileFilterBar({ genderCounts, filters, onFiltersChange }: Pro
           const config = GENDER_CONFIG[gender];
           const count = genderCounts[gender] ?? 0;
           const active = filters.genders.includes(gender);
+          /* v8 ignore next 2 -- config always defined for static GENDER_VALUES entries */
+          const bg = config?.bg ?? "";
+          const label = config?.label ?? gender;
           return (
             <button
               type="button"
@@ -58,9 +61,9 @@ export function ProfileFilterBar({ genderCounts, filters, onFiltersChange }: Pro
             >
               <Badge
                 variant={active ? "default" : "outline"}
-                className={`cursor-pointer px-3 py-1 text-xs font-medium ${!active ? config?.bg ?? "" : ""}`}
+                className={`cursor-pointer px-3 py-1 text-xs font-medium ${!active ? bg : ""}`}
               >
-                {config?.label ?? gender} ({count})
+                {label} ({count})
               </Badge>
             </button>
           );

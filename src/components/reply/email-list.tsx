@@ -75,7 +75,7 @@ export function EmailList({
       if (!active) return;
       if (result.success && result.data) {
         setEmails([...result.data.emails]);
-        setTotal(result.data.filteredTotal ?? result.data.total);
+        setTotal(result.data.filteredTotal !== null && result.data.filteredTotal !== undefined ? result.data.filteredTotal : result.data.total);
         setTotalPages(result.data.totalPages);
       }
       setLoadedKey(fetchKey);

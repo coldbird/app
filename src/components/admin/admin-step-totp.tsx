@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import jsQR from "jsqr";
+import { errorFallback } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -119,12 +120,12 @@ export function AdminStepTotp({
       setIsSaved(true);
       onSaved(s);
     } else {
-      toast.error(result.error ?? "Failed to save TOTP secret.");
+      toast.error(errorFallback(result.error, "Failed to save TOTP secret."));
     }
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const file = e.target.files![0];
     if (!file) return;
     await processFile(file);
   }
@@ -146,9 +147,7 @@ export function AdminStepTotp({
       setIsSaved(false);
       toast.success("QR code scanned — secret extracted!");
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Failed to decode QR code.",
-      );
+      toast.error((err as Error).message);
     } finally {
       setScanning(false);
       // Reset the file input so the same file can be re-selected

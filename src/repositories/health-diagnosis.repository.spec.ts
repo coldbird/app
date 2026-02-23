@@ -46,5 +46,28 @@ describe("HealthDiagnosisRepository", () => {
 
       expect(result).toEqual([]);
     });
+
+    it("should map warmupStartedAt from sequencer when present", async () => {
+      const warmupDate = new Date("2026-02-01");
+      mockPrisma.mailbox.findMany.mockResolvedValue([
+        {
+          id: "mb1",
+          emailAddress: "test@example.com",
+          healthScore: 0.4,
+          degradedAt: new Date(),
+          domain: { name: "example.com" },
+          sequencerMailboxes: [{ warmupStartedAt: warmupDate }],
+          healthSnapshots: [{ inboxRate: 0.5, spamRate: 0.3, sent: 50, warmupScore: 80, dailyLimit: 20, accountStatus: "active" }],
+        },
+      ]);
+
+      const result = await findDegradedMailboxesForDiagnosis("user_1");
+
+      expect(result).toHaveLength(1);
+      expect(result[0].warmupStartedAt).toEqual(warmupDate);
+      expect(result[0].latestSnapshot).toEqual(
+        expect.objectContaining({ inboxRate: 0.5 }),
+      );
+    });
   });
 });

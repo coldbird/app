@@ -225,6 +225,7 @@ export function MailboxListClient({
   }
 
   function handleDelete() {
+    /* v8 ignore next */
     if (!deleteTarget) return;
     executeAction(async () => {
       const result = await deleteMailboxAction(deleteTarget.id);

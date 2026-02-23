@@ -30,6 +30,13 @@ describe("httpGet", () => {
     consoleSpy.mockRestore();
   });
 
+  it("should handle non-Error exceptions", async () => {
+    jest.spyOn(http, "get").mockRejectedValue("string error");
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const result = await httpGet("https://api.example.com/fail");
+    expect(result).toBeNull();
+  });
+
   it("should pass config to axios", async () => {
     const spy = jest.spyOn(http, "get").mockResolvedValue({ data: {} } as any);
     await httpGet("https://api.example.com/data", { headers: { Authorization: "Bearer token" } });
@@ -53,6 +60,13 @@ describe("httpPost", () => {
     expect(result).toBeNull();
   });
 
+  it("should handle non-Error exceptions", async () => {
+    jest.spyOn(http, "post").mockRejectedValue(42);
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const result = await httpPost("https://api.example.com/create", {});
+    expect(result).toBeNull();
+  });
+
   it("should pass data and config", async () => {
     const spy = jest.spyOn(http, "post").mockResolvedValue({ data: {} } as any);
     await httpPost("https://api.example.com/create", { x: 1 }, { timeout: 5000 });
@@ -71,6 +85,13 @@ describe("httpPatch", () => {
 
   it("should return null on error", async () => {
     jest.spyOn(http, "patch").mockRejectedValue(new Error("fail"));
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    const result = await httpPatch("https://api.example.com/update", {});
+    expect(result).toBeNull();
+  });
+
+  it("should handle non-Error exceptions", async () => {
+    jest.spyOn(http, "patch").mockRejectedValue({ code: 500 });
     jest.spyOn(console, "error").mockImplementation(() => {});
     const result = await httpPatch("https://api.example.com/update", {});
     expect(result).toBeNull();

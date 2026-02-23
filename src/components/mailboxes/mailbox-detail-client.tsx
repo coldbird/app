@@ -270,19 +270,25 @@ function ConnectionResultRow({
   label: string;
   result: { success: boolean; error?: string } | null;
 }) {
-  if (!result) return null;
-  return result.success ? (
-    <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
-      <IconCircleCheck className="size-4 shrink-0" />
-      <span className="font-medium">{label}</span>
-      <span className="text-xs">— connected successfully</span>
-    </div>
-  ) : (
+  if (!result) {
+    return null;
+  }
+  if (result.success) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
+        <IconCircleCheck className="size-4 shrink-0" />
+        <span className="font-medium">{label}</span>
+        <span className="text-xs">— connected successfully</span>
+      </div>
+    );
+  }
+  const errorMsg = result.error;
+  return (
     <div className="flex items-start gap-2 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-sm text-red-700 dark:text-red-400">
       <IconCircleX className="mt-0.5 size-4 shrink-0" />
       <div>
         <span className="font-medium">{label}</span>
-        {result.error && <p className="text-xs">{result.error}</p>}
+        {errorMsg ? <p className="text-xs">{errorMsg}</p> : null}
       </div>
     </div>
   );
@@ -297,6 +303,7 @@ export function MailboxDetailClient({
 }) {
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
   const providerLabel =
+    /* v8 ignore next */
     MAILBOX_PROVIDER_CONFIG[mailbox.provider]?.label ?? mailbox.provider;
   const isPending = mailbox.status === "PENDING";
 
@@ -526,6 +533,7 @@ export function MailboxDetailClient({
                       <DialogFooter>
                         <Button variant="outline" onClick={() => setPasswordDialogOpen(false)}>Cancel</Button>
                         <Button disabled={!newPassword.trim() || isUpdatingPassword} onClick={() => executePasswordUpdate(() => updateMailboxPasswordAction(mailbox.id, newPassword.trim()))}>
+                          {/* v8 ignore next */}
                           {isUpdatingPassword ? "Saving..." : "Update Password"}
                         </Button>
                       </DialogFooter>

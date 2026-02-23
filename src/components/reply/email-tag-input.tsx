@@ -53,7 +53,7 @@ export function EmailTagInput({ label, emails, onAdd, onRemove }: Props) {
   return (
     <div
       className="flex min-h-8 flex-wrap items-center gap-1 rounded-md border px-2 py-1 focus-within:ring-1 focus-within:ring-ring"
-      onClick={() => inputRef.current?.focus()}
+      onClick={() => { if (inputRef.current) inputRef.current.focus(); }}
       onKeyDown={() => {}}
       role="group"
     >

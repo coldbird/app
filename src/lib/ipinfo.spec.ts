@@ -78,4 +78,22 @@ describe("getGeoFromIp", () => {
       ip: "1.2.3.4",
     });
   });
+
+  it("should fall back to input IP when data.ip is undefined", async () => {
+    mockHttpGet.mockResolvedValue({
+      country: "IN",
+      region: "MH",
+      city: "Mumbai",
+      timezone: "Asia/Kolkata",
+    });
+
+    const result = await getGeoFromIp("9.9.9.9");
+    expect(result).toEqual({
+      country: "IN",
+      state: "MH",
+      city: "Mumbai",
+      timezone: "Asia/Kolkata",
+      ip: "9.9.9.9",
+    });
+  });
 });

@@ -48,6 +48,29 @@ describe("TagActions", () => {
       expect(result.success).toBe(true);
     });
 
+    it("should create tag with description (truthy || branch)", async () => {
+      tagService.addTag.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("label", "Important");
+      formData.set("description", "Very important tag");
+      formData.set("sequencerIds", JSON.stringify(["seq_1"]));
+
+      const result = await createTagAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fall back to empty array when sequencerIds is absent", async () => {
+      const formData = new FormData();
+      formData.set("label", "Test");
+      // sequencerIds NOT set
+
+      const result = await createTagAction(INIT, formData);
+
+      expect(result).toBeDefined();
+    });
+
     it("should fail with empty label", async () => {
       const formData = new FormData();
       formData.set("label", "");
@@ -69,6 +92,59 @@ describe("TagActions", () => {
       const result = await updateTagAction(INIT, formData);
 
       expect(result.success).toBe(true);
+    });
+
+    it("should pass null when description field is present but empty (|| null branch)", async () => {
+      tagService.editTag.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "tag_1");
+      formData.set("label", "Updated");
+      formData.set("description", ""); // has("description") true, but empty string → || null
+
+      const result = await updateTagAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(tagService.editTag).toHaveBeenCalledWith(
+        "tag_1",
+        "user_1",
+        expect.objectContaining({ description: null }),
+      );
+    });
+
+    it("should pass undefined when description field is absent (formData.has false branch)", async () => {
+      tagService.editTag.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "tag_1");
+      formData.set("label", "Updated");
+      // description NOT set → formData.has("description") false → undefined
+
+      const result = await updateTagAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(tagService.editTag).toHaveBeenCalledWith(
+        "tag_1",
+        "user_1",
+        expect.objectContaining({ description: undefined }),
+      );
+    });
+
+    it("should pass undefined for absent label (falsy || branch on line 30)", async () => {
+      tagService.editTag.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "tag_1");
+      // label NOT set → formData.get("label") returns null → || undefined
+
+      const result = await updateTagAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(tagService.editTag).toHaveBeenCalledWith(
+        "tag_1",
+        "user_1",
+        expect.objectContaining({ label: undefined }),
+      );
     });
   });
 

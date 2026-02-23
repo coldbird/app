@@ -53,6 +53,34 @@ describe("WarmupStrategyActions", () => {
     });
   });
 
+  describe("updateWarmupStrategyAction", () => {
+    it("should update strategy with tagIds present but empty (|| '[]' fallback)", async () => {
+      strategyService.editWarmupStrategy.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+      formData.set("name", "Updated");
+      formData.set("tagIds", ""); // has("tagIds") true, but empty string → || '[]' fallback
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should pass undefined for tagIds when field is absent (formData.has false branch)", async () => {
+      strategyService.editWarmupStrategy.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+      formData.set("name", "Updated");
+      // tagIds NOT set → formData.has("tagIds") false → undefined
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+  });
+
   describe("deleteWarmupStrategyAction", () => {
     it("should delete strategy", async () => {
       strategyService.removeWarmupStrategy.mockResolvedValue({ success: true });

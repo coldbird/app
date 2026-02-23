@@ -25,10 +25,13 @@ import {
   findAllWarmupStrategies,
   findWarmupStrategyById,
   findDefaultWarmupStrategy,
+  findWarmupStrategiesByCustomerId,
+  findDefaultStrategyForCustomer,
   createWarmupStrategy,
   updateWarmupStrategy,
   deleteWarmupStrategy,
   unsetGlobalDefault,
+  unsetCustomerDefault,
   findActiveLinksForStrategy,
 } from "./warmup-strategy.repository";
 
@@ -126,7 +129,8 @@ describe("WarmupStrategyRepository", () => {
   });
 
   describe("findActiveLinksForStrategy", () => {
-    it("should resolve affected sequencer-mailbox links", async () => {
+    it("should resolve affected sequencer-mailbox links (global default, no customerId)", async () => {
+      mockPrisma.warmupStrategy.findMany.mockResolvedValue([]);
       mockPrisma.sequencerMailbox.findMany.mockResolvedValue([
         { id: "sm1", mailboxId: "mb1" },
       ]);
@@ -134,6 +138,89 @@ describe("WarmupStrategyRepository", () => {
       const result = await findActiveLinksForStrategy("ws1", true, null, "user_1");
 
       expect(result).toHaveLength(1);
+    });
+
+    it("should handle customer default (isDefault=true, customerId set)", async () => {
+      mockPrisma.sequencerMailbox.findMany.mockResolvedValue([
+        { id: "sm2", mailboxId: "mb2" },
+      ]);
+
+      const result = await findActiveLinksForStrategy("ws1", true, "cust1", "user_1");
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("should handle non-default strategy (explicit assignment only)", async () => {
+      mockPrisma.sequencerMailbox.findMany.mockResolvedValue([]);
+
+      const result = await findActiveLinksForStrategy("ws1", false, null, "user_1");
+
+      expect(result).toEqual([]);
+    });
+
+    it("should exclude customers with defaults (global default branch)", async () => {
+      mockPrisma.warmupStrategy.findMany.mockResolvedValue([
+        { customerId: "cust_excluded" },
+      ]);
+      mockPrisma.sequencerMailbox.findMany.mockResolvedValue([]);
+
+      const result = await findActiveLinksForStrategy("ws1", true, null, "user_1");
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe("createWarmupStrategy without tagIds", () => {
+    it("should create strategy without tag connections", async () => {
+      mockPrisma.warmupStrategy.create.mockResolvedValue({ id: "ws3", name: "NoTags" });
+
+      const result = await createWarmupStrategy({
+        userId: "user_1",
+        name: "NoTags",
+        dailyWarmupLimit: 30,
+      });
+
+      expect(result.name).toBe("NoTags");
+    });
+  });
+
+  describe("updateWarmupStrategy without tagIds", () => {
+    it("should update without re-setting tags when tagIds is undefined", async () => {
+      mockPrisma.warmupStrategy.update.mockResolvedValue({ id: "ws1", name: "Updated" });
+
+      const result = await updateWarmupStrategy("ws1", { name: "Updated" });
+
+      expect(result.name).toBe("Updated");
+    });
+  });
+
+  describe("findWarmupStrategiesByCustomerId", () => {
+    it("should return strategies for customer", async () => {
+      mockPrisma.warmupStrategy.findMany.mockResolvedValue([{ id: "ws1" }]);
+
+      const result = await findWarmupStrategiesByCustomerId("cust1", "user_1");
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findDefaultStrategyForCustomer", () => {
+    it("should find customer default", async () => {
+      mockPrisma.warmupStrategy.findFirst.mockResolvedValue({ id: "ws1", isDefault: true });
+
+      const result = await findDefaultStrategyForCustomer("cust1", "user_1");
+
+      expect(result?.isDefault).toBe(true);
+    });
+  });
+
+  describe("unsetCustomerDefault", () => {
+    it("should clear isDefault for customer strategies", async () => {
+      mockPrisma.warmupStrategy.updateMany.mockResolvedValue({ count: 1 });
+
+      const result = await unsetCustomerDefault("cust1", "user_1");
+
+      expect(result.count).toBe(1);
     });
   });
 });

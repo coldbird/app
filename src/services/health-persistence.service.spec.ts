@@ -164,4 +164,83 @@ describe("applyHealthUpdates", () => {
     expect(degradedCount).toBe(0);
     expect(recoveredCount).toBe(0);
   });
+
+  it("should not auto-suspend when autoSuspend is disabled", async () => {
+    const { resolveThresholds } = require("@/services/health-computation.service") as { resolveThresholds: jest.Mock<any> };
+    resolveThresholds.mockReturnValue({ autoSuspend: false, inboxRateThreshold: 0.7, domainDegradationRatio: 0.75 });
+
+    const result = makeHealthResult({ isDegraded: true, wasDegraded: false });
+    await applyHealthUpdates([result], new Map(), new Date());
+
+    expect(mockSuspendMailbox).not.toHaveBeenCalled();
+  });
+
+  it("should handle multiple results with mixed states", async () => {
+    const results = [
+      makeHealthResult({ mailboxId: "mb-1", isDegraded: true, wasDegraded: false }),
+      makeHealthResult({ mailboxId: "mb-2", isDegraded: false, wasDegraded: true }),
+      makeHealthResult({ mailboxId: "mb-3", isDegraded: false, wasDegraded: false }),
+    ];
+
+    const { degradedCount, recoveredCount } = await applyHealthUpdates(results, new Map(), new Date());
+
+    expect(degradedCount).toBe(1);
+    expect(recoveredCount).toBe(1);
+  });
+});
+
+// ─── persistDailySummariesFromEntries — additional branch coverage ───────────
+
+describe("persistDailySummariesFromEntries — branch coverage", () => {
+  beforeEach(() => { jest.clearAllMocks(); });
+
+  it("should aggregate duplicate dates for the same email", async () => {
+    const analytics = new Map<string, any[]>();
+    analytics.set("user@example.com", [
+      { date: "2026-03-15", sent: 5, landed_inbox: 4, landed_spam: 1, replied: 0 },
+      { date: "2026-03-15", sent: 3, landed_inbox: 2, landed_spam: 1, replied: 1 },
+    ]);
+
+    const mailboxes = [{ id: "mb-1", emailAddress: "user@example.com" }];
+    const healthResults = [makeHealthResult()];
+
+    await persistDailySummariesFromEntries(analytics, mailboxes, healthResults);
+    expect(mockUpsertDailySummaries).toHaveBeenCalledTimes(1);
+    const summaries = mockUpsertDailySummaries.mock.calls[0]![0] as Array<Record<string, unknown>>;
+    expect(summaries).toHaveLength(1);
+    expect(summaries[0]!.sent).toBe(8);
+    expect(summaries[0]!.landedInbox).toBe(6);
+    expect(summaries[0]!.landedSpam).toBe(2);
+    expect(summaries[0]!.replied).toBe(1);
+  });
+
+  it("should use null for warmupScore/dailyLimit/accountStatus when no matching health result", async () => {
+    const analytics = new Map<string, any[]>();
+    analytics.set("user@example.com", [
+      { date: "2026-03-15", sent: 10, landed_inbox: 10, landed_spam: 0, replied: 0 },
+    ]);
+
+    const mailboxes = [{ id: "mb-1", emailAddress: "user@example.com" }];
+    // Empty healthResults means no computed match
+    await persistDailySummariesFromEntries(analytics, mailboxes, []);
+    expect(mockUpsertDailySummaries).toHaveBeenCalledTimes(1);
+    const summaries = mockUpsertDailySummaries.mock.calls[0]![0] as Array<Record<string, unknown>>;
+    expect(summaries[0]!.warmupScore).toBeNull();
+    expect(summaries[0]!.dailyLimit).toBeNull();
+    expect(summaries[0]!.accountStatus).toBeNull();
+  });
+
+  it("should handle zero delivered emails (inboxRate=1, spamRate=0)", async () => {
+    const analytics = new Map<string, any[]>();
+    analytics.set("user@example.com", [
+      { date: "2026-03-15", sent: 5, landed_inbox: 0, landed_spam: 0, replied: 0 },
+    ]);
+
+    const mailboxes = [{ id: "mb-1", emailAddress: "user@example.com" }];
+    await persistDailySummariesFromEntries(analytics, mailboxes, [makeHealthResult()]);
+    expect(mockUpsertDailySummaries).toHaveBeenCalledTimes(1);
+    const summaries = mockUpsertDailySummaries.mock.calls[0]![0] as Array<Record<string, unknown>>;
+    expect(summaries[0]!.inboxRate).toBe(1);
+    expect(summaries[0]!.spamRate).toBe(0);
+  });
 });

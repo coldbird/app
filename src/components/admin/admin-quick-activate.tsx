@@ -144,10 +144,10 @@ export function AdminQuickActivate({
       if (!testResult.data || !testResult.data.imap.success || !testResult.data.smtp.success) {
         const errors: string[] = [];
         if (testResult.data) {
-          if (!testResult.data.imap.success) errors.push(`IMAP: ${testResult.data.imap.error ?? "failed"}`);
-          if (!testResult.data.smtp.success) errors.push(`SMTP: ${testResult.data.smtp.error ?? "failed"}`);
+          if (!testResult.data.imap.success) errors.push(`IMAP: ${testResult.data.imap.error ? testResult.data.imap.error : "failed"}`);
+          if (!testResult.data.smtp.success) errors.push(`SMTP: ${testResult.data.smtp.error ? testResult.data.smtp.error : "failed"}`);
         } else {
-          errors.push(testResult.error ?? "Connection test failed");
+          errors.push(testResult.error ? testResult.error : "Connection test failed");
         }
         updateStep("testConnection", { status: "failed", error: errors.join("; ") });
         setFailedAtStep("testConnection");
@@ -166,7 +166,7 @@ export function AdminQuickActivate({
         adminNotes: noteText,
       });
       if (!notesResult.success) {
-        updateStep("saveNotes", { status: "failed", error: notesResult.error ?? "Failed to save notes" });
+        updateStep("saveNotes", { status: "failed", error: notesResult.error ? notesResult.error : "Failed to save notes" });
         setFailedAtStep("saveNotes");
         setIsRunning(false);
         return;
@@ -187,18 +187,15 @@ export function AdminQuickActivate({
       }
 
       if (sequencers.length === 1) {
-        setSelectedSequencerId(sequencers[0].id);
-        updateStep("selectSequencer", { status: "success" });
-      } else if (selectedSequencerId) {
-        // Already selected (from retry or pre-selected)
-        updateStep("selectSequencer", { status: "success" });
-      } else {
+        setSelectedSequencerId(sequencers[0]!.id);
+      } else if (!selectedSequencerId) {
         // Multiple sequencers — pause and ask admin
         updateStep("selectSequencer", { status: "waiting" });
         setWaitingForSequencer(true);
         setIsRunning(false);
         return;
       }
+      updateStep("selectSequencer", { status: "success" });
     }
 
     // Use whichever sequencer is selected
@@ -209,7 +206,7 @@ export function AdminQuickActivate({
       updateStep("confirmConnect", { status: "running" });
       const confirmResult = await confirmMailboxAction({ mailboxId: mailbox.id, sequencerId: seqId });
       if (!confirmResult.success) {
-        updateStep("confirmConnect", { status: "failed", error: confirmResult.error ?? "Failed to confirm" });
+        updateStep("confirmConnect", { status: "failed", error: confirmResult.error ? confirmResult.error : "Failed to confirm" });
         setFailedAtStep("confirmConnect");
         setIsRunning(false);
         return;
@@ -225,7 +222,7 @@ export function AdminQuickActivate({
         ...DEFAULT_WARMUP_CONFIG,
       });
       if (!configResult.success) {
-        updateStep("pushConfig", { status: "failed", error: configResult.error ?? "Failed to push config" });
+        updateStep("pushConfig", { status: "failed", error: configResult.error ? configResult.error : "Failed to push config" });
         setFailedAtStep("pushConfig");
         setIsRunning(false);
         return;
@@ -238,7 +235,7 @@ export function AdminQuickActivate({
       updateStep("enableWarmup", { status: "running" });
       const enableResult = await adminEnableMailboxWarmupAction(mailbox.id);
       if (!enableResult.success) {
-        updateStep("enableWarmup", { status: "failed", error: enableResult.error ?? "Failed to enable warmup" });
+        updateStep("enableWarmup", { status: "failed", error: enableResult.error ? enableResult.error : "Failed to enable warmup" });
         setFailedAtStep("enableWarmup");
         setIsRunning(false);
         return;
@@ -344,9 +341,12 @@ export function AdminQuickActivate({
                       <SelectContent>
                         {sequencers.map((seq) => {
                           const config = SEQUENCER_TYPE_CONFIG[seq.type];
+                          /* v8 ignore next 2 */
+                          const seqIcon = config ? config.icon : "🔌";
+                          const seqLabel = config ? config.label : seq.type;
                           return (
                             <SelectItem key={seq.id} value={seq.id}>
-                              {config?.icon ?? "🔌"} {seq.name} ({config?.label ?? seq.type})
+                              {seqIcon} {seq.name} ({seqLabel})
                             </SelectItem>
                           );
                         })}

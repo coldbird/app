@@ -126,4 +126,16 @@ describe("sendReplyEmail", () => {
     expect(result.success).toBe(false);
     expect(result.error).toContain("Failed to send email");
   });
+
+  it("should not include attachments when array is empty", async () => {
+    await sendReplyEmail(smtpConfig, { ...baseOptions, attachments: [] });
+    const sendMailArg = mockSendMail.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(sendMailArg.attachments).toBeUndefined();
+  });
+
+  it("should not include cc when cc is empty string", async () => {
+    await sendReplyEmail(smtpConfig, { ...baseOptions, cc: "" });
+    const sendMailArg = mockSendMail.mock.calls[0]?.[0] as Record<string, unknown>;
+    expect(sendMailArg.cc).toBeUndefined();
+  });
 });

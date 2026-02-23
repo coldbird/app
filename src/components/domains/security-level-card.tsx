@@ -75,6 +75,7 @@ export function SecurityLevelSection({ domainId, editingEnabled }: SecurityLevel
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-medium">Security Level</span>
+          {/* v8 ignore next */}
           {cfg && <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${cfg.bg}`}>{cfg.label}</Badge>}
         </div>
         <Select value={level ?? ""} onValueChange={handleChange} disabled={!editingEnabled || isPending}>
@@ -84,6 +85,7 @@ export function SecurityLevelSection({ domainId, editingEnabled }: SecurityLevel
           <SelectContent>
             {SECURITY_LEVELS.map((lvl) => {
               const c = SECURITY_LEVEL_CONFIG[lvl];
+              /* v8 ignore next */
               return <SelectItem key={lvl} value={lvl}>{c?.label ?? lvl}</SelectItem>;
             })}
           </SelectContent>

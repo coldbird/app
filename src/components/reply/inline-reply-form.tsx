@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useMemo } from "react";
+import { boolText, errorFallback } from "@/lib/utils";
 import dynamic from "next/dynamic";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -113,7 +114,7 @@ export function InlineReplyForm({
           ...prev,
           {
             filename: file.name,
-            contentType: file.type || "application/octet-stream",
+            contentType: errorFallback(file.type, "application/octet-stream"),
             content: base64,
             size: file.size,
           },
@@ -229,7 +230,7 @@ export function InlineReplyForm({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => fileInputRef.current!.click()}
                 className="h-8 gap-1.5 text-xs"
               >
                 <IconPaperclip className="size-3.5" />
@@ -249,7 +250,7 @@ export function InlineReplyForm({
               disabled={sending || !hasContent() || toEmails.length === 0}
             >
               <IconSend className="mr-1.5 size-3.5" />
-              {sending ? "Sending..." : "Send Reply"}
+              {boolText(sending, "Sending...", "Send Reply")}
             </Button>
           </div>
         </div>

@@ -22,6 +22,7 @@ jest.mock("@/lib/mail-server-config", () => ({
   PROVIDER_MAIL_CONFIG: {
     GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
     MICROSOFT365: { smtpHost: "smtp.office365.com", smtpPort: 587, imapHost: "outlook.office365.com", imapPort: 993 },
+    OTHER: { smtpHost: "smtp.other.com", smtpPort: 587, imapHost: "imap.other.com", imapPort: 993 },
   },
   getMailPassword: jest.fn((_provider: string, password: string, appPassword: string | null) => appPassword ?? password),
 }));
@@ -37,8 +38,14 @@ import {
   revalidateSequencer,
   connectMailboxToSequencer,
   disconnectMailboxFromSequencer,
+  autoConnectMailbox,
   enableMailboxWarmup,
   disableMailboxWarmup,
+  getMailboxProviderAccount,
+  getMailboxWarmupAnalytics,
+  updateMailboxWarmupConfig,
+  retryMailboxOnProvider,
+  setMailboxHealthStatus,
 } from "./sequencer.service";
 
 import { buildSequencer, buildMailbox } from "@/test-utils";
@@ -69,15 +76,23 @@ const providers = require("@/services/sequencer-providers") as {
 
 const warmupOverrides = require("@/services/warmup-overrides.service") as {
   resolveWarmupConfig: jest.Mock<any>;
+  persistWarmupOverrides: jest.Mock<any>;
+  toIncomingConfig: jest.Mock<any>;
 };
 
 const warmupStrategy = require("@/services/warmup-strategy.service") as {
   toWarmupConfig: jest.Mock<any>;
+  resolveProviderTagIds: jest.Mock<any>;
 };
 
 const ctdGuard = require("@/services/sequencer-providers/ctd-guard") as {
   guardCtdConfig: jest.Mock<any>;
+  enforceCtdConfig: jest.Mock<any>;
   extractEmailDomain: jest.Mock<any>;
+};
+
+const tagRepo = require("@/repositories/tag.repository") as {
+  findTagsByIds: jest.Mock<any>;
 };
 
 const USER_ID = "user_1";
@@ -260,6 +275,15 @@ describe("SequencerService", () => {
         expect.objectContaining({ status: "INVALID" }),
       );
     });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await revalidateSequencer("nonexistent", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
   });
 
   // ─── Connect Mailbox to Sequencer ──────────────────────────────────────────
@@ -289,6 +313,70 @@ describe("SequencerService", () => {
       expect(result.success).toBe(true);
       expect(mockProvider.addMailbox).toHaveBeenCalled();
       expect(sequencerRepo.createSequencerMailbox).toHaveBeenCalled();
+    });
+
+    it("should skip warmup start when provider reports already existed with warmup on", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null,
+        imapPort: null,
+        imapUsername: null,
+        imapPassword: null,
+        smtpUsername: null,
+        smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", status: "ACTIVE" }),
+      );
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com", alreadyExisted: true, warmupStatus: 1 },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(sequencerRepo.createSequencerMailbox).toHaveBeenCalledWith(
+        expect.objectContaining({ warmupStatus: "WARMING" }),
+      );
+      expect(mockProvider.startWarmup).not.toHaveBeenCalled();
+    });
+
+    it("should skip warmup start when provider reports account is inaccessible", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null,
+        imapPort: null,
+        imapUsername: null,
+        imapPassword: null,
+        smtpUsername: null,
+        smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", status: "ACTIVE" }),
+      );
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com", inaccessible: true },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(sequencerRepo.createSequencerMailbox).toHaveBeenCalledWith(
+        expect.objectContaining({ warmupStatus: "WARMING" }),
+      );
+      expect(mockProvider.startWarmup).not.toHaveBeenCalled();
     });
 
     it("should fail if mailbox not found", async () => {
@@ -396,6 +484,1319 @@ describe("SequencerService", () => {
 
       expect(result.success).toBe(true);
       expect(mockProvider.pauseWarmup).toHaveBeenCalled();
+    });
+
+    it("should fail if no sequencer links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await disableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await disableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should use empty string when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      sequencerRepo.updateSequencerMailboxStatus.mockResolvedValue(undefined);
+
+      const result = await disableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.pauseWarmup).toHaveBeenCalledWith("test-api-key-123", "");
+    });
+  });
+
+  // ─── addSequencer — webhook branch ────────────────────────────────────────
+
+  describe("addSequencer — webhook branches", () => {
+    it("should warn when webhook returns success but no id", async () => {
+      sequencerRepo.createSequencer.mockResolvedValue(buildSequencer({ id: "seq_new" }));
+      mockProvider.registerWebhook.mockResolvedValue({ success: true, data: {} });
+
+      const result = await addSequencer(USER_ID, {
+        name: "Seq",
+        type: "INSTANTLY" as never,
+        apiKey: "key-12345",
+        isGlobal: true,
+      });
+
+      expect(result.success).toBe(true);
+      // updateSequencer should NOT have been called for webhookId since there's no id
+      expect(sequencerRepo.updateSequencer).not.toHaveBeenCalled();
+    });
+
+    it("should handle webhook success with null data (optional chain branch)", async () => {
+      sequencerRepo.createSequencer.mockResolvedValue(buildSequencer({ id: "seq_new" }));
+      mockProvider.registerWebhook.mockResolvedValue({ success: true });
+
+      const result = await addSequencer(USER_ID, {
+        name: "Seq",
+        type: "INSTANTLY" as never,
+        apiKey: "key-12345",
+        isGlobal: true,
+      });
+
+      expect(result.success).toBe(true);
+      expect(sequencerRepo.updateSequencer).not.toHaveBeenCalled();
+    });
+
+    it("should warn when webhook returns failure", async () => {
+      sequencerRepo.createSequencer.mockResolvedValue(buildSequencer({ id: "seq_new" }));
+      mockProvider.registerWebhook.mockResolvedValue({ success: false, error: "Webhook error" });
+
+      const result = await addSequencer(USER_ID, {
+        name: "Seq",
+        type: "INSTANTLY" as never,
+        apiKey: "key-12345",
+        isGlobal: true,
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should use fallback error when validation fails with no error message", async () => {
+      mockProvider.validateApiKey.mockResolvedValue({ success: false });
+
+      const result = await addSequencer(USER_ID, {
+        name: "Seq",
+        type: "INSTANTLY" as never,
+        apiKey: "bad",
+        isGlobal: true,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("API key validation failed.");
+    });
+  });
+
+  // ─── editSequencer — re-validation fail branch ────────────────────────────
+
+  describe("editSequencer — re-validation failure", () => {
+    it("should fail when new API key validation fails", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", apiKey: "old-key" }),
+      );
+      mockProvider.validateApiKey.mockResolvedValue({ success: false, error: "Bad key" });
+
+      const result = await editSequencer("seq_1", USER_ID, { apiKey: "new-bad-key" });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Bad key");
+    });
+
+    it("should use fallback error when re-validation fails with no error", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", apiKey: "old-key" }),
+      );
+      mockProvider.validateApiKey.mockResolvedValue({ success: false });
+
+      const result = await editSequencer("seq_1", USER_ID, { apiKey: "new-bad-key" });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("API key validation failed.");
+    });
+  });
+
+  // ─── removeSequencer — additional branches ────────────────────────────────
+
+  describe("removeSequencer — additional branches", () => {
+    it("should skip removal for links without providerAccountId", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1" }),
+      );
+      sequencerRepo.findSequencerMailboxesBySequencer.mockResolvedValue([
+        { id: "sm_1", providerAccountId: null },
+      ]);
+      sequencerRepo.deleteSequencer.mockResolvedValue(undefined);
+
+      const result = await removeSequencer("seq_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.removeMailbox).not.toHaveBeenCalled();
+    });
+
+    it("should still succeed when webhook cleanup throws", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", webhookId: "wh_1" } as Record<string, unknown>),
+      );
+      sequencerRepo.findSequencerMailboxesBySequencer.mockResolvedValue([]);
+      mockProvider.deleteWebhook.mockRejectedValueOnce(new Error("Cleanup failed"));
+      sequencerRepo.deleteSequencer.mockResolvedValue(undefined);
+
+      const result = await removeSequencer("seq_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(sequencerRepo.deleteSequencer).toHaveBeenCalledWith("seq_1");
+    });
+
+    it("should delete webhook when present", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(
+        buildSequencer({ id: "seq_1", webhookId: "wh_1" } as Record<string, unknown>),
+      );
+      sequencerRepo.findSequencerMailboxesBySequencer.mockResolvedValue([]);
+      sequencerRepo.deleteSequencer.mockResolvedValue(undefined);
+
+      const result = await removeSequencer("seq_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.deleteWebhook).toHaveBeenCalledWith("test-api-key-123", "wh_1");
+    });
+  });
+
+  // ─── connectMailboxToSequencer — addMailbox failure ────────────────────────
+
+  describe("connectMailboxToSequencer — startWarmupForLink coverage", () => {
+    // Helper to flush all pending promises + timers
+    const flushAsyncTimers = async () => {
+      for (let i = 0; i < 10; i++) {
+        jest.advanceTimersByTime(30_000);
+        await Promise.resolve();
+      }
+    };
+
+    const connectMailbox = () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      sequencerRepo.updateSequencerMailboxStatus.mockResolvedValue(undefined);
+      return mailbox;
+    };
+
+    it("should start warmup successfully on first retry attempt", async () => {
+      jest.useFakeTimers();
+      connectMailbox();
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com" },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("test.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: { limit: 20 } });
+      mockProvider.startWarmup.mockResolvedValue({ success: true });
+
+      await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+      await flushAsyncTimers();
+
+      expect(mockProvider.startWarmup).toHaveBeenCalled();
+      expect(sequencerRepo.updateSequencerMailboxStatus).toHaveBeenCalledWith(
+        "sm_1", "WARMING", expect.any(Date),
+      );
+      jest.useRealTimers();
+    });
+
+    it("should mark FAILED after all retry attempts exhausted", async () => {
+      jest.useFakeTimers();
+      connectMailbox();
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com" },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("test.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: { limit: 20 } });
+      mockProvider.startWarmup.mockResolvedValue({ success: false, error: "Not ready" });
+
+      await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+      await flushAsyncTimers();
+
+      // All 4 attempts fail (0..3)
+      expect(mockProvider.startWarmup).toHaveBeenCalledTimes(4);
+      expect(sequencerRepo.updateSequencerMailboxStatus).toHaveBeenCalledWith(
+        "sm_1", "FAILED",
+      );
+      jest.useRealTimers();
+    });
+
+    it("should return early when resolveWarmupConfig returns null", async () => {
+      jest.useFakeTimers();
+      connectMailbox();
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com" },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+      await flushAsyncTimers();
+
+      expect(mockProvider.startWarmup).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it("should use warmupConfig when guardCtdConfig returns null data", async () => {
+      jest.useFakeTimers();
+      connectMailbox();
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com" },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("test.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: null });
+      mockProvider.startWarmup.mockResolvedValue({ success: true });
+
+      await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+      await flushAsyncTimers();
+
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith(
+        "test-api-key-123", "user@test.com", { limit: 20 },
+      );
+      jest.useRealTimers();
+    });
+  });
+
+  describe("connectMailboxToSequencer — addMailbox failure", () => {
+    it("should fail when provider addMailbox fails", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: false, error: "Provider error" });
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Provider error");
+    });
+
+    it("should use fallback error when addMailbox fails with no error message", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: false });
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to add mailbox to provider.");
+    });
+  });
+
+  // ─── connectMailboxToSequencer — smtpConfig ?? branch coverage ────────────
+
+  describe("connectMailboxToSequencer — smtpConfig branch coverage", () => {
+    it("should use custom mailbox SMTP/IMAP fields when set (left side of ??)", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        smtpHost: "custom-smtp.example.com",
+        smtpPort: 465,
+        smtpUsername: "custom-user",
+        smtpPassword: "custom-smtp-pass",
+        imapHost: "custom-imap.example.com",
+        imapPort: 994,
+        imapUsername: "custom-imap-user",
+        imapPassword: "custom-imap-pass",
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: { providerAccountId: "acc" } });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        "test-api-key-123",
+        "mailbox@example.com",
+        "John",
+        "Doe",
+        expect.objectContaining({
+          smtpHost: "custom-smtp.example.com",
+          smtpPort: 465,
+          smtpUsername: "custom-user",
+          smtpPassword: "custom-smtp-pass",
+          imapHost: "custom-imap.example.com",
+          imapPort: 994,
+          imapUsername: "custom-imap-user",
+          imapPassword: "custom-imap-pass",
+        }),
+      );
+    });
+
+    it("should use MICROSOFT365 provider code", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "MICROSOFT365" }),
+        virtualProfile: { firstName: "Jane", lastName: "Smith" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({ providerCode: 3 }),
+      );
+    });
+
+    it("should use fallback providerCode 1 for unknown provider type", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "OTHER" }),
+        virtualProfile: { firstName: "Jane", lastName: "Smith" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({ providerCode: 1 }),
+      );
+    });
+
+    it("should use fallback empty string when both passwords are null", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        password: null,
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({ smtpPassword: "", imapPassword: "" }),
+      );
+    });
+
+    it("should evaluate warmupStatus ?? 0 when alreadyExisted without warmupStatus", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      // alreadyExisted is true but no warmupStatus → warmupStatus ?? 0 = 0 < 1 → not skipped
+      mockProvider.addMailbox.mockResolvedValue({
+        success: true,
+        data: { providerAccountId: "user@test.com", alreadyExisted: true },
+      });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      // warmupStatus should be PENDING since alreadyExisted=true but no warmup running
+      expect(sequencerRepo.createSequencerMailbox).toHaveBeenCalledWith(
+        expect.objectContaining({ warmupStatus: "PENDING" }),
+      );
+    });
+
+    it("should pass undefined smtpConfig when provider not in PROVIDER_MAIL_CONFIG", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "SMTP" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      // smtpConfig should be undefined (no SMTP provider config entry)
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        "test-api-key-123", "mailbox@example.com", "John", "Doe", undefined,
+      );
+    });
+
+    it("should handle addResult with no data property", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      mockProvider.addMailbox.mockResolvedValue({ success: true });
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+
+      const result = await connectMailboxToSequencer("mb_1", "seq_1", "AUTO" as never, USER_ID);
+
+      expect(result.success).toBe(true);
+      // providerAccountId should be undefined since there's no data
+      expect(sequencerRepo.createSequencerMailbox).toHaveBeenCalledWith(
+        expect.objectContaining({ providerAccountId: undefined, warmupStatus: "PENDING" }),
+      );
+    });
+  });
+
+  // ─── disconnectMailboxFromSequencer — additional branches ─────────────────
+
+  describe("disconnectMailboxFromSequencer — additional branches", () => {
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await disconnectMailboxFromSequencer("mb_1", "seq_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should fail if link not found", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+
+      const result = await disconnectMailboxFromSequencer("mb_1", "seq_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should skip provider removal when no providerAccountId", async () => {
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue({ id: "sm_1", providerAccountId: null });
+      sequencerRepo.deleteSequencerMailboxByPair.mockResolvedValue(undefined);
+
+      const result = await disconnectMailboxFromSequencer("mb_1", "seq_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.removeMailbox).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── autoConnectMailbox ───────────────────────────────────────────────────
+
+  describe("autoConnectMailbox", () => {
+    it("should connect to all global and customer sequencers", async () => {
+      sequencerRepo.findGlobalSequencers.mockResolvedValue([
+        buildSequencer({ id: "g1", status: "ACTIVE" }),
+      ]);
+      sequencerRepo.findActiveSequencersForCustomer.mockResolvedValue([
+        buildSequencer({ id: "c1", status: "ACTIVE" }),
+      ]);
+      // For connectMailboxToSequencer internals
+      mailboxRepo.findMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      });
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ status: "ACTIVE" }));
+      sequencerRepo.findSequencerMailbox.mockResolvedValue(null);
+      sequencerRepo.createSequencerMailbox.mockResolvedValue({ id: "sm_1" });
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: { providerAccountId: "acc" } });
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: { limit: 20 } });
+
+      await autoConnectMailbox("mb_1", "cust_1", USER_ID);
+
+      // Should attempt connect for both global and customer sequencers
+      expect(mockProvider.addMailbox).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  // ─── enableMailboxWarmup — additional branches ────────────────────────────
+
+  describe("enableMailboxWarmup — additional branches", () => {
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should fail if mailbox not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox not found.");
+    });
+
+    it("should fail if no warmup config found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1", emailAddress: "test@example.com" }));
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue(null);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("warmup strategy");
+    });
+
+    it("should use emailAddress as fallback when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: null, sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mailboxRepo.findMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", emailAddress: "test@example.com" }),
+      );
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: { limit: 20 } });
+      sequencerRepo.updateSequencerMailboxStatus.mockResolvedValue(undefined);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith("test-api-key-123", "test@example.com", { limit: 20 });
+    });
+
+    it("should use warmupConfig when guardCtdConfig returns null data", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1", emailAddress: "test@example.com" }));
+      warmupOverrides.resolveWarmupConfig.mockResolvedValue({ dailyWarmupLimit: 20 });
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 20 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.guardCtdConfig.mockResolvedValue({ success: true, data: null });
+      sequencerRepo.updateSequencerMailboxStatus.mockResolvedValue(undefined);
+
+      const result = await enableMailboxWarmup("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith("test-api-key-123", "acc_1", { limit: 20 });
+    });
+  });
+
+  // ─── getMailboxProviderAccount ────────────────────────────────────────────
+
+  describe("getMailboxProviderAccount", () => {
+    it("should return provider account info for a connected mailbox", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          mailboxId: "mb_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      mockProvider.getAccount.mockResolvedValue({ success: true, data: { email: "test@example.com" } });
+
+      const result = await getMailboxProviderAccount("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.getAccount).toHaveBeenCalledWith("key", "acc_1");
+    });
+
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await getMailboxProviderAccount("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should use mailboxId when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          mailboxId: "mb_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      mockProvider.getAccount.mockResolvedValue({ success: true, data: {} });
+
+      const result = await getMailboxProviderAccount("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.getAccount).toHaveBeenCalledWith("key", "mb_1");
+    });
+  });
+
+  // ─── getMailboxWarmupAnalytics ────────────────────────────────────────────
+
+  describe("getMailboxWarmupAnalytics", () => {
+    it("should return warmup analytics for connected mailbox", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mockProvider.getWarmupAnalytics.mockResolvedValue({ success: true, data: [{ date: "2026-02-20" }] });
+
+      const result = await getMailboxWarmupAnalytics("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.getWarmupAnalytics).toHaveBeenCalled();
+    });
+
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await getMailboxWarmupAnalytics("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await getMailboxWarmupAnalytics("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should use empty string when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mockProvider.getWarmupAnalytics.mockResolvedValue({ success: true, data: [] });
+
+      const result = await getMailboxWarmupAnalytics("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.getWarmupAnalytics).toHaveBeenCalledWith("test-api-key-123", [""]);
+    });
+  });
+
+  // ─── updateMailboxWarmupConfig ────────────────────────────────────────────
+
+  describe("updateMailboxWarmupConfig", () => {
+    const warmupData = {
+      dailyWarmupLimit: 30,
+      incrementPerDay: 3,
+      disableSlowRamp: false,
+      openRate: 50,
+      replyRate: 30,
+      spamProtection: 50,
+      markImportant: 1,
+      weekdaysOnly: false,
+      readEmulation: true,
+      warmCustomTrackingDomain: false,
+    };
+
+    it("should update warmup config on provider", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue(warmupData);
+      tagRepo.findTagsByIds.mockResolvedValue([]);
+      warmupStrategy.resolveProviderTagIds.mockReturnValue([]);
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 30 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: true, data: { limit: 30 } });
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(true);
+      expect(warmupOverrides.persistWarmupOverrides).toHaveBeenCalled();
+      expect(mockProvider.startWarmup).toHaveBeenCalled();
+    });
+
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should fail if CTD enforcement fails", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue(warmupData);
+      tagRepo.findTagsByIds.mockResolvedValue([]);
+      warmupStrategy.resolveProviderTagIds.mockReturnValue([]);
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 30 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: false, error: "CTD not configured" });
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("CTD not configured");
+    });
+
+    it("should handle tagIds and resolve provider tags", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue(warmupData);
+      tagRepo.findTagsByIds.mockResolvedValue([{ id: "tag_1", name: "Test" }]);
+      warmupStrategy.resolveProviderTagIds.mockReturnValue(["provider_tag_1"]);
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 30, tagIds: ["provider_tag_1"] });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: true, data: null });
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, {
+        ...warmupData,
+        tagIds: ["tag_1"],
+      });
+
+      expect(result.success).toBe(true);
+      expect(tagRepo.findTagsByIds).toHaveBeenCalledWith(["tag_1"]);
+    });
+
+    it("should use warmupConfig when enforceCtdConfig returns null data", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue(warmupData);
+      tagRepo.findTagsByIds.mockResolvedValue([]);
+      warmupStrategy.resolveProviderTagIds.mockReturnValue([]);
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 30 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: true, data: null });
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith("test-api-key-123", "acc_1", { limit: 30 });
+    });
+
+    it("should use empty string when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue(warmupData);
+      tagRepo.findTagsByIds.mockResolvedValue([]);
+      warmupStrategy.resolveProviderTagIds.mockReturnValue([]);
+      warmupStrategy.toWarmupConfig.mockReturnValue({ limit: 30 });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: true, data: { limit: 30 } });
+
+      const result = await updateMailboxWarmupConfig("mb_1", USER_ID, warmupData);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith("test-api-key-123", "", { limit: 30 });
+    });
+  });
+
+  // ─── retryMailboxOnProvider ───────────────────────────────────────────────
+
+  describe("retryMailboxOnProvider", () => {
+    it("should retry by removing and re-adding mailbox to provider", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE", emailAddress: "test@example.com" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.removeMailbox.mockResolvedValue({ success: true });
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: { providerAccountId: "new_acc" } });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.removeMailbox).toHaveBeenCalled();
+      expect(mockProvider.addMailbox).toHaveBeenCalled();
+      // Should be HEALTHY after success
+      expect(sequencerRepo.updateSequencerMailboxHealth).toHaveBeenCalledWith("sm_1", "HEALTHY", null);
+    });
+
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should fail if sequencer not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Sequencer not found.");
+    });
+
+    it("should fail if mailbox not found", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1", providerAccountId: "acc_1", sequencer: { id: "seq_1" } },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox not found.");
+    });
+
+    it("should mark UNHEALTHY when re-add fails", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: false, error: "Provider rejected" });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Provider rejected");
+      expect(sequencerRepo.updateSequencerMailboxHealth).toHaveBeenCalledWith(
+        "sm_1", "UNHEALTHY", expect.stringContaining("Provider rejected"),
+      );
+    });
+
+    it("should ignore removal error for old account", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.removeMailbox.mockRejectedValue(new Error("Already removed"));
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should skip removal when providerAccountId is null", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.removeMailbox).not.toHaveBeenCalled();
+    });
+
+    it("should handle mailbox without virtualProfile (use empty names)", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: null,
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        "test-api-key-123",
+        "mailbox@example.com",
+        "",
+        "",
+        expect.anything(),
+      );
+    });
+
+    it("should use custom SMTP/IMAP fields when set (left side of ??)", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: "app-pass",
+        smtpHost: "custom-smtp.example.com",
+        smtpPort: 465,
+        smtpUsername: "custom-user",
+        smtpPassword: "custom-smtp-pass",
+        imapHost: "custom-imap.example.com",
+        imapPort: 994,
+        imapUsername: "custom-imap-user",
+        imapPassword: "custom-imap-pass",
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({
+          smtpHost: "custom-smtp.example.com",
+          smtpPort: 465,
+          smtpUsername: "custom-user",
+          smtpPassword: "custom-smtp-pass",
+          imapHost: "custom-imap.example.com",
+          imapPort: 994,
+          imapUsername: "custom-imap-user",
+          imapPassword: "custom-imap-pass",
+        }),
+      );
+    });
+
+    it("should pass undefined smtpConfig when provider not in PROVIDER_MAIL_CONFIG", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "SMTP" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        "test-api-key-123", "mailbox@example.com", "John", "Doe", undefined,
+      );
+    });
+
+    it("should use fallback empty string when both passwords are null (retry)", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        password: null,
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({ smtpPassword: "", imapPassword: "" }),
+      );
+    });
+
+    it("should use fallback providerCode 1 for unknown provider in retry", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: "acc_1",
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "OTHER" }),
+        virtualProfile: { firstName: "John", lastName: "Doe" },
+        appPassword: null,
+        smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: true, data: {} });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.addMailbox).toHaveBeenCalledWith(
+        expect.anything(), expect.anything(), expect.anything(), expect.anything(),
+        expect.objectContaining({ providerCode: 1 }),
+      );
+    });
+
+    it("should use fallback error when addMailbox fails with no error msg", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        {
+          id: "sm_1",
+          providerAccountId: null,
+          sequencer: { id: "seq_1", apiKey: "key", type: "INSTANTLY" },
+        },
+      ]);
+      sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1" }));
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        virtualProfile: { firstName: "J", lastName: "D" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null,
+      };
+      mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+      mockProvider.addMailbox.mockResolvedValue({ success: false });
+
+      const result = await retryMailboxOnProvider("mb_1", USER_ID);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to re-add mailbox to provider.");
+    });
+  });
+
+  // ─── setMailboxHealthStatus ───────────────────────────────────────────────
+
+  describe("setMailboxHealthStatus", () => {
+    it("should update health status for connected mailbox", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([
+        { id: "sm_1" },
+      ]);
+      sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
+
+      const result = await setMailboxHealthStatus("mb_1", "UNHEALTHY" as never, "Manual check");
+
+      expect(result.success).toBe(true);
+      expect(sequencerRepo.updateSequencerMailboxHealth).toHaveBeenCalledWith("sm_1", "UNHEALTHY", "Manual check");
+    });
+
+    it("should fail if no links exist", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await setMailboxHealthStatus("mb_1", "HEALTHY" as never);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
     });
   });
 });

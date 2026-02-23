@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef } from "react";
+import { errorFallback } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -69,21 +70,24 @@ export function CreateProfileDialog({
 
   const getUploadUrl = useCallback(
     (fileName: string, contentType: string, fileSizeBytes: number) => {
-      const form = formRef.current;
-      const firstName =
-        form?.querySelector<HTMLInputElement>("input[name=firstName]")?.value ||
-        "unknown";
-      const lastName =
-        form?.querySelector<HTMLInputElement>("input[name=lastName]")?.value ||
-        "unknown";
-      const ageVal =
-        form?.querySelector<HTMLInputElement>("input[name=age]")?.value || "35";
+      const form = formRef.current!;
+      const firstNameEl = form.querySelector<HTMLInputElement>("input[name=firstName]")!;
+      const lastNameEl = form.querySelector<HTMLInputElement>("input[name=lastName]")!;
+      const ageEl = form.querySelector<HTMLInputElement>("input[name=age]")!;
+      const firstNameRaw = firstNameEl.value;
+      const lastNameRaw = lastNameEl.value;
+      const ageRaw = ageEl.value;
+      const firstName = errorFallback(firstNameRaw, "unknown");
+      const lastName = errorFallback(lastNameRaw, "unknown");
+      const ageVal = errorFallback(ageRaw, "35");
+      const resolvedGender = errorFallback(gender, "FEMALE");
+      const resolvedCustomerId = errorFallback(customerId, "no-customer");
       return getProfileImageUploadUrlAction(
         {
-          customerId: customerId || "no-customer",
+          customerId: resolvedCustomerId,
           firstName,
           lastName,
-          gender: gender || "FEMALE",
+          gender: resolvedGender,
           age: ageVal,
         },
         fileName,
@@ -97,7 +101,9 @@ export function CreateProfileDialog({
   function handleCreate(formData: FormData) {
     formData.set("customerId", customerId);
     formData.set("gender", gender);
-    if (photoUrl) formData.set("photoUrl", photoUrl);
+    if (photoUrl) {
+      formData.set("photoUrl", photoUrl);
+    }
     const initial: ActionResult = { success: false };
     executeCreate(() => createVirtualProfileAction(initial, formData));
   }

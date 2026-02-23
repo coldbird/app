@@ -30,6 +30,14 @@ import {
   updateTargetSectors,
   updateTeamSize,
   updateGoals,
+  updateGeoData,
+  updateExperienceDuration,
+  updateExpectedReplyRates,
+  updateReferralSources,
+  updateMonthlyBudget,
+  updatePhoneSettings,
+  updateWhatsappSettings,
+  markPhoneVerifiedSettings,
 } from "./onboarding.repository";
 
 describe("OnboardingRepository", () => {
@@ -174,6 +182,18 @@ describe("OnboardingRepository", () => {
 
       expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
     });
+
+    it("should default otherText to null when omitted (?? right branch)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateBiggestPainPoint("user_1", "DELIVERABILITY");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ otherBiggestPainPoint: null }),
+        }),
+      );
+    });
   });
 
   describe("updateMailboxCount", () => {
@@ -183,6 +203,21 @@ describe("OnboardingRepository", () => {
       await updateMailboxCount("user_1", "RANGE_50_100");
 
       expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
+    });
+
+    it("should handle 'other' value (isEnum = false)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateMailboxCount("user_1", "other", "500+");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            mailboxCount: null,
+            otherMailboxCount: "500+",
+          }),
+        }),
+      );
     });
   });
 
@@ -194,6 +229,18 @@ describe("OnboardingRepository", () => {
 
       expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
     });
+
+    it("should save otherText when provided (?? left branch)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateCurrentTools("user_1", ["OTHER"], "custom tool");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ otherCurrentTool: "custom tool" }),
+        }),
+      );
+    });
   });
 
   describe("updateTargetSectors", () => {
@@ -204,6 +251,18 @@ describe("OnboardingRepository", () => {
 
       expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
     });
+
+    it("should save otherText when provided (?? left branch)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateTargetSectors("user_1", ["OTHER"], "custom sector");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ otherTargetSector: "custom sector" }),
+        }),
+      );
+    });
   });
 
   describe("updateTeamSize", () => {
@@ -213,6 +272,21 @@ describe("OnboardingRepository", () => {
       await updateTeamSize("user_1", "SOLO");
 
       expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
+    });
+
+    it("should handle 'other' value (isEnum = false)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateTeamSize("user_1", "other", "100+");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            teamSize: null,
+            otherTeamSize: "100+",
+          }),
+        }),
+      );
     });
   });
 
@@ -226,6 +300,176 @@ describe("OnboardingRepository", () => {
       const result = await updateGoals("user_1", ["IMPROVE_DELIVERABILITY"]);
 
       expect(result.currentStep).toBe("COMPLETED");
+    });
+
+    it("should save goals with otherText and notes", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateGoals("user_1", ["OTHER"], "custom goal", "some notes");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            otherGoal: "custom goal",
+            goalNotes: "some notes",
+          }),
+        }),
+      );
+    });
+  });
+
+  describe("updateGeoData", () => {
+    it("should upsert geo data", async () => {
+      mockPrisma.userOnboarding.upsert.mockResolvedValue({ id: "ob1" });
+
+      await updateGeoData("user_1", { country: "US", city: "NYC", timezone: "America/New_York" });
+
+      expect(mockPrisma.userOnboarding.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user_1" } }),
+      );
+    });
+  });
+
+  describe("updateExperienceDuration", () => {
+    it("should save enum value", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateExperienceDuration("user_1", "ONE_TO_THREE_YEARS");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
+    });
+
+    it("should handle 'other' value (isEnum = false)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateExperienceDuration("user_1", "other", "10+ years");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            experienceDuration: null,
+            otherExperienceDuration: "10+ years",
+          }),
+        }),
+      );
+    });
+  });
+
+  describe("updateExpectedReplyRates", () => {
+    it("should save reply rates", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateExpectedReplyRates("user_1", ["5_10_PERCENT"]);
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
+    });
+
+    it("should save otherText when provided (?? left branch)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateExpectedReplyRates("user_1", ["OTHER"], "custom rate");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ otherExpectedReplyRate: "custom rate" }),
+        }),
+      );
+    });
+  });
+
+  describe("updateReferralSources", () => {
+    it("should save referral sources", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateReferralSources("user_1", ["GOOGLE"], "friend");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            referralSources: ["GOOGLE"],
+            otherReferralSource: "friend",
+          }),
+        }),
+      );
+    });
+
+    it("should default otherText to null when omitted (?? right branch)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateReferralSources("user_1", ["GOOGLE"]);
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ otherReferralSource: null }),
+        }),
+      );
+    });
+  });
+
+  describe("updateMonthlyBudget", () => {
+    it("should save enum budget", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateMonthlyBudget("user_1", "RANGE_500_1000");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalled();
+    });
+
+    it("should handle 'other' value (isEnum = false)", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateMonthlyBudget("user_1", "other", "$5000+");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            monthlyBudget: null,
+            otherMonthlyBudget: "$5000+",
+          }),
+        }),
+      );
+    });
+  });
+
+  describe("updatePhoneSettings", () => {
+    it("should update phone settings without step change", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updatePhoneSettings("user_1", { phone: "+1234", phoneVerified: true });
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ phone: "+1234", phoneVerified: true }),
+        }),
+      );
+    });
+  });
+
+  describe("updateWhatsappSettings", () => {
+    it("should update whatsapp consent", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await updateWhatsappSettings("user_1", true);
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ whatsappConsent: true }),
+        }),
+      );
+    });
+  });
+
+  describe("markPhoneVerifiedSettings", () => {
+    it("should mark phone verified without step change", async () => {
+      mockPrisma.userOnboarding.update.mockResolvedValue({ id: "ob1" });
+
+      await markPhoneVerifiedSettings("user_1");
+
+      expect(mockPrisma.userOnboarding.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ phoneVerified: true, phoneOtp: null }),
+        }),
+      );
     });
   });
 });

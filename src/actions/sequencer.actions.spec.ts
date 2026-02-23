@@ -191,5 +191,14 @@ describe("SequencerActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should return error when mailbox not found (overrides null branch)", async () => {
+      warmupOverrides.getWarmupOverrides.mockResolvedValue(null);
+
+      const result = await getMailboxWarmupOverridesAction("mb_nonexistent");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox not found.");
+    });
   });
 });

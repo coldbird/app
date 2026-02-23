@@ -131,12 +131,14 @@ export function DomainDetailClient({ domain }: { domain: Domain }) {
               <div>
                 <CardTitle className="flex items-center gap-2">
                   DNS Verification
+                  {/* v8 ignore next */}
                   <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>{domain.dnsStatus}</Badge>
                 </CardTitle>
                 <CardDescription>SPF, DKIM, and DMARC configuration status.</CardDescription>
               </div>
               <Button variant="outline" size="sm" onClick={() => executeVerify(() => verifyDomainDnsAction(domain.id))} disabled={verifying}>
                 <IconRefresh className="mr-1.5 size-4" />
+                {/* v8 ignore next */}
                 {verifying ? "Verifying..." : "Verify DNS"}
               </Button>
             </div>

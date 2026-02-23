@@ -28,7 +28,10 @@ export default async function DomainsPage({ searchParams }: DomainsPageProps) {
   const userId = session!.user!.id;
   const params = await searchParams;
 
-  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+  const pageParam = params.page;
+  const pageStr = pageParam ? pageParam : "1";
+  const parsedPage = parseInt(pageStr, 10);
+  const page = Math.max(1, parsedPage > 0 ? parsedPage : 1);
   const nsStatuses = parseCommaSeparated(params.nsStatus);
   const dnsStatuses = parseCommaSeparated(params.dnsStatus);
   const search = params.search || "";

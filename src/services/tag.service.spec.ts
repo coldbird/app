@@ -241,5 +241,222 @@ describe("TagService", () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe("Tag not found.");
     });
+
+    it("should skip provider delete when sequencer not found", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Tag",
+        providerIds: [{ sequencerId: "seq_missing", providerName: "INSTANTLY", providerTagId: "pt_1" }],
+      });
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+      tagRepo.deleteTag.mockResolvedValue(undefined);
+
+      const result = await removeTag("tag_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(http.httpDelete).not.toHaveBeenCalled();
+    });
+
+    it("should handle tag with null providerIds", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Tag",
+        providerIds: null,
+      });
+      tagRepo.deleteTag.mockResolvedValue(undefined);
+
+      const result = await removeTag("tag_1", USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(http.httpDelete).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── Branch coverage: editTag, removeTag edge cases ───────────────────────
+
+  describe("editTag — branch coverage", () => {
+    it("should skip label uniqueness check when label is unchanged", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Same",
+        providerIds: [],
+      });
+      tagRepo.updateTag.mockResolvedValue(undefined);
+
+      const result = await editTag("tag_1", USER_ID, { label: "Same" });
+
+      expect(result.success).toBe(true);
+      expect(tagRepo.findTagByLabel).not.toHaveBeenCalled();
+    });
+
+    it("should skip label uniqueness check when no label is provided", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Original",
+        providerIds: [],
+      });
+      tagRepo.updateTag.mockResolvedValue(undefined);
+
+      const result = await editTag("tag_1", USER_ID, { description: "Updated desc" });
+
+      expect(result.success).toBe(true);
+      expect(tagRepo.findTagByLabel).not.toHaveBeenCalled();
+    });
+
+    it("should skip provider sync when sequencer not found", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Tag",
+        providerIds: [{ sequencerId: "seq_missing", providerName: "INSTANTLY", providerTagId: "pt_1" }],
+      });
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      sequencerRepo.findSequencerById.mockResolvedValue(null);
+      tagRepo.updateTag.mockResolvedValue(undefined);
+
+      const result = await editTag("tag_1", USER_ID, { label: "New Label" });
+
+      expect(result.success).toBe(true);
+      expect(http.httpPatch).not.toHaveBeenCalled();
+    });
+
+    it("should handle tag with null providerIds", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Tag",
+        providerIds: null,
+      });
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.updateTag.mockResolvedValue(undefined);
+
+      const result = await editTag("tag_1", USER_ID, { label: "Updated" });
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── addTag — additional branch coverage ────────────────────────
+
+  describe("addTag — additional branch coverage", () => {
+    it("should create tag with no sequencerIds (empty array)", async () => {
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.createTag.mockResolvedValue({ id: "tag_new" });
+
+      const result = await addTag(USER_ID, { label: "Empty", sequencerIds: [] });
+
+      expect(result.success).toBe(true);
+      // No provider sync needed when sequencerIds is empty
+      expect(sequencerRepo.findSequencerById).not.toHaveBeenCalled();
+      expect(http.httpPost).not.toHaveBeenCalled();
+    });
+
+    it("should use undefined description when not provided", async () => {
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.createTag.mockResolvedValue({ id: "tag_new" });
+      sequencerRepo.findSequencerById.mockResolvedValue({
+        id: "seq_1",
+        name: "Seq 1",
+        type: "INSTANTLY",
+        apiKey: "key",
+      });
+      http.httpPost.mockResolvedValue({ success: true, data: { id: "pt_1" } });
+
+      const result = await addTag(USER_ID, {
+        label: "No desc",
+        sequencerIds: ["seq_1"],
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should record sequencer name in failures when sequencer exists but provider sync fails", async () => {
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.createTag.mockResolvedValue({ id: "tag_new" });
+      sequencerRepo.findSequencerById
+        .mockResolvedValueOnce({
+          id: "seq_1",
+          name: "Good Seq",
+          type: "INSTANTLY",
+          apiKey: "key1",
+        })
+        .mockResolvedValueOnce({
+          id: "seq_2",
+          name: "Bad Seq",
+          type: "INSTANTLY",
+          apiKey: "key2",
+        });
+      http.httpPost
+        .mockResolvedValueOnce({ id: "pt_1" }) // first succeeds
+        .mockResolvedValueOnce(null); // second fails
+
+      const result = await addTag(USER_ID, {
+        label: "Fail",
+        description: "d",
+        sequencerIds: ["seq_1", "seq_2"],
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.error).toContain("Bad Seq");
+    });
+  });
+
+  // ─── editTag — additional branch coverage ────────────────────────
+
+  describe("editTag — additional branch coverage", () => {
+    it("should update both label and description", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Old",
+        providerIds: JSON.stringify([
+          { sequencerId: "seq_1", providerName: "INSTANTLY", providerTagId: "pt_1" },
+        ]),
+      });
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.updateTag.mockResolvedValue(undefined);
+      sequencerRepo.findSequencerById.mockResolvedValue({
+        id: "seq_1",
+        name: "Seq",
+        type: "INSTANTLY",
+        apiKey: "key",
+      });
+      http.httpPatch.mockResolvedValue({ success: true });
+
+      const result = await editTag("tag_1", USER_ID, {
+        label: "New Label",
+        description: "New Desc",
+      });
+
+      expect(result.success).toBe(true);
+      expect(http.httpPatch).toHaveBeenCalled();
+    });
+
+    it("should coerce null description to empty string via ?? operator", async () => {
+      tagRepo.findTagById.mockResolvedValue({
+        id: "tag_1",
+        label: "Old",
+        providerIds: JSON.stringify([
+          { sequencerId: "seq_1", providerName: "INSTANTLY", providerTagId: "pt_1" },
+        ]),
+      });
+      tagRepo.findTagByLabel.mockResolvedValue(null);
+      tagRepo.updateTag.mockResolvedValue(undefined);
+      sequencerRepo.findSequencerById.mockResolvedValue({
+        id: "seq_1",
+        name: "Seq",
+        type: "INSTANTLY",
+        apiKey: "key",
+      });
+      http.httpPatch.mockResolvedValue({ success: true });
+
+      const result = await editTag("tag_1", USER_ID, {
+        description: null as unknown as string,
+      });
+
+      expect(result.success).toBe(true);
+      expect(http.httpPatch).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.objectContaining({ description: "" }),
+        expect.anything(),
+      );
+    });
   });
 });

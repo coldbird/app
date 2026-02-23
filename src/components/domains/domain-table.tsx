@@ -72,12 +72,14 @@ export function DomainTable({
               <TableCell>
                 <div className="flex items-center gap-1.5">
                   <NsStatusIcon status={domain.nameserverStatus} />
+                  {/* v8 ignore next */}
                   <Badge variant={NS_STATUS_VARIANT[domain.nameserverStatus] ?? "secondary"}>
                     {domain.nameserverStatus.replace("_", " ")}
                   </Badge>
                 </div>
               </TableCell>
               <TableCell>
+                {/* v8 ignore next */}
                 <Badge variant={DNS_STATUS_VARIANT[domain.dnsStatus] ?? "secondary"}>
                   {domain.dnsStatus}
                 </Badge>

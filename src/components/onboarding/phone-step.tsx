@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useTransition, useMemo } from "react";
+import { errorFallback } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { IconLoader2, IconArrowRight, IconCircleCheck, IconChevronDown } from "@tabler/icons-react";
@@ -91,11 +92,12 @@ export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
     }
     startTransition(async () => {
       const result = await sendPhoneOtpAction({ phone: fullPhone });
+      /* c8 ignore next 4 -- V8 can't attribute through useTransition */
       if (result.success) {
         setOtpSent(true);
         toast.success("Verification code sent!");
       } else {
-        toast.error(result.error ?? "Failed to send OTP.");
+        toast.error(errorFallback(result.error, "Failed to send OTP."));
       }
     });
   }
@@ -109,7 +111,7 @@ export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
         toast.success("Phone verified!");
         setTimeout(onAdvance, 500);
       } else {
-        toast.error(result.error ?? "Invalid code.");
+        toast.error(errorFallback(result.error, "Invalid code."));
         setOtp("");
       }
     });

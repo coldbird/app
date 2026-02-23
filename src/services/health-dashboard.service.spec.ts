@@ -85,7 +85,57 @@ describe("HealthDashboardService", () => {
 
       expect(result.summary.totalActive).toBe(10);
       expect(result.degradedMailboxes).toHaveLength(1);
+      expect(result.degradedMailboxes[0].warmupStartedAt).toBeNull();
+      expect(result.degradedMailboxes[0].accountStatus).toBeNull();
+      expect(result.degradedMailboxes[0].virtualProfile).toBeNull();
       expect(result.degradedDomains).toHaveLength(1);
+    });
+
+    it("should map warmupStartedAt and accountStatus from populated nested arrays", async () => {
+      const warmupDate = new Date("2026-01-01");
+      healthRepo.getHealthSummary.mockResolvedValue({
+        totalActive: 5,
+        totalDegraded: 1,
+        totalHealthy: 4,
+        degradedDomains: 0,
+      });
+      healthRepo.findDegradedMailboxes.mockResolvedValue([
+        {
+          id: "mb_1",
+          emailAddress: "test@example.com",
+          healthScore: 0.5,
+          isDegraded: true,
+          lastHealthCheck: new Date(),
+          degradedAt: new Date(),
+          sequencerMailboxes: [{ warmupStartedAt: warmupDate }],
+          healthSnapshots: [{ accountStatus: "ACTIVE" }],
+          domain: { id: "dom_1", name: "example.com" },
+          virtualProfile: { firstName: "Jane", lastName: "Doe" },
+        },
+      ]);
+      healthRepo.findDegradedDomains.mockResolvedValue([]);
+
+      const result = await getHealthDashboard("user_1");
+
+      expect(result.degradedMailboxes[0].warmupStartedAt).toEqual(warmupDate);
+      expect(result.degradedMailboxes[0].accountStatus).toBe("ACTIVE");
+      expect(result.degradedMailboxes[0].virtualProfile).toEqual({ firstName: "Jane", lastName: "Doe" });
+    });
+
+    it("should work without userId parameter", async () => {
+      healthRepo.getHealthSummary.mockResolvedValue({
+        totalActive: 0,
+        totalDegraded: 0,
+        totalHealthy: 0,
+        degradedDomains: 0,
+      });
+      healthRepo.findDegradedMailboxes.mockResolvedValue([]);
+      healthRepo.findDegradedDomains.mockResolvedValue([]);
+
+      const result = await getHealthDashboard();
+
+      expect(result.summary.totalActive).toBe(0);
+      expect(result.degradedMailboxes).toHaveLength(0);
     });
   });
 
@@ -167,6 +217,149 @@ describe("HealthDashboardService", () => {
 
       expect(result).toBeDefined();
       expect(result.domainId).toBe("dom_1");
+    });
+
+    it("should return null trends when both periods are empty", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeNull();
+    });
+
+    it("should handle zero previous sent volume for reply rate", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.8 },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 0, landedInbox: 0, landedSpam: 0, replied: 0, inboxRate: 0, spamRate: 0, warmupScore: 0.7 },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      expect(result.trends!.replyRate).toBeDefined();
+    });
+
+    it("should return null warmupScore trend when all warmup scores are null", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: null },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 80, landedInbox: 70, landedSpam: 5, replied: 5, inboxRate: 0.88, spamRate: 0.06, warmupScore: null },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      expect(result.trends!.warmupScore).toBeNull();
+    });
+
+    it("should compute flat trends when deltas are near zero", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.8 },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.8 },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      expect(result.trends!.sentVolume!.direction).toBe("flat");
+      expect(result.trends!.inboxRate!.direction).toBe("flat");
+    });
+
+    it("should compute down trends when metrics decrease", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 50, landedInbox: 40, landedSpam: 8, replied: 2, inboxRate: 0.8, spamRate: 0.16, warmupScore: 0.6 },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.85 },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      expect(result.trends!.sentVolume!.direction).toBe("down");
+    });
+
+    it("should include mailboxId in result when provided", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics.mockResolvedValue([]);
+
+      const result = await getHealthAnalytics("user_1", {
+        mailboxId: "mb_1",
+      });
+
+      expect(result.mailboxId).toBe("mb_1");
+    });
+
+    it("should compute flat direction when previous is 0 but current is positive", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.8 },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 0, landedInbox: 0, landedSpam: 0, replied: 0, inboxRate: 0, spamRate: 0, warmupScore: null },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      // When previous is 0 but current > 0, delta = 0 → flat
+      expect(result.trends!.sentVolume!.direction).toBe("flat");
+      expect(result.trends!.sentVolume!.delta).toBe(0);
+    });
+
+    it("should compute warmupScore trend when only current period has scores", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 100, landedInbox: 90, landedSpam: 5, replied: 10, inboxRate: 0.9, spamRate: 0.05, warmupScore: 0.85 },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 80, landedInbox: 70, landedSpam: 5, replied: 5, inboxRate: 0.88, spamRate: 0.06, warmupScore: null },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      // Only current has warmupScore — previous avg is 0 since no valid scores
+      expect(result.trends!.warmupScore).toBeDefined();
+    });
+
+    it("should exclude domainId and mailboxId from result when not provided", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics.mockResolvedValue([]);
+
+      const result = await getHealthAnalytics("user_1", { from: "2026-01-01", to: "2026-02-01" });
+
+      expect(result.domainId).toBeUndefined();
+      expect(result.mailboxId).toBeUndefined();
+    });
+
+    it("should return null trends for individual metrics when both periods have all zeros", async () => {
+      healthAnalyticsRepo.getAggregatedMetrics
+        .mockResolvedValueOnce([
+          { sent: 0, landedInbox: 0, landedSpam: 0, replied: 0, inboxRate: 0, spamRate: 0, warmupScore: null },
+        ])
+        .mockResolvedValueOnce([
+          { sent: 0, landedInbox: 0, landedSpam: 0, replied: 0, inboxRate: 0, spamRate: 0, warmupScore: null },
+        ]);
+
+      const result = await getHealthAnalytics("user_1");
+
+      expect(result.trends).toBeDefined();
+      // buildTrend(0, 0) returns null for each metric
+      expect(result.trends!.sentVolume).toBeNull();
+      expect(result.trends!.inboxRate).toBeNull();
+      expect(result.trends!.spamRate).toBeNull();
+      expect(result.trends!.replyRate).toBeNull();
+      expect(result.trends!.warmupScore).toBeNull();
     });
   });
 
@@ -250,6 +443,40 @@ describe("HealthDashboardService", () => {
       const count = await populateDailySummaries();
 
       expect(count).toBeGreaterThanOrEqual(0);
+    });
+
+    it("should return 0 when no snapshots found", async () => {
+      healthAnalyticsRepo.findSnapshotsForBackfill.mockResolvedValue([]);
+
+      const count = await populateDailySummaries();
+
+      expect(count).toBe(0);
+      expect(healthAnalyticsRepo.upsertDailySummaries).not.toHaveBeenCalled();
+    });
+
+    it("should process snapshots in batches of 50", async () => {
+      const snapshots = Array.from({ length: 75 }, (_, i) => ({
+        mailboxId: `mb_${i}`,
+        day: new Date("2026-02-18"),
+        sent: 10,
+        landedInbox: 9,
+        landedSpam: 0,
+        replied: 1,
+        inboxRate: 0.9,
+        spamRate: 0,
+        healthScore: 0.9,
+        isDegraded: false,
+        warmupScore: 0.8,
+        dailyLimit: 50,
+        accountStatus: "ACTIVE",
+      }));
+      healthAnalyticsRepo.findSnapshotsForBackfill.mockResolvedValue(snapshots);
+      healthAnalyticsRepo.upsertDailySummaries.mockResolvedValue(undefined);
+
+      const count = await populateDailySummaries(new Date("2026-02-18"));
+
+      expect(count).toBe(75);
+      expect(healthAnalyticsRepo.upsertDailySummaries).toHaveBeenCalledTimes(2);
     });
   });
 });

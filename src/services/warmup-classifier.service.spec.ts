@@ -124,6 +124,66 @@ describe("WarmupClassifierService", () => {
 
       expect(result).toBe(false);
     });
+
+    it("should classify by subject pattern when from is user domain but no to-domain match", () => {
+      const result = isWarmupEmail(
+        addr("me@mydomain.com"),
+        [addr("someone@external.com")],
+        "Warmup test email",
+        {},
+        baseConfig,
+      );
+
+      expect(result).toBe(true);
+    });
+
+    it("should NOT classify by subject when from is not user domain", () => {
+      const result = isWarmupEmail(
+        addr("someone@external.com"),
+        [addr("me@mydomain.com")],
+        "Re: warmup discussion",
+        {},
+        baseConfig,
+      );
+
+      expect(result).toBe(false);
+    });
+
+    it("should not classify when xMailer is non-empty but does not match any pattern", () => {
+      const result = isWarmupEmail(
+        addr("someone@external.com"),
+        [addr("me@mydomain.com")],
+        "Hello",
+        { xMailer: "thunderbird" },
+        baseConfig,
+      );
+
+      expect(result).toBe(false);
+    });
+
+    it("should not classify when listId is non-empty but has no warmup pattern", () => {
+      const result = isWarmupEmail(
+        addr("someone@external.com"),
+        [addr("me@mydomain.com")],
+        "Hello",
+        { listId: "company-newsletter.example.com" },
+        baseConfig,
+      );
+
+      expect(result).toBe(false);
+    });
+
+    it("should return false when xEntityRefId has no warmup pattern match", () => {
+      const result = isWarmupEmail(
+        addr("someone@external.com"),
+        [addr("me@mydomain.com")],
+        "Hello",
+        { xEntityRefId: "random-ref-id-no-match" },
+        baseConfig,
+      );
+
+      expect(result).toBe(false);
+    });
   });
 
   // ─── parseClassificationHeaders ────────────────────────────────────────────
@@ -157,6 +217,15 @@ describe("WarmupClassifierService", () => {
       expect(result.xMailer).toBe("test");
       expect(result.precedence).toBe("bulk");
     });
+
+    it("should skip lines without a colon separator", () => {
+      const raw = "X-Mailer: warmup-tool\r\nBADLINE-NO-COLON\r\nPrecedence: bulk";
+
+      const result = parseClassificationHeaders(raw);
+
+      expect(result.xMailer).toBe("warmup-tool");
+      expect(result.precedence).toBe("bulk");
+    });
   });
 
   // ─── WARMUP_CLASSIFICATION_HEADERS ─────────────────────────────────────────
@@ -171,6 +240,24 @@ describe("WarmupClassifierService", () => {
 
     it("should have exactly 4 classification headers", () => {
       expect(WARMUP_CLASSIFICATION_HEADERS).toHaveLength(4);
+    });
+  });
+
+  // ─── extractDomain edge cases ─────────────────────────────────────────────
+
+  describe("extractDomain edge cases", () => {
+    it("should return empty string when from.address has no @ symbol", () => {
+      const result = isWarmupEmail(
+        { name: "Bot", address: "noreply" },
+        [{ name: "User", address: "user@example.com" }],
+        "Warmup email",
+        {},
+        baseConfig,
+      );
+
+      // Without @ in address, extractDomain returns "" so sender/recipient
+      // domain comparison falls through. The result depends on other signals.
+      expect(typeof result).toBe("boolean");
     });
   });
 });

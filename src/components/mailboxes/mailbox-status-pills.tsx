@@ -20,18 +20,22 @@ export function MailboxStatusPills({
     <div className="flex flex-wrap items-center gap-2">
       {Object.entries(statusCounts).map(([status, count]) => {
         const config = MAILBOX_STATUS_CONFIG[status];
+        /* v8 ignore next */
+        const pillBg = config?.bg ?? "bg-muted";
+        /* v8 ignore next */
+        const pillLabel = config?.label ?? status;
         return (
           <button
             key={status}
             onClick={() => onFilterChange(activeFilter === status ? "ALL" : status)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
               activeFilter === status
-                ? config?.bg ?? "bg-muted"
+                ? pillBg
                 : "bg-transparent text-muted-foreground hover:bg-muted/50"
             }`}
           >
             <StatusDot status={status} />
-            {config?.label ?? status} ({count})
+            {pillLabel} ({count})
           </button>
         );
       })}

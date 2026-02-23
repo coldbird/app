@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useCallback, useEffect } from "react";
+import { errorFallback } from "@/lib/utils";
 import {
   Card,
   CardContent,
@@ -168,14 +169,14 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
 
   // ── Disconnect ──
   function handleDisconnect() {
-    if (!currentLink) return;
+    const link = currentLink!;
     startTransition(async () => {
-      const result = await adminDisconnectMailboxFromSequencerAction(mailbox.id, currentLink.sequencer.id);
+      const result = await adminDisconnectMailboxFromSequencerAction(mailbox.id, link.sequencer.id);
       if (result.success) {
         toast.success("Disconnected from sequencer.");
         window.location.reload();
       } else {
-        toast.error(result.error ?? "Failed to disconnect.");
+        toast.error(errorFallback(result.error, "Failed to disconnect."));
       }
     });
   }
@@ -248,7 +249,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
             <div>
               <CardTitle className="text-base">Sequencer & Warmup</CardTitle>
               <CardDescription>
-                {isConnected ? `Connected to ${currentLink?.sequencer.name}` : "Not connected to any sequencer."}
+                {isConnected ? `Connected to ${currentLink!.sequencer.name}` : "Not connected to any sequencer."}
               </CardDescription>
             </div>
           </div>
@@ -317,7 +318,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
                         {healthReason}
                       </p>
                     )}
-                    {currentLink?.healthCheckedAt && (
+                    {currentLink && currentLink.healthCheckedAt && (
                       <p className="text-xs text-muted-foreground">
                         Detected: {new Date(currentLink.healthCheckedAt).toLocaleString()}
                       </p>

@@ -50,7 +50,9 @@ export function BookingForm({ mailboxOptions, onSuccess, initialData }: BookingF
         formData.set("toEmails", JSON.stringify(form.toEmails));
         formData.set("startTime", form.getStartTimeISO());
         formData.set("includeUserAsGuest", form.includeUserAsGuest ? "true" : "false");
-        if (form.isEdit && initialData) formData.set("bookingId", initialData.id);
+        if (form.isEdit && initialData) {
+          formData.set("bookingId", initialData.id);
+        }
         return formAction(formData);
       }}
       className="space-y-4"

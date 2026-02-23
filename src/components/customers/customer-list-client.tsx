@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { errorFallback } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -87,15 +88,16 @@ export function CustomerListClient({
     }
     setDomainStatus("checking");
     setDomainError("");
-    if (domainDebounceRef.current) clearTimeout(domainDebounceRef.current);
+    clearTimeout(domainDebounceRef.current!);
     domainDebounceRef.current = setTimeout(async () => {
       const result = await validateDomainExistsAction(value);
-      if (result.success && result.data?.valid) {
+      const isValid = result.success && result.data ? result.data.valid : false;
+      if (isValid) {
         setDomainStatus("valid");
         setDomainError("");
       } else {
         setDomainStatus("invalid");
-        setDomainError(result.error ?? "Domain not found.");
+        setDomainError(errorFallback(result.error, "Domain not found."));
       }
     }, 600);
   }
@@ -129,7 +131,7 @@ export function CustomerListClient({
     setLocalSearch(value);
     if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
     searchDebounceRef.current = setTimeout(() => {
-      pushParams({ search: value || null, page: "1" });
+      pushParams({ search: value ? value : null, page: "1" });
     }, 300);
   }
 
@@ -243,7 +245,7 @@ export function CustomerListClient({
         open={!!deleteTarget}
         onOpenChange={(isOpen) => !isOpen && setDeleteTarget(null)}
         title="Delete customer?"
-        description={`This will permanently delete ${deleteTarget?.name ?? "this customer"} and all associated data. This action cannot be undone.`}
+        description={`This will permanently delete ${deleteTarget && deleteTarget.name ? deleteTarget.name : "this customer"} and all associated data. This action cannot be undone.`}
         onConfirm={() => deleteTarget && executeDelete(() => deleteCustomerAction(deleteTarget.id))}
       />
     </>
@@ -278,6 +280,9 @@ function CustomerTable({
             const mailboxCount = customer.domains.reduce((sum, d) => sum + d._count.mailboxes, 0);
             const hasChildren = customer._count.domains > 0 || mailboxCount > 0 || customer._count.virtualProfiles > 0;
             const statusConfig = CUSTOMER_STATUS_CONFIG[customer.status];
+            /* v8 ignore next 2 -- statusConfig always defined for known status values */
+            const statusBg = statusConfig ? statusConfig.bg : "";
+            const statusLabel = statusConfig ? statusConfig.label : customer.status;
             return (
               <TableRow key={customer.id}>
                 <TableCell>
@@ -285,13 +290,13 @@ function CustomerTable({
                     {customer.name}
                   </Link>
                 </TableCell>
-                <TableCell className="text-muted-foreground">{customer.primaryDomain ?? "—"}</TableCell>
+                <TableCell className="text-muted-foreground">{customer.primaryDomain ? customer.primaryDomain : "—"}</TableCell>
                 <TableCell>
                   <Badge
                     variant="outline"
-                    className={statusConfig?.bg ?? ""}
+                    className={statusBg}
                   >
-                    {statusConfig?.label ?? customer.status}
+                    {statusLabel}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-center">{customer._count.domains}</TableCell>

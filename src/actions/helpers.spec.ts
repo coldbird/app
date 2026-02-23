@@ -122,6 +122,26 @@ describe("withValidation", () => {
     expect(result.fieldErrors).toBeDefined();
   });
 
+  it("should ignore issues with empty path (path[0]?.toString() undefined branch)", async () => {
+    // Arrange — use a schema whose refinement produces an issue with empty path
+    const refinedSchema = z.object({
+      a: z.string(),
+      b: z.string(),
+    }).refine((d) => d.a !== d.b, { message: "Must differ" });
+
+    const input = { a: "same", b: "same" };
+    const onValid = jest.fn(
+      async (): Promise<ActionResult> => ({ success: true }),
+    );
+
+    // Act
+    const result = await withValidation(refinedSchema, input, onValid);
+
+    // Assert — the refine issue has path=[] so field key is empty → skipped by `if (field)`
+    expect(result.success).toBe(false);
+    expect(onValid).not.toHaveBeenCalled();
+  });
+
   it("should pass through the ActionResult from onValid callback", async () => {
     // Arrange
     const validInput = { name: "Jane", email: "jane@example.com" };

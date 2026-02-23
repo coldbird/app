@@ -71,7 +71,7 @@ export function AdminConnectionTestCard({
   }
 
   const hasResults = imapResult !== null || smtpResult !== null;
-  const allPassed = imapResult?.success && smtpResult?.success;
+  const allPassed = imapResult && imapResult.success && smtpResult && smtpResult.success;
 
   return (
     <Card className="overflow-hidden">

@@ -148,7 +148,8 @@ async function verifyCtdStatus(
 
       console.log(`[CTD] Status check for ${trackingFqdn}: cname=${res.data?.cname}, ssl=${res.data?.ssl} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`);
 
-      if (res.data?.cname === true && res.data?.ssl === true) {
+      const ctdData = res.data;
+      if (ctdData && ctdData.cname === true && ctdData.ssl === true) {
         console.log(`[CTD] Instantly verified CNAME + SSL for ${trackingFqdn} (attempt ${attempt + 1})`);
         return true;
       }

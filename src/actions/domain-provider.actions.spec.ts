@@ -47,6 +47,43 @@ describe("DomainProviderActions", () => {
     });
   });
 
+  describe("updateDomainProviderAction", () => {
+    it("should update provider with valid data", async () => {
+      dpService.editDomainProvider.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "dp_1");
+      formData.set("name", "Updated Name");
+      formData.set("apiKey", "new-api-key-123456");
+      formData.set("apiSecret", "new-secret-123456");
+
+      const result = await updateDomainProviderAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should pass undefined when optional fields are empty (|| undefined branch)", async () => {
+      dpService.editDomainProvider.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "dp_1");
+      // name, apiKey, apiSecret NOT set → null → || undefined
+
+      const result = await updateDomainProviderAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(dpService.editDomainProvider).toHaveBeenCalledWith(
+        "dp_1",
+        "user_1",
+        expect.objectContaining({
+          name: undefined,
+          apiKey: undefined,
+          apiSecret: undefined,
+        }),
+      );
+    });
+  });
+
   describe("deleteDomainProviderAction", () => {
     it("should delete provider", async () => {
       dpService.removeDomainProvider.mockResolvedValue({ success: true });

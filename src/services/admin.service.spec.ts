@@ -13,6 +13,17 @@ jest.mock("@/repositories/admin.repository");
 jest.mock("@/services/sequencer.service");
 jest.mock("@/services/mail-verify.service");
 jest.mock("@/services/warmup-overrides.service");
+jest.mock("@/repositories/sequencer.repository");
+jest.mock("@/services/sequencer-providers");
+jest.mock("@/repositories/tag.repository");
+jest.mock("@/services/sequencer-providers/ctd-guard", () => ({
+  enforceCtdConfig: jest.fn(),
+  extractEmailDomain: jest.fn((_email: string) => "example.com"),
+}));
+jest.mock("@/services/warmup-strategy.service", () => ({
+  toWarmupConfig: jest.fn((input: unknown) => input),
+  resolveProviderTagIds: jest.fn(() => []),
+}));
 jest.mock("@/lib/mail-server-config", () => ({
   PROVIDER_MAIL_CONFIG: {
     GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
@@ -31,6 +42,13 @@ import {
   confirmAndConnectMailbox,
   adminEnableMailboxWarmup,
   adminDisableMailboxWarmup,
+  updateMailboxPasswordAsAdmin,
+  adminGetMailboxProviderAccount,
+  adminDisconnectMailboxFromSequencer,
+  adminConnectMailboxToSequencer,
+  adminRetryMailboxOnProvider,
+  adminGetMailboxWarmupAnalytics,
+  adminUpdateMailboxWarmupConfig,
 } from "./admin.service";
 
 import { buildMailbox } from "@/test-utils";
@@ -51,6 +69,39 @@ const mailVerify = require("@/services/mail-verify.service") as {
 
 const sequencerService = require("@/services/sequencer.service") as {
   connectMailboxToSequencer: jest.Mock<any>;
+  enableMailboxWarmup: jest.Mock<any>;
+  disableMailboxWarmup: jest.Mock<any>;
+  getMailboxProviderAccount: jest.Mock<any>;
+  disconnectMailboxFromSequencer: jest.Mock<any>;
+  retryMailboxOnProvider: jest.Mock<any>;
+  getMailboxWarmupAnalytics: jest.Mock<any>;
+};
+
+const mailConfig = require("@/lib/mail-server-config") as {
+  getMailPassword: jest.Mock<any>;
+  PROVIDER_MAIL_CONFIG: Record<string, unknown>;
+};
+
+const sequencerRepo = require("@/repositories/sequencer.repository") as {
+  findSequencerMailboxesByMailbox: jest.Mock<any>;
+};
+
+const providersMod = require("@/services/sequencer-providers") as {
+  getProvider: jest.Mock<any>;
+};
+
+const tagRepo = require("@/repositories/tag.repository") as {
+  findTagsByIds: jest.Mock<any>;
+};
+
+const ctdGuard = require("@/services/sequencer-providers/ctd-guard") as {
+  enforceCtdConfig: jest.Mock<any>;
+  extractEmailDomain: jest.Mock<any>;
+};
+
+const warmupOverrides = require("@/services/warmup-overrides.service") as {
+  persistWarmupOverrides: jest.Mock<any>;
+  toIncomingConfig: jest.Mock<any>;
 };
 
 describe("AdminService", () => {
@@ -219,6 +270,843 @@ describe("AdminService", () => {
       const result = await confirmAndConnectMailbox("nonexistent", "seq_1");
 
       expect(result.success).toBe(false);
+    });
+
+    it("should fail if already confirmed", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "cust_1" },
+        adminConfirmed: true,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("already confirmed");
+    });
+
+    it("should fail for unknown provider", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "UNKNOWN_PROVIDER" }),
+        domain: { customerId: "cust_1" },
+        adminConfirmed: false,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown provider");
+    });
+
+    it("should fail when mail password is not configured", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "cust_1" },
+        adminConfirmed: false,
+        appPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      mailConfig.getMailPassword.mockReturnValueOnce(null);
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("password is not configured");
+    });
+
+    it("should fail when userId cannot be resolved", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "cust_1" },
+        adminConfirmed: false,
+        appPassword: "app-pass",
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("could not resolve");
+    });
+
+    it("should report error when sequencer connection fails", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "cust_1" },
+        adminConfirmed: false,
+        appPassword: "app-pass",
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({
+        success: false,
+        error: "Connection timeout",
+      });
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("sequencer connection failed");
+    });
+  });
+
+  // ─── updateAdminMailbox – branch coverage ──────────────────────────────────
+
+  describe("updateAdminMailbox – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await updateAdminMailbox("nonexistent", { adminNotes: "test" });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should convert empty string values to null", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+
+      const result = await updateAdminMailbox("mb_1", { appPassword: "", totpSecret: "" });
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.updateMailboxAdminFields).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({ appPassword: null, totpSecret: null }),
+      );
+    });
+
+    it("should convert undefined values to null", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+
+      const result = await updateAdminMailbox("mb_1", { appPassword: undefined });
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.updateMailboxAdminFields).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({ appPassword: null }),
+      );
+    });
+  });
+
+  // ─── saveTotpSecret – branch coverage ──────────────────────────────────────
+
+  describe("saveTotpSecret – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await saveTotpSecret("nonexistent", "JBSWY3DPEHPK3PXP");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should convert empty string to null", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.saveMailboxTotpSecret.mockResolvedValue(undefined);
+
+      const result = await saveTotpSecret("mb_1", "");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.saveMailboxTotpSecret).toHaveBeenCalledWith("mb_1", null);
+    });
+  });
+
+  // ─── saveAppPassword – branch coverage ─────────────────────────────────────
+
+  describe("saveAppPassword – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await saveAppPassword("nonexistent", "xxxx-xxxx");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should convert empty string to null", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.saveMailboxAppPassword.mockResolvedValue(undefined);
+
+      const result = await saveAppPassword("mb_1", "");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.saveMailboxAppPassword).toHaveBeenCalledWith("mb_1", null);
+    });
+  });
+
+  // ─── adminEnableMailboxWarmup – branch coverage ────────────────────────────
+
+  describe("adminEnableMailboxWarmup – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminEnableMailboxWarmup("nonexistent");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail if userId cannot be resolved", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminEnableMailboxWarmup("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("resolve");
+    });
+
+    it("should delegate to enableMailboxWarmup on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.enableMailboxWarmup.mockResolvedValue({ success: true });
+
+      const result = await adminEnableMailboxWarmup("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.enableMailboxWarmup).toHaveBeenCalledWith("mb_1", "user_1");
+    });
+  });
+
+  // ─── adminDisableMailboxWarmup – branch coverage ───────────────────────────
+
+  describe("adminDisableMailboxWarmup – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminDisableMailboxWarmup("nonexistent");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail if userId cannot be resolved", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminDisableMailboxWarmup("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("resolve");
+    });
+
+    it("should delegate to disableMailboxWarmup on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.disableMailboxWarmup.mockResolvedValue({ success: true });
+
+      const result = await adminDisableMailboxWarmup("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.disableMailboxWarmup).toHaveBeenCalledWith("mb_1", "user_1");
+    });
+  });
+
+  // ─── updateMailboxPasswordAsAdmin – branch coverage ────────────────────────
+
+  describe("updateMailboxPasswordAsAdmin – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await updateMailboxPasswordAsAdmin("nonexistent", "newpass");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail if mailbox is not PENDING", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", status: "ACTIVE" }),
+      );
+
+      const result = await updateMailboxPasswordAsAdmin("mb_1", "newpass");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("PENDING");
+    });
+
+    it("should succeed for PENDING mailbox", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", status: "PENDING" }),
+      );
+      (adminRepo as any).updateMailboxPasswordAdmin = jest.fn<any>().mockResolvedValue(undefined);
+
+      const result = await updateMailboxPasswordAsAdmin("mb_1", "newpass");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── adminGetMailboxProviderAccount – branch coverage ──────────────────────
+
+  describe("adminGetMailboxProviderAccount – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminGetMailboxProviderAccount("nonexistent");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail if userId cannot be resolved", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminGetMailboxProviderAccount("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("resolve");
+    });
+
+    it("should delegate to getMailboxProviderAccount on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.getMailboxProviderAccount.mockResolvedValue({
+        success: true,
+        data: { email: "test@test.com" },
+      });
+
+      const result = await adminGetMailboxProviderAccount("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.getMailboxProviderAccount).toHaveBeenCalledWith("mb_1", "user_1");
+    });
+  });
+
+  // ─── adminDisconnectMailboxFromSequencer – branch coverage ─────────────────
+
+  describe("adminDisconnectMailboxFromSequencer – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminDisconnectMailboxFromSequencer("nonexistent", "seq_1");
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should delegate to disconnectMailboxFromSequencer on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.disconnectMailboxFromSequencer.mockResolvedValue({ success: true });
+
+      const result = await adminDisconnectMailboxFromSequencer("mb_1", "seq_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.disconnectMailboxFromSequencer).toHaveBeenCalledWith("mb_1", "seq_1", "user_1");
+    });
+  });
+
+  // ─── adminConnectMailboxToSequencer – branch coverage ──────────────────────
+
+  describe("adminConnectMailboxToSequencer – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminConnectMailboxToSequencer("nonexistent", "seq_1");
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should delegate to connectMailboxToSequencer on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({ success: true });
+
+      const result = await adminConnectMailboxToSequencer("mb_1", "seq_1");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── adminRetryMailboxOnProvider – branch coverage ─────────────────────────
+
+  describe("adminRetryMailboxOnProvider – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminRetryMailboxOnProvider("nonexistent");
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should delegate to retryMailboxOnProvider on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.retryMailboxOnProvider.mockResolvedValue({ success: true });
+
+      const result = await adminRetryMailboxOnProvider("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.retryMailboxOnProvider).toHaveBeenCalledWith("mb_1", "user_1");
+    });
+  });
+
+  // ─── adminGetMailboxWarmupAnalytics – branch coverage ──────────────────────
+
+  describe("adminGetMailboxWarmupAnalytics – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminGetMailboxWarmupAnalytics("nonexistent");
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should delegate to getMailboxWarmupAnalytics on success", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.getMailboxWarmupAnalytics.mockResolvedValue({
+        success: true,
+        data: [],
+      });
+
+      const result = await adminGetMailboxWarmupAnalytics("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(sequencerService.getMailboxWarmupAnalytics).toHaveBeenCalledWith("mb_1", "user_1");
+    });
+  });
+
+  // ─── updateAdminMailbox — additional branch coverage ─────────────────
+
+  describe("updateAdminMailbox — branch coverage", () => {
+    it("should skip the id key when present in data", async () => {
+      const mailbox = buildMailbox({ id: "mb_1" });
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+
+      const result = await updateAdminMailbox("mb_1", {
+        adminNotes: "test",
+      } as any);
+
+      expect(result.success).toBe(true);
+      // The cleanData should not include id
+      const passedData = adminRepo.updateMailboxAdminFields.mock.calls[0]![1] as Record<string, unknown>;
+      expect(passedData).not.toHaveProperty("id");
+    });
+
+    it("should convert empty string and undefined values to null", async () => {
+      const mailbox = buildMailbox({ id: "mb_1" });
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+
+      const result = await updateAdminMailbox("mb_1", {
+        appPassword: "",
+        totpSecret: undefined,
+        adminNotes: "note",
+      });
+
+      expect(result.success).toBe(true);
+      const passedData = adminRepo.updateMailboxAdminFields.mock.calls[0]![1] as Record<string, unknown>;
+      expect(passedData.appPassword).toBeNull();
+      expect(passedData.totpSecret).toBeNull();
+      expect(passedData.adminNotes).toBe("note");
+    });
+  });
+
+  // ─── resolveUserIdForMailbox — error fallback ───────────────────
+
+  describe("resolveUserIdForMailbox error fallback", () => {
+    it("adminEnableMailboxWarmup should fail when mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminEnableMailboxWarmup("mb_missing");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
+    });
+
+    it("adminDisableMailboxWarmup should fail when mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminDisableMailboxWarmup("mb_missing");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
+    });
+
+    it("adminRetryMailboxOnProvider should fail when mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await adminRetryMailboxOnProvider("mb_missing");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBeDefined();
+    });
+
+    it("adminEnableMailboxWarmup should use fallback when userId not resolved", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      });
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminEnableMailboxWarmup("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Could not resolve");
+    });
+  });
+
+  // ─── adminUpdateMailboxWarmupConfig ──────────────────────────────
+
+  describe("adminUpdateMailboxWarmupConfig", () => {
+    const baseInput = {
+      mailboxId: "mb_1",
+      dailyWarmupLimit: 25,
+      incrementPerDay: 3,
+    } as any;
+
+    const link = {
+      sequencer: { id: "seq_1", type: "INSTANTLY", apiKey: "key1" },
+      providerAccountId: "test@example.com",
+    };
+
+    const mockProvider = { startWarmup: jest.fn<any>() };
+
+    function setupConnectedMailbox(overrides?: {
+      linkOverrides?: Partial<typeof link>;
+      resolveUserId?: boolean;
+    }) {
+      const opts = { resolveUserId: false, ...overrides };
+      const l = { ...link, ...opts.linkOverrides };
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([l]);
+      mockProvider.startWarmup.mockResolvedValue({ success: true });
+      providersMod.getProvider.mockReturnValue(mockProvider);
+      ctdGuard.enforceCtdConfig.mockResolvedValue({ success: true, data: null });
+      ctdGuard.extractEmailDomain.mockReturnValue("example.com");
+      tagRepo.findTagsByIds.mockResolvedValue([]);
+      warmupOverrides.persistWarmupOverrides.mockResolvedValue(undefined);
+      warmupOverrides.toIncomingConfig.mockReturnValue({});
+      if (opts.resolveUserId) {
+        adminRepo.findAdminMailboxById.mockResolvedValue({
+          ...buildMailbox({ id: "mb_1" }),
+          domain: { customerId: "cust_1" },
+        });
+        adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      } else {
+        adminRepo.findAdminMailboxById.mockResolvedValue(null);
+      }
+    }
+
+    it("should fail when mailbox has no sequencer links", async () => {
+      sequencerRepo.findSequencerMailboxesByMailbox.mockResolvedValue([]);
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not connected");
+    });
+
+    it("should push warmup config when connected, even when userId not resolved", async () => {
+      setupConnectedMailbox();
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalled();
+      expect(warmupOverrides.persistWarmupOverrides).not.toHaveBeenCalled();
+    });
+
+    it("should persist warmup overrides when userId resolves (branch: userResult.success true)", async () => {
+      setupConnectedMailbox({ resolveUserId: true });
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(true);
+      expect(warmupOverrides.persistWarmupOverrides).toHaveBeenCalledWith(
+        "mb_1", "user_1", expect.anything(),
+      );
+    });
+
+    it("should fall back to data.mailboxId when providerAccountId is null", async () => {
+      setupConnectedMailbox({
+        resolveUserId: false,
+        linkOverrides: { providerAccountId: null as any },
+      });
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith(
+        "key1", "mb_1", expect.anything(),
+      );
+    });
+
+    it("should resolve tags when tagIds provided", async () => {
+      setupConnectedMailbox();
+      tagRepo.findTagsByIds.mockResolvedValue([{ id: "tag_1", name: "tag1" }]);
+
+      const result = await adminUpdateMailboxWarmupConfig({
+        ...baseInput,
+        tagIds: ["tag_1"],
+      });
+
+      expect(result.success).toBe(true);
+      expect(tagRepo.findTagsByIds).toHaveBeenCalledWith(["tag_1"]);
+    });
+
+    it("should return error when CTD enforcement fails", async () => {
+      setupConnectedMailbox();
+      ctdGuard.enforceCtdConfig.mockResolvedValue({
+        success: false,
+        error: "CTD not configured for domain",
+      });
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("CTD not configured");
+    });
+
+    it("should use ctdResult.data when non-null instead of warmupConfig", async () => {
+      const overriddenConfig = { customField: true };
+      setupConnectedMailbox();
+      ctdGuard.enforceCtdConfig.mockResolvedValue({
+        success: true,
+        data: overriddenConfig,
+      });
+
+      const result = await adminUpdateMailboxWarmupConfig(baseInput);
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.startWarmup).toHaveBeenCalledWith(
+        "key1", "test@example.com", overriddenConfig,
+      );
+    });
+  });
+
+  // ─── updateAdminMailbox — skip id key explicitly ───────────────────────────
+
+  describe("updateAdminMailbox — id key handling", () => {
+    it("should skip id key explicitly when passed in data object", async () => {
+      const mailbox = buildMailbox({ id: "mb_1" });
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+
+      const result = await updateAdminMailbox("mb_1", {
+        id: "should-be-skipped",
+        adminNotes: "test",
+      } as any);
+
+      expect(result.success).toBe(true);
+      const passedData = adminRepo.updateMailboxAdminFields.mock.calls[0]![1] as Record<string, unknown>;
+      expect(passedData).not.toHaveProperty("id");
+    });
+  });
+
+  // ─── adminDisconnectMailboxFromSequencer — userId not resolved ─────────────
+
+  describe("adminDisconnectMailboxFromSequencer — userId not resolved", () => {
+    it("should fail with fallback error when userId is null", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminDisconnectMailboxFromSequencer("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Could not resolve");
+    });
+  });
+
+  // ─── adminConnectMailboxToSequencer — userId not resolved ──────────────────
+
+  describe("adminConnectMailboxToSequencer — userId not resolved", () => {
+    it("should fail with fallback error when userId is null", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminConnectMailboxToSequencer("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Could not resolve");
+    });
+  });
+
+  // ─── adminGetMailboxWarmupAnalytics — userId not resolved ──────────────────
+
+  describe("adminGetMailboxWarmupAnalytics — userId not resolved", () => {
+    it("should fail with fallback error when userId is null", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminGetMailboxWarmupAnalytics("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Could not resolve");
+    });
+  });
+
+  // ─── adminRetryMailboxOnProvider — userId not resolved ─────────────────────
+
+  describe("adminRetryMailboxOnProvider — userId not resolved", () => {
+    it("should fail with fallback error when userId is null", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminRetryMailboxOnProvider("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Could not resolve");
+    });
+  });
+
+  // ─── adminGetMailboxProviderAccount — error fallback message ──────────────
+
+  describe("adminGetMailboxProviderAccount — error fallback", () => {
+    it("should use fallback error when userResult.error is undefined", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1" }),
+        domain: { customerId: "cust_1" },
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await adminGetMailboxProviderAccount("mb_1");
+
+      expect(result.success).toBe(false);
+      // resolveUserIdForMailbox returns error "Could not resolve mailbox owner."
+      // adminGetMailboxProviderAccount uses userResult.error ?? "Could not resolve user."
+      expect(result.error).toBeDefined();
+    });
+  });
+
+  // ─── saveTotpSecret — non-empty secret ────────────────────────────────────
+
+  describe("saveTotpSecret — non-empty string branch", () => {
+    it("should save non-empty TOTP secret as-is", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.saveMailboxTotpSecret.mockResolvedValue(undefined);
+
+      const result = await saveTotpSecret("mb_1", "JBSWY3DPEHPK3PXP");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.saveMailboxTotpSecret).toHaveBeenCalledWith("mb_1", "JBSWY3DPEHPK3PXP");
+    });
+  });
+
+  // ─── saveAppPassword — non-empty password ─────────────────────────────────
+
+  describe("saveAppPassword — non-empty string branch", () => {
+    it("should save non-empty app password as-is", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      adminRepo.saveMailboxAppPassword.mockResolvedValue(undefined);
+
+      const result = await saveAppPassword("mb_1", "real-app-pass");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.saveMailboxAppPassword).toHaveBeenCalledWith("mb_1", "real-app-pass");
+    });
+  });
+
+  // ─── confirmAndConnectMailbox — MICROSOFT365 provider ─────────────────────
+
+  describe("confirmAndConnectMailbox — MICROSOFT365 provider", () => {
+    it("should use MICROSOFT365 server config", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "MICROSOFT365" }),
+        domain: { customerId: "cust_1" },
+        virtualProfile: { firstName: "Jane", lastName: "Doe" },
+        adminConfirmed: false,
+        appPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({ success: true });
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({ smtpHost: "smtp.office365.com" }),
+      );
+    });
+  });
+
+  // ─── listAdminMailboxes — no filter ───────────────────────────────────────
+
+  describe("listAdminMailboxes — both branches", () => {
+    it("should pass undefined filters when no statusFilter provided", async () => {
+      adminRepo.findMailboxesWithActiveNs.mockResolvedValue([]);
+
+      const result = await listAdminMailboxes();
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.findMailboxesWithActiveNs).toHaveBeenCalledWith(undefined);
+    });
+
+    it("should pass statuses filter when statusFilter provided", async () => {
+      adminRepo.findMailboxesWithActiveNs.mockResolvedValue([]);
+
+      const result = await listAdminMailboxes("ACTIVE");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.findMailboxesWithActiveNs).toHaveBeenCalledWith({ statuses: ["ACTIVE"] });
     });
   });
 });

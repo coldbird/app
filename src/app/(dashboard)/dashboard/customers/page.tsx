@@ -24,7 +24,10 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
   const userId = session!.user!.id;
   const params = await searchParams;
 
-  const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);
+  const pageParam = params.page;
+  const pageStr = pageParam ? pageParam : "1";
+  const parsedPage = parseInt(pageStr, 10);
+  const page = Math.max(1, parsedPage > 0 ? parsedPage : 1);
   const statuses = parseCommaSeparated(params.status);
   const search = params.search || "";
 

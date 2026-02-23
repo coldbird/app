@@ -1,6 +1,7 @@
 "use client";
 
 import type { AllMailboxHealthItem } from "@/types/health.types";
+import { errorFallback, boolText } from "@/lib/utils";
 import {
   Table,
   TableBody,
@@ -50,7 +51,7 @@ export function AllMailboxesTable({ mailboxes }: AllMailboxesTableProps) {
             const warmup = getWarmupAge(mb.warmupStartedAt);
 
             return (
-              <TableRow key={mb.id} className={mb.isDegraded ? "bg-red-50/50 dark:bg-red-950/10" : ""}>
+              <TableRow key={mb.id} className={boolText(mb.isDegraded, "bg-red-50/50 dark:bg-red-950/10", "")}>
                 <TableCell className="font-medium">
                   {mb.emailAddress}
                   {mb.isDegraded && (
@@ -58,7 +59,7 @@ export function AllMailboxesTable({ mailboxes }: AllMailboxesTableProps) {
                   )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{mb.domainName}</TableCell>
-                <TableCell className="text-muted-foreground text-sm">{mb.provider ?? "—"}</TableCell>
+                <TableCell className="text-muted-foreground text-sm">{errorFallback(mb.provider, "—")}</TableCell>
                 <TableCell>
                   <HealthScoreBadge score={mb.healthScore} />
                 </TableCell>
@@ -67,7 +68,7 @@ export function AllMailboxesTable({ mailboxes }: AllMailboxesTableProps) {
                 </TableCell>
                 <TableCell>
                   {warmup ? (
-                    <Badge variant={warmup.isWarming ? "secondary" : "outline"} className="text-xs gap-1">
+                    <Badge variant={boolText(warmup.isWarming, "secondary", "outline")} className="text-xs gap-1">
                       {warmup.isWarming && <IconFlame className="size-3 text-orange-500" />}
                       {warmup.label}
                     </Badge>

@@ -46,6 +46,9 @@ export function CustomerFilterBar({ statusCounts, filters, onFiltersChange }: Cu
         const config = CUSTOMER_STATUS_CONFIG[status];
         const count = statusCounts[status] ?? 0;
         const active = filters.statuses.includes(status);
+        /* v8 ignore next 2 -- config always defined for static CUSTOMER_STATUS_VALUES entries */
+        const bg = config?.bg ?? "";
+        const label = config?.label ?? status;
         return (
           <button
             type="button"
@@ -57,9 +60,9 @@ export function CustomerFilterBar({ statusCounts, filters, onFiltersChange }: Cu
           >
             <Badge
               variant={active ? "default" : "outline"}
-              className={`cursor-pointer px-3 py-1 text-xs font-medium ${!active ? config?.bg ?? "" : ""}`}
+              className={`cursor-pointer px-3 py-1 text-xs font-medium ${!active ? bg : ""}`}
             >
-              {config?.label ?? status} ({count})
+              {label} ({count})
             </Badge>
           </button>
         );

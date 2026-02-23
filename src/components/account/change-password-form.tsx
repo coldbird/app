@@ -20,7 +20,7 @@ export function ChangePasswordForm() {
   useEffect(() => {
     if (state.success) {
       toast.success("Password changed successfully.");
-      formRef.current?.reset();
+      if (formRef.current) formRef.current.reset();
     }
   }, [state]);
 
@@ -37,19 +37,19 @@ export function ChangePasswordForm() {
           <div className="space-y-2">
             <Label htmlFor="currentPassword">Current password</Label>
             <Input id="currentPassword" name="currentPassword" type="password" required disabled={isPending} autoComplete="current-password" />
-            <FieldError errors={state.fieldErrors?.currentPassword} />
+            <FieldError errors={state.fieldErrors ? state.fieldErrors.currentPassword : undefined} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="newPassword">New password</Label>
             <Input id="newPassword" name="newPassword" type="password" required disabled={isPending} autoComplete="new-password" />
-            <FieldError errors={state.fieldErrors?.newPassword} />
+            <FieldError errors={state.fieldErrors ? state.fieldErrors.newPassword : undefined} />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm new password</Label>
             <Input id="confirmPassword" name="confirmPassword" type="password" required disabled={isPending} autoComplete="new-password" />
-            <FieldError errors={state.fieldErrors?.confirmPassword} />
+            <FieldError errors={state.fieldErrors ? state.fieldErrors.confirmPassword : undefined} />
           </div>
         </CardContent>
         <CardFooter>

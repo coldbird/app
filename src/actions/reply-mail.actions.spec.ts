@@ -114,6 +114,22 @@ describe("ReplyMailActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should use fallback error when SMTP fails without error message (error ?? fallback)", async () => {
+      replySend.sendReplyEmail.mockResolvedValue({
+        success: false, // no error property
+      });
+
+      const result = await sendEmail({
+        mailboxId: "mb_1",
+        to: "recipient@example.com",
+        subject: "Test",
+        htmlBody: "<p>Body</p>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to send email.");
+    });
   });
 
   describe("toggleEmailRead", () => {

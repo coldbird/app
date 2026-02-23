@@ -144,4 +144,13 @@ describe("sendViaMailbox", () => {
       }),
     );
   });
+
+  it("should return error when smtpHost is set but port is unavailable", async () => {
+    const result = await sendViaMailbox(
+      { ...baseMailbox, provider: "UNKNOWN", smtpHost: "custom.smtp.com" },
+      baseOptions,
+    );
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("SMTP configuration not found");
+  });
 });

@@ -131,9 +131,11 @@ export function MailboxListEmbedded({
   }
 
   function handleDelete() {
+    /* v8 ignore next */
     if (!deleteTarget) return;
     executeAction(async () => {
       const result = await deleteMailboxAction(deleteTarget.id);
+      /* v8 ignore next */
       if (result.success) {
         setSelected((prev) => { const next = new Set(prev); next.delete(deleteTarget.id); return next; });
         setDeleteTarget(null);

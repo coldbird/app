@@ -89,6 +89,29 @@ describe("CustomerActions", () => {
       expect(result.success).toBe(true);
     });
 
+    it("should create customer with all optional fields populated (truthy || branches)", async () => {
+      customerService.addCustomer.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("name", "Test Customer");
+      formData.set("primaryDomain", "test.com");
+      formData.set("email", "test@example.com");
+      formData.set("phone", "+1234567890");
+      formData.set("notes", "Some notes");
+
+      const result = await createCustomerAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(customerService.addCustomer).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining({
+          email: "test@example.com",
+          phone: "+1234567890",
+          notes: "Some notes",
+        }),
+      );
+    });
+
     it("should fail with empty name", async () => {
       const formData = new FormData();
       formData.set("name", "");
@@ -114,6 +137,107 @@ describe("CustomerActions", () => {
       const result = await updateCustomerAction(INIT, formData);
 
       expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── Create — branch coverage ────────────────────────────────────────────
+
+  describe("createCustomerAction — ?? and || fallbacks", () => {
+    it("should pass undefined when optional FormData fields are absent (null → ?? undefined)", async () => {
+      customerService.addCustomer.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("name", "Test Customer");
+      formData.set("primaryDomain", "test.com");
+      // email, phone, notes NOT set → formData.get returns null → ?? undefined
+
+      const result = await createCustomerAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(customerService.addCustomer).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining({
+          email: undefined,
+          phone: undefined,
+          notes: undefined,
+        }),
+      );
+    });
+
+    it("should coerce empty string phone/notes/primaryDomain to undefined via || (data.x || undefined)", async () => {
+      customerService.addCustomer.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("name", "Test Customer");
+      formData.set("primaryDomain", "test.com");
+      formData.set("email", "");
+      formData.set("phone", "");
+      formData.set("notes", "");
+
+      const result = await createCustomerAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(customerService.addCustomer).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining({
+          email: undefined,
+          phone: undefined,
+          notes: undefined,
+        }),
+      );
+    });
+  });
+
+  // ─── Update — branch coverage ──────────────────────────────────────────
+
+  describe("updateCustomerAction — ?? and || fallbacks", () => {
+    it("should pass undefined when optional FormData fields are absent (null → ?? undefined)", async () => {
+      customerService.editCustomer.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "cust_1");
+      formData.set("name", "Updated");
+      formData.set("status", "ACTIVE");
+      // email, phone, primaryDomain, notes NOT set
+
+      const result = await updateCustomerAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(customerService.editCustomer).toHaveBeenCalledWith(
+        "cust_1",
+        "user_1",
+        expect.objectContaining({
+          phone: undefined,
+          primaryDomain: undefined,
+          notes: undefined,
+        }),
+      );
+    });
+
+    it("should coerce empty string phone/primaryDomain/notes to undefined via ||", async () => {
+      customerService.editCustomer.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "cust_1");
+      formData.set("name", "Updated");
+      formData.set("status", "ACTIVE");
+      formData.set("email", "");
+      formData.set("phone", "");
+      formData.set("primaryDomain", "");
+      formData.set("notes", "");
+
+      const result = await updateCustomerAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(customerService.editCustomer).toHaveBeenCalledWith(
+        "cust_1",
+        "user_1",
+        expect.objectContaining({
+          phone: undefined,
+          primaryDomain: undefined,
+          notes: undefined,
+        }),
+      );
     });
   });
 

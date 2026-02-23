@@ -20,7 +20,7 @@ export async function suspendMailbox(mailboxId: string): Promise<ActionResult> {
       if (seq) {
         const provider = getProvider(seq.type);
         const providerAccountId =
-          mb.sequencerMailboxes[0]?.providerAccountId ?? mb.emailAddress;
+          mb.sequencerMailboxes[0].providerAccountId ?? mb.emailAddress;
         await provider.pauseWarmup(seq.apiKey, providerAccountId);
       }
     }

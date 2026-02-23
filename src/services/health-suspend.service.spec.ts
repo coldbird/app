@@ -157,4 +157,95 @@ describe("HealthSuspendService", () => {
       expect(result.success).toBe(false);
     });
   });
+
+  // ─── Branch coverage: non-Error catch, no sequencer ─────────────────────
+
+  describe("branch coverage", () => {
+    it("suspendMailbox should use fallback message for non-Error exceptions", async () => {
+      mailboxRepo.updateMailboxStatus.mockRejectedValue("string thrown");
+
+      const result = await suspendMailbox("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to suspend mailbox.");
+    });
+
+    it("suspendMailbox should use Error.message for Error exceptions", async () => {
+      mailboxRepo.updateMailboxStatus.mockRejectedValue(new Error("DB timeout"));
+
+      const result = await suspendMailbox("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("DB timeout");
+    });
+
+    it("recoverMailbox should use fallback message for non-Error exceptions", async () => {
+      healthRepo.updateMailboxHealthFields.mockRejectedValue(42);
+
+      const result = await recoverMailbox("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to recover mailbox.");
+    });
+
+    it("recoverMailbox should use Error.message for Error exceptions", async () => {
+      healthRepo.updateMailboxHealthFields.mockRejectedValue(new Error("Connection lost"));
+
+      const result = await recoverMailbox("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Connection lost");
+    });
+
+    it("suspendMailbox should skip provider pause when mb has no sequencerMailboxes", async () => {
+      mailboxRepo.updateMailboxStatus.mockResolvedValue(undefined);
+      healthCheckRepo.findActiveMailboxWithSequencer.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "test@example.com",
+        sequencerMailboxes: [],
+      });
+
+      const result = await suspendMailbox("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(providers.getProvider).not.toHaveBeenCalled();
+    });
+
+    it("suspendDomain should use Error message when catch receives an Error", async () => {
+      healthRepo.findDegradedMailboxes.mockRejectedValue(new Error("DB connection lost"));
+
+      const result = await suspendDomain("dom_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("DB connection lost");
+    });
+
+    it("suspendDomain should use fallback message for non-Error exceptions", async () => {
+      healthRepo.findDegradedMailboxes.mockRejectedValue("raw string");
+
+      const result = await suspendDomain("dom_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to suspend domain.");
+    });
+
+    it("suspendMailbox should fallback providerAccountId to emailAddress when undefined", async () => {
+      mailboxRepo.updateMailboxStatus.mockResolvedValue(undefined);
+      healthCheckRepo.findActiveMailboxWithSequencer.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "test@example.com",
+        sequencerMailboxes: [{
+          providerAccountId: undefined,
+          sequencer: { type: "INSTANTLY", apiKey: "key" },
+        }],
+      });
+      const mockPause = jest.fn(async () => ({ success: true }));
+      providers.getProvider.mockReturnValue({ pauseWarmup: mockPause });
+
+      const result = await suspendMailbox("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(mockPause).toHaveBeenCalledWith("key", "test@example.com");
+    });
+  });
 });

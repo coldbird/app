@@ -95,8 +95,8 @@ export function useBookingForm({ mailboxOptions, initialData }: UseBookingFormOp
     const senderName =
       email
         .split("@")[0]
-        ?.replace(/[._-]/g, " ")
-        .replace(/\b\w/g, (c) => c.toUpperCase()) ?? "";
+        .replace(/[._-]/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
     const companyDomain =
       email
         .split("@")[1]

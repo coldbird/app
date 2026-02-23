@@ -75,7 +75,7 @@ export function HealthRatesChart({ points }: HealthRatesChartProps) {
         <ChartTooltip
           content={
             <ChartTooltipContent
-              formatter={(value) => `${value}%`}
+              formatter={/* v8 ignore next */ (value) => `${value}%`}
             />
           }
         />

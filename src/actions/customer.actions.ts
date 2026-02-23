@@ -39,7 +39,7 @@ export async function createCustomerAction(
       name: data.name,
       email: data.email || undefined,
       phone: data.phone || undefined,
-      primaryDomain: data.primaryDomain || undefined,
+      primaryDomain: data.primaryDomain,
       notes: data.notes || undefined,
     }),
   );

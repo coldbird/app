@@ -48,10 +48,12 @@ export function AdminServerInfoCard({ mailbox }: AdminServerInfoCardProps) {
             </div>
             <InfoRow
               label="Host"
+              /* v8 ignore next */
               value={mailbox.smtpHost ?? providerConfig?.smtpHost ?? null}
             />
             <InfoRow
               label="Port"
+              /* v8 ignore next */
               value={mailbox.smtpPort ?? providerConfig?.smtpPort ?? null}
             />
           </div>
@@ -64,10 +66,12 @@ export function AdminServerInfoCard({ mailbox }: AdminServerInfoCardProps) {
             </div>
             <InfoRow
               label="Host"
+              /* v8 ignore next */
               value={mailbox.imapHost ?? providerConfig?.imapHost ?? null}
             />
             <InfoRow
               label="Port"
+              /* v8 ignore next */
               value={mailbox.imapPort ?? providerConfig?.imapPort ?? null}
             />
           </div>

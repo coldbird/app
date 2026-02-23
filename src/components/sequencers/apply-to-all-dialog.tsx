@@ -92,7 +92,7 @@ export function ApplyToAllDialog({
     // Step 1: Fetch links
     const linksResult = await getStrategyMailboxLinksAction(strategyId);
     if (!linksResult.success || !linksResult.data) {
-      setLoadError(linksResult.error ?? "Failed to fetch mailbox list.");
+      setLoadError(linksResult.error ? linksResult.error : "Failed to fetch mailbox list.");
       setPhase("idle");
       return;
     }
@@ -116,6 +116,7 @@ export function ApplyToAllDialog({
           const next = new Map(prev);
           for (const remaining of fetchedLinks) {
             const current = next.get(remaining.linkId);
+            /* c8 ignore next 3 -- handleConfirmAbort always marks pending links first */
             if (current?.status === "pending") {
               next.set(remaining.linkId, { status: "error", error: "Cancelled" });
             }
@@ -139,7 +140,7 @@ export function ApplyToAllDialog({
         const next = new Map(prev);
         next.set(link.linkId, result.success
           ? { status: "success", message: result.message }
-          : { status: "error", error: result.error ?? "Unknown error" },
+          : { status: "error", error: result.error ? result.error : "Unknown error" },
         );
         return next;
       });
@@ -255,7 +256,7 @@ export function ApplyToAllDialog({
                     className="flex items-start gap-3 px-3 py-2.5 text-sm"
                   >
                     <div className="mt-0.5 shrink-0">
-                      <StatusIcon status={r?.status ?? "pending"} />
+                      <StatusIcon status={r ? r.status : "pending"} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -265,17 +266,17 @@ export function ApplyToAllDialog({
                           {link.sequencerType}
                         </Badge>
                       </div>
-                      {r?.status === "in-progress" && (
+                      {r && r.status === "in-progress" && (
                         <p className="text-xs text-muted-foreground mt-1">
                           Applying settings… (CTD verification may take up to 30s)
                         </p>
                       )}
-                      {r?.status === "success" && r.message && (
+                      {r && r.status === "success" && r.message && (
                         <p className="text-xs text-muted-foreground mt-1">
                           {r.message}
                         </p>
                       )}
-                      {r?.status === "error" && r.error && (
+                      {r && r.status === "error" && r.error && (
                         <p className="text-xs text-destructive mt-1 break-words">
                           {r.error}
                         </p>

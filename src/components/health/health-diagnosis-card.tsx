@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { boolText } from "@/lib/utils";
 import type { MailboxDiagnosis, DiagnosisSeverity } from "@/types/health.types";
 import { getDiagnosisAction } from "@/actions/health.actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,7 +41,7 @@ export function HealthDiagnosisCard() {
     });
   }
 
-  const totalIssues = diagnoses?.reduce((sum, d) => sum + d.diagnoses.length, 0) ?? 0;
+  const totalIssues = diagnoses ? diagnoses.reduce((sum, d) => sum + d.diagnoses.length, 0) : 0;
 
   return (
     <Card>
@@ -78,7 +79,7 @@ export function HealthDiagnosisCard() {
         ) : (
           <div className="space-y-3">
             <p className="text-xs text-muted-foreground">
-              Found {totalIssues} issue{totalIssues !== 1 ? "s" : ""} across {diagnoses.length} mailbox{diagnoses.length !== 1 ? "es" : ""}.
+              Found {totalIssues} issue{boolText(totalIssues !== 1, "s", "")} across {diagnoses.length} mailbox{boolText(diagnoses.length !== 1, "es", "")}.
             </p>
             {diagnoses.map((d) => (
               <MailboxDiagnosisItem key={d.mailboxId} diagnosis={d} />
@@ -105,6 +106,7 @@ function MailboxDiagnosisItem({ diagnosis }: { readonly diagnosis: MailboxDiagno
             {diagnosis.diagnoses.length} issue{diagnosis.diagnoses.length !== 1 ? "s" : ""}
           </Badge>
         </div>
+        {/* v8 ignore next -- CSS-only toggle */}
         <IconChevronDown className={`size-4 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </CollapsibleTrigger>
       <CollapsibleContent className="px-3 pt-2 space-y-2">

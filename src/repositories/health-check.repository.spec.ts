@@ -90,5 +90,12 @@ describe("HealthCheckRepository", () => {
 
       expect(result).toHaveLength(2);
     });
+
+    it("should return empty array for empty domainIds", async () => {
+      const result = await getDomainMailboxCounts([]);
+
+      expect(result).toEqual([]);
+      expect(mockPrisma.mailbox.groupBy).not.toHaveBeenCalled();
+    });
   });
 });

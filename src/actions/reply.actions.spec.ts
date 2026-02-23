@@ -111,6 +111,46 @@ describe("ReplyActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should use total when filteredTotal is null/undefined (filteredTotal ?? total branch)", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      domainRepo.findUserDomainNames.mockResolvedValue(["example.com"]);
+      imapService.fetchEmails.mockResolvedValue({
+        emails: [],
+        total: 50,
+        filteredTotal: undefined, // null/undefined → ?? picks total
+      });
+
+      const result = await getEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        page: 1,
+        pageSize: 25,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data?.totalPages).toBe(2); // ceil(50/25)
+    });
+
+    it("should use filteredTotal when it has a value (filteredTotal ?? total truthy branch)", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      domainRepo.findUserDomainNames.mockResolvedValue(["example.com"]);
+      imapService.fetchEmails.mockResolvedValue({
+        emails: [],
+        total: 100,
+        filteredTotal: 10, // defined → ?? picks filteredTotal
+      });
+
+      const result = await getEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        page: 1,
+        pageSize: 25,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data?.totalPages).toBe(1); // ceil(10/25)
+    });
   });
 
   describe("getEmailDetail", () => {

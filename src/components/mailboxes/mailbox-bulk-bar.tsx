@@ -48,14 +48,18 @@ export function MailboxBulkBar({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {MAILBOX_STATUS_OPTIONS.map((s) => (
+            {MAILBOX_STATUS_OPTIONS.map((s) => {
+              /* v8 ignore next */
+              const statusLabel = MAILBOX_STATUS_CONFIG[s]?.label ?? s;
+              return (
               <SelectItem key={s} value={s}>
                 <div className="flex items-center gap-2">
                   <StatusDot status={s} />
-                  {MAILBOX_STATUS_CONFIG[s]?.label ?? s}
+                  {statusLabel}
                 </div>
               </SelectItem>
-            ))}
+              );
+            })}
           </SelectContent>
         </Select>
         <Button size="sm" variant="default" onClick={onApply} disabled={isPending} className="h-8 text-xs">

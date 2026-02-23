@@ -104,7 +104,7 @@ export async function fetchEmailByUid(
         uid,
         messageId: env?.messageId ?? parsed.messageId ?? "",
         subject: env?.subject ?? parsed.subject ?? "(No Subject)",
-        from: flattenAddresses(parsed.from)?.[0] ?? { name: "", address: "" },
+        from: flattenAddresses(parsed.from)[0] ?? { name: "", address: "" },
         to: flattenAddresses(parsed.to),
         cc: flattenAddresses(parsed.cc),
         bcc: flattenAddresses(parsed.bcc),

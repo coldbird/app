@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { boolText } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,6 +97,8 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
     router.push(`${DASHBOARD_ROUTES.REPLY}/${id}/INBOX`);
   }
 
+  const displayName = mailbox.profileName || mailbox.emailAddress;
+
   return (
     <div className="flex items-center gap-3 border-b px-4 py-2.5">
       <Popover open={switcherOpen} onOpenChange={setSwitcherOpen}>
@@ -108,20 +111,20 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
               {mailbox.profilePhotoUrl ? (
                 <AvatarImage
                   src={mailbox.profilePhotoUrl}
-                  alt={mailbox.profileName ?? mailbox.emailAddress}
+                  alt={displayName}
                 />
               ) : null}
               <AvatarFallback className="text-xs">
-                {(mailbox.profileName ?? mailbox.emailAddress)
+                {displayName
                   .split(/[\s@]/)
                   .slice(0, 2)
-                  .map((s) => s[0]?.toUpperCase())
+                  .map((s) => s[0]!.toUpperCase())
                   .join("")}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col text-left">
               <span className="text-sm font-medium leading-tight">
-                {mailbox.profileName ?? mailbox.emailAddress}
+                {displayName}
               </span>
               <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
                 <span>{mailbox.emailAddress}</span>
@@ -163,7 +166,7 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
                   type="button"
                   onClick={() => handleSwitchMailbox(opt.id)}
                   className={`hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
-                    opt.id === mailbox.id ? "bg-muted font-medium" : ""
+                    boolText(opt.id === mailbox.id, "bg-muted font-medium", "")
                   }`}
                 >
                   <Avatar className="size-6">

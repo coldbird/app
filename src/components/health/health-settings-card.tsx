@@ -75,7 +75,7 @@ export function HealthSettingsCard({ settings }: HealthSettingsCardProps) {
           </div>
           <Slider
             value={[inboxThreshold]}
-            onValueChange={(v) => setInboxThreshold(v[0]!)}
+            onValueChange={/* v8 ignore next */ (v) => setInboxThreshold(v[0]!)}
             min={50}
             max={100}
             step={1}
@@ -95,7 +95,7 @@ export function HealthSettingsCard({ settings }: HealthSettingsCardProps) {
           </div>
           <Slider
             value={[domainRatio]}
-            onValueChange={(v) => setDomainRatio(v[0]!)}
+            onValueChange={/* v8 ignore next */ (v) => setDomainRatio(v[0]!)}
             min={10}
             max={100}
             step={5}

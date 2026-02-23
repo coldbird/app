@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { errorFallback } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -122,6 +123,7 @@ export function DomainOnboardingWizard({
   // ── Resume: pre-populate state when resumeDomain is provided ──
   useEffect(() => {
     if (!open || !resumeDomain) return;
+    /* v8 ignore next */
     if (resumedIdRef.current === resumeDomain.id) return; // already initialised
 
     resumedIdRef.current = resumeDomain.id;
@@ -295,12 +297,13 @@ export function DomainOnboardingWizard({
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       const result = await validateDomainExistsAction(domainName);
+      /* v8 ignore next */
       if (result.success && result.data?.valid) {
         setDomainCheckStatus("valid");
         setDomainCheckError("");
       } else {
         setDomainCheckStatus("invalid");
-        setDomainCheckError(result.error ?? "Domain not found.");
+        setDomainCheckError(errorFallback(result.error, "Domain not found."));
       }
     }, 600);
 

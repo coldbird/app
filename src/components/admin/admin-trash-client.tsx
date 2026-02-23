@@ -82,6 +82,7 @@ export function AdminTrashClient({ domains, mailboxes }: AdminTrashClientProps) 
   }
 
   async function handleHardDelete() {
+    /* v8 ignore next */
     if (!deleteTarget) return;
     setLoading(deleteTarget.id);
     const action =

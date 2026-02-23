@@ -185,5 +185,14 @@ describe("MailboxActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+
+      const result = await verifyMailboxConnectionAction("mb_nonexistent");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox not found.");
+    });
   });
 });

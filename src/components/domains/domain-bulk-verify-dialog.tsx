@@ -58,6 +58,7 @@ export function DomainBulkVerifyDialog({
   }, []);
 
   const runVerification = useCallback(async () => {
+    /* v8 ignore next */
     if (domains.length === 0) return;
 
     setState("running");

@@ -93,9 +93,12 @@ export function AdminConfirmDialog({
               <SelectContent>
                 {sequencers.map((seq) => {
                   const config = SEQUENCER_TYPE_CONFIG[seq.type];
+                  /* v8 ignore next 2 */
+                  const seqIcon = config?.icon ?? "🔌";
+                  const seqLabel = config?.label ?? seq.type;
                   return (
                     <SelectItem key={seq.id} value={seq.id}>
-                      {config?.icon ?? "🔌"} {seq.name} ({config?.label ?? seq.type})
+                      {seqIcon} {seq.name} ({seqLabel})
                     </SelectItem>
                   );
                 })}

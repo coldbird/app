@@ -106,6 +106,25 @@ describe("DomainActions", () => {
     });
   });
 
+  describe("updateDomainAction", () => {
+    it("should update domain with empty cloudflareZoneId (|| undefined branch)", async () => {
+      domainService.editDomain.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "dom_1");
+      formData.set("cloudflareZoneId", ""); // empty string → || undefined
+
+      const result = await updateDomainAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(domainService.editDomain).toHaveBeenCalledWith(
+        "dom_1",
+        "user_1",
+        { cloudflareZoneId: undefined },
+      );
+    });
+  });
+
   describe("deleteDomainAction", () => {
     it("should soft-delete domain", async () => {
       domainService.removeDomain.mockResolvedValue({ success: true });

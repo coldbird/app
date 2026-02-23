@@ -40,6 +40,13 @@ import {
   findSequencerMailboxesByMailbox,
   findSequencerByWebhookId,
   countMailboxesByWarmupStatus,
+  findSequencerByTypeAndApiKey,
+  updateSequencerMailboxHealth,
+  findSequencersByCustomerId,
+  findGlobalSequencers,
+  findActiveSequencersForCustomer,
+  findSequencerMailboxesBySequencer,
+  findSequencerMailboxByProviderAccountId,
 } from "./sequencer.repository";
 
 describe("SequencerRepository", () => {
@@ -132,6 +139,18 @@ describe("SequencerRepository", () => {
       expect(result.warmupStatus).toBe("WARMING");
     });
 
+    it("should include warmupStartedAt when provided (truthy ternary branch)", async () => {
+      const startDate = new Date("2026-03-01");
+      mockPrisma.sequencerMailbox.update.mockResolvedValue({ id: "sm1", warmupStatus: "WARMING", warmupStartedAt: startDate });
+
+      await updateSequencerMailboxStatus("sm1", "WARMING", startDate);
+
+      expect(mockPrisma.sequencerMailbox.update).toHaveBeenCalledWith({
+        where: { id: "sm1" },
+        data: { warmupStatus: "WARMING", warmupStartedAt: startDate },
+      });
+    });
+
     it("should delete by id", async () => {
       mockPrisma.sequencerMailbox.delete.mockResolvedValue({ id: "sm1" });
 
@@ -174,6 +193,92 @@ describe("SequencerRepository", () => {
       const result = await countMailboxesByWarmupStatus("user_1", "WARMING");
 
       expect(result).toBe(7);
+    });
+  });
+
+  describe("findSequencerByTypeAndApiKey", () => {
+    it("should find sequencer by type and API key", async () => {
+      mockPrisma.sequencer.findFirst.mockResolvedValue({ id: "seq1", type: "INSTANTLY" });
+
+      const result = await findSequencerByTypeAndApiKey("INSTANTLY", "key-123");
+
+      expect(result?.id).toBe("seq1");
+    });
+
+    it("should return null when not found", async () => {
+      mockPrisma.sequencer.findFirst.mockResolvedValue(null);
+
+      const result = await findSequencerByTypeAndApiKey("INSTANTLY", "bad-key");
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe("updateSequencerMailboxHealth", () => {
+    it("should update health status and reason", async () => {
+      mockPrisma.sequencerMailbox.update.mockResolvedValue({ id: "sm1", healthStatus: "DEGRADED" });
+
+      const result = await updateSequencerMailboxHealth("sm1", "DEGRADED", "Low inbox rate");
+
+      expect(result.healthStatus).toBe("DEGRADED");
+    });
+  });
+
+  describe("findSequencersByCustomerId", () => {
+    it("should return sequencers for customer and user", async () => {
+      mockPrisma.sequencer.findMany.mockResolvedValue([{ id: "seq1" }]);
+
+      const result = await findSequencersByCustomerId("cust_1", "user_1");
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findGlobalSequencers", () => {
+    it("should return active global sequencers for user", async () => {
+      mockPrisma.sequencer.findMany.mockResolvedValue([{ id: "seq1", isGlobal: true }]);
+
+      const result = await findGlobalSequencers("user_1");
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findActiveSequencersForCustomer", () => {
+    it("should return active sequencers for customer", async () => {
+      mockPrisma.sequencer.findMany.mockResolvedValue([{ id: "seq1" }]);
+
+      const result = await findActiveSequencersForCustomer("cust_1", "user_1");
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findSequencerMailboxesBySequencer", () => {
+    it("should return links for a sequencer with mailbox data", async () => {
+      mockPrisma.sequencerMailbox.findMany.mockResolvedValue([{ id: "sm1", mailbox: { id: "mb1", emailAddress: "a@b.com" } }]);
+
+      const result = await findSequencerMailboxesBySequencer("seq1");
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findSequencerMailboxByProviderAccountId", () => {
+    it("should find link by provider account id", async () => {
+      mockPrisma.sequencerMailbox.findFirst.mockResolvedValue({ id: "sm1", providerAccountId: "acc@test.com" });
+
+      const result = await findSequencerMailboxByProviderAccountId("acc@test.com");
+
+      expect(result?.id).toBe("sm1");
+    });
+
+    it("should return null when not found", async () => {
+      mockPrisma.sequencerMailbox.findFirst.mockResolvedValue(null);
+
+      const result = await findSequencerMailboxByProviderAccountId("unknown@test.com");
+
+      expect(result).toBeNull();
     });
   });
 });

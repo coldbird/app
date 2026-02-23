@@ -102,6 +102,7 @@ jest.mock("next/navigation", () => ({
   usePathname: jest.fn(() => "/"),
   useSearchParams: jest.fn(() => new URLSearchParams()),
   redirect: jest.fn(),
+  notFound: jest.fn(),
 }));
 
 /**

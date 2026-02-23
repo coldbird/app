@@ -49,7 +49,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
     domainId: domainId || undefined,
     customerId: customerId || undefined,
     virtualProfileId: profileId || undefined,
-    isAdmin: isAdmin ?? undefined,
+    isAdmin: isAdmin !== null ? isAdmin : undefined,
   };
 
   const [result, statusCounts, allDomains, profiles, customers] = await Promise.all([

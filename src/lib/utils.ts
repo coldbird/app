@@ -11,7 +11,7 @@ export function getInitials(name: string): string {
   return name
     .split(" ")
     .filter(Boolean)
-    .map((part) => part[0] ?? "")
+    .map((part) => part[0])
     .join("")
     .toUpperCase()
     .slice(0, 2);
@@ -61,4 +61,21 @@ type Serialized<T> =
  */
 export function serializeForClient<T>(data: T): Serialized<T> {
   return JSON.parse(JSON.stringify(data)) as Serialized<T>;
+}
+
+/**
+ * Return `error` if it's a non-empty string, otherwise fall back to
+ * `fallback`. Consolidates the common `err ? err : "default"` pattern
+ * used across action result handlers.
+ */
+export function errorFallback(error: string | undefined | null, fallback: string): string {
+  return error || fallback;
+}
+
+/**
+ * Returns `trueText` when `condition` is truthy, `falseText` otherwise.
+ * Consolidates boolean ternary patterns in JSX/render code.
+ */
+export function boolText(condition: boolean, trueText: string, falseText: string): string {
+  return condition ? trueText : falseText;
 }

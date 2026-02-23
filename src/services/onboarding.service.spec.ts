@@ -28,6 +28,8 @@ import {
   saveReferralSources,
   saveMonthlyBudget,
   saveGoals,
+  changePhone,
+  getPhoneAndWhatsappSettings,
 } from "./onboarding.service";
 
 const onboardingRepo = require("@/repositories/onboarding.repository") as {
@@ -48,6 +50,8 @@ const onboardingRepo = require("@/repositories/onboarding.repository") as {
   updateReferralSources: jest.Mock<any>;
   updateMonthlyBudget: jest.Mock<any>;
   updateGoals: jest.Mock<any>;
+  updatePhoneSettings: jest.Mock<any>;
+  markPhoneVerifiedSettings: jest.Mock<any>;
 };
 
 const twilio = require("@/lib/twilio") as {
@@ -122,6 +126,16 @@ describe("OnboardingService", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should use fallback error message when SMS error is undefined", async () => {
+      onboardingRepo.updatePhoneOtp.mockResolvedValue(undefined);
+      twilio.sendSms.mockResolvedValue({ success: false });
+
+      const result = await sendPhoneOtp(USER_ID, "+1234567890");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to send OTP.");
+    });
   });
 
   describe("verifyPhoneOtp", () => {
@@ -182,6 +196,19 @@ describe("OnboardingService", () => {
       onboardingRepo.findOnboardingByUserId.mockResolvedValue({
         phone: "+1234567890",
         phoneOtp: null,
+        phoneOtpExpiresAt: null,
+      });
+
+      const result = await verifyPhoneOtp(USER_ID, "+1234567890", "123456");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("No OTP");
+    });
+
+    it("should fail when phoneOtp exists but phoneOtpExpiresAt is null", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+1234567890",
+        phoneOtp: "123456",
         phoneOtpExpiresAt: null,
       });
 
@@ -367,6 +394,58 @@ describe("OnboardingService", () => {
       const result = await saveGoals(USER_ID, ["OTHER"], "Custom goal");
 
       expect(result.success).toBe(true);
+    });
+  });
+
+  // ── Settings functions ──────────────────────────────────────────
+
+  describe("changePhone", () => {
+    it("should send OTP and return success", async () => {
+      onboardingRepo.updatePhoneSettings.mockResolvedValue(undefined);
+      onboardingRepo.updatePhoneOtp.mockResolvedValue(undefined);
+      twilio.sendSms.mockResolvedValue({ success: true });
+
+      const result = await changePhone(USER_ID, "+1999999999");
+
+      expect(result.success).toBe(true);
+      expect(onboardingRepo.updatePhoneSettings).toHaveBeenCalledWith(USER_ID, {
+        phone: "+1999999999",
+        phoneVerified: false,
+      });
+    });
+
+    it("should return fallback error when SMS fails without error message", async () => {
+      onboardingRepo.updatePhoneSettings.mockResolvedValue(undefined);
+      onboardingRepo.updatePhoneOtp.mockResolvedValue(undefined);
+      twilio.sendSms.mockResolvedValue({ success: false });
+
+      const result = await changePhone(USER_ID, "+1999999999");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to send OTP.");
+    });
+  });
+
+  describe("getPhoneAndWhatsappSettings", () => {
+    it("should return phone settings when record exists", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+1234567890",
+        phoneVerified: true,
+        whatsappConsent: false,
+      });
+
+      const result = await getPhoneAndWhatsappSettings(USER_ID);
+
+      expect(result.success).toBe(true);
+      expect(result.data?.phone).toBe("+1234567890");
+    });
+
+    it("should return error when record not found", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue(null);
+
+      const result = await getPhoneAndWhatsappSettings(USER_ID);
+
+      expect(result.success).toBe(false);
     });
   });
 });

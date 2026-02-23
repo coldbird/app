@@ -25,6 +25,7 @@ import {
   createBooking,
   findBookingById,
   findBookingsByUser,
+  updateBooking,
   cancelBooking,
 } from "./booking.repository";
 
@@ -52,6 +53,31 @@ describe("BookingRepository", () => {
       });
 
       expect(mockPrisma.booking.create).toHaveBeenCalled();
+    });
+
+    it("should create booking with explicit message (?? left branch)", async () => {
+      const booking = buildBooking();
+      mockPrisma.booking.create.mockResolvedValue(booking);
+
+      await createBooking({
+        userId: "user_1",
+        mailboxId: "mb_1",
+        subject: "Meeting",
+        meetLink: "https://meet.google.com/test",
+        message: "Hello, please join!",
+        startTime: new Date(),
+        duration: 30,
+        timezone: "UTC",
+        includeUserAsGuest: false,
+        icsUid: "booking-test@coldbirds",
+        attendeeEmails: ["att@test.com"],
+      });
+
+      expect(mockPrisma.booking.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ message: "Hello, please join!" }),
+        }),
+      );
     });
   });
 
@@ -85,6 +111,74 @@ describe("BookingRepository", () => {
 
       expect(result.items).toHaveLength(1);
       expect(result.total).toBe(1);
+    });
+  });
+
+  describe("findBookingsByUser with status filter", () => {
+    it("should filter by status when specified", async () => {
+      mockPrisma.booking.findMany.mockResolvedValue([]);
+      mockPrisma.booking.count.mockResolvedValue(0);
+
+      await findBookingsByUser({ userId: "user_1", status: "SCHEDULED" });
+
+      expect(mockPrisma.booking.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ status: "SCHEDULED" }),
+        }),
+      );
+    });
+
+    it("should default to page 1 when page not specified", async () => {
+      mockPrisma.booking.findMany.mockResolvedValue([]);
+      mockPrisma.booking.count.mockResolvedValue(0);
+
+      const result = await findBookingsByUser({ userId: "user_1" });
+
+      expect(result.page).toBe(1);
+    });
+  });
+
+  describe("updateBooking", () => {
+    it("should update booking in transaction", async () => {
+      mockPrisma.bookingAttendee.deleteMany.mockResolvedValue({ count: 1 });
+      mockPrisma.booking.update.mockResolvedValue(buildBooking({ status: "UPDATED" }));
+
+      const result = await updateBooking("b1", "user_1", {
+        mailboxId: "mb1",
+        subject: "Updated Meeting",
+        meetLink: "https://meet.example.com",
+        message: null,
+        startTime: new Date(),
+        duration: 45,
+        timezone: "UTC",
+        includeUserAsGuest: true,
+        attendeeEmails: ["new@test.com"],
+      });
+
+      expect(mockPrisma.booking.update).toHaveBeenCalled();
+    });
+
+    it("should update booking with explicit message (?? left branch)", async () => {
+      mockPrisma.bookingAttendee.deleteMany.mockResolvedValue({ count: 1 });
+      mockPrisma.booking.update.mockResolvedValue(buildBooking());
+
+      await updateBooking("b1", "user_1", {
+        mailboxId: "mb1",
+        subject: "Updated",
+        meetLink: "https://meet.example.com",
+        message: "Updated message",
+        startTime: new Date(),
+        duration: 45,
+        timezone: "UTC",
+        includeUserAsGuest: true,
+        attendeeEmails: ["new@test.com"],
+      });
+
+      expect(mockPrisma.booking.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ message: "Updated message" }),
+        }),
+      );
     });
   });
 

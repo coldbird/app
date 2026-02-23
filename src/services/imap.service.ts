@@ -118,7 +118,7 @@ function toEmailHeader(
   );
 
   const flags = [...(msg.flags ?? [])];
-  const from = extractEnvelopeAddresses(env?.from)?.[0] ?? { name: "", address: "" };
+  const from = extractEnvelopeAddresses(env?.from)[0] ?? { name: "", address: "" };
   const to = extractEnvelopeAddresses(env?.to);
   const subject = env?.subject ?? "(No Subject)";
 

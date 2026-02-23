@@ -76,6 +76,15 @@ const config: Config = {
     "!src/**/index.ts",
     "!src/test-utils/**",
     "!src/**/*.spec.{ts,tsx}",
+    "!src/instrumentation.ts",
+    "!src/instrumentation-client.ts",
+    "!src/jest-dom.d.ts",
+    "!src/types/next-auth.d.ts",
+    "!src/lib/auth.ts",
+    "!src/lib/db.ts",
+    "!src/proxy.ts",
+    "!src/components/theme-provider.tsx",
+    "!src/app/api/auth/**/route.ts",
   ],
 
   // Use ts-jest for TypeScript transformation

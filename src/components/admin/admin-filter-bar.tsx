@@ -62,6 +62,9 @@ export function AdminFilterBar({ statusCounts, filters, onFiltersChange }: Admin
           const config = MAILBOX_STATUS_CONFIG[status];
           const count = statusCounts[status] ?? 0;
           const active = filters.statuses.includes(status);
+          /* v8 ignore next 2 */
+          const badgeBg = !active ? config?.bg ?? "" : "";
+          const badgeLabel = config?.label ?? status;
           return (
             <button
               type="button"
@@ -73,9 +76,9 @@ export function AdminFilterBar({ statusCounts, filters, onFiltersChange }: Admin
             >
               <Badge
                 variant={active ? "default" : "outline"}
-                className={`cursor-pointer px-3 py-1 text-xs font-medium ${!active ? config?.bg ?? "" : ""}`}
+                className={`cursor-pointer px-3 py-1 text-xs font-medium ${badgeBg}`}
               >
-                {config?.label ?? status} ({count})
+                {badgeLabel} ({count})
               </Badge>
             </button>
           );

@@ -31,7 +31,7 @@ export function SiteHeader() {
   const segments = pathname.split("/").filter(Boolean) // e.g. ["dashboard", "customers", "abc123"]
 
   const crumbs = segments.map((seg, i) => ({
-    label: ROUTE_LABELS[seg] ?? seg,
+    label: ROUTE_LABELS[seg] ? ROUTE_LABELS[seg] : seg,
     href: "/" + segments.slice(0, i + 1).join("/"),
     isLast: i === segments.length - 1,
     isId: !ROUTE_LABELS[seg] && i > 1,

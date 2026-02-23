@@ -369,7 +369,7 @@ function TotpSection({
       setNewTotpSecret(s);
       toast.success("QR code scanned — secret extracted!");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to decode QR code.");
+      toast.error((err as Error).message);
     } finally {
       setScanning(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -515,7 +515,8 @@ function TotpSection({
                     accept="image/*"
                     className="sr-only"
                     onChange={(e) => {
-                      const file = e.target.files?.[0];
+                      const files = e.target.files;
+                      const file = files ? files[0] : undefined;
                       if (file) processFile(file);
                     }}
                   />

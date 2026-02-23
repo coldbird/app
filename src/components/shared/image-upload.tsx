@@ -171,7 +171,7 @@ export function ImageUpload({
                 variant="outline"
                 size="sm"
                 className="flex-1"
-                onClick={() => inputRef.current?.click()}
+                onClick={() => { if (inputRef.current) inputRef.current.click(); }}
               >
                 <IconUpload className="mr-1.5 size-3.5" />
                 Replace
@@ -191,7 +191,7 @@ export function ImageUpload({
         /* ── Drop zone ── */
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
+          onClick={() => { if (inputRef.current) inputRef.current.click(); }}
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}

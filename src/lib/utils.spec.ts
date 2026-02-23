@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from "@jest/globals";
-import { cn, getInitials, generateSecurePassword, toAsciiUnderscore, serializeForClient } from "./utils";
+import { cn, getInitials, generateSecurePassword, toAsciiUnderscore, serializeForClient, errorFallback, boolText } from "./utils";
 
 /* ── cn (class name merger) ───────────────────────────────────────────────── */
 
@@ -62,6 +62,10 @@ describe("getInitials", () => {
 
   it("should handle extra whitespace", () => {
     expect(getInitials("  John   Doe  ")).toBe("JD");
+  });
+
+  it("should handle single-character parts", () => {
+    expect(getInitials("A B C")).toBe("AB");
   });
 });
 
@@ -166,5 +170,37 @@ describe("serializeForClient", () => {
     const input = { name: "Test", deleted: null };
     const result = serializeForClient(input);
     expect(result.deleted).toBeNull();
+  });
+});
+
+/* ── errorFallback ────────────────────────────────────────────────────────── */
+
+describe("errorFallback", () => {
+  it("returns the error string when present", () => {
+    expect(errorFallback("Custom Error", "default")).toBe("Custom Error");
+  });
+
+  it("returns fallback when error is undefined", () => {
+    expect(errorFallback(undefined, "default")).toBe("default");
+  });
+
+  it("returns fallback when error is null", () => {
+    expect(errorFallback(null, "default")).toBe("default");
+  });
+
+  it("returns fallback when error is empty string", () => {
+    expect(errorFallback("", "default")).toBe("default");
+  });
+});
+
+/* ── boolText ─────────────────────────────────────────────────────────── */
+
+describe("boolText", () => {
+  it("returns trueText when condition is true", () => {
+    expect(boolText(true, "yes", "no")).toBe("yes");
+  });
+
+  it("returns falseText when condition is false", () => {
+    expect(boolText(false, "yes", "no")).toBe("no");
   });
 });

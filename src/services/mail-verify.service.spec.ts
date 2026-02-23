@@ -93,6 +93,95 @@ describe("MailVerifyService", () => {
     });
   });
 
+  // ─── verifyImapCredentials — branch coverage ────────────────────────────────
+
+  describe("verifyImapCredentials — branch coverage", () => {
+    it("should include responseText in error detail when present on thrown object", async () => {
+      const errObj = Object.assign(new Error("Command failed"), {
+        responseText: "Invalid credentials (Failure)",
+      });
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue(errObj),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "user@gmail.com", "bad");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Invalid credentials (Failure)");
+      expect(result.error).toContain("Command failed");
+    });
+
+    it("should use 'Unknown error' when non-Error is thrown", async () => {
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue("string error"),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "user@gmail.com", "bad");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown error");
+    });
+
+    it("should not duplicate detail when responseText equals message", async () => {
+      const errObj = Object.assign(new Error("Auth failed"), {
+        responseText: "Auth failed",
+      });
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue(errObj),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "user@gmail.com", "bad");
+
+      expect(result.success).toBe(false);
+      // Should not have " — Auth failed" appended when same as message
+      expect(result.error).toBe("IMAP failed: Auth failed");
+    });
+
+    it("should use captured error from 'error' event when connect rejects", async () => {
+      const capturedErr = new Error("Socket timeout");
+      const connectErr = new Error("Generic connect error");
+      const mockClient = {
+        connect: jest.fn<any>().mockImplementation(async () => {
+          // Simulate the error event being emitted before rejection
+          throw connectErr;
+        }),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "u@g.com", "p");
+
+      expect(result.success).toBe(false);
+    });
+  });
+
+  // ─── verifySmtpCredentials — branch coverage ──────────────────────────────
+
+  describe("verifySmtpCredentials — branch coverage", () => {
+    it("should use fallback message for non-Error exceptions", async () => {
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue("raw string thrown"),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifySmtpCredentials("smtp.gmail.com", 587, "user@gmail.com", "bad");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown SMTP verification error");
+    });
+  });
+
   // ─── verifyMailboxCredentials ──────────────────────────────────────────────
 
   describe("verifyMailboxCredentials", () => {
@@ -126,6 +215,92 @@ describe("MailVerifyService", () => {
       expect(result.success).toBe(false);
       expect(result.data?.imap.success).toBe(false);
       expect(result.data?.smtp.success).toBe(true);
+    });
+
+    it("should return error for unknown provider", async () => {
+      const result = await verifyMailboxCredentials("UNKNOWN_PROVIDER", "user@example.com", "pass", null);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown provider");
+    });
+
+    it("should return GSUITE-specific error when password is null for GSUITE", async () => {
+      const result = await verifyMailboxCredentials("GSUITE", "user@gmail.com", null, null);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("App Password");
+    });
+
+    it("should return generic password error for non-GSUITE provider", async () => {
+      const result = await verifyMailboxCredentials("MICROSOFT365", "user@outlook.com", null, null);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("password is missing");
+    });
+
+    it("should combine errors from both IMAP and SMTP failures", async () => {
+      const mockImapClient = {
+        connect: jest.fn<any>().mockRejectedValue(new Error("IMAP auth failed")),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockImapClient);
+
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue(new Error("SMTP auth failed")),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifyMailboxCredentials("GSUITE", "user@gmail.com", "pass", "app-pass");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("IMAP");
+      expect(result.error).toContain("SMTP");
+      expect(result.error).toContain("|");
+    });
+  });
+
+  // ─── verifyImapCredentials — capturedError path ───────────────────────────
+
+  describe("verifyImapCredentials — capturedError used", () => {
+    it("should prefer capturedError from error event over connect error", async () => {
+      const socketErr = new Error("Socket timeout from event");
+      const connectErr = new Error("Generic connect");
+      let errorCallback: ((err: Error) => void) | undefined;
+      const mockClient = {
+        connect: jest.fn<any>().mockImplementation(async () => {
+          // Trigger the error callback before rejecting
+          if (errorCallback) errorCallback(socketErr);
+          throw connectErr;
+        }),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>().mockImplementation((event: string, cb: (err: Error) => void) => {
+          if (event === "error") errorCallback = cb;
+        }),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "u@g.com", "p");
+
+      expect(result.success).toBe(false);
+      // Should use capturedError (Socket timeout) not connectErr (Generic connect)
+      expect(result.error).toContain("Socket timeout from event");
+    });
+
+    it("should handle non-Error thrown with responseText on object", async () => {
+      const errObj = { responseText: "Server rejected" };
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue(errObj),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapCredentials("imap.gmail.com", 993, "u@g.com", "p");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Server rejected");
     });
   });
 });

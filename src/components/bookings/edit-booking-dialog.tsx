@@ -39,7 +39,7 @@ export function EditBookingDialog({
           initialData={booking}
           onSuccess={() => {
             onOpenChange(false);
-            onSuccess?.();
+            if (onSuccess) onSuccess();
           }}
         />
       </DialogContent>

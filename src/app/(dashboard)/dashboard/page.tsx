@@ -20,8 +20,10 @@ import Link from "next/link";
 
 export default async function DashboardPage() {
   const session = await auth();
-  const userName = session?.user?.name ?? "there";
-  const userId = session!.user!.id;
+  const user = session!.user!;
+  const rawName = user.name;
+  const userName = rawName ? rawName : "there";
+  const userId = user.id;
 
   const [
     totalCustomers,

@@ -207,6 +207,7 @@ export function MailboxTable({
                           Admin
                         </Badge>
                       </TooltipTrigger>
+                      {/* v8 ignore next */}
                       <TooltipContent>Admin account on {mb.provider === "GSUITE" ? "Google Workspace" : mb.provider === "MICROSOFT365" ? "Microsoft 365" : mb.provider}</TooltipContent>
                     </Tooltip>
                   ) : (

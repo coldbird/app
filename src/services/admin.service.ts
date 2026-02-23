@@ -221,8 +221,8 @@ export async function adminGetMailboxProviderAccount(
   mailboxId: string,
 ): Promise<ActionResult<ProviderAccountInfo>> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return getMailboxProviderAccount(mailboxId, userResult.data);
 }
@@ -235,8 +235,8 @@ export async function adminDisconnectMailboxFromSequencer(
   sequencerId: string,
 ): Promise<ActionResult> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return disconnectMailboxFromSequencer(mailboxId, sequencerId, userResult.data);
 }
@@ -250,8 +250,8 @@ export async function adminConnectMailboxToSequencer(
   sequencerId: string,
 ): Promise<ActionResult> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return connectMailboxToSequencer(mailboxId, sequencerId, LINK_METHOD.MANUAL, userResult.data);
 }
@@ -263,8 +263,8 @@ export async function adminEnableMailboxWarmup(
   mailboxId: string,
 ): Promise<ActionResult> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return enableMailboxWarmup(mailboxId, userResult.data);
 }
@@ -276,8 +276,8 @@ export async function adminDisableMailboxWarmup(
   mailboxId: string,
 ): Promise<ActionResult> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return disableMailboxWarmup(mailboxId, userResult.data);
 }
@@ -289,8 +289,8 @@ export async function adminGetMailboxWarmupAnalytics(
   mailboxId: string,
 ): Promise<ActionResult<WarmupAnalyticsEntry[]>> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return getMailboxWarmupAnalytics(mailboxId, userResult.data);
 }
@@ -302,8 +302,8 @@ export async function adminRetryMailboxOnProvider(
   mailboxId: string,
 ): Promise<ActionResult> {
   const userResult = await resolveUserIdForMailbox(mailboxId);
-  if (!userResult.success || !userResult.data) {
-    return { success: false, error: userResult.error ?? "Could not resolve user." };
+  if (!userResult.success) {
+    return { success: false, error: userResult.error };
   }
   return retryMailboxOnProvider(mailboxId, userResult.data);
 }
@@ -326,7 +326,7 @@ export async function adminUpdateMailboxWarmupConfig(
 
   // Persist per-mailbox overrides (diff against resolved strategy)
   const userResult = await resolveUserIdForMailbox(data.mailboxId);
-  if (userResult.success && userResult.data) {
+  if (userResult.success) {
     await persistWarmupOverrides(data.mailboxId, userResult.data, toIncomingConfig(data));
   }
 

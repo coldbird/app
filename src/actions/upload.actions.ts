@@ -28,12 +28,11 @@ export async function getProfileImageUploadUrlAction(
 ): Promise<ActionResult<PresignedUrlData>> {
   try {
     const session = await auth();
-    if (!session?.user?.id) {
-      return { success: false, error: "Not authenticated." };
-    }
+    if (!session?.user?.id) return { success: false, error: "Not authenticated." };
 
     const name = toAsciiUnderscore(`${metadata.firstName} ${metadata.lastName}`.trim()) || "unknown";
-    const gender = metadata.gender?.toLowerCase() || "unspecified";
+    const genderRaw = metadata.gender;
+    const gender = genderRaw ? genderRaw.toLowerCase() : "unspecified";
     const age = metadata.age || "0";
     const custId = metadata.customerId || "no-customer";
 

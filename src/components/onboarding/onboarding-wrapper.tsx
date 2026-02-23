@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { errorFallback } from "@/lib/utils";
 import { OnboardingModal } from "@/components/onboarding/onboarding-modal";
 import { OnboardingBanner } from "@/components/onboarding/onboarding-banner";
 import { saveGeoDataAction } from "@/actions/onboarding.actions";
@@ -19,16 +20,17 @@ export function OnboardingWrapper({ onboardingStep, isNewUser }: OnboardingWrapp
   useEffect(() => {
     if (!onboardingStep || onboardingStep === "COMPLETED") return;
 
-    fetch("https://ipinfo.io/json?token=" + (process.env.NEXT_PUBLIC_IPINFO_TOKEN ?? ""))
+    const ipToken = process.env.NEXT_PUBLIC_IPINFO_TOKEN;
+    fetch("https://ipinfo.io/json?token=" + errorFallback(ipToken, ""))
       .then((res) => res.json())
       .then((data: Record<string, string>) => {
         if (data.country) setDetectedCountry(data.country);
         return saveGeoDataAction({
-          country: data.country ?? "",
-          state: data.region ?? "",
-          city: data.city ?? "",
-          timezone: data.timezone ?? "",
-          ip: data.ip ?? "",
+          country: errorFallback(data.country, ""),
+          state: errorFallback(data.region, ""),
+          city: errorFallback(data.city, ""),
+          timezone: errorFallback(data.timezone, ""),
+          ip: errorFallback(data.ip, ""),
         });
       })
       .catch(() => {

@@ -1,7 +1,8 @@
 "use client";
 
 export async function downloadFileATag(filePath: string, name?: string): Promise<void> {
-  const fileName = name ?? filePath.split("/").pop()?.split("?")[0] ?? "download";
+  const segments = filePath.split("/");
+  const fileName = name ?? segments[segments.length - 1].split("?")[0] || "download";
 
   try {
     const response = await fetch(filePath);

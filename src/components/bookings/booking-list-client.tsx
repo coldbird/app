@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { boolText } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import {
   Table,
@@ -133,15 +134,17 @@ export function BookingListClient({ bookings, total, page, pageSize }: BookingLi
         )}
       </div>
 
-      <ConfirmDeleteDialog
-        open={cancelOpen}
-        onOpenChange={setCancelOpen}
-        title="Cancel this booking?"
-        description={cancelTarget ? `This will cancel "${cancelTarget.subject}" and send a cancellation email to all attendees.` : ""}
-        onConfirm={() => cancelTarget && executeCancel(() => cancelBookingAction(cancelTarget.id))}
-        isPending={isCancelling}
-        confirmLabel={isCancelling ? "Cancelling..." : "Cancel Booking"}
-      />
+      {cancelTarget && (
+        <ConfirmDeleteDialog
+          open={cancelOpen}
+          onOpenChange={setCancelOpen}
+          title="Cancel this booking?"
+          description={`This will cancel "${cancelTarget.subject}" and send a cancellation email to all attendees.`}
+          onConfirm={() => executeCancel(() => cancelBookingAction(cancelTarget.id))}
+          isPending={isCancelling}
+          confirmLabel={boolText(isCancelling, "Cancelling...", "Cancel Booking")}
+        />
+      )}
 
       {editTarget && (
         <EditBookingDialog

@@ -12,20 +12,13 @@ const PRESIGNED_URL_EXPIRY_SECONDS = 300; // 5 minutes
 
 export type AllowedImageType = (typeof ALLOWED_IMAGE_TYPES)[number];
 
-// ─── S3 Client Singleton ────────────────────────────────────────────────────
+// ─── S3 Client ──────────────────────────────────────────────────────────────
 
-const globalForS3 = globalThis as unknown as { s3Client: S3Client | undefined };
-
-function createS3Client() {
-  return new S3Client({
-    region: AWS_REGION,
-    requestChecksumCalculation: "WHEN_REQUIRED",
-    responseChecksumValidation: "WHEN_REQUIRED",
-  });
-}
-
-const s3 = globalForS3.s3Client ?? createS3Client();
-if (process.env.NODE_ENV !== "production") globalForS3.s3Client = s3;
+const s3 = new S3Client({
+  region: AWS_REGION,
+  requestChecksumCalculation: "WHEN_REQUIRED",
+  responseChecksumValidation: "WHEN_REQUIRED",
+});
 
 // ─── Public API ─────────────────────────────────────────────────────────────
 
@@ -61,7 +54,7 @@ export async function generatePresignedUploadUrl(
     throw new Error(`File too large. Maximum size: ${MAX_FILE_SIZE_MB}MB.`);
   }
 
-  const ext = fileName.split(".").pop()?.toLowerCase() || "jpg";
+  const ext = fileName.split(".").pop()!.toLowerCase() || "jpg";
   const uniqueId = crypto.randomUUID();
   const key = `${keyPrefix}/${fileSlug}-${uniqueId}.${ext}`;
 

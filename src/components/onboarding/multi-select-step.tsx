@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { IconLoader2, IconCheck } from "@tabler/icons-react";
-import { cn } from "@/lib/utils";
+import { cn, errorFallback } from "@/lib/utils";
 import { toast } from "sonner";
 import { OtherInput } from "@/components/onboarding/other-input";
 import type { OnboardingOption } from "@/components/onboarding/onboarding-constants";
@@ -46,14 +46,13 @@ export function MultiSelectStep({
   }
 
   function handleSubmit() {
-    if (!canSubmit) return;
     startTransition(async () => {
       const values = Array.from(selected);
       const result = await onSave(values, hasOther ? otherText.trim() : undefined);
       if (result.success) {
         onAdvance();
       } else {
-        toast.error(result.error ?? "Something went wrong.");
+        toast.error(errorFallback(result.error, "Something went wrong."));
       }
     });
   }

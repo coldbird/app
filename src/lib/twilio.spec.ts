@@ -74,6 +74,14 @@ describe("sendSms", () => {
     expect(result).toEqual({ success: true });
   });
 
+  it("should handle non-Error exceptions in sendSms", async () => {
+    const twilio = require("twilio");
+    twilio._mockCreate.mockRejectedValueOnce({ code: 123 });
+    const result = await sendSms("+15559876543", "Hello");
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("Failed to send SMS.");
+  });
+
   it("should return error when credentials not configured", async () => {
     delete process.env.TWILLIO_A_SID;
     delete process.env.TWILLIO_AUTH_SECRET;

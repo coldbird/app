@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { errorFallback, boolText } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,32 +29,34 @@ interface DnsRecordFormProps {
 
 export function DnsRecordForm({ domainId, domainName, record, onClose, onSaved }: DnsRecordFormProps) {
   const isEdit = !!record;
-  const [type, setType] = useState(record?.type ?? "A");
-  const [name, setName] = useState(record?.name ?? "");
-  const [content, setContent] = useState(record?.content ?? "");
-  const [ttl, setTtl] = useState(String(record?.ttl ?? 1));
-  const [proxied, setProxied] = useState(record?.proxied ?? false);
-  const [priority, setPriority] = useState(String(record?.priority ?? 10));
+  const [type, setType] = useState(record ? record.type : "A");
+  const [name, setName] = useState(record ? record.name : "");
+  const [content, setContent] = useState(record ? record.content : "");
+  const [ttl, setTtl] = useState(String(record ? record.ttl : 1));
+  const [proxied, setProxied] = useState(record ? record.proxied : false);
+  const [priority, setPriority] = useState(String(record ? record.priority : 10));
 
   const isProxyable = (PROXYABLE_TYPES as readonly string[]).includes(type);
   const hasPriority = (PRIORITY_TYPES as readonly string[]).includes(type);
 
   const { execute, isPending } = useServerAction({
-    successMessage: isEdit ? "DNS record updated." : "DNS record created.",
+    successMessage: boolText(isEdit, "DNS record updated.", "DNS record created."),
     onSuccess: onSaved,
   });
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    const resolvedName = errorFallback(name, domainName);
+    const resolvedPriority = hasPriority ? Number(priority) : undefined;
     const payload = {
       domainId,
       type,
-      name: name || domainName,
+      name: resolvedName,
       content,
       ttl: Number(ttl),
       proxied: isProxyable ? proxied : false,
-      priority: hasPriority ? Number(priority) : undefined,
+      priority: resolvedPriority,
       ...(isEdit ? { recordId: record!.id } : {}),
     };
 
@@ -96,7 +99,7 @@ export function DnsRecordForm({ domainId, domainName, record, onClose, onSaved }
             id="dns-content"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder={RECORD_TYPE_PLACEHOLDERS[type] ?? "Record value"}
+            placeholder={errorFallback(RECORD_TYPE_PLACEHOLDERS[type], "Record value")}
           />
         </div>
 
@@ -126,11 +129,11 @@ export function DnsRecordForm({ domainId, domainName, record, onClose, onSaved }
         <div className="flex items-center gap-3">
           <Switch id="dns-proxied" checked={proxied} onCheckedChange={setProxied} />
           <Label htmlFor="dns-proxied" className="flex items-center gap-2 cursor-pointer">
-            <span className={`text-sm font-medium ${proxied ? "text-orange-600" : "text-muted-foreground"}`}>
-              {proxied ? "☁️ Proxied" : "☁️ DNS only"}
+            <span className={`text-sm font-medium ${boolText(proxied, "text-orange-600", "text-muted-foreground")}`}>
+              {boolText(proxied, "☁️ Proxied", "☁️ DNS only")}
             </span>
             <span className="text-xs text-muted-foreground">
-              {proxied ? "Traffic routed through Cloudflare" : "DNS resolution only"}
+              {boolText(proxied, "Traffic routed through Cloudflare", "DNS resolution only")}
             </span>
           </Label>
         </div>
@@ -138,7 +141,7 @@ export function DnsRecordForm({ domainId, domainName, record, onClose, onSaved }
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm" disabled={isPending || !content}>
           <IconDeviceFloppy className="mr-1.5 size-4" />
-          {isPending ? "Saving..." : isEdit ? "Update" : "Create"}
+          {boolText(isPending, "Saving...", boolText(isEdit, "Update", "Create"))}
         </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           <IconX className="mr-1.5 size-4" /> Cancel

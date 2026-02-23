@@ -135,7 +135,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
         lastName: mb.virtualProfile.lastName,
         photoUrl: mb.virtualProfile.photoUrl,
       },
-      sequencerMailboxes: mb.sequencerMailboxes ?? [],
+      sequencerMailboxes: mb.sequencerMailboxes ? mb.sequencerMailboxes : [],
     })),
   );
 
@@ -216,7 +216,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
                 <Input
                   id="primaryDomain"
                   name="primaryDomain"
-                  defaultValue={customer.primaryDomain ?? ""}
+                  defaultValue={customer.primaryDomain ? customer.primaryDomain : ""}
                   placeholder="e.g. example.com"
                 />
               </div>
@@ -225,7 +225,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
                 <Textarea
                   id="notes"
                   name="notes"
-                  defaultValue={customer.notes ?? ""}
+                  defaultValue={customer.notes ? customer.notes : ""}
                   rows={3}
                 />
               </div>

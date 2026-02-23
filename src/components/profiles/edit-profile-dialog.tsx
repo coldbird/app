@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
+import { errorFallback } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -65,13 +66,15 @@ export function EditProfileDialog({
 
   const getUploadUrl = useCallback(
     (fileName: string, contentType: string, fileSizeBytes: number) => {
+      const resolvedGender = errorFallback(gender, "FEMALE");
+      const resolvedAge = errorFallback(age, "35");
       return getProfileImageUploadUrlAction(
         {
           customerId: profile.customerId,
           firstName,
           lastName,
-          gender: gender || "FEMALE",
-          age: age || "35",
+          gender: resolvedGender,
+          age: resolvedAge,
         },
         fileName,
         contentType,

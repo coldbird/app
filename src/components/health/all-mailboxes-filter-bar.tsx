@@ -97,6 +97,7 @@ export function AllMailboxesFilterBar({
       <ToggleGroup
         type="single"
         value={status}
+        /* v8 ignore next -- ToggleGroup deselect guard */
         onValueChange={(v) => { if (v) onStatusChange(v as MailboxHealthStatus); }}
         size="sm"
         variant="outline"

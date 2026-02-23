@@ -39,6 +39,14 @@ describe("HealthViewsRepository", () => {
 
       expect(result).toBeInstanceOf(Map);
     });
+
+    it("should return empty map for empty mailbox ids", async () => {
+      const result = await getSparklineData([]);
+
+      expect(result).toBeInstanceOf(Map);
+      expect(result.size).toBe(0);
+      expect(mockPrisma.$queryRawUnsafe).not.toHaveBeenCalled();
+    });
   });
 
   describe("getHeatmapData", () => {
@@ -90,6 +98,38 @@ describe("HealthViewsRepository", () => {
       });
 
       expect(mockPrisma.mailbox.findMany).toHaveBeenCalled();
+    });
+
+    it("should apply status=degraded filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesHealthPaginated({
+        userId: "user_1",
+        status: "degraded",
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ isDegraded: true }),
+        }),
+      );
+    });
+
+    it("should apply status=healthy filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesHealthPaginated({
+        userId: "user_1",
+        status: "healthy",
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ isDegraded: false }),
+        }),
+      );
     });
   });
 });

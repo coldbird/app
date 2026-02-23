@@ -108,4 +108,49 @@ describe("generatePresignedUploadUrl", () => {
     );
     expect(result.uploadUrl).toBeDefined();
   });
+
+  it("should default to jpg extension when filename is empty", async () => {
+    const result = await generatePresignedUploadUrl(
+      "prefix",
+      "slug",
+      "",
+      "image/jpeg",
+      1024,
+    );
+    expect(result.key).toContain(".jpg");
+  });
+
+  it("should default to jpg when filename ends with a dot", async () => {
+    const result = await generatePresignedUploadUrl(
+      "prefix",
+      "slug",
+      "photo.",
+      "image/jpeg",
+      1024,
+    );
+    // "photo.".split(".").pop() = "" (falsy) → || "jpg"
+    expect(result.key).toContain(".jpg");
+  });
+
+  it("should use last extension when filename has multiple dots", async () => {
+    const result = await generatePresignedUploadUrl(
+      "prefix",
+      "slug",
+      "my.photo.file.png",
+      "image/png",
+      1024,
+    );
+    expect(result.key).toContain(".png");
+  });
+
+  it("should construct correct publicUrl with bucket and region", async () => {
+    const result = await generatePresignedUploadUrl(
+      "profiles/user1",
+      "slug",
+      "photo.webp",
+      "image/webp",
+      1024,
+    );
+    expect(result.publicUrl).toMatch(/^https:\/\/[\w-]+\.s3\.[\w-]+\.amazonaws\.com\/profiles\/user1\/slug-/);
+  });
 });

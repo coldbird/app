@@ -91,6 +91,129 @@ describe("VirtualProfileActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should pass undefined for absent photoUrl (?? branch), empty gender (|| branch), missing age (ternary branch)", async () => {
+      vpService.addVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Smith");
+      formData.set("customerId", "cust_1");
+      // photoUrl NOT set → null → ?? undefined
+      // gender NOT set → null → || undefined
+      // age NOT set → null → falsy → ternary undefined
+
+      const result = await createVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(vpService.addVirtualProfile).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining({
+          photoUrl: undefined,
+          gender: undefined,
+          age: undefined,
+        }),
+      );
+    });
+
+    it("should create profile with all optional fields populated (truthy ?? / || / ternary branches)", async () => {
+      vpService.addVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Smith");
+      formData.set("customerId", "cust_1");
+      formData.set("photoUrl", "https://example.com/photo.jpg");
+      formData.set("gender", "FEMALE");
+      formData.set("age", "30");
+
+      const result = await createVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(vpService.addVirtualProfile).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining({
+          photoUrl: "https://example.com/photo.jpg",
+          gender: "FEMALE",
+          age: 30,
+        }),
+      );
+    });
+  });
+
+  describe("updateVirtualProfileAction", () => {
+    it("should update profile with valid data", async () => {
+      vpService.editVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Updated");
+      formData.set("photoUrl", "https://example.com/photo.jpg");
+      formData.set("gender", "FEMALE");
+      formData.set("age", "30");
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(vpService.editVirtualProfile).toHaveBeenCalledWith(
+        "vp_1",
+        "user_1",
+        expect.objectContaining({
+          firstName: "Jane",
+          lastName: "Updated",
+        }),
+      );
+    });
+
+    it("should pass undefined for absent optional fields (photoUrl ??, gender ||, age ternary)", async () => {
+      vpService.editVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Updated");
+      // photoUrl, gender, age NOT set
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(vpService.editVirtualProfile).toHaveBeenCalledWith(
+        "vp_1",
+        "user_1",
+        expect.objectContaining({
+          photoUrl: undefined,
+          gender: undefined,
+          age: undefined,
+        }),
+      );
+    });
+
+    it("should coerce empty photoUrl to undefined via || in callback", async () => {
+      vpService.editVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Updated");
+      formData.set("photoUrl", "");
+      // gender not set → formData.get returns null → || undefined → passes optional
+      // age not set → formData.get returns null → falsy ternary → undefined
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail with missing id", async () => {
+      const formData = new FormData();
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Updated");
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+    });
   });
 
   describe("deleteVirtualProfileAction", () => {

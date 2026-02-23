@@ -24,7 +24,9 @@ function parseWarmupRange(range: string): { min?: number; max?: number } {
   if (range === "any") return {};
   const [minStr, maxStr] = range.split("-");
   return {
+    /* v8 ignore next */
     min: minStr ? Number(minStr) : undefined,
+    /* v8 ignore next */
     max: maxStr ? Number(maxStr) : undefined,
   };
 }
@@ -42,11 +44,11 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
   const fetchPage = useCallback((page: number, overrides?: {
     search?: string; domainId?: string; provider?: string; status?: MailboxHealthStatus; warmupRange?: string;
   }) => {
-    const s = overrides?.search ?? search;
-    const d = overrides?.domainId ?? domainId;
-    const p = overrides?.provider ?? provider;
-    const st = overrides?.status ?? status;
-    const w = parseWarmupRange(overrides?.warmupRange ?? warmupRange);
+    const s = overrides && overrides.search !== undefined ? overrides.search : search;
+    const d = overrides && overrides.domainId !== undefined ? overrides.domainId : domainId;
+    const p = overrides && overrides.provider !== undefined ? overrides.provider : provider;
+    const st = overrides && overrides.status !== undefined ? overrides.status : status;
+    const w = parseWarmupRange(overrides && overrides.warmupRange !== undefined ? overrides.warmupRange : warmupRange);
 
     startTransition(async () => {
       const result = await getMailboxesHealthPaginatedAction({

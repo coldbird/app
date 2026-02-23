@@ -28,9 +28,8 @@ export function CreateSequencerForm({ customers, domains, onSuccess }: CreateSeq
   const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
 
   const filteredDomains = useMemo(() => {
-    const all = domains ?? [];
-    if (!selectedCustomerId) return all;
-    return all.filter((d) => d.customerId === selectedCustomerId);
+    if (!selectedCustomerId) return domains;
+    return domains.filter((d) => d.customerId === selectedCustomerId);
   }, [domains, selectedCustomerId]);
 
   const [state, formAction] = useActionState(async (_prev: ActionResult, formData: FormData) => {
@@ -46,7 +45,7 @@ export function CreateSequencerForm({ customers, domains, onSuccess }: CreateSeq
       <div className="grid gap-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" name="name" placeholder="e.g. Main Instantly Account" required />
-        <FieldError errors={state.fieldErrors?.name} />
+        <FieldError errors={state.fieldErrors ? state.fieldErrors.name : undefined} />
       </div>
 
       <div className="grid gap-2">
@@ -59,20 +58,20 @@ export function CreateSequencerForm({ customers, domains, onSuccess }: CreateSeq
             {SEQUENCER_TYPE_OPTIONS.map((type) => (
               <SelectItem key={type} value={type}>
                 <span className="flex items-center gap-2">
-                  <span>{SEQUENCER_TYPE_CONFIG[type]?.icon}</span>
-                  {SEQUENCER_TYPE_CONFIG[type]?.label}
+                  <span>{SEQUENCER_TYPE_CONFIG[type] ? SEQUENCER_TYPE_CONFIG[type].icon : undefined}</span>
+                  {SEQUENCER_TYPE_CONFIG[type] ? SEQUENCER_TYPE_CONFIG[type].label : undefined}
                 </span>
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <FieldError errors={state.fieldErrors?.type} />
+        <FieldError errors={state.fieldErrors ? state.fieldErrors.type : undefined} />
       </div>
 
       <div className="grid gap-2">
         <Label htmlFor="apiKey">API Key</Label>
         <Input id="apiKey" name="apiKey" type="password" placeholder="Enter API key" required />
-        <FieldError errors={state.fieldErrors?.apiKey} />
+        <FieldError errors={state.fieldErrors ? state.fieldErrors.apiKey : undefined} />
       </div>
 
       <div className="flex items-center gap-3">
@@ -85,7 +84,7 @@ export function CreateSequencerForm({ customers, domains, onSuccess }: CreateSeq
 
       <div className="grid gap-2">
         <Label htmlFor="customerId">Customer (optional if global)</Label>
-        <Select name="customerId" onValueChange={(val) => setSelectedCustomerId(val || null)}>
+        <Select name="customerId" onValueChange={(val) => setSelectedCustomerId(val)}>
           <SelectTrigger>
             <SelectValue placeholder="Select customer" />
           </SelectTrigger>
@@ -97,7 +96,7 @@ export function CreateSequencerForm({ customers, domains, onSuccess }: CreateSeq
             ))}
           </SelectContent>
         </Select>
-        <FieldError errors={state.fieldErrors?.customerId} />
+        <FieldError errors={state.fieldErrors ? state.fieldErrors.customerId : undefined} />
       </div>
 
       <div className="grid gap-2">

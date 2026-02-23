@@ -149,5 +149,101 @@ describe("godaddyProvider", () => {
       const result = await godaddyProvider.getNameservers("key", "secret", "example.com");
       expect(result.success).toBe(false);
     });
+
+    it("should handle network errors", async () => {
+      mockGet.mockRejectedValue(new Error("Network failure"));
+      const result = await godaddyProvider.getNameservers("key", "secret", "example.com");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Failed to get nameservers");
+    });
+  });
+
+  // ─── Branch coverage: non-Error exceptions, edge status codes ─────────
+
+  describe("branch coverage", () => {
+    it("validateCredentials should handle non-Error exceptions", async () => {
+      mockGet.mockRejectedValue("raw string");
+      const result = await godaddyProvider.validateCredentials("key", "secret");
+      expect(result.success).toBe(false);
+    });
+
+    it("listDomains should handle non-Error exceptions", async () => {
+      mockGet.mockRejectedValue(42);
+      const result = await godaddyProvider.listDomains("key", "secret");
+      expect(result.success).toBe(false);
+    });
+
+    it("checkDomainExists should handle non-Error exceptions", async () => {
+      mockGet.mockRejectedValue(null);
+      const result = await godaddyProvider.checkDomainExists("key", "secret", "test.com");
+      expect(result.success).toBe(false);
+    });
+
+    it("updateNameservers should handle non-Error exceptions", async () => {
+      mockPatch.mockRejectedValue(undefined);
+      const result = await godaddyProvider.updateNameservers("key", "secret", "test.com", ["ns1", "ns2"]);
+      expect(result.success).toBe(false);
+    });
+
+    it("updateNameservers should fallback to generic error for unknown status without body message", async () => {
+      mockPatch.mockResolvedValue({ status: 500, data: {} });
+      const result = await godaddyProvider.updateNameservers("key", "secret", "example.com", ["ns1", "ns2"]);
+      expect(result.success).toBe(false);
+    });
+
+    it("updateNameservers should fallback when res.data is undefined (body?.message short-circuits)", async () => {
+      mockPatch.mockResolvedValue({ status: 500, data: undefined });
+      const result = await godaddyProvider.updateNameservers("key", "secret", "example.com", ["ns1", "ns2"]);
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("GoDaddy API returned HTTP 500");
+    });
+
+    it("getNameservers should handle non-Error exceptions", async () => {
+      mockGet.mockRejectedValue(undefined);
+      const result = await godaddyProvider.getNameservers("key", "secret", "test.com");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Failed to get nameservers");
+    });
+  });
+
+  // ─── Function coverage: validateStatus callbacks ─────────────────────
+
+  describe("validateStatus function coverage", () => {
+    it("validateCredentials passes validateStatus that always returns true", async () => {
+      mockGet.mockResolvedValue({ status: 200, data: [] });
+      await godaddyProvider.validateCredentials("key", "secret");
+      const config = mockGet.mock.calls[0][1] as { validateStatus?: (s: number) => boolean };
+      expect(config.validateStatus?.(200)).toBe(true);
+      expect(config.validateStatus?.(500)).toBe(true);
+      expect(config.validateStatus?.(0)).toBe(true);
+    });
+
+    it("listDomains passes validateStatus that always returns true", async () => {
+      mockGet.mockResolvedValue({ status: 200, data: [] });
+      await godaddyProvider.listDomains("key", "secret");
+      const config = mockGet.mock.calls[0][1] as { validateStatus?: (s: number) => boolean };
+      expect(config.validateStatus?.(404)).toBe(true);
+    });
+
+    it("checkDomainExists passes validateStatus that always returns true", async () => {
+      mockGet.mockResolvedValue({ status: 200 });
+      await godaddyProvider.checkDomainExists("key", "secret", "example.com");
+      const config = mockGet.mock.calls[0][1] as { validateStatus?: (s: number) => boolean };
+      expect(config.validateStatus?.(500)).toBe(true);
+    });
+
+    it("updateNameservers passes validateStatus that always returns true", async () => {
+      mockPatch.mockResolvedValue({ status: 200 });
+      await godaddyProvider.updateNameservers("key", "secret", "example.com", ["ns1", "ns2"]);
+      const config = mockPatch.mock.calls[0][2] as { validateStatus?: (s: number) => boolean };
+      expect(config.validateStatus?.(422)).toBe(true);
+    });
+
+    it("getNameservers passes validateStatus that always returns true", async () => {
+      mockGet.mockResolvedValue({ status: 200, data: { nameServers: [] } });
+      await godaddyProvider.getNameservers("key", "secret", "example.com");
+      const config = mockGet.mock.calls[0][1] as { validateStatus?: (s: number) => boolean };
+      expect(config.validateStatus?.(401)).toBe(true);
+    });
   });
 });

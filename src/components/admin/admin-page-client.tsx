@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { errorFallback, boolText } from "@/lib/utils";
 import {
   Card,
   CardContent,
@@ -91,7 +92,7 @@ export function AdminPageClient({
     setLocalSearch(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      pushParams({ search: value || null, page: "1" });
+      pushParams({ search: value ? value : null, page: "1" });
     }, 300);
   }
 
@@ -117,10 +118,10 @@ export function AdminPageClient({
     async (id: string, isAdmin: boolean) => {
       const result = await toggleMailboxIsAdminAction(id, isAdmin);
       if (result.success) {
-        toast.success(isAdmin ? "Marked as admin" : "Removed admin status");
+        toast.success(boolText(isAdmin, "Marked as admin", "Removed admin status"));
         router.refresh();
       } else {
-        toast.error(result.error ?? "Failed to update");
+        toast.error(errorFallback(result.error, "Failed to update"));
       }
     },
     [router],

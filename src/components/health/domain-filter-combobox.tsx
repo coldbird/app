@@ -26,13 +26,14 @@ export function DomainFilterCombobox({ options, value, onChange }: DomainFilterC
 
   if (options.length <= 1) return null;
 
-  const selectedName = value ? options.find((d) => d.id === value)?.name : undefined;
+  const selectedOption = value ? options.find((d) => d.id === value) : undefined;
+  const selectedName = selectedOption ? selectedOption.name : undefined;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="h-8 w-[180px] justify-between text-xs font-normal">
-          {selectedName ?? "All Domains"}
+          {selectedName ? selectedName : "All Domains"}
           <IconSelector className="ml-1 size-3.5 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useTransition } from "react";
+import { errorFallback } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -117,7 +118,7 @@ function PhoneSettingsCard({
         setOtpSent(true);
         toast.success("Verification code sent!");
       } else {
-        toast.error(result.error ?? "Failed to send OTP.");
+        toast.error(errorFallback(result.error, "Failed to send OTP."));
       }
     });
   }
@@ -135,7 +136,7 @@ function PhoneSettingsCard({
         setNumber("");
         toast.success("Phone number updated and verified!");
       } else {
-        toast.error(result.error ?? "Invalid code.");
+        toast.error(errorFallback(result.error, "Invalid code."));
         setOtp("");
       }
     });

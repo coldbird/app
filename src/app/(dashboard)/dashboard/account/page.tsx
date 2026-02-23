@@ -8,7 +8,10 @@ import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 export default async function AccountPage() {
   // Layout already ensures auth — we just need session data for the form defaults
   const session = await auth();
-  const onboarding = await findOrCreateOnboarding(session!.user!.id!);
+  const user = session!.user!;
+  const onboarding = await findOrCreateOnboarding(user.id!);
+  const nameVal = user.name;
+  const emailVal = user.email;
 
   return (
     <div className="@container/main flex flex-1 flex-col gap-2">
@@ -21,10 +24,10 @@ export default async function AccountPage() {
         </div>
         <div className="grid gap-6 px-4 lg:px-6">
           <UpdateProfileForm
-            defaultName={session?.user?.name ?? ""}
+            defaultName={nameVal ? nameVal : ""}
           />
           <ChangeEmailForm
-            currentEmail={session?.user?.email ?? ""}
+            currentEmail={emailVal ? emailVal : ""}
           />
           <CommunicationSettingsForm
             phone={onboarding.phone}

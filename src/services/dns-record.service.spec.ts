@@ -252,5 +252,182 @@ describe("DnsRecordService", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should fail when domain not found", async () => {
+      domainRepo.findDomainById.mockResolvedValue(null);
+
+      const result = await setDomainSecurityLevel("dom_bad", "user_1", "high" as never);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+
+    it("should fail when no active edit session", async () => {
+      dnsEditTokenRepo.findActiveDnsEditSession.mockResolvedValue(null);
+
+      const result = await setDomainSecurityLevel("dom_1", "user_1", "high" as never);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("OTP");
+    });
+  });
+
+  // ─── Branch coverage: NS block, domain not found, missing zone, OTP ───────
+
+  describe("branch coverage", () => {
+    it("updateDnsRecord should block NS record type", async () => {
+      const result = await updateDnsRecord("dom_1", "user_1", "r1", {
+        type: "NS",
+        name: "example.com",
+        content: "ns1.cf.com",
+        ttl: 1,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("NS records");
+    });
+
+    it("createDnsRecord should block NS record type", async () => {
+      const result = await createDnsRecord("dom_1", "user_1", {
+        type: "NS",
+        name: "example.com",
+        content: "ns1.cf.com",
+        ttl: 1,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("NS records");
+    });
+
+    it("updateDnsRecord should fail when domain not found", async () => {
+      domainRepo.findDomainById.mockResolvedValue(null);
+
+      const result = await updateDnsRecord("dom_bad", "user_1", "r1", {
+        type: "A",
+        name: "example.com",
+        content: "1.2.3.4",
+        ttl: 1,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+
+    it("updateDnsRecord should fail when domain has no zoneId", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: null,
+      });
+
+      const result = await updateDnsRecord("dom_1", "user_1", "r1", {
+        type: "A",
+        name: "example.com",
+        content: "1.2.3.4",
+        ttl: 1,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+
+    it("requestDnsEditOtp should fail when user not found", async () => {
+      userRepo.findUserById.mockResolvedValue(null);
+
+      const result = await requestDnsEditOtp("dom_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("User not found");
+    });
+
+    it("requestDnsEditOtp should fail when email send fails", async () => {
+      userRepo.findUserById.mockResolvedValue({ id: "user_1", email: "test@example.com" });
+      dnsEditTokenRepo.upsertDnsEditToken.mockResolvedValue(undefined);
+      emailService.sendDnsEditOtpEmail.mockResolvedValue({ success: false, error: "SMTP error" });
+
+      const result = await requestDnsEditOtp("dom_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Failed to send");
+    });
+
+    it("getDomainSecurityLevel should fail when domain not found", async () => {
+      domainRepo.findDomainById.mockResolvedValue(null);
+
+      const result = await getDomainSecurityLevel("dom_bad", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+  });
+
+  // ─── getDnsRecords — branch coverage for null zoneId ───────────────
+
+  describe("getDnsRecords — branch coverage", () => {
+    it("should fail when domain exists but cloudflareZoneId is null", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: null,
+      });
+
+      const result = await getDnsRecords("dom_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("missing Cloudflare Zone ID");
+    });
+  });
+
+  // ─── createDnsRecord — branch coverage for null zoneId ────────────
+
+  describe("createDnsRecord — branch coverage", () => {
+    it("should fail when domain exists but cloudflareZoneId is null", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: null,
+      });
+
+      const result = await createDnsRecord("dom_1", "user_1", {
+        type: "A",
+        name: "test",
+        content: "1.2.3.4",
+        ttl: 3600,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("missing Cloudflare Zone ID");
+    });
+  });
+
+  // ─── requestDnsEditOtp — domain not found ──────────────────────────
+
+  describe("requestDnsEditOtp — branch coverage", () => {
+    it("should fail when domain not found", async () => {
+      domainRepo.findDomainById.mockResolvedValue(null);
+
+      const result = await requestDnsEditOtp("dom_bad", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+
+    it("should fail when domain has null cloudflareZoneId", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: null,
+      });
+
+      const result = await requestDnsEditOtp("dom_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("missing Cloudflare Zone ID");
+    });
   });
 });

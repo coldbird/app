@@ -195,7 +195,8 @@ export async function connectMailboxToSequencer(
 
   const accountAlreadyExisted = addResult.data?.alreadyExisted === true;
   const accountInaccessible = addResult.data?.inaccessible === true;
-  const existingWarmupOn = accountAlreadyExisted && (addResult.data?.warmupStatus ?? 0) >= 1;
+  const reportedWarmupStatus = addResult.data?.warmupStatus ?? 0;
+  const existingWarmupOn = accountAlreadyExisted && reportedWarmupStatus >= 1;
 
   // Determine initial warmup status:
   // - Inaccessible (different workspace): mark WARMING — we can't manage it but it may be warming there

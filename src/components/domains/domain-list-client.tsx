@@ -95,7 +95,7 @@ export function DomainListClient({
   function handleSearchChange(value: string) {
     setLocalSearch(value);
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => pushParams({ search: value || null, page: "1" }), 300);
+    debounceRef.current = setTimeout(() => pushParams({ search: value ? value : null, page: "1" }), 300);
   }
 
   function handleFiltersChange(next: Pick<DomainFilters, "nsStatuses" | "dnsStatuses">) {

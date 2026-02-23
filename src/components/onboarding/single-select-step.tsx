@@ -33,7 +33,7 @@ export function SingleSelectStep({ options, onSave, onAdvance, otherPlaceholder 
         if (result.success) {
           onAdvance();
         } else {
-          toast.error(result.error ?? "Something went wrong.");
+          toast.error(result.error ? result.error : "Something went wrong.");
           setSelected(null);
         }
       });
@@ -47,7 +47,7 @@ export function SingleSelectStep({ options, onSave, onAdvance, otherPlaceholder 
       if (result.success) {
         onAdvance();
       } else {
-        toast.error(result.error ?? "Something went wrong.");
+        toast.error(result.error ? result.error : "Something went wrong.");
       }
     });
   }

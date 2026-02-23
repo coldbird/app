@@ -37,21 +37,30 @@ export default async function ReplyMailboxFolderPage({
     }
   }
 
-  const primarySequencer = mailbox.sequencerMailboxes?.[0] ?? null;
+  const smArr = mailbox.sequencerMailboxes;
+  const primarySequencer = smArr && smArr.length > 0 ? smArr[0] : null;
+
+  const seqName = primarySequencer ? primarySequencer.sequencer.name : null;
+  const warmupStartedRaw = primarySequencer ? primarySequencer.warmupStartedAt : null;
+  const warmupStartedStr = warmupStartedRaw ? warmupStartedRaw.toISOString() : null;
+  const warmupSt = primarySequencer ? primarySequencer.warmupStatus : null;
+  const vp = mailbox.virtualProfile;
+  const profileName = vp ? `${vp.firstName} ${vp.lastName}` : null;
+  const profilePhotoUrl = vp ? vp.photoUrl : null;
+  const domainCustomer = mailbox.domain ? mailbox.domain.customer : null;
+  const customerName = domainCustomer ? domainCustomer.name : null;
 
   const serialized = serializeForClient({
     id: mailbox.id,
     emailAddress: mailbox.emailAddress,
     provider: mailbox.provider,
     status: mailbox.status,
-    sequencerName: primarySequencer?.sequencer.name ?? null,
-    warmupStartedAt: primarySequencer?.warmupStartedAt?.toISOString() ?? null,
-    warmupStatus: primarySequencer?.warmupStatus ?? null,
-    profileName: mailbox.virtualProfile
-      ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`
-      : null,
-    profilePhotoUrl: mailbox.virtualProfile?.photoUrl ?? null,
-    customerName: mailbox.domain?.customer?.name ?? null,
+    sequencerName: seqName,
+    warmupStartedAt: warmupStartedStr,
+    warmupStatus: warmupSt,
+    profileName: profileName,
+    profilePhotoUrl: profilePhotoUrl ? profilePhotoUrl : null,
+    customerName: customerName ? customerName : null,
   });
 
   return (

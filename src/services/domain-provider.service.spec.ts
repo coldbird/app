@@ -210,5 +210,196 @@ describe("DomainProviderService", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should fail when nameserver update returns error", async () => {
+      domainProviderRepo.findActiveDomainProviders.mockResolvedValue([
+        { id: "dp_1", type: "GODADDY", apiKey: "key", apiSecret: "secret", name: "GoDaddy" },
+      ]);
+      domainProviders.getRegistrarProvider.mockReturnValue(mockProvider);
+      mockProvider.checkDomainExists.mockResolvedValue({ success: true, data: true });
+      mockProvider.updateNameservers.mockResolvedValue({ success: false, error: "NS update failed" });
+
+      const result = await autoUpdateNameservers("user_1", "example.com", ["ns1.cf.com", "ns2.cf.com"]);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("NS update failed");
+    });
+  });
+
+  // ─── Branch coverage: editDomainProvider ─────────────────────────────────
+
+  describe("editDomainProvider — branch coverage", () => {
+    it("should re-validate when apiSecret changes", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue({
+        id: "dp_1",
+        userId: "user_1",
+        type: "GODADDY",
+        apiKey: "key",
+        apiSecret: "old-secret",
+      });
+      domainProviders.getRegistrarProvider.mockReturnValue(mockProvider);
+      mockProvider.validateCredentials.mockResolvedValue({ success: true });
+      domainProviderRepo.updateDomainProvider.mockResolvedValue(undefined);
+
+      const result = await editDomainProvider("dp_1", "user_1", { apiSecret: "new-secret" });
+
+      expect(result.success).toBe(true);
+      expect(mockProvider.validateCredentials).toHaveBeenCalled();
+    });
+
+    it("should fail if credential re-validation fails", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue({
+        id: "dp_1",
+        userId: "user_1",
+        type: "GODADDY",
+        apiKey: "key",
+        apiSecret: "secret",
+      });
+      domainProviders.getRegistrarProvider.mockReturnValue(mockProvider);
+      mockProvider.validateCredentials.mockResolvedValue({ success: false, error: "Invalid credentials" });
+
+      const result = await editDomainProvider("dp_1", "user_1", { apiKey: "bad-key" });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Invalid");
+    });
+  });
+
+  // ─── Branch coverage: findDomainAtProvider with empty ──────────────────
+
+  describe("findDomainAtProvider — branch coverage", () => {
+    it("should return null when no providers configured", async () => {
+      domainProviderRepo.findActiveDomainProviders.mockResolvedValue([]);
+
+      const result = await findDomainAtProvider("user_1", "example.com");
+
+      expect(result.success).toBe(true);
+      expect(result.data).toBeNull();
+    });
+
+    it("should skip provider when checkDomainExists returns failure", async () => {
+      domainProviderRepo.findActiveDomainProviders.mockResolvedValue([
+        { id: "dp_1", type: "GODADDY", apiKey: "key", apiSecret: "secret", name: "GoDaddy" },
+      ]);
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        ...mockProvider,
+        checkDomainExists: jest.fn<any>(async () => ({ success: false, error: "API error" })),
+      });
+
+      const result = await findDomainAtProvider("user_1", "example.com");
+
+      expect(result.success).toBe(true);
+      expect(result.data).toBeNull();
+    });
+  });
+
+  // ─── Branch coverage: fallback error messages ─────────────────────────────
+
+  describe("fallback error messages", () => {
+    it("addDomainProvider should use fallback when validation.error is undefined", async () => {
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        ...mockProvider,
+        validateCredentials: jest.fn<any>(async () => ({ success: false })),
+      });
+
+      const result = await addDomainProvider("user_1", {
+        name: "Bad",
+        type: "GODADDY" as never,
+        apiKey: "key",
+        apiSecret: "secret",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Credential validation failed.");
+    });
+
+    it("revalidateDomainProvider should use fallback when validation.error is undefined", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue({
+        id: "dp_1",
+        userId: "user_1",
+        type: "GODADDY",
+        apiKey: "key",
+        apiSecret: "secret",
+      });
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        ...mockProvider,
+        validateCredentials: jest.fn<any>(async () => ({ success: false })),
+      });
+      domainProviderRepo.updateDomainProvider.mockResolvedValue(undefined);
+
+      const result = await revalidateDomainProvider("dp_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Credentials are no longer valid.");
+    });
+
+    it("editDomainProvider should use fallback when re-validation error is undefined", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue({
+        id: "dp_1",
+        userId: "user_1",
+        type: "GODADDY",
+        apiKey: "key",
+        apiSecret: "secret",
+      });
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        ...mockProvider,
+        validateCredentials: jest.fn<any>(async () => ({ success: false })),
+      });
+
+      const result = await editDomainProvider("dp_1", "user_1", { apiKey: "new-key" });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Credential validation failed.");
+    });
+  });
+
+  // ─── Branch coverage: autoUpdateNameservers skips provider ─────────────────
+
+  describe("autoUpdateNameservers — branch coverage", () => {
+    it("should try next provider when first does not have the domain", async () => {
+      domainProviderRepo.findActiveDomainProviders.mockResolvedValue([
+        { id: "dp_1", type: "GODADDY", apiKey: "k1", apiSecret: "s1", name: "First" },
+        { id: "dp_2", type: "GODADDY", apiKey: "k2", apiSecret: "s2", name: "Second" },
+      ]);
+      const providerMock = {
+        checkDomainExists: jest.fn<any>()
+          .mockResolvedValueOnce({ success: true, data: false })
+          .mockResolvedValueOnce({ success: true, data: true }),
+        updateNameservers: jest.fn<any>(async () => ({ success: true })),
+      };
+      domainProviders.getRegistrarProvider.mockReturnValue(providerMock);
+
+      const result = await autoUpdateNameservers("user_1", "example.com", ["ns1.cf.com"]);
+
+      expect(result.success).toBe(true);
+      expect(result.data?.providerName).toBe("Second");
+    });
+
+    it("should return 'Domain not found' when no provider has the domain", async () => {
+      domainProviderRepo.findActiveDomainProviders.mockResolvedValue([
+        { id: "dp_1", type: "GODADDY", apiKey: "k1", apiSecret: "s1", name: "First" },
+      ]);
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        checkDomainExists: jest.fn<any>(async () => ({ success: true, data: false })),
+      });
+
+      const result = await autoUpdateNameservers("user_1", "example.com", ["ns1.cf.com"]);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+  });
+
+  // ─── Branch coverage: removeDomainProvider not found ───────────────────────
+
+  describe("removeDomainProvider — branch coverage", () => {
+    it("should fail if provider not found", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue(null);
+
+      const result = await removeDomainProvider("nonexistent", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
   });
 });

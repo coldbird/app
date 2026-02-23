@@ -85,13 +85,13 @@ export async function verifySmtpCredentials(
 
   try {
     await transporter.verify();
+    transporter.close();
     return { success: true };
   } catch (err: unknown) {
+    transporter.close();
     const message =
       err instanceof Error ? err.message : "Unknown SMTP verification error.";
     return { success: false, error: `SMTP failed: ${message}` };
-  } finally {
-    transporter.close();
   }
 }
 

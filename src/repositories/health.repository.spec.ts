@@ -30,10 +30,13 @@ import {
   createHealthSnapshot,
   createManyHealthSnapshots,
   updateMailboxHealthFields,
+  bulkUpdateMailboxHealthFields,
+  bulkUpdateDomainHealthFields,
   deleteSnapshotsOlderThan,
   findDegradedMailboxes,
   findDegradedDomains,
   findHealthSnapshots,
+  findLatestSnapshots,
   getHealthSummary,
 } from "./health.repository";
 
@@ -168,6 +171,137 @@ describe("HealthRepository", () => {
 
       expect(result.totalActive).toBe(100);
       expect(result.totalDegraded).toBe(5);
+    });
+
+    it("should work without userId (admin/unscoped)", async () => {
+      mockPrisma.mailbox.count
+        .mockResolvedValueOnce(200)
+        .mockResolvedValueOnce(10)
+        .mockResolvedValueOnce(190);
+      mockPrisma.domain.count.mockResolvedValue(5);
+
+      const result = await getHealthSummary();
+
+      expect(result.totalActive).toBe(200);
+      expect(result.degradedDomains).toBe(5);
+    });
+  });
+
+  describe("createManyHealthSnapshots (empty)", () => {
+    it("should return count 0 for empty array", async () => {
+      const result = await createManyHealthSnapshots([]);
+
+      expect(result.count).toBe(0);
+      expect(mockPrisma.mailboxHealthSnapshot.createMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("bulkUpdateMailboxHealthFields", () => {
+    it("should skip update for empty array", async () => {
+      await bulkUpdateMailboxHealthFields([]);
+
+      expect(mockPrisma.$executeRaw).not.toHaveBeenCalled();
+    });
+
+    it("should execute raw SQL for non-empty updates", async () => {
+      mockPrisma.$executeRaw.mockResolvedValue(1);
+
+      await bulkUpdateMailboxHealthFields([
+        { mailboxId: "mb1", healthScore: 0.9, isDegraded: false, lastHealthCheck: new Date() },
+      ]);
+
+      expect(mockPrisma.$executeRaw).toHaveBeenCalled();
+    });
+
+    it("should handle degradedAt when provided (?? left branch)", async () => {
+      mockPrisma.$executeRaw.mockResolvedValue(1);
+
+      await bulkUpdateMailboxHealthFields([
+        { mailboxId: "mb1", healthScore: 0.5, isDegraded: true, lastHealthCheck: new Date(), degradedAt: new Date() },
+      ]);
+
+      expect(mockPrisma.$executeRaw).toHaveBeenCalled();
+    });
+  });
+
+  describe("bulkUpdateDomainHealthFields", () => {
+    it("should skip update for empty array", async () => {
+      await bulkUpdateDomainHealthFields([]);
+
+      expect(mockPrisma.$executeRaw).not.toHaveBeenCalled();
+    });
+
+    it("should execute raw SQL for non-empty updates", async () => {
+      mockPrisma.$executeRaw.mockResolvedValue(1);
+
+      await bulkUpdateDomainHealthFields([
+        { domainId: "d1", isDegraded: true, degradedMailboxCount: 2, totalActiveMailboxCount: 10 },
+      ]);
+
+      expect(mockPrisma.$executeRaw).toHaveBeenCalled();
+    });
+  });
+
+  describe("findHealthSnapshots without filters", () => {
+    it("should return snapshots without date filter", async () => {
+      mockPrisma.mailboxHealthSnapshot.findMany.mockResolvedValue([{ id: "hs1" }]);
+
+      const result = await findHealthSnapshots("mb1");
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("should filter with only 'from' date", async () => {
+      mockPrisma.mailboxHealthSnapshot.findMany.mockResolvedValue([]);
+
+      const result = await findHealthSnapshots("mb1", { from: new Date("2026-02-01") });
+
+      expect(result).toEqual([]);
+    });
+
+    it("should filter with only 'to' date", async () => {
+      mockPrisma.mailboxHealthSnapshot.findMany.mockResolvedValue([]);
+
+      const result = await findHealthSnapshots("mb1", { to: new Date("2026-02-19") });
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe("findDegradedMailboxes without userId", () => {
+    it("should return all degraded mailboxes (unscoped)", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1" }, { id: "mb2" }]);
+
+      const result = await findDegradedMailboxes();
+
+      expect(result).toHaveLength(2);
+    });
+  });
+
+  describe("findDegradedDomains without userId", () => {
+    it("should return all degraded domains (unscoped)", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([{ id: "d1" }]);
+
+      const result = await findDegradedDomains();
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findLatestSnapshots", () => {
+    it("should return empty for no mailbox ids", async () => {
+      const result = await findLatestSnapshots([]);
+
+      expect(result).toEqual([]);
+      expect(mockPrisma.$queryRaw).not.toHaveBeenCalled();
+    });
+
+    it("should return latest snapshot per mailbox", async () => {
+      mockPrisma.$queryRaw.mockResolvedValue([{ id: "hs1", mailboxId: "mb1" }]);
+
+      const result = await findLatestSnapshots(["mb1"]);
+
+      expect(result).toHaveLength(1);
     });
   });
 });

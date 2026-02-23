@@ -86,12 +86,12 @@ export async function sendViaMailbox(
         content: options.icsContent,
       },
     });
+    transporter.close();
     return { success: true };
   } catch (err: unknown) {
+    transporter.close();
     const message =
       err instanceof Error ? err.message : "Failed to send email via mailbox.";
     return { success: false, error: `SMTP send failed: ${message}` };
-  } finally {
-    transporter.close();
   }
 }

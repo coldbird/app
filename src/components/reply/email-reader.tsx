@@ -86,7 +86,8 @@ export function EmailReader({
     if (result.success && result.data) {
       setRawSource(result.data);
     } else {
-      toast.error(result.error ?? "Failed to fetch raw email.");
+      const readerErr = result.error;
+      toast.error(readerErr ? readerErr : "Failed to fetch raw email.");
     }
     setRawLoading(false);
   }
@@ -195,7 +196,9 @@ export function EmailReader({
               const iframe = e.currentTarget;
               try {
                 const height =
-                  iframe.contentDocument?.documentElement?.scrollHeight;
+                  iframe.contentDocument && iframe.contentDocument.documentElement
+                    ? iframe.contentDocument.documentElement.scrollHeight
+                    : undefined;
                 if (height) iframe.style.height = `${height + 20}px`;
               } catch {
                 // Cross-origin restriction
