@@ -30,6 +30,9 @@ import {
   saveGoals,
   changePhone,
   getPhoneAndWhatsappSettings,
+  saveGeoData,
+  verifyPhoneChange,
+  changeWhatsappPreference,
 } from "./onboarding.service";
 
 const onboardingRepo = require("@/repositories/onboarding.repository") as {
@@ -52,6 +55,8 @@ const onboardingRepo = require("@/repositories/onboarding.repository") as {
   updateGoals: jest.Mock<any>;
   updatePhoneSettings: jest.Mock<any>;
   markPhoneVerifiedSettings: jest.Mock<any>;
+  updateGeoData: jest.Mock<any>;
+  updateWhatsappSettings: jest.Mock<any>;
 };
 
 const twilio = require("@/lib/twilio") as {
@@ -424,6 +429,17 @@ describe("OnboardingService", () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe("Failed to send OTP.");
     });
+
+    it("should return provider error when SMS fails with error message (L256 ?? left branch)", async () => {
+      onboardingRepo.updatePhoneSettings.mockResolvedValue(undefined);
+      onboardingRepo.updatePhoneOtp.mockResolvedValue(undefined);
+      twilio.sendSms.mockResolvedValue({ success: false, error: "Twilio rate limit exceeded" });
+
+      const result = await changePhone(USER_ID, "+1999999999");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Twilio rate limit exceeded");
+    });
   });
 
   describe("getPhoneAndWhatsappSettings", () => {
@@ -446,6 +462,121 @@ describe("OnboardingService", () => {
       const result = await getPhoneAndWhatsappSettings(USER_ID);
 
       expect(result.success).toBe(false);
+    });
+  });
+
+  // ─── saveGeoData ──────────────────────────────────────────────────────────
+
+  describe("saveGeoData", () => {
+    it("should save geographic data from IP lookup", async () => {
+      onboardingRepo.updateGeoData.mockResolvedValue(undefined);
+
+      const geoData = {
+        ip: "1.2.3.4",
+        city: "Mumbai",
+        state: "Maharashtra",
+        country: "IN",
+        timezone: "Asia/Kolkata",
+      };
+      const result = await saveGeoData(USER_ID, geoData);
+
+      expect(result.success).toBe(true);
+      expect(onboardingRepo.updateGeoData).toHaveBeenCalledWith(USER_ID, geoData);
+    });
+  });
+
+  // ─── verifyPhoneChange ────────────────────────────────────────────────────
+
+  describe("verifyPhoneChange", () => {
+    it("should verify OTP and mark phone as verified", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+9876543210",
+        phoneOtp: "123456",
+        phoneOtpExpiresAt: new Date("2026-12-31"),
+      });
+      onboardingRepo.markPhoneVerifiedSettings.mockResolvedValue(undefined);
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "123456");
+
+      expect(result.success).toBe(true);
+      expect(onboardingRepo.markPhoneVerifiedSettings).toHaveBeenCalledWith(USER_ID);
+    });
+
+    it("should fail when record not found", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue(null);
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "123456");
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail on phone mismatch", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+1111111111",
+        phoneOtp: "123456",
+        phoneOtpExpiresAt: new Date("2026-12-31"),
+      });
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "123456");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("mismatch");
+    });
+
+    it("should fail on expired OTP", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+9876543210",
+        phoneOtp: "123456",
+        phoneOtpExpiresAt: new Date("2026-01-01"),
+      });
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "123456");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("expired");
+    });
+
+    it("should fail on wrong OTP", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+9876543210",
+        phoneOtp: "123456",
+        phoneOtpExpiresAt: new Date("2026-12-31"),
+      });
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "000000");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Invalid OTP");
+    });
+
+    it("should fail when no OTP was sent", async () => {
+      onboardingRepo.findOnboardingByUserId.mockResolvedValue({
+        phone: "+9876543210",
+        phoneOtp: null,
+        phoneOtpExpiresAt: null,
+      });
+
+      const result = await verifyPhoneChange(USER_ID, "+9876543210", "123456");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("No OTP");
+    });
+  });
+
+  // ─── changeWhatsappPreference ─────────────────────────────────────────────
+
+  describe("changeWhatsappPreference", () => {
+    it("should update whatsapp preference", async () => {
+      onboardingRepo.updateWhatsappSettings.mockResolvedValue(undefined);
+
+      const result = await changeWhatsappPreference(USER_ID, true);
+
+      expect(result.success).toBe(true);
+      expect(onboardingRepo.updateWhatsappSettings).toHaveBeenCalledWith(USER_ID, true);
+    });
+
+    it("should allow opting out", async () => {
+      onboardingRepo.updateWhatsappSettings.mockResolvedValue(undefined);
+
+      const result = await changeWhatsappPreference(USER_ID, false);
+
+      expect(result.success).toBe(true);
+      expect(onboardingRepo.updateWhatsappSettings).toHaveBeenCalledWith(USER_ID, false);
     });
   });
 });

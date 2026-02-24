@@ -30,6 +30,11 @@ import {
   findVerifiableDomains,
   findResumableDomains,
   findUserDomainNames,
+  findDomainsByCustomerId,
+  countDomainsByStatus,
+  findDomainsPaginated,
+  countDomainsByNsStatusGroup,
+  countDomainsByDnsStatusGroup,
 } from "./domain.repository";
 
 import { buildDomain } from "@/test-utils";
@@ -147,6 +152,207 @@ describe("DomainRepository", () => {
       const result = await findUserDomainNames("user_1");
 
       expect(result).toEqual(["a.com", "b.com"]);
+    });
+  });
+
+  describe("findDomainsByCustomerId", () => {
+    it("should return domains for a specific customer with user scope", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([{ id: "d1", customerId: "c1" }]);
+      const result = await findDomainsByCustomerId("c1", "user_1");
+      expect(result).toHaveLength(1);
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ customerId: "c1" }),
+        }),
+      );
+    });
+
+    it("should return empty array when customer has no domains", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      const result = await findDomainsByCustomerId("c1", "user_1");
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe("countDomainsByStatus", () => {
+    it("should count domains by DNS status for user", async () => {
+      mockPrisma.domain.count.mockResolvedValue(5);
+      const result = await countDomainsByStatus("user_1", "VERIFIED");
+      expect(result).toBe(5);
+    });
+
+    it("should return 0 when no domains match status", async () => {
+      mockPrisma.domain.count.mockResolvedValue(0);
+      const result = await countDomainsByStatus("user_1", "PENDING");
+      expect(result).toBe(0);
+    });
+  });
+
+  describe("findDomainsPaginated", () => {
+    it("should return paginated results with defaults", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([{ id: "d1" }]);
+      mockPrisma.domain.count.mockResolvedValue(1);
+
+      const result = await findDomainsPaginated({ userId: "user_1" });
+
+      expect(result.items).toHaveLength(1);
+      expect(result.total).toBe(1);
+      expect(result.page).toBe(1);
+      expect(result.pageSize).toBe(20);
+    });
+
+    it("should apply NS status filter", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      await findDomainsPaginated({
+        userId: "user_1",
+        nsStatuses: ["ACTIVE", "NS_ASSIGNED"],
+      });
+
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            nameserverStatus: { in: ["ACTIVE", "NS_ASSIGNED"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply DNS status filter", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      await findDomainsPaginated({
+        userId: "user_1",
+        dnsStatuses: ["VERIFIED"],
+      });
+
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            dnsStatus: { in: ["VERIFIED"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply search filter with OR clause", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      await findDomainsPaginated({ userId: "user_1", search: "test" });
+
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: expect.any(Array),
+          }),
+        }),
+      );
+    });
+
+    it("should apply customer filter", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      await findDomainsPaginated({ userId: "user_1", customerId: "c1" });
+
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ customerId: "c1" }),
+        }),
+      );
+    });
+
+    it("should apply SPF/DKIM/DMARC filters", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      await findDomainsPaginated({
+        userId: "user_1",
+        spfConfigured: true,
+        dkimConfigured: false,
+        dmarcConfigured: true,
+      });
+
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            spfConfigured: true,
+            dkimConfigured: false,
+            dmarcConfigured: true,
+          }),
+        }),
+      );
+    });
+
+    it("should calculate correct skip for page 3", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(100);
+
+      const result = await findDomainsPaginated({ userId: "user_1", page: 3 });
+
+      expect(result.page).toBe(3);
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 40 }),
+      );
+    });
+
+    it("should clamp page to minimum of 1", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+      mockPrisma.domain.count.mockResolvedValue(0);
+
+      const result = await findDomainsPaginated({ userId: "user_1", page: -5 });
+
+      expect(result.page).toBe(1);
+    });
+  });
+
+  describe("countDomainsByNsStatusGroup", () => {
+    it("should return counts grouped by NS status", async () => {
+      mockPrisma.domain.groupBy.mockResolvedValue([
+        { nameserverStatus: "ACTIVE", _count: { nameserverStatus: 10 } },
+        { nameserverStatus: "NS_ASSIGNED", _count: { nameserverStatus: 3 } },
+      ]);
+
+      const result = await countDomainsByNsStatusGroup({ userId: "user_1" });
+
+      expect(result).toEqual({ ACTIVE: 10, NS_ASSIGNED: 3 });
+    });
+
+    it("should return empty object when no domains", async () => {
+      mockPrisma.domain.groupBy.mockResolvedValue([]);
+
+      const result = await countDomainsByNsStatusGroup({ userId: "user_1" });
+
+      expect(result).toEqual({});
+    });
+  });
+
+  describe("countDomainsByDnsStatusGroup", () => {
+    it("should return counts grouped by DNS status", async () => {
+      mockPrisma.domain.groupBy.mockResolvedValue([
+        { dnsStatus: "VERIFIED", _count: { dnsStatus: 8 } },
+        { dnsStatus: "PENDING", _count: { dnsStatus: 2 } },
+      ]);
+
+      const result = await countDomainsByDnsStatusGroup({ userId: "user_1" });
+
+      expect(result).toEqual({ VERIFIED: 8, PENDING: 2 });
+    });
+  });
+
+  describe("findResumableDomains", () => {
+    it("should return NS_ASSIGNED domains with nameservers", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "example.com", assignedNameservers: ["ns1.cf.com"] },
+      ]);
+
+      const result = await findResumableDomains("user_1");
+
+      expect(result).toHaveLength(1);
+      expect(result[0].assignedNameservers).toEqual(["ns1.cf.com"]);
     });
   });
 });

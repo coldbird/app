@@ -18,6 +18,7 @@ import {
   deleteMailboxAction,
   bulkUpdateMailboxStatusAction,
   checkEmailExistsAction,
+  checkMailboxUsernameAction,
   verifyMailboxConnectionAction,
 } from "./mailbox.actions";
 
@@ -146,6 +147,18 @@ describe("MailboxActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should return error for empty ids", async () => {
+      const result = await bulkUpdateMailboxStatusAction([], "ACTIVE");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("No mailboxes selected.");
+    });
+
+    it("should return error for invalid status", async () => {
+      const result = await bulkUpdateMailboxStatusAction(["mb_1"], "BOGUS");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Invalid mailbox status.");
+    });
   });
 
   describe("checkEmailExistsAction", () => {
@@ -164,6 +177,30 @@ describe("MailboxActions", () => {
       const result = await checkEmailExistsAction("new@example.com");
 
       expect(result.success).toBe(true);
+      expect(result.data?.exists).toBe(false);
+    });
+  });
+
+  describe("checkMailboxUsernameAction", () => {
+    it("should return exists:false for empty username", async () => {
+      const result = await checkMailboxUsernameAction("", "example.com");
+      expect(result.data?.exists).toBe(false);
+    });
+
+    it("should return exists:false for empty domain", async () => {
+      const result = await checkMailboxUsernameAction("user", "");
+      expect(result.data?.exists).toBe(false);
+    });
+
+    it("should return exists:true when mailbox found", async () => {
+      mailboxRepo.findMailboxByEmail.mockResolvedValue({ id: "mb_1" });
+      const result = await checkMailboxUsernameAction("user", "example.com");
+      expect(result.data?.exists).toBe(true);
+    });
+
+    it("should return exists:false when mailbox not found", async () => {
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
+      const result = await checkMailboxUsernameAction("user", "example.com");
       expect(result.data?.exists).toBe(false);
     });
   });

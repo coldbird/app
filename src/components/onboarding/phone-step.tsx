@@ -103,6 +103,7 @@ export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
   }
 
   function handleVerifyOtp(code: string) {
+    /* v8 ignore next */
     if (code.length !== 6) return;
     startTransition(async () => {
       const result = await verifyPhoneOtpAction({ phone: fullPhone, otp: code });

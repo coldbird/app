@@ -24,6 +24,11 @@ import {
   saveReferralSourceAction,
   saveMonthlyBudgetAction,
   saveGoalsAction,
+  saveGeoDataAction,
+  getPhoneSettingsAction,
+  changePhoneAction,
+  verifyPhoneChangeAction,
+  changeWhatsappPreferenceAction,
 } from "./onboarding.actions";
 
 import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
@@ -45,6 +50,11 @@ const onboardingService = require("@/services/onboarding.service") as {
   saveReferralSources: jest.Mock<any>;
   saveMonthlyBudget: jest.Mock<any>;
   saveGoals: jest.Mock<any>;
+  saveGeoData: jest.Mock<any>;
+  getPhoneAndWhatsappSettings: jest.Mock<any>;
+  changePhone: jest.Mock<any>;
+  verifyPhoneChange: jest.Mock<any>;
+  changeWhatsappPreference: jest.Mock<any>;
 };
 
 describe("OnboardingActions", () => {
@@ -231,6 +241,59 @@ describe("OnboardingActions", () => {
         goals: ["IMPROVE_DELIVERABILITY"],
       });
 
+      expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── Small onboarding actions (settings) ─────────────────────────────────
+
+  describe("saveGeoDataAction", () => {
+    it("should delegate to saveGeoData", async () => {
+      onboardingService.saveGeoData.mockResolvedValue({ success: true });
+      const result = await saveGeoDataAction({
+        country: "US",
+        region: "CA",
+        city: "SF",
+        timezone: "America/Los_Angeles",
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("getPhoneSettingsAction", () => {
+    it("should delegate to getPhoneAndWhatsappSettings", async () => {
+      onboardingService.getPhoneAndWhatsappSettings.mockResolvedValue({
+        success: true,
+        data: { phone: "+1234567890", whatsappConsent: false },
+      });
+      const result = await getPhoneSettingsAction();
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("changePhoneAction", () => {
+    it("should delegate to changePhone", async () => {
+      onboardingService.changePhone.mockResolvedValue({ success: true });
+      const result = await changePhoneAction({ phone: "+1234567890" });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("verifyPhoneChangeAction", () => {
+    it("should delegate to verifyPhoneChange", async () => {
+      onboardingService.verifyPhoneChange.mockResolvedValue({ success: true });
+      const result = await verifyPhoneChangeAction({
+        phone: "+1234567890",
+        otp: "123456",
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("changeWhatsappPreferenceAction", () => {
+    it("should delegate to changeWhatsappPreference", async () => {
+      onboardingService.changeWhatsappPreference.mockResolvedValue({ success: true });
+      const result = await changeWhatsappPreferenceAction({ consent: true });
       expect(result.success).toBe(true);
     });
   });

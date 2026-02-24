@@ -51,4 +51,11 @@ describe("generateTotpCode", () => {
     // Same secret and same time window should produce same code
     expect(result1.code).toBe(result2.code);
   });
+
+  it("should handle non-base32 string as UTF-8 fallback", () => {
+    // A string that doesn't match base32 pattern falls through to UTF-8
+    const result = generateTotpCode("this-is-not-base32!!!");
+    expect(result.code).toHaveLength(6);
+    expect(result.remainingSeconds).toBeGreaterThan(0);
+  });
 });

@@ -138,4 +138,17 @@ describe("UserRepository", () => {
       );
     });
   });
+
+  describe("updateUserProfile", () => {
+    it("should call prisma.user.update with id and data", async () => {
+      mockPrisma.user.update.mockResolvedValue({ id: "u1", name: "Alice", email: "a@b.com" });
+
+      await updateUserProfile("u1", { name: "Alice" });
+
+      expect(mockPrisma.user.update).toHaveBeenCalledWith({
+        where: { id: "u1" },
+        data: { name: "Alice" },
+      });
+    });
+  });
 });

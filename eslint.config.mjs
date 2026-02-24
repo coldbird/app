@@ -54,6 +54,24 @@ const eslintConfig = defineConfig([
     rules: {
       // require() is needed for dynamic mock access in test helpers
       "@typescript-eslint/no-require-imports": "off",
+      // Jest mocks inherently use loose typing (jest.fn<any>(), mock state, etc.)
+      "@typescript-eslint/no-explicit-any": "off",
+      // Mock factories often use inline import() in requireActual casts
+      "@typescript-eslint/consistent-type-imports": "off",
+      // Test helpers may have display-name issues with anonymous mock components
+      "react/display-name": "off",
+      // Test files often have helper variables/mocks not used in every block
+      "@typescript-eslint/no-unused-vars": "off",
+      // Mock factories may call hooks outside component context
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
+  // Test utility files — same relaxations as spec files
+  {
+    files: ["src/test-utils/**"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "react/display-name": "off",
     },
   },
   // Override default ignores of eslint-config-next.

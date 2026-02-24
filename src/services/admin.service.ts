@@ -224,7 +224,7 @@ export async function adminGetMailboxProviderAccount(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return getMailboxProviderAccount(mailboxId, userResult.data);
+  return getMailboxProviderAccount(mailboxId, userResult.data as string);
 }
 
 /**
@@ -238,7 +238,7 @@ export async function adminDisconnectMailboxFromSequencer(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return disconnectMailboxFromSequencer(mailboxId, sequencerId, userResult.data);
+  return disconnectMailboxFromSequencer(mailboxId, sequencerId, userResult.data as string);
 }
 
 /**
@@ -253,7 +253,7 @@ export async function adminConnectMailboxToSequencer(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return connectMailboxToSequencer(mailboxId, sequencerId, LINK_METHOD.MANUAL, userResult.data);
+  return connectMailboxToSequencer(mailboxId, sequencerId, LINK_METHOD.MANUAL, userResult.data as string);
 }
 
 /**
@@ -266,7 +266,7 @@ export async function adminEnableMailboxWarmup(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return enableMailboxWarmup(mailboxId, userResult.data);
+  return enableMailboxWarmup(mailboxId, userResult.data as string);
 }
 
 /**
@@ -279,7 +279,7 @@ export async function adminDisableMailboxWarmup(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return disableMailboxWarmup(mailboxId, userResult.data);
+  return disableMailboxWarmup(mailboxId, userResult.data as string);
 }
 
 /**
@@ -292,7 +292,7 @@ export async function adminGetMailboxWarmupAnalytics(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return getMailboxWarmupAnalytics(mailboxId, userResult.data);
+  return getMailboxWarmupAnalytics(mailboxId, userResult.data as string);
 }
 
 /**
@@ -305,7 +305,7 @@ export async function adminRetryMailboxOnProvider(
   if (!userResult.success) {
     return { success: false, error: userResult.error };
   }
-  return retryMailboxOnProvider(mailboxId, userResult.data);
+  return retryMailboxOnProvider(mailboxId, userResult.data as string);
 }
 
 /**
@@ -327,7 +327,7 @@ export async function adminUpdateMailboxWarmupConfig(
   // Persist per-mailbox overrides (diff against resolved strategy)
   const userResult = await resolveUserIdForMailbox(data.mailboxId);
   if (userResult.success) {
-    await persistWarmupOverrides(data.mailboxId, userResult.data, toIncomingConfig(data));
+    await persistWarmupOverrides(data.mailboxId, userResult.data as string, toIncomingConfig(data));
   }
 
   const link = links[0];

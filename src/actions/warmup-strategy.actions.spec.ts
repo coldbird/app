@@ -16,7 +16,7 @@ import {
   applyStrategyToSingleMailboxAction,
 } from "./warmup-strategy.actions";
 
-import { mockSession } from "@/test-utils/action-helpers";
+import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
 
 const strategyService = require("@/services/warmup-strategy.service") as {
   addWarmupStrategy: jest.Mock<any>;
@@ -78,6 +78,97 @@ describe("WarmupStrategyActions", () => {
       const result = await updateWarmupStrategyAction(INIT, formData);
 
       expect(result.success).toBe(true);
+    });
+
+    it("should update strategy with full form data", async () => {
+      strategyService.editWarmupStrategy.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+      formData.set("name", "Updated Strategy");
+      formData.set("isDefault", "true");
+      formData.set("customerId", "cust_1");
+      formData.set("dailyWarmupLimit", "60");
+      formData.set("incrementPerDay", "4");
+      formData.set("disableSlowRamp", "true");
+      formData.set("weekdaysOnly", "false");
+      formData.set("readEmulation", "true");
+      formData.set("warmCustomTrackingDomain", "false");
+      formData.set("openRate", "65");
+      formData.set("replyRate", "25");
+      formData.set("spamProtection", "50");
+      formData.set("markImportant", "1");
+      formData.set("tagIds", '["tag_1","tag_2"]');
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+      expect(strategyService.editWarmupStrategy).toHaveBeenCalledWith(
+        "ws_1",
+        "user_1",
+        expect.objectContaining({
+          name: "Updated Strategy",
+          isDefault: true,
+          dailyWarmupLimit: 60,
+          incrementPerDay: 4,
+          disableSlowRamp: true,
+          weekdaysOnly: false,
+          readEmulation: true,
+          warmCustomTrackingDomain: false,
+          openRate: 65,
+          replyRate: 25,
+          spamProtection: 50,
+          markImportant: 1,
+          tagIds: ["tag_1", "tag_2"],
+        }),
+      );
+    });
+
+    it("should update strategy with minimal fields (only id)", async () => {
+      strategyService.editWarmupStrategy.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when id is missing (validation)", async () => {
+      const formData = new FormData();
+      formData.set("name", "No ID strategy");
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("authenticated");
+    });
+
+    it("should propagate service error", async () => {
+      strategyService.editWarmupStrategy.mockResolvedValue({
+        success: false,
+        error: "Strategy not found.",
+      });
+
+      const formData = new FormData();
+      formData.set("id", "ws_1");
+
+      const result = await updateWarmupStrategyAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Strategy not found.");
     });
   });
 

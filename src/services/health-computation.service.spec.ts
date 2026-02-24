@@ -451,7 +451,7 @@ describe("HealthComputationService", () => {
         { email: "t@e.com", date: "2026-02-18", sent: 3, landed_inbox: 3, landed_spam: 0, replied: 0, health_score: 1 },
       ];
 
-      const accountInfo = { warmup_score: 75, daily_limit: 50, status: 1 };
+      const accountInfo = { warmup_score: 75, daily_limit: 50, status: 1 } as any;
 
       const result = computeMailboxHealth(
         "mb_1", "t@e.com", "dom_1", "user_1",

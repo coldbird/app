@@ -351,3 +351,16 @@ describe("AdminHealthPage", () => {
     expect(getHealthDashboard).toHaveBeenCalledWith();
   });
 });
+
+// ─── 7. AdminMailboxesPage — parsedPage <= 0 fallback ────────────────────
+
+describe("AdminMailboxesPage — parsedPage <= 0 fallback", () => {
+  it("page=abc (NaN) falls back to 1", async () => {
+    (findAdminMailboxesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countAdminMailboxesByStatus as jest.Mock<any>).mockResolvedValue({});
+    (findAdminDomainsForFilter as jest.Mock<any>).mockResolvedValue([]);
+    const Page = (await import("./admin/mailboxes/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "abc" }) });
+    expect(el).toBeDefined();
+  });
+});

@@ -355,6 +355,49 @@ describe("DnsRecordService", () => {
       expect(result.error).toContain("Failed to send");
     });
 
+    it("updateDnsRecord should fail when no active edit session", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: "zone_1",
+      });
+      dnsEditTokenRepo.findActiveDnsEditSession.mockResolvedValue(null);
+
+      const result = await updateDnsRecord("dom_1", "user_1", "rec_1", {
+        type: "A",
+        name: "test",
+        content: "1.2.3.4",
+        ttl: 3600,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/OTP|unlocked/i);
+    });
+
+    it("updateDnsRecord should succeed when session active and cloudflare succeeds", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: "zone_1",
+      });
+      dnsEditTokenRepo.findActiveDnsEditSession.mockResolvedValue({ id: "session_1" });
+      cloudflareDns.updateCloudflareDnsRecord.mockResolvedValue({
+        success: true,
+        data: { id: "rec_1" },
+      });
+
+      const result = await updateDnsRecord("dom_1", "user_1", "rec_1", {
+        type: "A",
+        name: "test",
+        content: "1.2.3.4",
+        ttl: 3600,
+        proxied: false,
+      });
+
+      expect(result.success).toBe(true);
+    });
+
     it("getDomainSecurityLevel should fail when domain not found", async () => {
       domainRepo.findDomainById.mockResolvedValue(null);
 

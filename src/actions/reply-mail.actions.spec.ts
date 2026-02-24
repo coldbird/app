@@ -19,7 +19,7 @@ import {
   getRawEmailSource,
 } from "./reply-mail.actions";
 
-import { mockSession } from "@/test-utils/action-helpers";
+import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
 import { buildMailbox } from "@/test-utils";
 
 const imapMessages = require("@/services/imap-messages.service") as {
@@ -83,6 +83,59 @@ describe("ReplyMailActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should return empty when search finds no UIDs", async () => {
+      imapMessages.searchEmails.mockResolvedValue([]);
+
+      const result = await searchMailboxEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        query: "nonexistent",
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual([]);
+      expect(imapService.fetchEmails).not.toHaveBeenCalled();
+    });
+
+    it("should fail when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      resolveMailConfig.resolveImapConfig.mockReturnValue(null);
+
+      const result = await searchMailboxEmails({
+        mailboxId: "mb_missing",
+        folder: "INBOX",
+        query: "test",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail when IMAP not configured", async () => {
+      resolveMailConfig.resolveImapConfig.mockReturnValue(null);
+
+      const result = await searchMailboxEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        query: "test",
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const result = await searchMailboxEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        query: "test",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("authenticated");
+    });
   });
 
   describe("sendEmail", () => {
@@ -130,6 +183,47 @@ describe("ReplyMailActions", () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe("Failed to send email.");
     });
+
+    it("should fail when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+
+      const result = await sendEmail({
+        mailboxId: "mb_missing",
+        to: "a@b.com",
+        subject: "Hi",
+        htmlBody: "<p>Test</p>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail when SMTP not configured", async () => {
+      resolveMailConfig.resolveSmtpConfig.mockReturnValue(null);
+
+      const result = await sendEmail({
+        mailboxId: "mb_1",
+        to: "a@b.com",
+        subject: "Hi",
+        htmlBody: "<p>Test</p>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("SMTP");
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const result = await sendEmail({
+        mailboxId: "mb_1",
+        to: "a@b.com",
+        subject: "Hi",
+        htmlBody: "<p>Test</p>",
+      });
+
+      expect(result.success).toBe(false);
+    });
   });
 
   describe("toggleEmailRead", () => {
@@ -147,6 +241,17 @@ describe("ReplyMailActions", () => {
       expect(result.success).toBe(true);
     });
 
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      const result = await toggleEmailRead({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+        markRead: true,
+      });
+      expect(result.success).toBe(false);
+    });
+
     it("should mark email as unread", async () => {
       imapMessages.resolveUidByMessageId.mockResolvedValue(1);
       imapMessages.markAsUnread.mockResolvedValue(undefined);
@@ -159,6 +264,33 @@ describe("ReplyMailActions", () => {
       });
 
       expect(result.success).toBe(true);
+    });
+
+    it("should fail when UID not resolved", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(null);
+
+      const result = await toggleEmailRead({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<missing@example.com>",
+        markRead: true,
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const result = await toggleEmailRead({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+        markRead: true,
+      });
+
+      expect(result.success).toBe(false);
     });
   });
 
@@ -175,6 +307,44 @@ describe("ReplyMailActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should fail when email not found", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(null);
+
+      const result = await deleteMailboxEmail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<missing@example.com>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      resolveMailConfig.resolveImapConfig.mockReturnValue(null);
+
+      const result = await deleteMailboxEmail({
+        mailboxId: "mb_missing",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const result = await deleteMailboxEmail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(false);
+    });
   });
 
   describe("getRawEmailSource", () => {
@@ -189,6 +359,55 @@ describe("ReplyMailActions", () => {
       });
 
       expect(result.success).toBe(true);
+    });
+
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      const result = await getRawEmailSource({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when UID not resolved", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(null);
+
+      const result = await getRawEmailSource({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<missing@example.com>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail when raw fetch returns null", async () => {
+      imapMessages.resolveUidByMessageId.mockResolvedValue(42);
+      imapMessages.fetchRawEmail.mockResolvedValue(null);
+
+      const result = await getRawEmailSource({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("raw email");
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const result = await getRawEmailSource({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<test@example.com>",
+      });
+
+      expect(result.success).toBe(false);
     });
   });
 });

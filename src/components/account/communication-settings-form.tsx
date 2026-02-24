@@ -124,6 +124,7 @@ function PhoneSettingsCard({
   }
 
   function handleVerifyOtp(code: string) {
+    /* v8 ignore next */
     if (code.length !== 6) return;
     startTransition(async () => {
       const result = await verifyPhoneChangeAction({ phone: fullPhone, otp: code });

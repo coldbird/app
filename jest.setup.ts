@@ -172,3 +172,53 @@ jest.mock("resend", () => ({
     emails: { send: jest.fn().mockResolvedValue({ id: "test-email-id" }) },
   })),
 }));
+
+/* ── Global UI mocks ──────────────────────────────────────────────────────── */
+/* These are identical in 80–110+ spec files. Centralised here to eliminate
+   duplicate jest.mock() calls across the entire test suite. */
+
+/**
+ * Mock next/link — renders a simple <a> tag.
+ */
+jest.mock("next/link", () => require("@/test-utils/mock-next-link"));
+
+/**
+ * Mock @tabler/icons-react — Proxy that auto-generates <svg> stubs.
+ */
+jest.mock("@tabler/icons-react", () => require("@/test-utils/mock-tabler-icons"));
+
+/**
+ * Mock sonner — toast notification stubs.
+ */
+jest.mock("sonner", () => require("@/test-utils/mock-sonner"));
+
+/* ── shadcn/ui component mocks ────────────────────────────────────────────── */
+/* UI components are excluded from coverage (jest.config.ts) so safe to mock
+   globally. Eliminates ~112 duplicate jest.mock() calls across spec files. */
+
+jest.mock("@/components/ui/alert-dialog", () => require("@/test-utils/mock-ui-components").alertDialogMock);
+jest.mock("@/components/ui/avatar", () => require("@/test-utils/mock-ui-components").avatarMock);
+jest.mock("@/components/ui/badge", () => require("@/test-utils/mock-ui-components").badgeMock);
+jest.mock("@/components/ui/button", () => require("@/test-utils/mock-ui-components").buttonMock);
+jest.mock("@/components/ui/calendar", () => require("@/test-utils/mock-ui-components").calendarMock);
+jest.mock("@/components/ui/card", () => require("@/test-utils/mock-ui-components").cardMock);
+jest.mock("@/components/ui/checkbox", () => require("@/test-utils/mock-ui-components").checkboxMock);
+jest.mock("@/components/ui/collapsible", () => require("@/test-utils/mock-ui-components").collapsibleMock);
+jest.mock("@/components/ui/command", () => require("@/test-utils/mock-ui-components").commandMock);
+jest.mock("@/components/ui/dialog", () => require("@/test-utils/mock-ui-components").dialogMock);
+jest.mock("@/components/ui/drawer", () => require("@/test-utils/mock-ui-components").drawerMock);
+jest.mock("@/components/ui/dropdown-menu", () => require("@/test-utils/mock-ui-components").dropdownMenuMock);
+jest.mock("@/components/ui/input", () => require("@/test-utils/mock-ui-components").inputMock);
+jest.mock("@/components/ui/label", () => require("@/test-utils/mock-ui-components").labelMock);
+jest.mock("@/components/ui/popover", () => require("@/test-utils/mock-ui-components").popoverMock);
+jest.mock("@/components/ui/progress", () => require("@/test-utils/mock-ui-components").progressMock);
+jest.mock("@/components/ui/select", () => require("@/test-utils/mock-ui-components").selectMock);
+jest.mock("@/components/ui/separator", () => require("@/test-utils/mock-ui-components").separatorMock);
+jest.mock("@/components/ui/sheet", () => require("@/test-utils/mock-ui-components").sheetMock);
+jest.mock("@/components/ui/skeleton", () => require("@/test-utils/mock-ui-components").skeletonMock);
+jest.mock("@/components/ui/slider", () => require("@/test-utils/mock-ui-components").sliderMock);
+jest.mock("@/components/ui/switch", () => require("@/test-utils/mock-ui-components").switchMock);
+jest.mock("@/components/ui/table", () => require("@/test-utils/mock-ui-components").tableMock);
+jest.mock("@/components/ui/tabs", () => require("@/test-utils/mock-ui-components").tabsMock);
+jest.mock("@/components/ui/textarea", () => require("@/test-utils/mock-ui-components").textareaMock);
+jest.mock("@/components/ui/tooltip", () => require("@/test-utils/mock-ui-components").tooltipMock);

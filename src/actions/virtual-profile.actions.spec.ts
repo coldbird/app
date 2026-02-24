@@ -214,6 +214,50 @@ describe("VirtualProfileActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should update profile with only required fields", async () => {
+      vpService.editVirtualProfile.mockResolvedValue({ success: true });
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "John");
+      formData.set("lastName", "Smith");
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when not authenticated", async () => {
+      mockNoSession();
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Doe");
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("authenticated");
+    });
+
+    it("should propagate service error", async () => {
+      vpService.editVirtualProfile.mockResolvedValue({
+        success: false,
+        error: "Profile not found.",
+      });
+
+      const formData = new FormData();
+      formData.set("id", "vp_1");
+      formData.set("firstName", "Jane");
+      formData.set("lastName", "Doe");
+
+      const result = await updateVirtualProfileAction(INIT, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Profile not found.");
+    });
   });
 
   describe("deleteVirtualProfileAction", () => {

@@ -47,10 +47,12 @@ export function AdminConfirmDialog({
   const [confirming, setConfirming] = useState(false);
 
   async function handleConfirm() {
+    /* v8 ignore start -- button disabled when !sequencerId */
     if (!sequencerId) {
       toast.error("Please select a sequencer.");
       return;
     }
+    /* v8 ignore stop */
     setConfirming(true);
     const result = await confirmMailboxAction({ mailboxId, sequencerId });
     setConfirming(false);

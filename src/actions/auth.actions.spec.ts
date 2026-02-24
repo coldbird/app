@@ -14,6 +14,7 @@ import { signupAction } from "./signup.actions";
 import { forgotPasswordAction } from "./forgot-password.actions";
 import { resetPasswordAction } from "./reset-password.actions";
 import { loginAction } from "./login.actions";
+import { signOutAction } from "./sign-out.actions";
 
 const authService = require("@/services/auth.service") as {
   registerUser: jest.Mock<any>;
@@ -23,6 +24,7 @@ const authService = require("@/services/auth.service") as {
 
 const authLib = require("@/lib/auth") as {
   signIn: jest.Mock<any>;
+  signOut: jest.Mock<any>;
 };
 
 const INITIAL_STATE = { success: false, error: "" };
@@ -87,6 +89,34 @@ describe("AuthActions", () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe("Validation failed.");
     });
+
+    it("should return error when registerUser fails", async () => {
+      authService.registerUser.mockResolvedValue({ success: false, error: "Email already in use." });
+
+      const formData = new FormData();
+      formData.set("name", "Test User");
+      formData.set("email", "existing@example.com");
+      formData.set("password", "StrongPass123!");
+      formData.set("confirmPassword", "StrongPass123!");
+
+      const result = await signupAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Email already in use.");
+    });
+
+    it("should fail validation with short name", async () => {
+      const formData = new FormData();
+      formData.set("name", "A");
+      formData.set("email", "user@example.com");
+      formData.set("password", "StrongPass123!");
+      formData.set("confirmPassword", "StrongPass123!");
+
+      const result = await signupAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.fieldErrors?.name).toBeDefined();
+    });
   });
 
   // ─── Login ─────────────────────────────────────────────────────────────────
@@ -124,6 +154,27 @@ describe("AuthActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should re-throw NEXT_REDIRECT errors", async () => {
+      authLib.signIn.mockRejectedValue(new Error("NEXT_REDIRECT"));
+
+      const formData = new FormData();
+      formData.set("email", "user@example.com");
+      formData.set("password", "password123");
+
+      await expect(loginAction(INITIAL_STATE, formData)).rejects.toThrow("NEXT_REDIRECT");
+    });
+
+    it("should fail validation with missing email", async () => {
+      const formData = new FormData();
+      formData.set("email", "");
+      formData.set("password", "password123");
+
+      const result = await loginAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Validation failed.");
+    });
   });
 
   // ─── Forgot Password ──────────────────────────────────────────────────────
@@ -147,6 +198,18 @@ describe("AuthActions", () => {
       const result = await forgotPasswordAction(INITIAL_STATE, formData);
 
       expect(result.success).toBe(false);
+    });
+
+    it("should return error from service", async () => {
+      authService.requestPasswordReset.mockResolvedValue({ success: false, error: "User not found." });
+
+      const formData = new FormData();
+      formData.set("email", "nobody@example.com");
+
+      const result = await forgotPasswordAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("User not found.");
     });
   });
 
@@ -175,6 +238,44 @@ describe("AuthActions", () => {
       const result = await resetPasswordAction(INITIAL_STATE, formData);
 
       expect(result.success).toBe(false);
+    });
+
+    it("should return error when token is invalid", async () => {
+      authService.resetPassword.mockResolvedValue({ success: false, error: "Invalid or expired token." });
+
+      const formData = new FormData();
+      formData.set("token", "bad-token");
+      formData.set("password", "NewStrong123!");
+      formData.set("confirmPassword", "NewStrong123!");
+
+      const result = await resetPasswordAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Invalid or expired token.");
+    });
+
+    it("should fail validation when token is missing", async () => {
+      const formData = new FormData();
+      formData.set("token", "");
+      formData.set("password", "NewStrong123!");
+      formData.set("confirmPassword", "NewStrong123!");
+
+      const result = await resetPasswordAction(INITIAL_STATE, formData);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Validation failed.");
+    });
+  });
+
+  // ─── Sign Out ────────────────────────────────────────────────────────────
+
+  describe("signOutAction", () => {
+    it("should call signOut with login redirect", async () => {
+      authLib.signOut.mockResolvedValue(undefined);
+
+      await signOutAction();
+
+      expect(authLib.signOut).toHaveBeenCalledWith({ redirectTo: "/auth/login" });
     });
   });
 });

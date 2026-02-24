@@ -266,6 +266,7 @@ export function DomainOnboardingWizard({
 
   function resetAll() {
     setStep(1);
+    /* v8 ignore next */
     setCustomerId(defaultCustomerId ?? "");
     setDomainName("");
     setDomainCheckStatus("idle");

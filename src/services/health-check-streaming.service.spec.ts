@@ -395,4 +395,42 @@ describe("runUserHealthCheckWithProgress", () => {
     expect(errorCall).toBeDefined();
     expect((errorCall![0] as HealthCheckProgress).message).toBe("Health check failed.");
   });
+
+  it("groups multiple mailboxes with the same sequencer into one group (L73-74 branch)", async () => {
+    const mb1 = makeMailbox({
+      id: "mb-1",
+      emailAddress: "a@example.com",
+      sequencerMailboxes: [
+        { sequencer: { id: "seq-1", apiKey: "key-1", type: "INSTANTLY" } },
+      ],
+    });
+    const mb2 = makeMailbox({
+      id: "mb-2",
+      emailAddress: "b@example.com",
+      domainId: "dom-2",
+      sequencerMailboxes: [
+        { sequencer: { id: "seq-1", apiKey: "key-1", type: "INSTANTLY" } },
+      ],
+    });
+
+    mockFindActiveMailboxes.mockResolvedValue([mb1, mb2]);
+    mockGetWarmupAnalytics.mockResolvedValue({
+      success: true,
+      data: [
+        makeAnalyticsEntry({ email: "a@example.com" }),
+        makeAnalyticsEntry({ email: "b@example.com" }),
+      ],
+    });
+    mockComputeMailboxHealth.mockReturnValue(makeComputedHealth());
+
+    const onProgress = jest.fn<any>();
+    await runUserHealthCheckWithProgress(USER_ID, onProgress);
+
+    // Same apiKey+type → single group → single analytics call
+    expect(mockGetWarmupAnalytics).toHaveBeenCalledTimes(1);
+    expect(mockGetWarmupAnalytics).toHaveBeenCalledWith("key-1", [
+      "a@example.com",
+      "b@example.com",
+    ]);
+  });
 });

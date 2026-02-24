@@ -279,6 +279,21 @@ describe("AuthService", () => {
 
       expect(resetRepo.deletePasswordResetTokensByEmail).toHaveBeenCalledWith("test@example.com");
     });
+
+    it("should fail when email delivery fails", async () => {
+      userRepo.findUserByEmail.mockResolvedValue({ id: "user_1", email: "a@b.com" });
+      resetRepo.deletePasswordResetTokensByEmail.mockResolvedValue(undefined);
+      resetRepo.createPasswordResetToken.mockResolvedValue({});
+      emailService.sendPasswordResetEmail.mockResolvedValue({
+        success: false,
+        error: "SMTP down",
+      });
+
+      const result = await requestPasswordReset("a@b.com");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("SMTP down");
+    });
   });
 
   // ─── Password Reset ───────────────────────────────────────────────────────
@@ -460,6 +475,22 @@ describe("AuthService", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toBe("User not found.");
+    });
+
+    it("should fail when email delivery fails", async () => {
+      userRepo.findUserById.mockResolvedValue({ id: "user_1", email: "old@b.com" });
+      userRepo.findUserByEmail.mockResolvedValue(null);
+      emailChangeRepo.deleteEmailChangeTokensByUserId.mockResolvedValue(undefined);
+      emailChangeRepo.createEmailChangeToken.mockResolvedValue({});
+      emailService.sendEmailChangeOtpEmail.mockResolvedValue({
+        success: false,
+        error: "SMTP fail",
+      });
+
+      const result = await requestEmailChange("user_1", "new@b.com");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("SMTP fail");
     });
   });
 

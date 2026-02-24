@@ -78,6 +78,26 @@ describe("DnsRecordActions", () => {
     });
   });
 
+  describe("updateDnsRecordAction", () => {
+    it("should delegate to updateDnsRecord", async () => {
+      dnsService.updateDnsRecord.mockResolvedValue({
+        success: true,
+        data: { id: "rec_1" },
+      });
+
+      const result = await updateDnsRecordAction({
+        domainId: "dom_1",
+        recordId: "rec_1",
+        type: "A",
+        name: "test",
+        content: "1.2.3.4",
+        ttl: 3600,
+        proxied: false,
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
   describe("requestDnsEditOtpAction", () => {
     it("should request OTP for DNS editing", async () => {
       dnsService.requestDnsEditOtp.mockResolvedValue({ success: true });

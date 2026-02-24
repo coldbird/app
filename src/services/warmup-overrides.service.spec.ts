@@ -31,6 +31,7 @@ const warmupStrategyService = require("@/services/warmup-strategy.service") as {
 const mailboxRepo = require("@/repositories/mailbox.repository") as {
   findMailboxWarmupOverrides: jest.Mock<any>;
   updateMailboxWarmupOverrides: jest.Mock<any>;
+  clearMailboxWarmupOverrides: jest.Mock<any>;
 };
 
 describe("WarmupOverridesService", () => {

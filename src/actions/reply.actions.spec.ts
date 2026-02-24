@@ -172,5 +172,84 @@ describe("ReplyActions", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+      });
+      expect(result.success).toBe(false);
+    });
+
+    it("should return Email not found when uid is null", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapMessages.resolveUidByMessageId.mockResolvedValue(null);
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+      });
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Email not found.");
+    });
+
+    it("should return Email not found when email is null", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapMessages.resolveUidByMessageId.mockResolvedValue(42);
+      imapMessages.fetchEmailByUid.mockResolvedValue(null);
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+      });
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Email not found.");
+    });
+
+    it("should succeed even when markAsRead throws", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapMessages.resolveUidByMessageId.mockResolvedValue(42);
+      imapMessages.fetchEmailByUid.mockResolvedValue({ subject: "hi" });
+      imapMessages.markAsRead.mockRejectedValue(new Error("fail"));
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "msg_1",
+      });
+      expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── Null-check guards ──────────────────────────────────────────────────
+
+  describe("getMailboxFolders null guards", () => {
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      const result = await getMailboxFolders("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/not found|IMAP/i);
+    });
+
+    it("should return error when imapConfig is null", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      resolveMailConfig.resolveImapConfig.mockReturnValue(null);
+      const result = await getMailboxFolders("mb_1");
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("getEmails null guards", () => {
+    it("should return error when mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+      const result = await getEmails({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        page: 1,
+        pageSize: 20,
+      });
+      expect(result.success).toBe(false);
+    });
   });
 });

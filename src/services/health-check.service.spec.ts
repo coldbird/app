@@ -131,6 +131,52 @@ describe("HealthCheckService", () => {
       expect(result.data?.checked).toBe(0);
     });
 
+    it("should warn when entries exist but recentSent < minimum", async () => {
+      healthCheckRepo.findDistinctUserIdsWithActiveMailboxes.mockResolvedValue(["user_1"]);
+      healthSettingsRepo.findAllHealthSettings.mockResolvedValue([]);
+      healthCheckRepo.findActiveMailboxesWithSequencerForUser.mockResolvedValue([
+        {
+          id: "mb1",
+          emailAddress: "test@example.com",
+          domainId: "dom1",
+          isDegraded: false,
+          degradedAt: null,
+          sequencerMailboxes: [{ sequencer: { type: "INSTANTLY", apiKey: "k1" } }],
+        },
+      ]);
+
+      const recentDate = new Date();
+      const mockProvider = {
+        getWarmupAnalytics: jest.fn<any>().mockResolvedValue({
+          success: true,
+          data: [{ email: "test@example.com", date: recentDate.toISOString(), sent: 3, inbox: 2, spam: 0, replied: 0 }],
+        }),
+        getAccount: jest.fn<any>().mockResolvedValue({ success: true, data: { warmupScore: 80, dailyLimit: 20, accountStatus: "active" } }),
+      };
+      providers.getProvider.mockReturnValue(mockProvider);
+
+      healthComputation.computeMailboxHealth.mockReturnValue({
+        mailboxId: "mb1",
+        email: "test@example.com",
+        domainId: "dom1",
+        userId: "user_1",
+        healthScore: 0.9,
+        inboxRate: 0.67,
+        isDegraded: false,
+        degradedAt: null,
+      });
+      healthPersistence.persistHealthResults.mockResolvedValue(undefined);
+      healthPersistence.persistDailySummariesFromEntries.mockResolvedValue(undefined);
+      healthPersistence.applyHealthUpdates.mockResolvedValue({ degradedCount: 0, recoveredCount: 0 });
+      healthComputation.recomputeDomainHealth.mockResolvedValue(undefined);
+
+      const result = await runHealthCheck();
+
+      expect(result.success).toBe(true);
+      expect(result.data?.warnings?.length).toBeGreaterThan(0);
+      expect(result.data?.warnings?.[0]).toContain("Only 3 emails sent");
+    });
+
     it("should handle provider API errors gracefully", async () => {
       healthCheckRepo.findDistinctUserIdsWithActiveMailboxes.mockResolvedValue(["user_1"]);
       healthSettingsRepo.findAllHealthSettings.mockResolvedValue([]);

@@ -6,11 +6,15 @@ import type { TagRow, SequencerOption } from "@/types";
 // Mock useActionState
 let mockFormState: any = { success: false };
 let mockFormAction: any = jest.fn<any>();
+let capturedFormAction: ((...args: unknown[]) => Promise<unknown>) | null = null;
 jest.mock("react", () => {
   const actual = jest.requireActual("react") as typeof React;
   return {
     ...actual,
-    useActionState: jest.fn<any>(() => [mockFormState, mockFormAction]),
+    useActionState: jest.fn<any>((actionFn: any, _init: any) => {
+      capturedFormAction = actionFn;
+      return [mockFormState, mockFormAction];
+    }),
   };
 });
 
@@ -57,6 +61,7 @@ jest.mock("@/components/ui/checkbox", () => ({
   Checkbox: ({ checked, onCheckedChange }: any) => (
     <input
       type="checkbox"
+      data-testid="seq-checkbox"
       checked={checked}
       onChange={() => onCheckedChange?.(!checked)}
     />
@@ -71,12 +76,17 @@ jest.mock("@/components/ui/table", () => ({
   TableRow: ({ children }: any) => <tr>{children}</tr>,
 }));
 jest.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ children }: any) => <div data-testid="dialog">{children}</div>,
-  DialogContent: ({ children }: any) => <div>{children}</div>,
-  DialogHeader: ({ children }: any) => <div>{children}</div>,
-  DialogTitle: ({ children }: any) => <h2>{children}</h2>,
-  DialogTrigger: ({ children }: any) => <div>{children}</div>,
-  DialogDescription: ({ children }: any) => <p>{children}</p>,
+  Dialog: ({ children, onOpenChange }: { children: React.ReactNode; onOpenChange?: (open: boolean) => void }) => (
+    <div data-testid="dialog">
+      {onOpenChange && <button data-testid="dialog-close" onClick={() => onOpenChange(false)}>Close Dialog</button>}
+      {children}
+    </div>
+  ),
+  DialogContent: ({ children }: { children: React.ReactNode }) => <div data-testid="dialog-content">{children}</div>,
+  DialogHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DialogTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
+  DialogTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  DialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
 }));
 jest.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: any) => <div>{children}</div>,
@@ -104,11 +114,12 @@ jest.mock("@/components/shared", () => ({
       {onAction && <button onClick={onAction}>{actionLabel}</button>}
     </div>
   ),
-  ConfirmDeleteDialog: ({ open, title, onConfirm }: any) =>
+  ConfirmDeleteDialog: ({ open, title, onConfirm, onOpenChange }: any) =>
     open ? (
       <div data-testid="delete-dialog">
         <p>{title}</p>
         <button onClick={onConfirm}>Confirm</button>
+        <button onClick={() => onOpenChange?.(false)}>Cancel Delete</button>
       </div>
     ) : null,
   SubmitButton: ({ children, isPending, disabled }: any) => (
@@ -119,20 +130,26 @@ jest.mock("@/components/shared", () => ({
   FormErrorBanner: ({ state }: any) =>
     state?.error ? <div data-testid="error-banner">{state.error}</div> : null,
   FieldError: ({ errors }: any) =>
-    errors?.length ? <span>{errors[0]}</span> : null,
+    errors?.length ? <span data-testid="field-error">{errors[0]}</span> : null,
 }));
 
 // Mock useServerAction
 const mockExecute = jest.fn<any>();
 jest.mock("@/hooks/use-server-action", () => ({
-  useServerAction: () => ({ execute: mockExecute, isPending: false }),
+  useServerAction: () => ({
+    execute: (fn: any) => { mockExecute(fn); if (typeof fn === "function") fn(); },
+    isPending: false,
+  }),
 }));
 
 // Mock actions
+const mockCreateTagAction = jest.fn<any>();
+const mockDeleteTagAction = jest.fn<any>();
+const mockUpdateTagAction = jest.fn<any>();
 jest.mock("@/actions/tag.actions", () => ({
-  createTagAction: jest.fn<any>(),
-  deleteTagAction: jest.fn<any>(),
-  updateTagAction: jest.fn<any>(),
+  createTagAction: (...args: unknown[]) => mockCreateTagAction(...args),
+  deleteTagAction: (...args: unknown[]) => mockDeleteTagAction(...args),
+  updateTagAction: (...args: unknown[]) => mockUpdateTagAction(...args),
 }));
 
 // Mock ui-constants
@@ -279,10 +296,7 @@ describe("CreateTagForm", () => {
     jest.clearAllMocks();
     mockFormState = { success: false };
     mockFormAction = jest.fn<any>();
-    (React.useActionState as jest.Mock<any>).mockReturnValue([
-      mockFormState,
-      mockFormAction,
-    ]);
+    capturedFormAction = null;
   });
 
   it("renders label input", () => {
@@ -333,10 +347,7 @@ describe("EditTagForm", () => {
     jest.clearAllMocks();
     mockFormState = { success: false };
     mockFormAction = jest.fn<any>();
-    (React.useActionState as jest.Mock<any>).mockReturnValue([
-      mockFormState,
-      mockFormAction,
-    ]);
+    capturedFormAction = null;
   });
 
   it("renders label input with defaultValue", () => {
@@ -351,6 +362,14 @@ describe("EditTagForm", () => {
     render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
     const textarea = screen.getByDisplayValue("Important accounts");
     expect(textarea).toBeDefined();
+  });
+
+  it("renders empty textarea when tag description is null (L48 ?? fallback)", () => {
+    const tag = makeTag({ description: null as unknown as string });
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+    const textarea = document.querySelector('textarea[name="description"]') as HTMLTextAreaElement;
+    expect(textarea).toBeDefined();
+    expect(textarea.defaultValue).toBe("");
   });
 
   it("shows synced provider badges", () => {
@@ -375,5 +394,298 @@ describe("EditTagForm", () => {
     const btn = screen.getByText("Save Changes");
     expect(btn).toBeDefined();
     expect((btn as HTMLButtonElement).type).toBe("submit");
+  });
+});
+
+// ══════════════════════════════════════════════════════════════
+// CreateTagForm — submit callbacks & toggle (from tag-final-cov)
+// ══════════════════════════════════════════════════════════════
+
+describe("CreateTagForm – submit & toggle", () => {
+  const onSuccess = jest.fn<any>();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+    capturedFormAction = null;
+  });
+
+  it("calls createTagAction and onSuccess when submit succeeds", async () => {
+    mockCreateTagAction.mockResolvedValue({ success: true });
+    render(<CreateTagForm sequencers={[]} onSuccess={onSuccess} />);
+    expect(capturedFormAction).toBeTruthy();
+
+    const fd = new FormData();
+    fd.set("label", "New Tag");
+    const result = await capturedFormAction!({ success: false }, fd);
+    expect(result).toEqual({ success: true });
+    expect(onSuccess).toHaveBeenCalled();
+  });
+
+  it("does NOT call onSuccess when submit fails", async () => {
+    mockCreateTagAction.mockResolvedValue({ success: false, error: "Bad input" });
+    render(<CreateTagForm sequencers={[]} onSuccess={onSuccess} />);
+
+    const fd = new FormData();
+    const result = await capturedFormAction!({ success: false }, fd);
+    expect(result).toEqual({ success: false, error: "Bad input" });
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("shows error banner when state has error", () => {
+    mockFormState = { success: false, error: "Server error occurred" };
+    render(<CreateTagForm sequencers={[]} onSuccess={onSuccess} />);
+    expect(screen.getByTestId("error-banner")).toBeDefined();
+    expect(screen.getByText("Server error occurred")).toBeDefined();
+  });
+
+  it("shows field errors for label", () => {
+    mockFormState = { success: false, fieldErrors: { label: ["Label is required"] } };
+    render(<CreateTagForm sequencers={[]} onSuccess={onSuccess} />);
+    expect(screen.getByText("Label is required")).toBeDefined();
+  });
+
+  it("toggles sequencer checkbox selection", () => {
+    const seq1 = makeSequencer({ id: "s1", name: "Provider A" });
+    const seq2 = makeSequencer({ id: "s2", name: "Provider B" });
+    render(<CreateTagForm sequencers={[seq1, seq2]} onSuccess={onSuccess} />);
+
+    const checkboxes = screen.getAllByTestId("seq-checkbox") as HTMLInputElement[];
+    expect(checkboxes).toHaveLength(2);
+    expect(checkboxes[0].checked).toBe(false);
+
+    fireEvent.change(checkboxes[0]);
+    fireEvent.change(checkboxes[0]);
+  });
+
+  it("sets sequencerIds in formData during submit", async () => {
+    mockCreateTagAction.mockResolvedValue({ success: true });
+    const seq = makeSequencer({ id: "s1", name: "Provider A" });
+    render(<CreateTagForm sequencers={[seq]} onSuccess={onSuccess} />);
+
+    const cb = screen.getByTestId("seq-checkbox") as HTMLInputElement;
+    fireEvent.change(cb);
+
+    const fd = new FormData();
+    await capturedFormAction!({ success: false }, fd);
+    expect(mockCreateTagAction).toHaveBeenCalled();
+  });
+});
+
+// ══════════════════════════════════════════════════════════════
+// EditTagForm — submit callbacks & errors (from tag-final-cov)
+// ══════════════════════════════════════════════════════════════
+
+describe("EditTagForm – submit & errors", () => {
+  const onSuccess = jest.fn<any>();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+    capturedFormAction = null;
+  });
+
+  it("calls updateTagAction and onSuccess on successful submit", async () => {
+    mockUpdateTagAction.mockResolvedValue({ success: true });
+    const tag = makeTag();
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+
+    expect(capturedFormAction).toBeTruthy();
+    const fd = new FormData();
+    fd.set("id", tag.id);
+    fd.set("label", "Updated Label");
+    const result = await capturedFormAction!({ success: false }, fd);
+    expect(result).toEqual({ success: true });
+    expect(onSuccess).toHaveBeenCalled();
+  });
+
+  it("does NOT call onSuccess when update fails", async () => {
+    mockUpdateTagAction.mockResolvedValue({ success: false, error: "Not found" });
+    const tag = makeTag();
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+
+    const fd = new FormData();
+    const result = await capturedFormAction!({ success: false }, fd);
+    expect(result).toEqual({ success: false, error: "Not found" });
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("shows error banner when state has error", () => {
+    mockFormState = { success: false, error: "Update failed" };
+    const tag = makeTag();
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+    expect(screen.getByTestId("error-banner")).toBeDefined();
+    expect(screen.getByText("Update failed")).toBeDefined();
+  });
+
+  it("shows field errors for label and description", () => {
+    mockFormState = {
+      success: false,
+      fieldErrors: { label: ["Too long"], description: ["Invalid chars"] },
+    };
+    const tag = makeTag();
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+    const errors = screen.getAllByTestId("field-error");
+    expect(errors.length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("Too long")).toBeDefined();
+    expect(screen.getByText("Invalid chars")).toBeDefined();
+  });
+
+  it("renders hidden id input with tag id", () => {
+    const tag = makeTag({ id: "tag-42" });
+    render(<EditTagForm tag={tag} onSuccess={onSuccess} />);
+    const hidden = document.querySelector('input[name="id"]') as HTMLInputElement;
+    expect(hidden).toBeTruthy();
+    expect(hidden.value).toBe("tag-42");
+  });
+});
+
+// ══════════════════════════════════════════════════════════════
+// TagListClient — action callbacks (from tag-final-cov)
+// ══════════════════════════════════════════════════════════════
+
+describe("TagListClient – callbacks", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+  });
+
+  it("EmptyState action opens create dialog", () => {
+    render(<TagListClient tags={[]} sequencers={[]} />);
+    const actionBtn = screen.getByText("Create Tag");
+    fireEvent.click(actionBtn);
+    expect(screen.getByTestId("card")).toBeDefined();
+  });
+
+  it("renders ConfirmDeleteDialog when delete target is set", () => {
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    fireEvent.click(screen.getByText("Delete"));
+    expect(screen.getByTestId("delete-dialog")).toBeDefined();
+  });
+
+  it("confirms delete calls executeAction with deleteTagAction", () => {
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    fireEvent.click(screen.getByText("Delete"));
+    fireEvent.click(screen.getByText("Confirm"));
+    expect(mockExecute).toHaveBeenCalled();
+  });
+
+  it("shows Edit Tag dialog when Edit is clicked", () => {
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    fireEvent.click(screen.getByText("Edit"));
+    expect(screen.getByText("Edit Tag")).toBeDefined();
+  });
+
+  it("renders tag count in description", () => {
+    const tags = [makeTag({ id: "t1" }), makeTag({ id: "t2", label: "Low Priority" })];
+    render(<TagListClient tags={tags} sequencers={[]} />);
+    expect(screen.getByText(/2 total/)).toBeDefined();
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TagListClient — handleCreate & handleEditSuccess callbacks
+// ══════════════════════════════════════════════════════════════════════════════
+
+describe("TagListClient — handleCreate & handleEditSuccess", () => {
+  const { toast } = jest.requireActual("sonner") as any;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+    capturedFormAction = null;
+  });
+
+  it("handleCreate: closes dialog, refreshes, and shows toast on successful create", async () => {
+    mockCreateTagAction.mockResolvedValue({ success: true });
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    // capturedFormAction is set by CreateTagForm's useActionState
+    expect(capturedFormAction).toBeTruthy();
+    const fd = new FormData();
+    fd.set("label", "New Tag");
+    await capturedFormAction!({ success: false }, fd);
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  it("handleEditSuccess: clears edit target, refreshes, and shows toast on successful edit", async () => {
+    mockUpdateTagAction.mockResolvedValue({ success: true });
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    // Click Edit to open the edit dialog and render EditTagForm
+    fireEvent.click(screen.getByText("Edit"));
+    // capturedFormAction is now overwritten by EditTagForm's useActionState
+    expect(capturedFormAction).toBeTruthy();
+    const fd = new FormData();
+    fd.set("id", tag.id);
+    fd.set("label", "Updated");
+    await capturedFormAction!({ success: false }, fd);
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CreateTagForm — toggleSequencer toggle-off path
+// ══════════════════════════════════════════════════════════════════════════════
+
+describe("CreateTagForm — toggleSequencer toggle-off", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+    capturedFormAction = null;
+  });
+
+  it("removes sequencer from selection when toggled off", async () => {
+    mockCreateTagAction.mockResolvedValue({ success: true });
+    const seq = makeSequencer({ id: "s1", name: "Provider A" });
+    render(<CreateTagForm sequencers={[seq]} onSuccess={jest.fn<any>()} />);
+
+    const cb = screen.getByTestId("seq-checkbox") as HTMLInputElement;
+    // Toggle ON
+    fireEvent.click(cb);
+    expect(cb.checked).toBe(true);
+    // Toggle OFF — covers the filter branch (lines 31-33)
+    fireEvent.click(cb);
+    expect(cb.checked).toBe(false);
+
+    // Verify by submitting: sequencerIds should be empty
+    const fd = new FormData();
+    await capturedFormAction!({ success: false }, fd);
+    const sentIds = JSON.parse(fd.get("sequencerIds") as string);
+    expect(sentIds).toEqual([]);
+  });
+});
+
+// ══════════════════════════════════════════════════════════════════════════════
+// TagListClient — dialog close callbacks
+// ══════════════════════════════════════════════════════════════════════════════
+
+describe("TagListClient — dialog close callbacks", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+    capturedFormAction = null;
+  });
+
+  it("cancel delete dialog clears deleteTarget via onOpenChange", () => {
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    fireEvent.click(screen.getByText("Delete"));
+    expect(screen.getByTestId("delete-dialog")).toBeDefined();
+    fireEvent.click(screen.getByText("Cancel Delete"));
+    expect(screen.queryByTestId("delete-dialog")).toBeNull();
+  });
+
+  it("closing edit dialog via onOpenChange clears editTarget", () => {
+    const tag = makeTag();
+    render(<TagListClient tags={[tag]} sequencers={[]} />);
+    fireEvent.click(screen.getByText("Edit"));
+    expect(screen.getByText("Edit Tag")).toBeDefined();
+    // Click the dialog close button for the edit dialog (last one rendered)
+    const closeButtons = screen.getAllByTestId("dialog-close");
+    fireEvent.click(closeButtons[closeButtons.length - 1]);
   });
 });

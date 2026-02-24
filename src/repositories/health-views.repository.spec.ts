@@ -131,5 +131,69 @@ describe("HealthViewsRepository", () => {
         }),
       );
     });
+
+    it("should apply domainId filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesHealthPaginated({
+        userId: "user_1",
+        page: 1,
+        domainId: "d1",
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ domainId: "d1" }),
+        }),
+      );
+    });
+
+    it("should apply provider filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesHealthPaginated({
+        userId: "user_1",
+        page: 1,
+        provider: "INSTANTLY",
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            sequencerMailboxes: expect.objectContaining({
+              some: expect.objectContaining({
+                sequencer: expect.objectContaining({ type: "INSTANTLY" }),
+              }),
+            }),
+          }),
+        }),
+      );
+    });
+
+    it("should apply warmupDaysMin and warmupDaysMax filters", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesHealthPaginated({
+        userId: "user_1",
+        page: 1,
+        warmupDaysMin: 5,
+        warmupDaysMax: 30,
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            sequencerMailboxes: expect.objectContaining({
+              some: expect.objectContaining({
+                warmupStartedAt: expect.any(Object),
+              }),
+            }),
+          }),
+        }),
+      );
+    });
   });
 });

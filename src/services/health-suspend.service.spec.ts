@@ -239,7 +239,7 @@ describe("HealthSuspendService", () => {
           sequencer: { type: "INSTANTLY", apiKey: "key" },
         }],
       });
-      const mockPause = jest.fn(async () => ({ success: true }));
+      const mockPause = jest.fn<any>(async () => ({ success: true }));
       providers.getProvider.mockReturnValue({ pauseWarmup: mockPause });
 
       const result = await suspendMailbox("mb_1");

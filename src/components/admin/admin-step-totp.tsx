@@ -104,10 +104,12 @@ export function AdminStepTotp({
 
   async function handleSave() {
     const s = extractSecret(secret);
+    /* v8 ignore start -- button disabled when !secret.trim() */
     if (!s) {
       toast.error("Please enter a TOTP secret.");
       return;
     }
+    /* v8 ignore stop */
     setSaving(true);
     const result = await saveTotpSecretAction({
       mailboxId,

@@ -15,6 +15,9 @@ const mockPrisma = {
     count: jest.fn<any>(),
     groupBy: jest.fn<any>(),
   },
+  domain: {
+    findMany: jest.fn<any>(),
+  },
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -34,6 +37,12 @@ import {
   findMailboxWarmupOverrides,
   countMailboxes,
   countMailboxesByStatus,
+  findMailboxesByDomainId,
+  findMailboxesByProfileId,
+  countMailboxesByProvider,
+  findMailboxesPaginated,
+  countMailboxesByStatusGroup,
+  findDomainsForMailboxFilter,
 } from "./mailbox.repository";
 
 import { buildMailbox } from "@/test-utils";
@@ -222,6 +231,205 @@ describe("MailboxRepository", () => {
       const result = await countMailboxesByStatus("user_1", "ACTIVE");
 
       expect(result).toBe(20);
+    });
+  });
+
+  describe("findMailboxesByDomainId", () => {
+    it("should return mailboxes for a domain with user scope", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1", domainId: "d1" }]);
+
+      const result = await findMailboxesByDomainId("d1", "user_1");
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("should return empty array when no mailboxes in domain", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      const result = await findMailboxesByDomainId("d1", "user_1");
+
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe("findMailboxesByProfileId", () => {
+    it("should return mailboxes for a virtual profile", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1" }]);
+
+      const result = await findMailboxesByProfileId("vp1", "user_1");
+
+      expect(result).toHaveLength(1);
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ virtualProfileId: "vp1" }),
+        }),
+      );
+    });
+  });
+
+  describe("countMailboxesByProvider", () => {
+    it("should count mailboxes by provider type", async () => {
+      mockPrisma.mailbox.count.mockResolvedValue(12);
+
+      const result = await countMailboxesByProvider("user_1", "GSUITE");
+
+      expect(result).toBe(12);
+    });
+  });
+
+  describe("findMailboxesPaginated", () => {
+    it("should return paginated results", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1" }]);
+      mockPrisma.mailbox.count.mockResolvedValue(1);
+
+      const result = await findMailboxesPaginated({ userId: "user_1" });
+
+      expect(result.items).toHaveLength(1);
+      expect(result.page).toBe(1);
+      expect(result.pageSize).toBe(20);
+    });
+
+    it("should apply status filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({
+        userId: "user_1",
+        statuses: ["ACTIVE", "SUSPENDED"],
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: { in: ["ACTIVE", "SUSPENDED"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply provider filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({
+        userId: "user_1",
+        providers: ["GSUITE"],
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            provider: { in: ["GSUITE"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply search filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({ userId: "user_1", search: "test" });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: expect.any(Array),
+          }),
+        }),
+      );
+    });
+
+    it("should apply domainId filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({ userId: "user_1", domainId: "d1" });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ domainId: "d1" }),
+        }),
+      );
+    });
+
+    it("should apply virtualProfileId filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({ userId: "user_1", virtualProfileId: "vp1" });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ virtualProfileId: "vp1" }),
+        }),
+      );
+    });
+
+    it("should apply isAdmin filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({ userId: "user_1", isAdmin: true });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ isAdmin: true }),
+        }),
+      );
+    });
+
+    it("should merge customerId into domain where clause", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      await findMailboxesPaginated({
+        userId: "user_1",
+        page: 1,
+        customerId: "cust-1",
+      });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            domain: expect.objectContaining({ customerId: "cust-1" }),
+          }),
+        }),
+      );
+    });
+
+    it("should clamp page to minimum of 1", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      const result = await findMailboxesPaginated({ userId: "user_1", page: -2 });
+
+      expect(result.page).toBe(1);
+    });
+  });
+
+  describe("countMailboxesByStatusGroup", () => {
+    it("should return counts grouped by status", async () => {
+      mockPrisma.mailbox.groupBy.mockResolvedValue([
+        { status: "ACTIVE", _count: { status: 30 } },
+        { status: "PENDING", _count: { status: 5 } },
+      ]);
+
+      const result = await countMailboxesByStatusGroup({ userId: "user_1" });
+
+      expect(result).toEqual({ ACTIVE: 30, PENDING: 5 });
+    });
+  });
+
+  describe("findDomainsForMailboxFilter", () => {
+    it("should return user domains for filter combobox", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "example.com" },
+      ]);
+
+      const result = await findDomainsForMailboxFilter("user_1");
+
+      expect(result).toHaveLength(1);
     });
   });
 });

@@ -1,11 +1,15 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
+let mockPathname = "/dashboard";
+let mockSidebarMobile = false;
 jest.mock("next/navigation", () => ({
-  usePathname: () => "/dashboard",
+  useRouter: () => ({ push: jest.fn<any>(), refresh: jest.fn<any>() }),
+  usePathname: () => mockPathname,
+  useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock("next/link", () => ({
   __esModule: true,
@@ -36,14 +40,15 @@ jest.mock("@/components/ui/sidebar", () => ({
     <div {...props}>{children}</div>
   ),
   SidebarGroupContent: ({ children }: any) => <div>{children}</div>,
-  useSidebar: () => ({ isMobile: false }),
+  SidebarTrigger: (props: any) => <button data-testid="sidebar-trigger" {...props}>☰</button>,
+  useSidebar: () => ({ isMobile: mockSidebarMobile }),
 }));
 jest.mock("@/components/ui/avatar", () => ({
-  Avatar: ({ children }: any) => (
-    <div data-testid="avatar">{children}</div>
+  Avatar: ({ children, ...p }: any) => (
+    <div data-testid="avatar" {...p}>{children}</div>
   ),
-  AvatarFallback: ({ children }: any) => <span>{children}</span>,
-  AvatarImage: () => <img alt="" />,
+  AvatarFallback: ({ children }: any) => <span data-testid="avatar-fallback">{children}</span>,
+  AvatarImage: ({ src, alt }: any) => (src ? <img data-testid="avatar-image" src={src} alt={alt} /> : null),
 }));
 jest.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: any) => <div>{children}</div>,
@@ -61,28 +66,29 @@ jest.mock("@/components/shared", () => ({
   Logo: ({ size }: any) => <div data-testid="logo" data-size={size} />,
 }));
 
+const mockSignOut = jest.fn<any>();
 jest.mock("@/actions/sign-out.actions", () => ({
-  signOutAction: jest.fn<any>(),
+  signOutAction: () => mockSignOut(),
 }));
 
-jest.mock("@tabler/icons-react", () => ({
-  IconDashboard: () => <svg data-testid="icon-dashboard" />,
-  IconUsers: () => <svg />,
-  IconWorld: () => <svg />,
-  IconMail: () => <svg />,
-  IconSettings: () => <svg />,
-  IconHelp: () => <svg />,
-  IconChartBar: () => <svg />,
-  IconUserCircle: () => <svg />,
-  IconPlugConnected: () => <svg />,
-  IconFlame: () => <svg />,
-  IconCloudDataConnection: () => <svg />,
-  IconCalendarEvent: () => <svg />,
-  IconMessageReply: () => <svg />,
-  IconTag: () => <svg />,
-  IconDotsVertical: () => <svg />,
-  IconLogout: () => <svg />,
+jest.mock("@/components/ui/separator", () => ({
+  Separator: ({ orientation }: any) => <hr data-orientation={orientation} data-testid="separator" />,
 }));
+jest.mock("@/components/ui/breadcrumb", () => ({
+  Breadcrumb: ({ children }: any) => <nav data-testid="breadcrumb">{children}</nav>,
+  BreadcrumbItem: ({ children }: any) => <span data-testid="breadcrumb-item">{children}</span>,
+  BreadcrumbLink: ({ children }: any) => <span data-testid="breadcrumb-link">{children}</span>,
+  BreadcrumbList: ({ children }: any) => <ol data-testid="breadcrumb-list">{children}</ol>,
+  BreadcrumbPage: ({ children }: any) => <span data-testid="breadcrumb-page">{children}</span>,
+  BreadcrumbSeparator: () => <span data-testid="breadcrumb-sep">/</span>,
+}));
+jest.mock("@/components/bookings/quick-book-dialog", () => ({
+  QuickBookDialog: ({ variant }: any) => <button data-testid="quick-book-dialog">{variant}</button>,
+}));
+
+jest.mock("@tabler/icons-react", () =>
+  new Proxy({}, { get: (_t, name) => (props: any) => <svg data-testid={`icon-${String(name)}`} {...props} /> }),
+);
 
 // Mock child components for AppSidebar tests
 jest.mock("@/components/nav-main", () => ({
@@ -131,6 +137,7 @@ const DummyIcon = () => <svg data-testid="dummy-icon" />;
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockPathname = "/dashboard";
 });
 
 // ── AppSidebar ──────────────────────────────────────────────────────────────
@@ -173,6 +180,7 @@ describe("NavMain", () => {
   ];
 
   it("renders all menu items", () => {
+    mockPathname = "/dashboard";
     render(<RealNavMain items={items} />);
     expect(screen.getByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Customers")).toBeInTheDocument();
@@ -186,7 +194,7 @@ describe("NavMain", () => {
   });
 
   it("marks the active item based on pathname", () => {
-    // usePathname mocked to return "/dashboard"
+    mockPathname = "/dashboard";
     render(<RealNavMain items={items} />);
     const dashboardButton = screen.getByText("Dashboard").closest("[data-active]");
     expect(dashboardButton).toHaveAttribute("data-active", "true");
@@ -219,7 +227,6 @@ describe("NavSecondary", () => {
 describe("NavUser", () => {
   it("shows user name", () => {
     render(<RealNavUser user={mockUser} />);
-    // Name appears in trigger and dropdown label
     expect(screen.getAllByText("Jane Smith").length).toBeGreaterThan(0);
   });
 
@@ -230,7 +237,136 @@ describe("NavUser", () => {
 
   it("shows user initials as avatar fallback", () => {
     render(<RealNavUser user={mockUser} />);
-    // getInitials("Jane Smith") → "JS"
     expect(screen.getAllByText("JS").length).toBeGreaterThan(0);
+  });
+
+  it("renders avatar image when avatar URL is provided", () => {
+    render(<RealNavUser user={mockUser} />);
+    const avatarImages = screen.getAllByTestId("avatar-image");
+    expect(avatarImages.length).toBeGreaterThan(0);
+    expect(avatarImages[0]).toHaveAttribute("src", "/avatar.png");
+  });
+
+  it("renders single-letter initial for single-name user", () => {
+    render(<RealNavUser user={{ name: "Alice", email: "alice@test.com", avatar: "" }} />);
+    const fallbacks = screen.getAllByTestId("avatar-fallback");
+    expect(fallbacks[0].textContent).toBe("A");
+  });
+
+  it("calls signOutAction when clicking Log out", () => {
+    render(<RealNavUser user={mockUser} />);
+    const menuItems = screen.getAllByRole("button");
+    const logoutItem = menuItems.find((el) => el.textContent?.includes("Log out"));
+    expect(logoutItem).toBeDefined();
+    fireEvent.click(logoutItem!);
+    expect(mockSignOut).toHaveBeenCalled();
+  });
+
+  it("renders Account and Settings links", () => {
+    render(<RealNavUser user={mockUser} />);
+    expect(screen.getByText("Account")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
+  });
+
+  it("renders without avatar image when avatar is empty string", () => {
+    render(<RealNavUser user={{ name: "Jane Smith", email: "jane@test.com", avatar: "" }} />);
+    const fallbacks = screen.getAllByTestId("avatar-fallback");
+    expect(fallbacks[0].textContent).toBe("JS");
+  });
+
+  it("uses bottom side for popover when isMobile is true (L79)", () => {
+    mockSidebarMobile = true;
+    render(<RealNavUser user={mockUser} />);
+    // Component renders without error with isMobile=true
+    expect(screen.getAllByText("Jane Smith").length).toBeGreaterThan(0);
+    mockSidebarMobile = false;
+  });
+});
+
+// ── SiteHeader ──────────────────────────────────────────────────────────────
+
+describe("SiteHeader", () => {
+  let SiteHeader: React.ComponentType;
+
+  beforeEach(async () => {
+    SiteHeader = (await import("./site-header")).SiteHeader;
+  });
+
+  it("renders sidebar trigger and separator", () => {
+    render(<SiteHeader />);
+    expect(
+      screen.queryByTestId("icon-IconSidebarOpen") ?? screen.queryByText("☰") ?? screen.queryByTestId("separator"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("separator")).toBeInTheDocument();
+  });
+
+  it("renders QuickBookDialog with icon variant", () => {
+    render(<SiteHeader />);
+    expect(screen.getByTestId("quick-book-dialog")).toHaveTextContent("icon");
+  });
+
+  it("renders breadcrumb for /dashboard", () => {
+    mockPathname = "/dashboard";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Dashboard");
+  });
+
+  it("renders breadcrumb for /dashboard/customers", () => {
+    mockPathname = "/dashboard/customers";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Customers");
+    const links = screen.getAllByTestId("breadcrumb-link");
+    expect(links.length).toBeGreaterThan(0);
+  });
+
+  it("renders breadcrumb with Detail for ID segments", () => {
+    mockPathname = "/dashboard/customers/abc123";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Detail");
+  });
+
+  it("renders known route labels for multiple segments", () => {
+    mockPathname = "/dashboard/mailboxes";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Mailboxes");
+  });
+
+  it("renders breadcrumb separators between segments", () => {
+    mockPathname = "/dashboard/domains";
+    render(<SiteHeader />);
+    const seps = screen.getAllByTestId("breadcrumb-sep");
+    expect(seps.length).toBe(1);
+  });
+
+  it("maps settings route label", () => {
+    mockPathname = "/dashboard/settings";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Settings");
+  });
+
+  it("maps analytics route label", () => {
+    mockPathname = "/dashboard/analytics";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Analytics");
+  });
+
+  it("maps bookings route label", () => {
+    mockPathname = "/dashboard/bookings";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Bookings");
+  });
+
+  it("maps account route label", () => {
+    mockPathname = "/dashboard/account";
+    render(<SiteHeader />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Account");
+  });
+
+  it("renders 'Detail' for ID in non-last BreadcrumbLink position", () => {
+    mockPathname = "/dashboard/customers/abc123/edit";
+    render(<SiteHeader />);
+    const links = screen.getAllByTestId("breadcrumb-link");
+    const detailLink = links.find((el) => el.textContent?.includes("Detail"));
+    expect(detailLink).toBeDefined();
   });
 });

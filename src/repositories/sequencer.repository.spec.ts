@@ -218,7 +218,7 @@ describe("SequencerRepository", () => {
     it("should update health status and reason", async () => {
       mockPrisma.sequencerMailbox.update.mockResolvedValue({ id: "sm1", healthStatus: "DEGRADED" });
 
-      const result = await updateSequencerMailboxHealth("sm1", "DEGRADED", "Low inbox rate");
+      const result = await updateSequencerMailboxHealth("sm1", "DEGRADED" as any, "Low inbox rate");
 
       expect(result.healthStatus).toBe("DEGRADED");
     });

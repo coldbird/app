@@ -154,5 +154,61 @@ describe("AccountActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should return not authenticated when no session", async () => {
+      mockNoSession();
+      const authMod = require("@/lib/auth") as { auth: jest.Mock<any> };
+      authMod.auth.mockResolvedValue(null);
+
+      const fd = new FormData();
+      fd.set("currentPassword", "old");
+      fd.set("newPassword", "Newpass1!");
+      fd.set("confirmPassword", "Newpass1!");
+      const result = await changePasswordAction(INIT, fd);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Not authenticated.");
+    });
+
+    it("should return error when user not found", async () => {
+      userRepo.findUserById.mockResolvedValue(null);
+
+      const fd = new FormData();
+      fd.set("currentPassword", "OldPass1!");
+      fd.set("newPassword", "NewPass1!");
+      fd.set("confirmPassword", "NewPass1!");
+      const result = await changePasswordAction(INIT, fd);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("User not found.");
+    });
+  });
+
+  // ─── Auth guards ────────────────────────────────────────────────────────
+
+  describe("requestEmailChangeAction auth guard", () => {
+    it("should return not authenticated when no session", async () => {
+      mockNoSession();
+      const authMod = require("@/lib/auth") as { auth: jest.Mock<any> };
+      authMod.auth.mockResolvedValue(null);
+
+      const fd = new FormData();
+      fd.set("email", "new@example.com");
+      const result = await requestEmailChangeAction(INIT, fd);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Not authenticated.");
+    });
+  });
+
+  describe("verifyEmailChangeAction auth guard", () => {
+    it("should return not authenticated when no session", async () => {
+      mockNoSession();
+      const authMod = require("@/lib/auth") as { auth: jest.Mock<any> };
+      authMod.auth.mockResolvedValue(null);
+
+      const fd = new FormData();
+      fd.set("code", "123456");
+      const result = await verifyEmailChangeAction(INIT, fd);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Not authenticated.");
+    });
   });
 });

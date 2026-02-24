@@ -1,5 +1,5 @@
-import { describe, it, expect, jest } from "@jest/globals";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import React from "react";
 
 // ---------------------------------------------------------------------------
@@ -115,30 +115,20 @@ jest.mock("@/components/ui/collapsible", () => ({
 // Mocks — icon libraries
 // ---------------------------------------------------------------------------
 
-jest.mock("@tabler/icons-react", () => ({
-  IconPlus: (props: React.SVGAttributes<SVGElement>) => <svg data-testid="icon-plus" {...props} />,
-  IconLoader2: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-loader" {...props} />
+jest.mock("@tabler/icons-react", () =>
+  new Proxy(
+    { __esModule: true },
+    {
+      get(_target, name: string | symbol) {
+        if (name === "__esModule") return true;
+        const key = String(name);
+        return (props: React.SVGAttributes<SVGElement>) => (
+          <svg data-testid={`icon-${key}`} {...props} />
+        );
+      },
+    },
   ),
-  IconTrash: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-trash" {...props} />
-  ),
-  IconChevronLeft: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-chevron-left" {...props} />
-  ),
-  IconChevronRight: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-chevron-right" {...props} />
-  ),
-  IconChevronDown: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-chevron-down" {...props} />
-  ),
-  IconCircleCheck: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-check" {...props} />
-  ),
-  IconCircleX: (props: React.SVGAttributes<SVGElement>) => (
-    <svg data-testid="icon-x" {...props} />
-  ),
-}));
+);
 
 jest.mock("lucide-react", () => ({
   Bird: (props: React.SVGAttributes<SVGElement>) => <svg data-testid="bird-icon" {...props} />,
@@ -174,6 +164,88 @@ jest.mock("@/components/ui/separator", () => ({
   Separator: (props: React.HTMLAttributes<HTMLHRElement>) => <hr {...props} />,
 }));
 
+jest.mock("@/components/ui/dialog", () => ({
+  Dialog: ({ children, open }: any) => (
+    <div data-testid="dialog" data-open={String(open !== false)}>{children}</div>
+  ),
+  DialogContent: ({ children }: any) => <div data-testid="dialog-content">{children}</div>,
+  DialogDescription: ({ children }: any) => <p>{children}</p>,
+  DialogHeader: ({ children }: any) => <div>{children}</div>,
+  DialogTitle: ({ children }: any) => <h2>{children}</h2>,
+  DialogTrigger: ({ children }: any) => <div>{children}</div>,
+}));
+jest.mock("@/components/ui/input", () => ({
+  Input: React.forwardRef((props: any, ref: any) => <input ref={ref} {...props} />),
+}));
+jest.mock("@/components/ui/label", () => ({
+  Label: ({ children, ...props }: any) => <label {...props}>{children}</label>,
+}));
+jest.mock("@/components/ui/popover", () => ({
+  Popover: ({ children, open, onOpenChange }: any) => (
+    <div data-testid="popover" data-open={String(!!open)}>
+      {children}
+      <input data-testid="popover-toggle" onChange={() => onOpenChange?.(!open)} />
+    </div>
+  ),
+  PopoverContent: ({ children }: any) => <div data-testid="popover-content">{children}</div>,
+  PopoverTrigger: ({ children }: any) => <div>{children}</div>,
+}));
+jest.mock("@/components/ui/command", () => ({
+  Command: ({ children }: any) => <div>{children}</div>,
+  CommandEmpty: ({ children }: any) => <div data-testid="command-empty">{children}</div>,
+  CommandGroup: ({ children }: any) => <div>{children}</div>,
+  CommandInput: (props: any) => <input data-testid="command-input" {...props} />,
+  CommandItem: ({ children, onSelect, value }: any) => (
+    <div data-testid={`command-item-${value}`} onClick={() => onSelect?.()}>{children}</div>
+  ),
+  CommandList: ({ children }: any) => <div>{children}</div>,
+}));
+jest.mock("@/components/ui/select", () => ({
+  Select: ({ children, value }: any) => (
+    <div data-testid="select" data-value={value}>{typeof children === "function" ? null : children}</div>
+  ),
+  SelectContent: ({ children }: any) => <div>{children}</div>,
+  SelectItem: ({ children, value }: any) => <option value={value}>{children}</option>,
+  SelectTrigger: ({ children }: any) => <div>{children}</div>,
+  SelectValue: () => <span />,
+}));
+
+const mockToast = { success: jest.fn<any>(), error: jest.fn<any>(), warning: jest.fn<any>() };
+jest.mock("sonner", () => ({ toast: mockToast }));
+
+jest.mock("@/lib/utils", () => ({
+  errorFallback: (e: any, f: string) => e || f,
+  boolText: (c: boolean, t: string, f: string) => c ? t : f,
+  cn: (...args: unknown[]) => args.filter(Boolean).join(" "),
+  getInitials: (name: string) =>
+    name.split(" ").map((n: string) => n[0]).join("").toUpperCase(),
+}));
+
+jest.mock("@/lib/ui-constants", () => ({
+  MAILBOX_STATUS_CONFIG: {
+    ACTIVE: { label: "Active", color: "text-green-600", bg: "bg-green-500/10" },
+    PENDING: { label: "Pending", color: "text-yellow-600", bg: "" },
+    SUSPENDED: { label: "Suspended", color: "text-red-600", bg: "" },
+  },
+  MAILBOX_PROVIDER_CONFIG: {
+    GOOGLE: { label: "Google Workspace", icon: "G" },
+    MICROSOFT365: { label: "Microsoft 365", icon: "M" },
+    SMTP: { label: "SMTP", icon: "S" },
+  },
+  GENDER_OPTIONS: [
+    { value: "MALE", label: "Male" },
+    { value: "FEMALE", label: "Female" },
+  ],
+}));
+
+// jsdom polyfills
+global.URL.createObjectURL = jest.fn(() => "blob:http://localhost/fake") as any;
+global.URL.revokeObjectURL = jest.fn() as any;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
 // ---------------------------------------------------------------------------
 // Imports — components under test
 // ---------------------------------------------------------------------------
@@ -188,6 +260,22 @@ import { Logo } from "@/components/shared/logo";
 import { Pagination } from "@/components/shared/pagination";
 import { ComingSoonGrid } from "@/components/shared/coming-soon-grid";
 import { AuthSuccessCard } from "@/components/shared/auth-success-card";
+
+// ---------------------------------------------------------------------------
+// requireActual — direct component tests
+// ---------------------------------------------------------------------------
+
+const { ImageUpload: RealImageUpload } = jest.requireActual(
+  "@/components/shared/image-upload",
+) as any;
+const { TagMultiSelect: RealTagMultiSelect } = jest.requireActual(
+  "@/components/shared/tag-multi-select",
+) as any;
+const {
+  StatusDot: RealStatusDot,
+  StatusBadge: RealStatusBadge,
+  ProviderBadge: RealProviderBadge,
+} = jest.requireActual("@/components/shared/status-badges") as any;
 
 // ===========================================================================
 // PageHeader
@@ -318,7 +406,7 @@ describe("SubmitButton", () => {
         Save
       </SubmitButton>,
     );
-    expect(screen.getByTestId("icon-loader")).toBeInTheDocument();
+    expect(screen.getByTestId("icon-IconLoader2")).toBeInTheDocument();
     expect(screen.getByText("Saving...")).toBeInTheDocument();
   });
 
@@ -328,6 +416,22 @@ describe("SubmitButton", () => {
 
     rerender(<SubmitButton isPending={false} disabled>Go</SubmitButton>);
     expect(screen.getByRole("button")).toBeDisabled();
+  });
+
+  it("shows children (not loadingText) when isPending but loadingText is omitted (L36)", () => {
+    render(<SubmitButton isPending={true}>Go</SubmitButton>);
+    expect(screen.getByText("Go")).toBeInTheDocument();
+    expect(screen.getByRole("button")).toBeDisabled();
+  });
+
+  it("applies w-full class when fullWidth is true", () => {
+    render(<SubmitButton isPending={false} fullWidth>Save</SubmitButton>);
+    expect(screen.getByRole("button")).toHaveClass("w-full");
+  });
+
+  it("does not apply w-full class when fullWidth is false", () => {
+    render(<SubmitButton isPending={false}>Save</SubmitButton>);
+    expect(screen.getByRole("button")).not.toHaveClass("w-full");
   });
 });
 
@@ -454,6 +558,11 @@ describe("Pagination", () => {
     fireEvent.click(screen.getByText("Next").closest("button")!);
     expect(handler).toHaveBeenCalledWith(3);
   });
+
+  it("shows 0 items when total is 0 (L15 branch)", () => {
+    render(<Pagination page={1} pageSize={10} total={0} onPageChange={jest.fn<any>()} />);
+    expect(screen.getByText("0")).toBeInTheDocument();
+  });
 });
 
 // ===========================================================================
@@ -511,7 +620,7 @@ describe("AuthSuccessCard", () => {
         linkLabel="Back to login"
       />,
     );
-    expect(screen.getByTestId("icon-check")).toBeInTheDocument();
+    expect(screen.getByTestId("icon-IconCircleCheck")).toBeInTheDocument();
     expect(screen.getByText("Email Verified")).toBeInTheDocument();
     expect(screen.getByText("Your email has been confirmed.")).toBeInTheDocument();
   });
@@ -527,5 +636,588 @@ describe("AuthSuccessCard", () => {
     );
     const link = screen.getByText("Go to dashboard");
     expect(link.closest("a")).toHaveAttribute("href", "/dashboard");
+  });
+});
+
+// ===========================================================================
+// ImageUpload (real component)
+// ===========================================================================
+
+describe("ImageUpload", () => {
+  let ImageUpload: any;
+
+  beforeEach(async () => {
+    ImageUpload = (await import("./image-upload")).ImageUpload;
+  });
+
+  const mockGetUploadUrl = jest.fn<any>();
+  const mockOnChange = jest.fn<any>();
+
+  function renderUpload(props: Record<string, unknown> = {}) {
+    return render(
+      <ImageUpload
+        getUploadUrl={mockGetUploadUrl}
+        onChange={mockOnChange}
+        {...props}
+      />,
+    );
+  }
+
+  it("renders drop zone when no value", () => {
+    renderUpload();
+    expect(screen.getByText(/Drop an image here/)).toBeInTheDocument();
+  });
+
+  it("shows max file size hint", () => {
+    renderUpload();
+    expect(screen.getByText(/Max 5MB/)).toBeDefined();
+  });
+
+  it("shows accepted formats hint", () => {
+    renderUpload();
+    expect(screen.getByText(/JPG, PNG, WebP or GIF/)).toBeDefined();
+  });
+
+  it("renders image preview when value is provided", () => {
+    renderUpload({ value: "https://example.com/img.jpg" });
+    const img = screen.getByAltText("Upload preview") as HTMLImageElement;
+    expect(img.src).toContain("https://example.com/img.jpg");
+  });
+
+  it("shows Replace button in preview state", () => {
+    renderUpload({ value: "https://example.com/img.jpg" });
+    expect(screen.getByText("Replace")).toBeDefined();
+  });
+
+  it("calls onChange(null) when remove is clicked", () => {
+    renderUpload({ value: "https://example.com/img.jpg" });
+    const buttons = screen.getAllByRole("button");
+    const removeBtn = buttons.find((b) => !b.textContent?.includes("Replace"));
+    expect(removeBtn).toBeDefined();
+    fireEvent.click(removeBtn!);
+    expect(mockOnChange).toHaveBeenCalledWith(null);
+  });
+
+  it("disables drop zone when disabled is true", () => {
+    renderUpload({ disabled: true });
+    const dropZone = screen.getByText(/Drop an image here/).closest("button");
+    expect(dropZone?.disabled).toBe(true);
+  });
+
+  it("has hidden file input with correct accept attribute", () => {
+    const { container } = renderUpload();
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).toBeDefined();
+    expect(fileInput.accept).toContain("image/jpeg");
+  });
+
+  it("sets dragActive on dragover", () => {
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    fireEvent.dragOver(dropZone);
+    expect(dropZone.className).toContain("border-primary");
+  });
+
+  it("clears dragActive on dragleave", () => {
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    fireEvent.dragOver(dropZone);
+    expect(dropZone.className).toContain("border-primary");
+    fireEvent.dragLeave(dropZone);
+    expect(dropZone.className).not.toContain("border-primary");
+  });
+
+  it("processes a valid dropped file", async () => {
+    mockGetUploadUrl.mockResolvedValue({
+      success: true,
+      data: { uploadUrl: "https://s3.example.com/upload", publicUrl: "https://cdn.example.com/img.jpg" },
+    });
+    global.fetch = jest.fn<any>().mockResolvedValue({ ok: true });
+
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["pixels"], "photo.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockGetUploadUrl).toHaveBeenCalledWith("photo.png", "image/png", 6);
+      expect(mockOnChange).toHaveBeenCalledWith("https://cdn.example.com/img.jpg");
+    });
+  });
+
+  it("rejects non-image file with toast error", async () => {
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["data"], "doc.pdf", { type: "application/pdf" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    expect(mockToast.error).toHaveBeenCalledWith("Please select an image file.");
+    expect(mockOnChange).not.toHaveBeenCalled();
+  });
+
+  it("rejects oversized file with toast error", async () => {
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const bigContent = new Array(6 * 1024 * 1024).fill("x").join("");
+    const file = new File([bigContent], "big.jpg", { type: "image/jpeg" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    expect(mockToast.error).toHaveBeenCalledWith("Image must be under 5MB.");
+    expect(mockOnChange).not.toHaveBeenCalled();
+  });
+
+  it("handles upload URL failure", async () => {
+    mockGetUploadUrl.mockResolvedValue({ success: false, error: "No auth" });
+
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith("No auth");
+    });
+  });
+
+  it("shows fallback error when getUploadUrl succeeds but returns null data (L77)", async () => {
+    mockGetUploadUrl.mockResolvedValue({ success: true, data: null });
+
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith("Failed to get upload URL.");
+    });
+  });
+
+  it("handles S3 upload failure", async () => {
+    mockGetUploadUrl.mockResolvedValue({
+      success: true,
+      data: { uploadUrl: "https://s3.example.com/upload", publicUrl: "https://cdn.example.com/img.jpg" },
+    });
+    global.fetch = jest.fn<any>().mockResolvedValue({ ok: false });
+
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith("Upload failed. Please try again.");
+    });
+  });
+
+  it("shows generic error when a non-Error is thrown during upload (L98)", async () => {
+    mockGetUploadUrl.mockRejectedValue("string-error");
+
+    renderUpload();
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockToast.error).toHaveBeenCalledWith("Upload failed.");
+    });
+  });
+
+  it("ignores drop when disabled", async () => {
+    renderUpload({ disabled: true });
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+    });
+
+    expect(mockGetUploadUrl).not.toHaveBeenCalled();
+  });
+});
+
+// ===========================================================================
+// TagMultiSelect (real component)
+// ===========================================================================
+
+describe("TagMultiSelect", () => {
+  let TagMultiSelect: any;
+
+  beforeEach(async () => {
+    TagMultiSelect = (await import("./tag-multi-select")).TagMultiSelect;
+  });
+
+  const mockOnChange = jest.fn<any>();
+  const options = [
+    { id: "t1", label: "VIP" },
+    { id: "t2", label: "Priority" },
+    { id: "t3", label: "Test" },
+  ] as const;
+
+  it("renders placeholder when no tags selected", () => {
+    render(<TagMultiSelect options={options} value={[]} onChange={mockOnChange} />);
+    expect(screen.getByText("Select tags…")).toBeInTheDocument();
+  });
+
+  it("renders custom placeholder", () => {
+    render(
+      <TagMultiSelect options={options} value={[]} onChange={mockOnChange} placeholder="Choose…" />,
+    );
+    expect(screen.getByText("Choose…")).toBeInTheDocument();
+  });
+
+  it("shows selected count text for single tag", () => {
+    render(<TagMultiSelect options={options} value={["t1"]} onChange={mockOnChange} />);
+    expect(screen.getByText("1 tag selected")).toBeInTheDocument();
+  });
+
+  it("shows selected count text for multiple tags", () => {
+    render(<TagMultiSelect options={options} value={["t1", "t2"]} onChange={mockOnChange} />);
+    expect(screen.getByText("2 tags selected")).toBeInTheDocument();
+  });
+
+  it("renders selected tag badges", () => {
+    render(<TagMultiSelect options={options} value={["t1"]} onChange={mockOnChange} />);
+    const matches = screen.getAllByText("VIP");
+    expect(matches.length).toBe(2);
+    expect(screen.getByTestId("badge")).toBeDefined();
+  });
+
+  it("toggles tag on (adds to selection)", () => {
+    render(<TagMultiSelect options={options} value={["t1"]} onChange={mockOnChange} />);
+    const priorityItem = screen.getByTestId("command-item-Priority");
+    fireEvent.click(priorityItem);
+    expect(mockOnChange).toHaveBeenCalledWith(["t1", "t2"]);
+  });
+
+  it("toggles tag off (removes from selection)", () => {
+    render(<TagMultiSelect options={options} value={["t1", "t2"]} onChange={mockOnChange} />);
+    const vipItem = screen.getByTestId("command-item-VIP");
+    fireEvent.click(vipItem);
+    expect(mockOnChange).toHaveBeenCalledWith(["t2"]);
+  });
+
+  it("removes tag via badge X button", () => {
+    render(<TagMultiSelect options={options} value={["t1", "t2"]} onChange={mockOnChange} />);
+    const badges = screen.getAllByTestId("badge");
+    const vipBadge = badges.find((b) => b.textContent?.includes("VIP"));
+    expect(vipBadge).toBeDefined();
+    const removeBtn = vipBadge!.querySelector("button")!;
+    fireEvent.click(removeBtn);
+    expect(mockOnChange).toHaveBeenCalledWith(["t2"]);
+  });
+
+  it("falls back to id when option label not found", () => {
+    render(<TagMultiSelect options={options} value={["unknown-id"]} onChange={mockOnChange} />);
+    expect(screen.getByText("unknown-id")).toBeInTheDocument();
+  });
+});
+
+// ===========================================================================
+// StatusDot / StatusBadge / ProviderBadge (real components)
+// ===========================================================================
+
+describe("StatusDot", () => {
+  it("renders a dot span", () => {
+    const { container } = render(<RealStatusDot status="ACTIVE" />);
+    const dot = container.querySelector("span");
+    expect(dot).toBeDefined();
+  });
+
+  it("uses config color for known status", () => {
+    const { container } = render(<RealStatusDot status="ACTIVE" />);
+    const dot = container.querySelector("span");
+    expect(dot?.className).toContain("text-green-600");
+  });
+});
+
+describe("StatusBadge", () => {
+  it("renders badge with status label", () => {
+    render(<RealStatusBadge status="ACTIVE" />);
+    expect(screen.getByText("Active")).toBeDefined();
+  });
+
+  it("renders badge with 'Pending' for PENDING status", () => {
+    render(<RealStatusBadge status="PENDING" />);
+    expect(screen.getByText("Pending")).toBeDefined();
+  });
+});
+
+describe("ProviderBadge", () => {
+  it("renders provider icon initial", () => {
+    render(<RealProviderBadge provider="GOOGLE" />);
+    expect(screen.getByText("G")).toBeDefined();
+  });
+
+  it("renders tooltip with provider label", () => {
+    render(<RealProviderBadge provider="GOOGLE" />);
+    expect(screen.getByText("Google Workspace")).toBeDefined();
+  });
+
+  it("falls back to SMTP config for unknown provider", () => {
+    render(<RealProviderBadge provider="UNKNOWN" />);
+    expect(screen.getByText("S")).toBeDefined();
+  });
+});
+
+// ===========================================================================
+// useIsMobile hook
+// ===========================================================================
+
+describe("useIsMobile", () => {
+  beforeEach(() => {
+    Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 1024 });
+    window.matchMedia = jest.fn<any>().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: jest.fn<any>(),
+      removeEventListener: jest.fn<any>(),
+    }));
+  });
+
+  it("returns false on desktop width", () => {
+    const { useIsMobile } = jest.requireActual("@/hooks/use-mobile") as any;
+    function TestComponent() {
+      const isMobile = useIsMobile();
+      return <div data-testid="result">{String(isMobile)}</div>;
+    }
+    render(<TestComponent />);
+    expect(screen.getByTestId("result").textContent).toBe("false");
+  });
+
+  it("returns true on mobile width", () => {
+    Object.defineProperty(window, "innerWidth", { writable: true, configurable: true, value: 500 });
+    const { useIsMobile } = jest.requireActual("@/hooks/use-mobile") as any;
+    function TestComponent() {
+      const isMobile = useIsMobile();
+      return <div data-testid="result">{String(isMobile)}</div>;
+    }
+    render(<TestComponent />);
+    expect(screen.getByTestId("result").textContent).toBe("true");
+  });
+});
+
+// ===========================================================================
+// ConfirmDeleteDialog — branch coverage
+// ===========================================================================
+
+describe("ConfirmDeleteDialog — branch coverage", () => {
+  const baseProps = {
+    open: true,
+    onOpenChange: jest.fn<any>(),
+    description: "Permanent removal.",
+    onConfirm: jest.fn<any>(),
+  };
+
+  it("renders non-destructive styling when destructive=false", () => {
+    render(<ConfirmDeleteDialog {...baseProps} destructive={false} />);
+    const action = screen.getByTestId("dialog-action");
+    expect(action).toBeDefined();
+    // Should NOT have trash icon — destructive &&  is false
+    expect(screen.queryByTestId("icon-IconTrash")).toBeNull();
+    // Default label "Delete"
+    expect(action.textContent).toContain("Delete");
+  });
+
+  it("renders loader icon and 'Processing...' when isPending=true", () => {
+    render(<ConfirmDeleteDialog {...baseProps} isPending={true} />);
+    const action = screen.getByTestId("dialog-action");
+    expect(action).toBeDisabled();
+    expect(screen.getByTestId("icon-IconLoader2")).toBeDefined();
+    expect(action.textContent).toContain("Processing...");
+  });
+
+  it("renders custom confirmLabel", () => {
+    render(<ConfirmDeleteDialog {...baseProps} confirmLabel="Remove forever" />);
+    const action = screen.getByTestId("dialog-action");
+    expect(action.textContent).toContain("Remove forever");
+  });
+
+  it("shows 'Processing...' even with custom confirmLabel when isPending", () => {
+    render(
+      <ConfirmDeleteDialog {...baseProps} isPending={true} confirmLabel="Remove" />,
+    );
+    const action = screen.getByTestId("dialog-action");
+    expect(action.textContent).toContain("Remove");
+  });
+
+  it("renders non-destructive + isPending (no trash icon, shows loader)", () => {
+    render(<ConfirmDeleteDialog {...baseProps} destructive={false} isPending={true} />);
+    const action = screen.getByTestId("dialog-action");
+    expect(screen.getByTestId("icon-IconLoader2")).toBeDefined();
+    expect(action).toBeDisabled();
+  });
+});
+
+// ===========================================================================
+// StatusDot / StatusBadge — unknown status fallback
+// ===========================================================================
+
+describe("StatusDot — unknown status fallback", () => {
+  it("falls back to PENDING config for unknown status", () => {
+    const { container } = render(<RealStatusDot status="UNKNOWN_STATUS" />);
+    const dot = container.querySelector("span");
+    // PENDING config has color "text-yellow-600"
+    expect(dot?.className).toContain("text-yellow-600");
+  });
+});
+
+describe("StatusBadge — unknown status fallback", () => {
+  it("renders raw status text when config is missing", () => {
+    render(<RealStatusBadge status="MYSTERY" />);
+    // config?.label ?? status → "MYSTERY"
+    expect(screen.getByText("MYSTERY")).toBeDefined();
+  });
+
+  it("uses empty string for bg when config is missing", () => {
+    render(<RealStatusBadge status="MYSTERY" />);
+    const badge = screen.getByTestId("badge");
+    expect(badge).toBeDefined();
+  });
+});
+
+// ===========================================================================
+// ImageUpload — handleFileSelect coverage
+// ===========================================================================
+
+describe("ImageUpload — handleFileSelect via file input", () => {
+  let ImageUpload: any;
+
+  beforeEach(async () => {
+    ImageUpload = (await import("./image-upload")).ImageUpload;
+  });
+
+  const mockGetUploadUrl = jest.fn<any>();
+  const mockOnChange = jest.fn<any>();
+
+  it("uploads file when selected via file input", async () => {
+    mockGetUploadUrl.mockResolvedValue({
+      success: true,
+      data: { uploadUrl: "https://s3.example.com/up", publicUrl: "https://cdn.example.com/photo.jpg" },
+    });
+    global.fetch = jest.fn<any>().mockResolvedValue({ ok: true });
+
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} />,
+    );
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["pixels"], "headshot.jpg", { type: "image/jpeg" });
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(mockGetUploadUrl).toHaveBeenCalledWith("headshot.jpg", "image/jpeg", 6);
+      expect(mockOnChange).toHaveBeenCalledWith("https://cdn.example.com/photo.jpg");
+    });
+  });
+
+  it("resets file input value after selection", async () => {
+    mockGetUploadUrl.mockResolvedValue({
+      success: true,
+      data: { uploadUrl: "https://s3.example.com/up", publicUrl: "https://cdn.example.com/img.png" },
+    });
+    global.fetch = jest.fn<any>().mockResolvedValue({ ok: true });
+
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} />,
+    );
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["px"], "img.png", { type: "image/png" });
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: [file] } });
+    });
+
+    await waitFor(() => {
+      expect(fileInput.value).toBe("");
+    });
+  });
+
+  it("does nothing when no file is selected", async () => {
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} />,
+    );
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: [] } });
+    });
+
+    expect(mockGetUploadUrl).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when files property is null (L107 optional chaining)", async () => {
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} />,
+    );
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+
+    await act(async () => {
+      fireEvent.change(fileInput, { target: { files: null } });
+    });
+
+    expect(mockGetUploadUrl).not.toHaveBeenCalled();
+  });
+
+  it("does not set dragActive when disabled on dragOver", () => {
+    render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} disabled={true} />,
+    );
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    fireEvent.dragOver(dropZone);
+    expect(dropZone.className).not.toContain("border-primary");
+  });
+
+  it("clicking drop zone triggers hidden file input click", () => {
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} />,
+    );
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const clickSpy = jest.spyOn(fileInput, "click");
+    const dropZone = screen.getByText(/Drop an image here/).closest("button")!;
+    fireEvent.click(dropZone);
+    expect(clickSpy).toHaveBeenCalled();
+    clickSpy.mockRestore();
+  });
+
+  it("clicking Replace button triggers hidden file input click", async () => {
+    mockGetUploadUrl.mockResolvedValue({
+      success: true,
+      data: { uploadUrl: "https://s3.example.com/up", publicUrl: "https://cdn.example.com/photo.jpg" },
+    });
+    global.fetch = jest.fn<any>().mockResolvedValue({ ok: true });
+
+    const { container } = render(
+      <ImageUpload getUploadUrl={mockGetUploadUrl} onChange={mockOnChange} value="https://cdn.example.com/existing.jpg" />,
+    );
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const clickSpy = jest.spyOn(fileInput, "click");
+    const replaceBtn = screen.getByText("Replace").closest("button")!;
+    fireEvent.click(replaceBtn);
+    expect(clickSpy).toHaveBeenCalled();
+    clickSpy.mockRestore();
   });
 });

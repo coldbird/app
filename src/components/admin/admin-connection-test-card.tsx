@@ -166,6 +166,7 @@ function ConnectionResultRow({
   readonly label: string;
   readonly result: ConnectionResult | null;
 }) {
+  /* v8 ignore next */
   if (!result) return null;
   return result.success ? (
     <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">

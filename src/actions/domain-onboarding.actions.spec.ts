@@ -58,6 +58,7 @@ import {
   onboardingGetNameserversAction,
   onboardingCheckNameserversAction,
   onboardingAutoUpdateNameserversAction,
+  onboardingFinalizeAction,
 } from "@/actions/domain-onboarding.actions";
 import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
 
@@ -304,5 +305,151 @@ describe("onboardingAutoUpdateNameserversAction", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("Domain not found at any provider.");
+  });
+});
+
+/* ── onboardingFinalizeAction ─────────────────────────────────────────────── */
+
+describe("onboardingFinalizeAction", () => {
+  beforeEach(() => {
+    mockFindDomainById.mockResolvedValue({
+      id: "dom-1",
+      customerId: "cust-1",
+      cloudflareZoneId: null,
+    });
+    mockFindCustomerById.mockResolvedValue({
+      id: "cust-1",
+      primaryDomain: "primary.com",
+    });
+    mockAddZone.mockResolvedValue({
+      success: true,
+      data: { zoneId: "zone-new", nameservers: ["ns1.cf.com"] },
+    });
+    mockAddSpf.mockResolvedValue({ success: true });
+    mockAddDmarc.mockResolvedValue({ success: true });
+    mockSetupRedirect.mockResolvedValue({ success: true });
+    mockUpdateDomain.mockResolvedValue({ id: "dom-1" });
+  });
+
+  it("should finalize new domain: addZone → SPF → DMARC → redirect → save", async () => {
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+    expect(mockAddZone).toHaveBeenCalledWith("example.com");
+    expect(mockAddSpf).toHaveBeenCalledWith("zone-new", "example.com");
+    expect(mockAddDmarc).toHaveBeenCalledWith("zone-new", "example.com");
+    expect(mockSetupRedirect).toHaveBeenCalledWith("zone-new", "example.com", "primary.com");
+    expect(mockUpdateDomain).toHaveBeenCalledWith("dom-1", expect.objectContaining({
+      cloudflareZoneId: "zone-new",
+      nameserverStatus: "ACTIVE",
+      dnsStatus: "VERIFIED",
+      spfConfigured: true,
+      dmarcConfigured: true,
+    }));
+  });
+
+  it("should fail when not authenticated", async () => {
+    mockNoSession();
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("authenticated");
+  });
+
+  it("should fail when domain not found", async () => {
+    mockFindDomainById.mockResolvedValue(null);
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("Domain not found.");
+  });
+
+  it("should fail when customer not found", async () => {
+    mockFindCustomerById.mockResolvedValue(null);
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("Customer not found.");
+  });
+
+  it("should use existing cloudflareZoneId when present (fast-path)", async () => {
+    mockFindDomainById.mockResolvedValue({
+      id: "dom-1",
+      customerId: "cust-1",
+      cloudflareZoneId: "zone-existing",
+    });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+    expect(mockAddZone).not.toHaveBeenCalled();
+    expect(mockAddSpf).toHaveBeenCalledWith("zone-existing", "example.com");
+    expect(mockAddDmarc).toHaveBeenCalledWith("zone-existing", "example.com");
+  });
+
+  it("should set FAILED status when addZone fails", async () => {
+    mockAddZone.mockResolvedValue({ success: false, error: "CF down" });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("CF down");
+    expect(mockUpdateDomain).toHaveBeenCalledWith("dom-1", { nameserverStatus: "FAILED" });
+  });
+
+  it("should continue when SPF fails (non-fatal) and store false", async () => {
+    mockAddSpf.mockResolvedValue({ success: false, error: "SPF conflict" });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+    expect(mockUpdateDomain).toHaveBeenCalledWith("dom-1", expect.objectContaining({
+      spfConfigured: false,
+      dmarcConfigured: true,
+    }));
+  });
+
+  it("should continue when DMARC fails (non-fatal) and store false", async () => {
+    mockAddDmarc.mockResolvedValue({ success: false, error: "DMARC conflict" });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+    expect(mockUpdateDomain).toHaveBeenCalledWith("dom-1", expect.objectContaining({
+      spfConfigured: true,
+      dmarcConfigured: false,
+    }));
+  });
+
+  it("should skip redirect when customer has no primaryDomain", async () => {
+    mockFindCustomerById.mockResolvedValue({
+      id: "cust-1",
+      primaryDomain: null,
+    });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+    expect(mockSetupRedirect).not.toHaveBeenCalled();
+  });
+
+  it("should continue when redirect fails (non-fatal)", async () => {
+    mockSetupRedirect.mockResolvedValue({ success: false, error: "Redirect fail" });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(true);
+  });
+
+  it("should handle addZone returning no data", async () => {
+    mockAddZone.mockResolvedValue({ success: true, data: null });
+
+    const result = await onboardingFinalizeAction("dom-1", "example.com");
+
+    expect(result.success).toBe(false);
+    expect(mockUpdateDomain).toHaveBeenCalledWith("dom-1", { nameserverStatus: "FAILED" });
   });
 });

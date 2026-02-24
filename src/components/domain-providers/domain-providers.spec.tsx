@@ -1,5 +1,5 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import React from "react";
 
 // Mock useActionState
@@ -101,11 +101,12 @@ jest.mock("@/components/shared", () => ({
       {onAction && <button onClick={onAction}>{actionLabel}</button>}
     </div>
   ),
-  ConfirmDeleteDialog: ({ open, title, onConfirm }: any) =>
+  ConfirmDeleteDialog: ({ open, title, onConfirm, onOpenChange }: any) =>
     open ? (
       <div data-testid="delete-dialog">
         <p>{title}</p>
         <button onClick={onConfirm}>Confirm</button>
+        <button onClick={() => onOpenChange?.(false)}>Cancel</button>
       </div>
     ) : null,
   SubmitButton: ({ children, isPending, disabled }: any) => (
@@ -361,4 +362,261 @@ describe("CreateDomainProviderForm", () => {
     expect(btn).toBeDefined();
     expect(btn.getAttribute("type")).toBe("submit");
   });
+});
+
+// ===== DomainProviderListClient — interactions =====
+
+describe("DomainProviderListClient — interactions", () => {
+  it("opens confirm delete dialog when delete clicked", () => {
+    render(<DomainProviderListClient providers={[makeProvider()]} />);
+
+    fireEvent.click(screen.getByText("Delete"));
+
+    expect(screen.getByTestId("delete-dialog")).toBeDefined();
+    expect(screen.getByText(/Delete domain provider/)).toBeDefined();
+  });
+
+  it("executes delete action on confirm", async () => {
+    render(<DomainProviderListClient providers={[makeProvider()]} />);
+
+    fireEvent.click(screen.getByText("Delete"));
+    await act(async () => {
+      fireEvent.click(screen.getByText("Confirm"));
+    });
+
+    expect(mockExecute).toHaveBeenCalled();
+  });
+
+  it("calls revalidate action", async () => {
+    render(<DomainProviderListClient providers={[makeProvider()]} />);
+
+    await act(async () => {
+      fireEvent.click(screen.getByText("Revalidate"));
+    });
+
+    expect(mockExecute).toHaveBeenCalled();
+  });
+
+  it("closes delete dialog on cancel", () => {
+    render(<DomainProviderListClient providers={[makeProvider()]} />);
+
+    fireEvent.click(screen.getByText("Delete"));
+    expect(screen.getByTestId("delete-dialog")).toBeDefined();
+
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(screen.queryByTestId("delete-dialog")).toBeNull();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DomainProviderTable — branch coverage (unknown type/status, short key)
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("DomainProviderTable — branch coverage", () => {
+  const onRevalidate = jest.fn<any>();
+  const onDelete = jest.fn<any>();
+
+  beforeEach(() => { jest.clearAllMocks(); });
+
+  it("falls back for unknown provider type", () => {
+    const provider = makeProvider({ type: "PORKBUN" });
+    render(
+      <DomainProviderTable
+        providers={[provider]}
+        onRevalidate={onRevalidate}
+        onDelete={onDelete}
+      />,
+    );
+    // fallback icon "?" and raw type as label
+    expect(screen.getByText("?")).toBeDefined();
+    expect(screen.getByText("PORKBUN")).toBeDefined();
+  });
+
+  it("falls back for unknown status", () => {
+    const provider = makeProvider({ status: "EXPIRED" });
+    render(
+      <DomainProviderTable
+        providers={[provider]}
+        onRevalidate={onRevalidate}
+        onDelete={onDelete}
+      />,
+    );
+    expect(screen.getByText("EXPIRED")).toBeDefined();
+  });
+
+  it("masks short API key (length <= 8)", () => {
+    const provider = makeProvider({ apiKey: "abc" });
+    render(
+      <DomainProviderTable
+        providers={[provider]}
+        onRevalidate={onRevalidate}
+        onDelete={onDelete}
+      />,
+    );
+    expect(screen.getByText("••••••••")).toBeDefined();
+  });
+
+  it("renders both type and status fallback bg classes", () => {
+    const provider = makeProvider({ type: "UNKNOWN_TYPE", status: "UNKNOWN_STATUS" });
+    render(
+      <DomainProviderTable
+        providers={[provider]}
+        onRevalidate={onRevalidate}
+        onDelete={onDelete}
+      />,
+    );
+    expect(screen.getByText("?")).toBeDefined();
+    expect(screen.getByText("UNKNOWN_TYPE")).toBeDefined();
+    expect(screen.getByText("UNKNOWN_STATUS")).toBeDefined();
+  });
+
+  it("renders known type with proper icon and label", () => {
+    const provider = makeProvider({ type: "GODADDY", status: "VALID" });
+    render(
+      <DomainProviderTable
+        providers={[provider]}
+        onRevalidate={onRevalidate}
+        onDelete={onDelete}
+      />,
+    );
+    expect(screen.getByText("GoDaddy")).toBeDefined();
+    expect(screen.getByText("🌐")).toBeDefined();
+    expect(screen.getByText("Valid")).toBeDefined();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CreateDomainProviderForm — useActionState callback branches
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("CreateDomainProviderForm — action callback", () => {
+  const onSuccess = jest.fn<any>();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFormState = { success: false };
+  });
+
+  it("calls onSuccess when action returns success", async () => {
+    let capturedCb: ((...args: unknown[]) => Promise<unknown>) | null = null;
+    (React.useActionState as jest.Mock<any>).mockImplementation((cb: (...args: unknown[]) => Promise<unknown>) => {
+      capturedCb = cb;
+      return [mockFormState, mockFormAction];
+    });
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(capturedCb).toBeTruthy();
+    const { createDomainProviderAction: mockCreateAction } = require("@/actions/domain-provider.actions");
+    mockCreateAction.mockResolvedValue({ success: true });
+    const fd = new FormData();
+    const result = await capturedCb!({ success: false }, fd);
+    expect(result).toEqual({ success: true });
+    expect(onSuccess).toHaveBeenCalled();
+  });
+
+  it("does NOT call onSuccess when action fails", async () => {
+    let capturedCb: ((...args: unknown[]) => Promise<unknown>) | null = null;
+    (React.useActionState as jest.Mock<any>).mockImplementation((cb: (...args: unknown[]) => Promise<unknown>) => {
+      capturedCb = cb;
+      return [mockFormState, mockFormAction];
+    });
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    const { createDomainProviderAction: mockCreateAction } = require("@/actions/domain-provider.actions");
+    mockCreateAction.mockResolvedValue({ success: false, error: "Invalid" });
+    const fd = new FormData();
+    const result = await capturedCb!({ success: false }, fd);
+    expect(result).toEqual({ success: false, error: "Invalid" });
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it("shows field errors from state", () => {
+    mockFormState = { success: false, fieldErrors: { name: ["Required"] } };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.getByText("Required")).toBeDefined();
+  });
+
+  it("shows error banner from state", () => {
+    mockFormState = { success: false, error: "Server error" };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.getByTestId("error-banner")).toBeDefined();
+    expect(screen.getByText("Server error")).toBeDefined();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DomainProviderListClient — EmptyState onAction coverage
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("DomainProviderListClient — EmptyState onAction", () => {
+  it("clicking add provider on empty state opens the create dialog", () => {
+    render(<DomainProviderListClient providers={[]} />);
+    // The EmptyState mock renders actionLabel button when onAction is provided
+    fireEvent.click(screen.getByText("Add Provider"));
+    // After clicking, the dialog should open showing the create form
+    expect(screen.getByTestId("dialog")).toBeDefined();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// DomainProviderListClient — handleCreate coverage
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("DomainProviderListClient — handleCreate", () => {
+  it("handleCreate closes dialog, refreshes router, and shows toast", async () => {
+    let capturedCb: ((...args: unknown[]) => Promise<unknown>) | null = null;
+    (React.useActionState as jest.Mock<any>).mockImplementation((cb: (...args: unknown[]) => Promise<unknown>) => {
+      capturedCb = cb;
+      return [mockFormState, mockFormAction];
+    });
+
+    const { createDomainProviderAction: mockCreateAction } = require("@/actions/domain-provider.actions");
+    mockCreateAction.mockResolvedValue({ success: true });
+
+    render(<DomainProviderListClient providers={[makeProvider()]} />);
+
+    expect(capturedCb).toBeTruthy();
+    await act(async () => {
+      await capturedCb!({ success: false }, new FormData());
+    });
+
+    const { toast: toastMock } = require("sonner");
+    expect(mockRefresh).toHaveBeenCalled();
+    expect(toastMock.success).toHaveBeenCalledWith("Domain provider added.");
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CreateDomainProviderForm — branches L54, L55 (fieldErrors for type/apiKey)
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("CreateDomainProviderForm — field error branches", () => {
+  const onSuccess = jest.fn<any>();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("shows field error for type field", () => {
+    mockFormState = { success: false, fieldErrors: { type: ["Type is required"] } };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.getByText("Type is required")).toBeDefined();
+  });
+
+  it("shows field error for apiKey field", () => {
+    mockFormState = { success: false, fieldErrors: { apiKey: ["API key is required"] } };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.getByText("API key is required")).toBeDefined();
+  });
+
+  it("shows field error for apiSecret field", () => {
+    mockFormState = { success: false, fieldErrors: { apiSecret: ["API secret is required"] } };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.getByText("API secret is required")).toBeDefined();
+  });
+
+  it("shows no field errors when state has no fieldErrors", () => {
+    mockFormState = { success: false };
+    render(<CreateDomainProviderForm onSuccess={onSuccess} />);
+    expect(screen.queryByText("is required")).toBeNull();
+  });
+
 });

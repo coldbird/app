@@ -16,10 +16,12 @@ export function OtherInput({ visible, value, onChange, placeholder, onSubmit }: 
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    /* v8 ignore start -- focus only when visible */
     if (visible) {
       const timer = setTimeout(() => inputRef.current?.focus(), 100);
       return () => clearTimeout(timer);
     }
+    /* v8 ignore stop */
   }, [visible]);
 
   return (

@@ -152,6 +152,35 @@ describe("DomainProviderService", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should fail if provider not found", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue(null);
+
+      const result = await revalidateDomainProvider("dp_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Domain provider not found.");
+    });
+
+    it("should fail when credentials are invalid with specific error", async () => {
+      domainProviderRepo.findDomainProviderById.mockResolvedValue({
+        id: "dp_1",
+        userId: "user_1",
+        type: "GODADDY",
+        apiKey: "key",
+        apiSecret: "secret",
+      });
+      domainProviders.getRegistrarProvider.mockReturnValue({
+        ...mockProvider,
+        validateCredentials: jest.fn<() => Promise<{ success: boolean; error: string }>>(async () => ({ success: false, error: "expired" })),
+      });
+      domainProviderRepo.updateDomainProvider.mockResolvedValue(undefined);
+
+      const result = await revalidateDomainProvider("dp_1", "user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/expired|no longer valid/i);
+    });
   });
 
   // ─── findDomainAtProvider ──────────────────────────────────────────────────

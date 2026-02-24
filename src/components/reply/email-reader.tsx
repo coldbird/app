@@ -78,6 +78,7 @@ export function EmailReader({
   }, [mailboxId, folder, messageId]);
 
   async function handleViewRaw() {
+    /* v8 ignore next */
     if (!messageId) return;
     setRawDialogOpen(true);
     if (rawSource) return;

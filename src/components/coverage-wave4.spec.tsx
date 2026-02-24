@@ -24,7 +24,6 @@
 
 import React from "react";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 
 // Polyfill ResizeObserver for jsdom (used by cmdk, radix)
 global.ResizeObserver = class {
@@ -119,6 +118,33 @@ jest.mock("@/components/shared", () => ({
 }));
 
 // ─── UI components ────────────────────────────────────────────
+jest.mock("@/components/ui/dialog", () => {
+  const React = require("react");
+  const DialogContext = (React.createContext as (...args: any[]) => any)({ open: false, onOpenChange: () => {} });
+  return {
+    Dialog: ({ children, open, onOpenChange }: { children: React.ReactNode; open?: boolean; onOpenChange?: (v: boolean) => void }) => {
+      const [internalOpen, setInternalOpen] = React.useState(open ?? false);
+      React.useEffect(() => { if (open !== undefined) setInternalOpen(open); }, [open]);
+      const handleChange = (v: boolean) => { setInternalOpen(v); onOpenChange?.(v); };
+      return <DialogContext.Provider value={{ open: internalOpen, onOpenChange: handleChange }}>{children}</DialogContext.Provider>;
+    },
+    DialogTrigger: ({ children, asChild }: { children: React.ReactElement; asChild?: boolean }) => {
+      const { onOpenChange } = React.useContext(DialogContext);
+      return React.cloneElement(children, { onClick: (...args: unknown[]) => { (children as any).props.onClick?.(...args); onOpenChange(true); } });
+    },
+    DialogContent: ({ children }: { children: React.ReactNode }) => {
+      const { open } = React.useContext(DialogContext);
+      return open ? <div data-testid="dialog-content">{children}</div> : null;
+    },
+    DialogHeader: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    DialogFooter: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    DialogTitle: ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>,
+    DialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
+    DialogClose: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+    DialogOverlay: () => null,
+    DialogPortal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  };
+});
 jest.mock("@/components/ui/avatar", () => ({
   Avatar: ({ children, className }: any) => <div data-testid="avatar" className={className}>{children}</div>,
   AvatarImage: ({ src, alt }: any) => <img src={src} alt={alt} data-testid="avatar-image" />,
@@ -357,7 +383,7 @@ jest.mock("@/components/bookings/booking-form-fields", () => ({
 }));
 
 // ─── Hooks ────────────────────────────────────────────────────
-const mockExecuteFn = jest.fn<any>();
+const mockExecuteFn = jest.fn();
 jest.mock("@/hooks/use-server-action", () => ({
   useServerAction: (opts?: any) => ({
     execute: (fn: any) => {
@@ -376,7 +402,7 @@ jest.mock("@/hooks/use-server-action", () => ({
 }));
 
 jest.mock("@/hooks/use-booking-form", () => ({
-  useBookingForm: jest.fn<any>(() => ({
+  useBookingForm: jest.fn(() => ({
     isEdit: false,
     mailboxId: "mb1",
     mailboxOpen: false,
@@ -448,7 +474,7 @@ jest.mock("@/lib/ui-constants", () => ({
   DOMAIN_DNS_STATUS_CONFIG: {},
 }));
 jest.mock("@/lib/totp", () => ({
-  generateTotpCode: jest.fn<any>().mockReturnValue({ code: "123456", remainingSeconds: 20 }),
+  generateTotpCode: jest.fn().mockReturnValue({ code: "123456", remainingSeconds: 20 }),
 }));
 jest.mock("@/lib/constants", () => ({
   DASHBOARD_ROUTES: { REPLY: "/dashboard/reply" },
@@ -457,32 +483,32 @@ jest.mock("@/lib/mail-server-config", () => ({
   PROVIDER_MAIL_CONFIG: {
     GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
   },
-  getMailPassword: jest.fn<any>(),
+  getMailPassword: jest.fn(),
 }));
 jest.mock("@/lib/validators/booking", () => ({
   BOOKING_DURATIONS: [15, 30, 60],
 }));
 
-jest.mock("jsqr", () => jest.fn<any>());
+jest.mock("jsqr", () => jest.fn());
 
 // ─── Actions ──────────────────────────────────────────────────
-const mockGetUploadUrlAction = jest.fn<any>().mockResolvedValue({ success: true, data: { url: "http://upload.url", key: "k" } });
+const mockGetUploadUrlAction = jest.fn().mockResolvedValue({ success: true, data: { url: "http://upload.url", key: "k" } });
 jest.mock("@/actions/upload.actions", () => ({
   getProfileImageUploadUrlAction: (...a: any[]) => mockGetUploadUrlAction(...a),
 }));
 
-const mockCreateVirtualProfileAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockDeleteVirtualProfileAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockUpdateVirtualProfileAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockCreateVirtualProfileAction = jest.fn().mockResolvedValue({ success: true });
+const mockDeleteVirtualProfileAction = jest.fn().mockResolvedValue({ success: true });
+const mockUpdateVirtualProfileAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/virtual-profile.actions", () => ({
   createVirtualProfileAction: (...a: any[]) => mockCreateVirtualProfileAction(...a),
   deleteVirtualProfileAction: (...a: any[]) => mockDeleteVirtualProfileAction(...a),
   updateVirtualProfileAction: (...a: any[]) => mockUpdateVirtualProfileAction(...a),
 }));
 
-const mockUpdateMailboxPasswordAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockUpdateMailboxStatusAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockVerifyConnectionAction = jest.fn<any>().mockResolvedValue({
+const mockUpdateMailboxPasswordAction = jest.fn().mockResolvedValue({ success: true });
+const mockUpdateMailboxStatusAction = jest.fn().mockResolvedValue({ success: true });
+const mockVerifyConnectionAction = jest.fn().mockResolvedValue({
   success: true,
   data: { imap: { success: true }, smtp: { success: true } },
 });
@@ -492,30 +518,30 @@ jest.mock("@/actions/mailbox.actions", () => ({
   verifyMailboxConnectionAction: (...a: any[]) => mockVerifyConnectionAction(...a),
 }));
 
-const mockDeleteWarmupStrategyAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockDeleteWarmupStrategyAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/warmup-strategy.actions", () => ({
   deleteWarmupStrategyAction: (...a: any[]) => mockDeleteWarmupStrategyAction(...a),
 }));
 
-const mockDeleteSequencerAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockCreateSequencerAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockRevalidateSequencerAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockDeleteSequencerAction = jest.fn().mockResolvedValue({ success: true });
+const mockCreateSequencerAction = jest.fn().mockResolvedValue({ success: true });
+const mockRevalidateSequencerAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/sequencer.actions", () => ({
   deleteSequencerAction: (...a: any[]) => mockDeleteSequencerAction(...a),
   createSequencerAction: (...a: any[]) => mockCreateSequencerAction(...a),
   revalidateSequencerAction: (...a: any[]) => mockRevalidateSequencerAction(...a),
 }));
 
-const mockDeleteTagAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockCreateTagAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockDeleteTagAction = jest.fn().mockResolvedValue({ success: true });
+const mockCreateTagAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/tag.actions", () => ({
   deleteTagAction: (...a: any[]) => mockDeleteTagAction(...a),
   createTagAction: (...a: any[]) => mockCreateTagAction(...a),
-  listTagOptionsAction: jest.fn<any>().mockResolvedValue({ success: true, data: [] }),
+  listTagOptionsAction: jest.fn().mockResolvedValue({ success: true, data: [] }),
 }));
 
-const mockGetEmails = jest.fn<any>();
-const mockGetReplyMailboxOptions = jest.fn<any>().mockResolvedValue({
+const mockGetEmails = jest.fn();
+const mockGetReplyMailboxOptions = jest.fn().mockResolvedValue({
   success: true,
   data: [{ id: "m1", emailAddress: "a@test.com" }, { id: "m2", emailAddress: "b@test.com" }],
 });
@@ -524,46 +550,46 @@ jest.mock("@/actions/reply.actions", () => ({
   getReplyMailboxOptions: (...a: any[]) => mockGetReplyMailboxOptions(...a),
 }));
 jest.mock("@/actions/reply-mail.actions", () => ({
-  sendEmail: jest.fn<any>().mockResolvedValue({ success: true }),
-  searchMailboxEmails: jest.fn<any>().mockResolvedValue({ success: true, data: [] }),
+  sendEmail: jest.fn().mockResolvedValue({ success: true }),
+  searchMailboxEmails: jest.fn().mockResolvedValue({ success: true, data: [] }),
 }));
 
-const mockToggleMailboxIsAdminAction = jest.fn<any>();
-const mockSaveTotpSecretAction = jest.fn<any>();
+const mockToggleMailboxIsAdminAction = jest.fn();
+const mockSaveTotpSecretAction = jest.fn();
 jest.mock("@/actions/admin.actions", () => ({
   toggleMailboxIsAdminAction: (...a: any[]) => mockToggleMailboxIsAdminAction(...a),
   saveTotpSecretAction: (...a: any[]) => mockSaveTotpSecretAction(...a),
-  adminDisconnectMailboxFromSequencerAction: jest.fn<any>().mockResolvedValue({ success: true }),
-  adminConnectMailboxToSequencerAction: jest.fn<any>().mockResolvedValue({ success: true }),
-  adminGetMailboxProviderAccountAction: jest.fn<any>().mockResolvedValue({ success: false }),
-  adminEnableMailboxWarmupAction: jest.fn<any>().mockResolvedValue({ success: true }),
-  adminDisableMailboxWarmupAction: jest.fn<any>().mockResolvedValue({ success: true }),
-  adminGetMailboxWarmupAnalyticsAction: jest.fn<any>().mockResolvedValue({ success: false }),
-  adminRetryMailboxOnProviderAction: jest.fn<any>().mockResolvedValue({ success: true }),
-  adminUpdateMailboxWarmupConfigAction: jest.fn<any>().mockResolvedValue({ success: true }),
+  adminDisconnectMailboxFromSequencerAction: jest.fn().mockResolvedValue({ success: true }),
+  adminConnectMailboxToSequencerAction: jest.fn().mockResolvedValue({ success: true }),
+  adminGetMailboxProviderAccountAction: jest.fn().mockResolvedValue({ success: false }),
+  adminEnableMailboxWarmupAction: jest.fn().mockResolvedValue({ success: true }),
+  adminDisableMailboxWarmupAction: jest.fn().mockResolvedValue({ success: true }),
+  adminGetMailboxWarmupAnalyticsAction: jest.fn().mockResolvedValue({ success: false }),
+  adminRetryMailboxOnProviderAction: jest.fn().mockResolvedValue({ success: true }),
+  adminUpdateMailboxWarmupConfigAction: jest.fn().mockResolvedValue({ success: true }),
 }));
 
-const mockCreateBookingAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockUpdateBookingAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockCreateBookingAction = jest.fn().mockResolvedValue({ success: true });
+const mockUpdateBookingAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/booking.actions", () => ({
   createBookingAction: (...a: any[]) => mockCreateBookingAction(...a),
   updateBookingAction: (...a: any[]) => mockUpdateBookingAction(...a),
 }));
 
-const mockCreateCustomerAction = jest.fn<any>().mockResolvedValue({ success: true });
-const mockDeleteCustomerAction = jest.fn<any>().mockResolvedValue({ success: true });
+const mockCreateCustomerAction = jest.fn().mockResolvedValue({ success: true });
+const mockDeleteCustomerAction = jest.fn().mockResolvedValue({ success: true });
 jest.mock("@/actions/customer.actions", () => ({
   createCustomerAction: (...a: any[]) => mockCreateCustomerAction(...a),
   deleteCustomerAction: (...a: any[]) => mockDeleteCustomerAction(...a),
 }));
 
-const mockValidateDomainExistsAction = jest.fn<any>().mockResolvedValue({ success: true, data: { valid: true } });
+const mockValidateDomainExistsAction = jest.fn().mockResolvedValue({ success: true, data: { valid: true } });
 jest.mock("@/actions/domain-validation.actions", () => ({
   validateDomainExistsAction: (...a: any[]) => mockValidateDomainExistsAction(...a),
 }));
 
 jest.mock("@/actions/domain.actions", () => ({
-  deleteDomainAction: jest.fn<any>().mockResolvedValue({ success: true }),
+  deleteDomainAction: jest.fn().mockResolvedValue({ success: true }),
 }));
 
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -838,7 +864,7 @@ describe("SequencerListClient — delete dialog onOpenChange", () => {
     const sequencers = [
       { id: "s1", name: "Seq1", type: "INSTANTLY", isGlobal: true, customerId: null, customerName: null, status: "ACTIVE", apiKey: "x" },
     ];
-    render(<SequencerListClient sequencers={sequencers as any} />);
+    render(<SequencerListClient sequencers={sequencers as any} customers={[] as any} domains={[] as any} />);
 
     fireEvent.click(screen.getByTestId("del-seq-s1"));
     expect(screen.getByTestId("confirm-delete-dialog")).toBeInTheDocument();
@@ -854,7 +880,7 @@ describe("TagListClient — edit dialog onOpenChange", () => {
     const tags = [
       { id: "t1", label: "Important", description: "Desc", color: "#f00", createdAt: "2026-01-01" },
     ];
-    render(<TagListClient tags={tags as any} />);
+    render(<TagListClient tags={tags as any} sequencers={[] as any} />);
 
     fireEvent.click(screen.getByTestId("edit-tag-t1"));
     expect(screen.getByTestId("edit-tag-form")).toBeInTheDocument();
@@ -978,7 +1004,7 @@ describe("HealthCheckButton — SSE stream and close during run", () => {
         .mockResolvedValueOnce({ done: true, value: undefined }),
     };
 
-    global.fetch = jest.fn<any>().mockResolvedValue({
+    global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       body: { getReader: () => mockReader },
     });
@@ -1005,7 +1031,7 @@ describe("HealthCheckButton — SSE stream and close during run", () => {
       read: jest.fn().mockReturnValue(neverResolve),
     };
 
-    global.fetch = jest.fn<any>().mockResolvedValue({
+    global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       body: { getReader: () => mockReader },
     });
@@ -1022,7 +1048,7 @@ describe("HealthCheckButton — SSE stream and close during run", () => {
   });
 
   it("shows error when fetch fails", async () => {
-    global.fetch = jest.fn<any>().mockResolvedValue({
+    global.fetch = jest.fn().mockResolvedValue({
       ok: false,
       body: null,
     });
@@ -1405,7 +1431,7 @@ describe("MailboxDetailClient — suspended mailbox reactivate branch", () => {
 // ── Additional: HealthCheckButton — error phase shows error message ───────
 describe("HealthCheckButton — error phase message display (B: L156)", () => {
   it("displays error message when fetch throws", async () => {
-    global.fetch = jest.fn<any>().mockRejectedValue(new Error("Network error"));
+    global.fetch = jest.fn().mockRejectedValue(new Error("Network error"));
 
     render(<HealthCheckButton />);
     fireEvent.click(screen.getByText("Check Now"));

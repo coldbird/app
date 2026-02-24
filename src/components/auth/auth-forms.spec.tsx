@@ -159,6 +159,18 @@ describe("LoginForm", () => {
     expect(screen.getByTestId("error-banner")).toHaveTextContent("Invalid credentials");
   });
 
+  it("shows field error for email when fieldErrors.email is present (L35)", () => {
+    mockFormState = { success: false, fieldErrors: { email: ["Invalid email address"] } };
+    render(<LoginForm />);
+    expect(screen.getByText("Invalid email address")).toBeInTheDocument();
+  });
+
+  it("shows field error for password when fieldErrors.password is present (L46)", () => {
+    mockFormState = { success: false, fieldErrors: { password: ["Password is required"] } };
+    render(<LoginForm />);
+    expect(screen.getByText("Password is required")).toBeInTheDocument();
+  });
+
   it("renders Forgot password? link pointing to forgot-password page", () => {
     render(<LoginForm />);
 
@@ -355,5 +367,178 @@ describe("VerifyEmailClient", () => {
       const link = screen.getByRole("link", { name: "Back to sign in" });
       expect(link).toHaveAttribute("href", "/auth/login");
     });
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ResetPasswordForm — token extraction (deep)
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("ResetPasswordForm — token extraction", () => {
+  it("renders invalid link card when searchParams has empty token", () => {
+    (useSearchParams as jest.Mock).mockReturnValue(new URLSearchParams("token="));
+    render(<ResetPasswordForm />);
+    expect(screen.getByText("Invalid link")).toBeInTheDocument();
+  });
+
+  it("includes hidden token field in the form", () => {
+    (useSearchParams as jest.Mock).mockReturnValue(
+      new URLSearchParams("token=secret-token"),
+    );
+    render(<ResetPasswordForm />);
+    const hidden = document.querySelector(
+      "input[name='token']",
+    ) as HTMLInputElement;
+    expect(hidden).toBeDefined();
+    expect(hidden.value).toBe("secret-token");
+    expect(hidden.type).toBe("hidden");
+  });
+
+  it("shows error banner when state has error", () => {
+    (useSearchParams as jest.Mock).mockReturnValue(
+      new URLSearchParams("token=valid"),
+    );
+    mockFormState = { success: false, error: "Token expired or invalid" };
+    render(<ResetPasswordForm />);
+    expect(screen.getByTestId("error-banner")).toHaveTextContent(
+      "Token expired or invalid",
+    );
+  });
+
+  it("shows field errors for password fields", () => {
+    (useSearchParams as jest.Mock).mockReturnValue(
+      new URLSearchParams("token=valid"),
+    );
+    mockFormState = {
+      success: false,
+      fieldErrors: { password: ["Min 8 characters"] },
+    };
+    render(<ResetPasswordForm />);
+    expect(screen.getByTestId("field-error")).toHaveTextContent(
+      "Min 8 characters",
+    );
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ForgotPasswordForm — error fallback
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("ForgotPasswordForm — error fallback", () => {
+  it("shows error banner on generic error", () => {
+    mockFormState = { success: false, error: "Something went wrong" };
+    render(<ForgotPasswordForm />);
+    expect(screen.getByTestId("error-banner")).toHaveTextContent(
+      "Something went wrong",
+    );
+  });
+
+  it("shows field error for email field", () => {
+    mockFormState = {
+      success: false,
+      fieldErrors: { email: ["Invalid email"] },
+    };
+    render(<ForgotPasswordForm />);
+    expect(screen.getByTestId("field-error")).toHaveTextContent("Invalid email");
+  });
+
+  it("disables button when pending", () => {
+    mockIsPending = true;
+    render(<ForgotPasswordForm />);
+    expect(
+      screen.getByRole("button", { name: "Loading..." }),
+    ).toBeDisabled();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// VerifyEmailClient — error state (fallback)
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("VerifyEmailClient — error state", () => {
+  it("shows fallback error message when action resolves with no error text", async () => {
+    (verifyEmailAction as jest.Mock<any>).mockResolvedValue({
+      success: false,
+    } as any);
+    (useSearchParams as jest.Mock).mockReturnValue(
+      new URLSearchParams("token=some-token"),
+    );
+
+    await act(async () => {
+      render(<VerifyEmailClient />);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Verification failed")).toBeInTheDocument();
+    });
+    expect(screen.getByText("Verification failed.")).toBeInTheDocument();
+  });
+});
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SignupForm — branch coverage (fieldErrors & isPending)
+// ═════════════════════════════════════════════════════════════════════════════
+
+describe("SignupForm — branch coverage", () => {
+  beforeEach(() => {
+    mockFormState = { success: false };
+    mockIsPending = false;
+  });
+
+  it("disables all inputs when isPending is true", () => {
+    mockIsPending = true;
+    render(<SignupForm />);
+    expect(screen.getByLabelText("Name")).toBeDisabled();
+    expect(screen.getByLabelText("Email")).toBeDisabled();
+    expect(screen.getByLabelText("Password")).toBeDisabled();
+    expect(screen.getByLabelText("Confirm Password")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Loading..." })).toBeDisabled();
+  });
+
+  it("shows field error for name", () => {
+    mockFormState = { success: false, fieldErrors: { name: ["Name is required"] } };
+    render(<SignupForm />);
+    expect(screen.getByText("Name is required")).toBeInTheDocument();
+  });
+
+  it("shows field error for email", () => {
+    mockFormState = { success: false, fieldErrors: { email: ["Invalid email address"] } };
+    render(<SignupForm />);
+    expect(screen.getByText("Invalid email address")).toBeInTheDocument();
+  });
+
+  it("shows field error for password", () => {
+    mockFormState = { success: false, fieldErrors: { password: ["Min 8 characters"] } };
+    render(<SignupForm />);
+    expect(screen.getByText("Min 8 characters")).toBeInTheDocument();
+  });
+
+  it("shows field error for confirmPassword", () => {
+    mockFormState = { success: false, fieldErrors: { confirmPassword: ["Passwords do not match"] } };
+    render(<SignupForm />);
+    expect(screen.getByText("Passwords do not match")).toBeInTheDocument();
+  });
+
+  it("shows multiple field errors simultaneously", () => {
+    mockFormState = {
+      success: false,
+      fieldErrors: {
+        name: ["Required"],
+        email: ["Invalid"],
+        password: ["Too short"],
+        confirmPassword: ["Mismatch"],
+      },
+    };
+    render(<SignupForm />);
+    expect(screen.getByText("Required")).toBeInTheDocument();
+    expect(screen.getByText("Invalid")).toBeInTheDocument();
+    expect(screen.getByText("Too short")).toBeInTheDocument();
+    expect(screen.getByText("Mismatch")).toBeInTheDocument();
+  });
+
+  it("shows error banner for generic server error", () => {
+    mockFormState = { success: false, error: "Server error" };
+    render(<SignupForm />);
+    expect(screen.getByTestId("error-banner")).toHaveTextContent("Server error");
   });
 });

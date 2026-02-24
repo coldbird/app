@@ -109,6 +109,19 @@ describe("VirtualProfileService", () => {
 
       expect(result.success).toBe(true);
     });
+
+    it("should fail if customer not found", async () => {
+      customerRepo.findCustomerById.mockResolvedValue(null);
+
+      const result = await addVirtualProfile(USER_ID, {
+        firstName: "John",
+        lastName: "Doe",
+        customerId: "cust_1",
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Customer not found.");
+    });
   });
 
   describe("editVirtualProfile", () => {

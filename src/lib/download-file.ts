@@ -2,7 +2,7 @@
 
 export async function downloadFileATag(filePath: string, name?: string): Promise<void> {
   const segments = filePath.split("/");
-  const fileName = name ?? segments[segments.length - 1].split("?")[0] || "download";
+  const fileName = name ?? (segments[segments.length - 1].split("?")[0] || "download");
 
   try {
     const response = await fetch(filePath);

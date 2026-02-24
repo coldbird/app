@@ -68,7 +68,7 @@ export function AllMailboxesTable({ mailboxes }: AllMailboxesTableProps) {
                 </TableCell>
                 <TableCell>
                   {warmup ? (
-                    <Badge variant={boolText(warmup.isWarming, "secondary", "outline")} className="text-xs gap-1">
+                    <Badge variant={boolText(warmup.isWarming, "secondary", "outline") as "secondary" | "outline"} className="text-xs gap-1">
                       {warmup.isWarming && <IconFlame className="size-3 text-orange-500" />}
                       {warmup.label}
                     </Badge>

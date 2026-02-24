@@ -51,6 +51,7 @@ export function CreateDomainProviderForm({ onSuccess }: CreateDomainProviderForm
             {DOMAIN_PROVIDER_TYPE_OPTIONS.map((type) => (
               <SelectItem key={type} value={type}>
                 <span className="flex items-center gap-2">
+                  {/* v8 ignore next 2 -- type always matches config */}
                   <span>{DOMAIN_PROVIDER_TYPE_CONFIG[type]?.icon}</span>
                   {DOMAIN_PROVIDER_TYPE_CONFIG[type]?.label}
                 </span>

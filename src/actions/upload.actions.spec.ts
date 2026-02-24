@@ -13,6 +13,15 @@ jest.mock("@/services/s3.service", () => ({
   generatePresignedUploadUrl: mockGeneratePresignedUploadUrl,
 }));
 
+const mockToAsciiUnderscore = jest.fn<any>();
+jest.mock("@/lib/utils", () => {
+  const actual = jest.requireActual("@/lib/utils") as Record<string, unknown>;
+  return {
+    ...actual,
+    toAsciiUnderscore: (...args: unknown[]) => mockToAsciiUnderscore(...args),
+  };
+});
+
 import { getProfileImageUploadUrlAction } from "@/actions/upload.actions";
 import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
 
@@ -21,6 +30,10 @@ import { mockSession, mockNoSession } from "@/test-utils/action-helpers";
 beforeEach(() => {
   jest.clearAllMocks();
   mockSession("user-1");
+  const { toAsciiUnderscore: realImpl } = jest.requireActual("@/lib/utils") as {
+    toAsciiUnderscore: (s: string) => string;
+  };
+  mockToAsciiUnderscore.mockImplementation(realImpl);
 });
 
 const METADATA = {
@@ -110,6 +123,29 @@ describe("getProfileImageUploadUrlAction", () => {
     );
   });
 
+  it("should use 'unspecified' when gender is empty string (|| fallback)", async () => {
+    mockGeneratePresignedUploadUrl.mockResolvedValue({
+      uploadUrl: "https://s3.example.com/upload",
+      publicUrl: "https://cdn.example.com/image.jpg",
+    });
+
+    const result = await getProfileImageUploadUrlAction(
+      { customerId: "cust-1", firstName: "Alice", lastName: "Brown", gender: "" },
+      "img.jpg",
+      "image/jpeg",
+      512,
+    );
+
+    expect(result.success).toBe(true);
+    expect(mockGeneratePresignedUploadUrl).toHaveBeenCalledWith(
+      "virtual-profiles/user-1/cust-1",
+      "alice_brown-unspecified-0",
+      "img.jpg",
+      "image/jpeg",
+      512,
+    );
+  });
+
   it("should use 'unknown' when name produces empty string from toAsciiUnderscore (|| fallback)", async () => {
     mockGeneratePresignedUploadUrl.mockResolvedValue({
       uploadUrl: "https://s3.example.com/upload",
@@ -168,5 +204,29 @@ describe("getProfileImageUploadUrlAction", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toBe("Failed to generate upload URL.");
+  });
+
+  it("should fallback to 'unknown' via || when toAsciiUnderscore returns empty string (L33 branch)", async () => {
+    mockToAsciiUnderscore.mockReturnValueOnce("");
+    mockGeneratePresignedUploadUrl.mockResolvedValue({
+      uploadUrl: "https://s3.example.com/upload",
+      publicUrl: "https://cdn.example.com/image.jpg",
+    });
+
+    const result = await getProfileImageUploadUrlAction(
+      METADATA,
+      "photo.jpg",
+      "image/jpeg",
+      1024,
+    );
+
+    expect(result.success).toBe(true);
+    expect(mockGeneratePresignedUploadUrl).toHaveBeenCalledWith(
+      "virtual-profiles/user-1/cust-1",
+      "unknown-male-30",
+      "photo.jpg",
+      "image/jpeg",
+      1024,
+    );
   });
 });

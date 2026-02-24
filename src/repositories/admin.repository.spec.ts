@@ -43,6 +43,12 @@ import {
   hardDeleteMailbox,
   restoreDomain,
   restoreMailbox,
+  findMailboxesWithActiveNs,
+  findAdminMailboxesPaginated,
+  countAdminMailboxesByStatus,
+  findAdminDomainsForFilter,
+  updateMailboxPasswordAdmin,
+  toggleMailboxIsAdmin,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -194,6 +200,217 @@ describe("AdminRepository", () => {
       const result = await restoreMailbox("mb1");
 
       expect(result.deletedAt).toBeNull();
+    });
+  });
+
+  describe("findMailboxesWithActiveNs", () => {
+    it("should return mailboxes with active NS domains", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1" }]);
+
+      const result = await findMailboxesWithActiveNs();
+
+      expect(result).toHaveLength(1);
+    });
+
+    it("should apply status filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ statuses: ["ACTIVE"] });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            status: { in: ["ACTIVE"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply provider filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ providers: ["GSUITE"] });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            provider: { in: ["GSUITE"] },
+          }),
+        }),
+      );
+    });
+
+    it("should apply confirmed filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ confirmed: true });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            adminConfirmed: true,
+          }),
+        }),
+      );
+    });
+
+    it("should apply isAdmin filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ isAdmin: false });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            isAdmin: false,
+          }),
+        }),
+      );
+    });
+
+    it("should apply search filter with OR clause", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ search: "test@" });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            OR: expect.any(Array),
+          }),
+        }),
+      );
+    });
+
+    it("should apply domainId filter", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+
+      await findMailboxesWithActiveNs({ domainId: "d1" });
+
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            domainId: "d1",
+          }),
+        }),
+      );
+    });
+  });
+
+  describe("findAdminMailboxesPaginated", () => {
+    it("should return paginated admin mailboxes", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb1" }]);
+      mockPrisma.mailbox.count.mockResolvedValue(1);
+
+      const result = await findAdminMailboxesPaginated({});
+
+      expect(result.items).toHaveLength(1);
+      expect(result.total).toBe(1);
+      expect(result.page).toBe(1);
+      expect(result.pageSize).toBe(20);
+    });
+
+    it("should calculate skip for page 2", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(50);
+
+      const result = await findAdminMailboxesPaginated({ page: 2 });
+
+      expect(result.page).toBe(2);
+      expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ skip: 20 }),
+      );
+    });
+
+    it("should clamp page to minimum of 1", async () => {
+      mockPrisma.mailbox.findMany.mockResolvedValue([]);
+      mockPrisma.mailbox.count.mockResolvedValue(0);
+
+      const result = await findAdminMailboxesPaginated({ page: 0 });
+
+      expect(result.page).toBe(1);
+    });
+  });
+
+  describe("countAdminMailboxesByStatus", () => {
+    it("should return counts grouped by status", async () => {
+      mockPrisma.mailbox.groupBy.mockResolvedValue([
+        { status: "ACTIVE", _count: { status: 15 } },
+        { status: "PENDING", _count: { status: 3 } },
+      ]);
+
+      const result = await countAdminMailboxesByStatus({});
+
+      expect(result).toEqual({ ACTIVE: 15, PENDING: 3 });
+    });
+
+    it("should return empty record when no mailboxes", async () => {
+      mockPrisma.mailbox.groupBy.mockResolvedValue([]);
+
+      const result = await countAdminMailboxesByStatus({});
+
+      expect(result).toEqual({});
+    });
+  });
+
+  describe("findAdminDomainsForFilter", () => {
+    it("should return domains with active NS", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "active.com" },
+      ]);
+
+      const result = await findAdminDomainsForFilter();
+
+      expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("updateMailboxPasswordAdmin", () => {
+    it("should update mailbox password", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1", password: "new-pass" });
+
+      await updateMailboxPasswordAdmin("mb1", "new-pass");
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: { password: "new-pass" },
+      });
+    });
+  });
+
+  describe("toggleMailboxIsAdmin", () => {
+    it("should set isAdmin to true", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1", isAdmin: true });
+
+      await toggleMailboxIsAdmin("mb1", true);
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: { isAdmin: true },
+      });
+    });
+
+    it("should set isAdmin to false", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1", isAdmin: false });
+
+      await toggleMailboxIsAdmin("mb1", false);
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: { isAdmin: false },
+      });
+    });
+  });
+
+  describe("hardDeleteMailbox", () => {
+    it("should permanently delete mailbox", async () => {
+      mockPrisma.mailbox.delete.mockResolvedValue({ id: "mb1" });
+
+      await hardDeleteMailbox("mb1");
+
+      expect(mockPrisma.mailbox.delete).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+      });
     });
   });
 });

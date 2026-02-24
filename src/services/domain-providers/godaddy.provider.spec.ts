@@ -179,10 +179,24 @@ describe("godaddyProvider", () => {
       expect(result.success).toBe(false);
     });
 
+    it("checkDomainExists should return error message for Error-type exceptions", async () => {
+      mockGet.mockRejectedValue(new Error("network"));
+      const result = await godaddyProvider.checkDomainExists("key", "secret", "test.com");
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/Failed to check domain/i);
+    });
+
     it("updateNameservers should handle non-Error exceptions", async () => {
       mockPatch.mockRejectedValue(undefined);
       const result = await godaddyProvider.updateNameservers("key", "secret", "test.com", ["ns1", "ns2"]);
       expect(result.success).toBe(false);
+    });
+
+    it("updateNameservers should return fallback for Error-type exceptions", async () => {
+      mockPatch.mockRejectedValue(new Error("Network failure"));
+      const result = await godaddyProvider.updateNameservers("key", "secret", "test.com", ["ns1", "ns2"]);
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to update nameservers at GoDaddy.");
     });
 
     it("updateNameservers should fallback to generic error for unknown status without body message", async () => {

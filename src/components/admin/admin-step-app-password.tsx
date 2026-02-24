@@ -36,10 +36,12 @@ export function AdminStepAppPassword({
   const [isSaved, setIsSaved] = useState(!!savedAppPassword);
 
   async function handleSave() {
+    /* v8 ignore start -- button disabled when !appPassword.trim() */
     if (!appPassword.trim()) {
       toast.error("Please enter the app password.");
       return;
     }
+    /* v8 ignore stop */
     setSaving(true);
     const result = await saveAppPasswordAction({
       mailboxId,

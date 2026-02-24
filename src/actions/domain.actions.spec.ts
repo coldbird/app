@@ -123,6 +123,17 @@ describe("DomainActions", () => {
         { cloudflareZoneId: undefined },
       );
     });
+
+    it("should delegate to editDomain with valid cloudflareZoneId", async () => {
+      domainService.editDomain.mockResolvedValue({ success: true });
+
+      const fd = new FormData();
+      fd.set("id", "dom_1");
+      fd.set("cloudflareZoneId", "zone_abc");
+
+      const result = await updateDomainAction(INIT, fd);
+      expect(result.success).toBe(true);
+    });
   });
 
   describe("deleteDomainAction", () => {

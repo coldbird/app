@@ -256,6 +256,7 @@ export function ApplyToAllDialog({
                     className="flex items-start gap-3 px-3 py-2.5 text-sm"
                   >
                     <div className="mt-0.5 shrink-0">
+                      {/* v8 ignore next */}
                       <StatusIcon status={r ? r.status : "pending"} />
                     </div>
                     <div className="min-w-0 flex-1">

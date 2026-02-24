@@ -26,6 +26,7 @@ jest.mock("@/repositories/mailbox.repository", () => ({
   findMailboxesPaginated: jest.fn<any>(),
   countMailboxesByStatusGroup: jest.fn<any>(),
   findMailboxById: jest.fn<any>(),
+  findMailboxOptions: jest.fn<any>(),
 }));
 jest.mock("@/repositories/virtual-profile.repository", () => ({
   findAllVirtualProfiles: jest.fn<any>(),
@@ -130,7 +131,7 @@ jest.mock("@/components/sequencers/sequencer-list-client", () => ({
   ),
 }));
 jest.mock("@/components/tags/tag-list-client", () => ({
-  TagListClient: (props: any) => <div data-testid="tag-list-client">Tags:{props.tags.length}</div>,
+  TagListClient: (props: any) => <div data-testid="tag-list-client">Tags:{props.tags.length}|Seq:{props.sequencers.length}</div>,
 }));
 jest.mock("@/components/account/update-profile-form", () => ({
   UpdateProfileForm: ({ defaultName }: any) => <div data-testid="update-profile-form">{defaultName}</div>,
@@ -165,7 +166,7 @@ jest.mock("@/components/domain-providers/domain-provider-list-client", () => ({
 }));
 jest.mock("@/components/sequencers/warmup-strategy-list-client", () => ({
   WarmupStrategyListClient: (props: any) => (
-    <div data-testid="warmup-strategy-list-client">Count:{props.strategies.length}</div>
+    <div data-testid="warmup-strategy-list-client">Count:{props.strategies.length}|Tags:{props.tagOptions.length}</div>
   ),
 }));
 jest.mock("@/components/health/health-dashboard-client", () => ({
@@ -187,10 +188,32 @@ jest.mock("@/components/admin/admin-page-client", () => ({
   ),
 }));
 
+/* ── Auth & reply-landing component stubs ──────────────────────────────── */
+jest.mock("@/components/auth/login-form", () => ({
+  LoginForm: () => <div data-testid="login-form" />,
+}));
+jest.mock("@/components/auth/signup-form", () => ({
+  SignupForm: () => <div data-testid="signup-form" />,
+}));
+jest.mock("@/components/auth/forgot-password-form", () => ({
+  ForgotPasswordForm: () => <div data-testid="forgot-password-form" />,
+}));
+jest.mock("@/components/auth/reset-password-form", () => ({
+  ResetPasswordForm: () => <div data-testid="reset-password-form" />,
+}));
+jest.mock("@/components/auth/verify-email-client", () => ({
+  VerifyEmailClient: () => <div data-testid="verify-email-client" />,
+}));
+jest.mock("@/components/reply/reply-landing-client", () => ({
+  ReplyLandingClient: ({ mailboxes }: { mailboxes: unknown[] }) => (
+    <div data-testid="reply-landing-client">Count:{mailboxes.length}</div>
+  ),
+}));
+
 /* ── Imports for repository/service functions ──────────────────────────── */
 import { countCustomers, findCustomersPaginated, countCustomersByStatusGroup, findAllCustomers } from "@/repositories/customer.repository";
 import { countDomains, findDomainsPaginated, countDomainsByNsStatusGroup, countDomainsByDnsStatusGroup, findAllDomains } from "@/repositories/domain.repository";
-import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider, findMailboxesPaginated, countMailboxesByStatusGroup, findMailboxById } from "@/repositories/mailbox.repository";
+import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider, findMailboxesPaginated, countMailboxesByStatusGroup, findMailboxById, findMailboxOptions } from "@/repositories/mailbox.repository";
 import { findAllVirtualProfiles, findProfilesPaginated, countProfilesByGenderGroup } from "@/repositories/virtual-profile.repository";
 import { findBookingsByUser } from "@/repositories/booking.repository";
 import { findAllSequencers } from "@/repositories/sequencer.repository";
@@ -366,6 +389,26 @@ describe("MailboxesPage", () => {
     expect(screen.getByTestId("mailbox-list-client")).toHaveTextContent("Total:42");
   });
 
+  it("exercises customer, domain, profile mapping with non-empty data", async () => {
+    mockAuth();
+    (findMailboxesPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 25,
+    });
+    (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllDomains as jest.Mock<any>).mockResolvedValue([
+      { id: "d1", name: "example.com", customerId: "c1" },
+    ]);
+    (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([
+      { id: "p1", firstName: "Alice", lastName: "Smith", customerId: "c1" },
+    ]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([
+      { id: "c1", name: "Customer One" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
+    const jsx = await Page({ searchParams: Promise.resolve({}) });
+    expect(jsx).toBeDefined();
+  });
+
   it("passes parsed search params to repository", async () => {
     setupMocks();
     const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
@@ -432,6 +475,21 @@ describe("DomainsPage", () => {
     render(jsx);
     expect(screen.getByTestId("domain-list-client")).toHaveTextContent("Total:15");
   });
+
+  it("exercises customer mapping and parseCommaSeparated with non-empty data", async () => {
+    mockAuth();
+    (findDomainsPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 25,
+    });
+    (countDomainsByNsStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (countDomainsByDnsStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([
+      { id: "c1", name: "Customer One" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    const jsx = await Page({ searchParams: Promise.resolve({ nsStatus: "ACTIVE,PENDING", dnsStatus: "VERIFIED" }) });
+    expect(jsx).toBeDefined();
+  });
 });
 
 // ─── 4. ProfilesPage ─────────────────────────────────────────────────────
@@ -452,6 +510,32 @@ describe("ProfilesPage", () => {
     const jsx = await Page({ searchParams: Promise.resolve({}) });
     render(jsx);
     expect(screen.getByTestId("profile-list-client")).toHaveTextContent("Total:8");
+  });
+
+  it("exercises customer mapping with non-empty data", async () => {
+    mockAuth();
+    (findProfilesPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 25,
+    });
+    (countProfilesByGenderGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([
+      { id: "c1", name: "Customer One" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+    const jsx = await Page({ searchParams: Promise.resolve({ gender: "MALE,FEMALE" }) });
+    expect(jsx).toBeDefined();
+  });
+
+  it("exercises parseCommaSeparated with undefined", async () => {
+    mockAuth();
+    (findProfilesPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 25,
+    });
+    (countProfilesByGenderGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+    const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+    const jsx = await Page({ searchParams: Promise.resolve({}) });
+    expect(jsx).toBeDefined();
   });
 });
 
@@ -585,6 +669,22 @@ describe("SequencersPage", () => {
     render(jsx);
     expect(screen.getByTestId("sequencer-list-client")).toHaveTextContent("Count:1");
   });
+
+  it("exercises customer and domain mapping callbacks with non-empty data", async () => {
+    mockAuth();
+    (findAllSequencers as jest.Mock<any>).mockResolvedValue([{ id: "s1", name: "Seq1" }]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([
+      { id: "c1", name: "Customer One" },
+    ]);
+    (findAllDomains as jest.Mock<any>).mockResolvedValue([
+      { id: "d1", name: "example.com", customerId: "c1" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/sequencers/page")).default;
+    const jsx = await Page();
+    expect(jsx).toBeDefined();
+    expect(findAllCustomers).toHaveBeenCalledWith("u1");
+    expect(findAllDomains).toHaveBeenCalledWith("u1");
+  });
 });
 
 // ─── 8. TagsPage ──────────────────────────────────────────────────────────
@@ -700,6 +800,18 @@ describe("WarmupStrategiesPage", () => {
     const jsx = await Page();
     render(jsx);
     expect(screen.getByTestId("warmup-strategy-list-client")).toHaveTextContent("Count:1");
+  });
+
+  it("exercises customer mapping with non-empty data", async () => {
+    mockAuth();
+    (findAllWarmupStrategies as jest.Mock<any>).mockResolvedValue([{ id: "ws1" }]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([
+      { id: "c1", name: "Customer One" },
+    ]);
+    (findAllTags as jest.Mock<any>).mockResolvedValue([{ id: "t1", label: "VIP" }]);
+    const Page = (await import("./(dashboard)/dashboard/warmup-strategies/page")).default;
+    const jsx = await Page();
+    expect(jsx).toBeDefined();
   });
 });
 
@@ -1010,6 +1122,366 @@ describe("DashboardPage — session?.user?.name ?? branch", () => {
     const jsx = await Page();
     render(jsx);
     expect(screen.getByText("Welcome back, Name!")).toBeInTheDocument();
+  });
+});
+
+// ─── 18. Home page (root redirect) ───────────────────────────────────────
+
+describe("Home page", () => {
+  it("redirects to /dashboard", async () => {
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+    const Page = (await import("./page")).default;
+    expect(() => Page()).toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/dashboard");
+  });
+});
+
+// ─── 19. Auth pages ──────────────────────────────────────────────────────
+
+describe("LoginPage", () => {
+  it("renders LoginForm", async () => {
+    const Page = (await import("./(auth)/auth/login/page")).default;
+    render(Page());
+    expect(screen.getByTestId("login-form")).toBeInTheDocument();
+  });
+});
+
+describe("SignupPage", () => {
+  it("renders SignupForm", async () => {
+    const Page = (await import("./(auth)/auth/signup/page")).default;
+    render(Page());
+    expect(screen.getByTestId("signup-form")).toBeInTheDocument();
+  });
+});
+
+describe("ForgotPasswordPage", () => {
+  it("renders ForgotPasswordForm", async () => {
+    const Page = (await import("./(auth)/auth/forgot-password/page")).default;
+    render(Page());
+    expect(screen.getByTestId("forgot-password-form")).toBeInTheDocument();
+  });
+});
+
+describe("ResetPasswordPage", () => {
+  it("renders ResetPasswordForm in Suspense", async () => {
+    const Page = (await import("./(auth)/auth/reset-password/page")).default;
+    render(Page());
+    expect(screen.getByTestId("reset-password-form")).toBeInTheDocument();
+  });
+});
+
+describe("VerifyEmailPage", () => {
+  it("renders VerifyEmailClient in Suspense", async () => {
+    const Page = (await import("./(auth)/auth/verify-email/page")).default;
+    render(Page());
+    expect(screen.getByTestId("verify-email-client")).toBeInTheDocument();
+  });
+});
+
+// ─── 20. ReplyPage (landing) ─────────────────────────────────────────────
+
+describe("ReplyPage (landing)", () => {
+  it("renders ReplyLandingClient with mailbox options", async () => {
+    mockAuth();
+    (findMailboxOptions as jest.Mock<any>).mockResolvedValue([
+      { id: "mb1", emailAddress: "a@b.com" },
+      { id: "mb2", emailAddress: "c@d.com" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/reply/page")).default;
+    const jsx = await Page();
+    render(jsx);
+    expect(screen.getByTestId("reply-landing-client")).toHaveTextContent("Count:2");
+  });
+
+  it("redirects to login when no session", async () => {
+    (auth as jest.Mock<any>).mockResolvedValue(null);
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+    const Page = (await import("./(dashboard)/dashboard/reply/page")).default;
+    await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/auth/login");
+  });
+});
+
+// ─── 21. ReplyMailboxPage (redirect to /INBOX) ──────────────────────────
+
+describe("ReplyMailboxPage (redirect to /INBOX)", () => {
+  it("redirects to INBOX folder when mailbox found", async () => {
+    mockAuth();
+    (findMailboxById as jest.Mock<any>).mockResolvedValue({ id: "mb1", emailAddress: "a@b.com" });
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+    const Page = (await import("./(dashboard)/dashboard/reply/[mailboxId]/page")).default;
+    await expect(
+      Page({ params: Promise.resolve({ mailboxId: "mb1" }) }),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/dashboard/reply/mb1/INBOX");
+  });
+
+  it("calls notFound when mailbox not found", async () => {
+    mockAuth();
+    (findMailboxById as jest.Mock<any>).mockResolvedValue(null);
+    const { notFound } = require("next/navigation");
+    (notFound as jest.Mock<any>).mockImplementation(() => { throw new Error("NOT_FOUND"); });
+    const Page = (await import("./(dashboard)/dashboard/reply/[mailboxId]/page")).default;
+    await expect(
+      Page({ params: Promise.resolve({ mailboxId: "nonexistent" }) }),
+    ).rejects.toThrow("NOT_FOUND");
+    expect(notFound).toHaveBeenCalled();
+  });
+
+  it("redirects to login when no session", async () => {
+    (auth as jest.Mock<any>).mockResolvedValue(null);
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+    const Page = (await import("./(dashboard)/dashboard/reply/[mailboxId]/page")).default;
+    await expect(
+      Page({ params: Promise.resolve({ mailboxId: "mb1" }) }),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/auth/login");
+  });
+});
+
+// ─── 22. TagsPage — sequencer filtering ─────────────────────────────────
+
+describe("TagsPage — sequencer filtering", () => {
+  it("filters sequencers to only ACTIVE status", async () => {
+    mockAuth();
+    (findAllTags as jest.Mock<any>).mockResolvedValue([{ id: "t1", label: "VIP" }]);
+    (findAllSequencers as jest.Mock<any>).mockResolvedValue([
+      { id: "s1", name: "Active Seq", type: "INSTANTLY", status: "ACTIVE" },
+      { id: "s2", name: "Inactive Seq", type: "SMARTLEAD", status: "INACTIVE" },
+      { id: "s3", name: "Another Active", type: "SMARTLEAD", status: "ACTIVE" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/tags/page")).default;
+    const jsx = await Page();
+    render(jsx);
+    expect(screen.getByTestId("tag-list-client")).toHaveTextContent("Seq:2");
+  });
+
+  it("handles zero active sequencers", async () => {
+    mockAuth();
+    (findAllTags as jest.Mock<any>).mockResolvedValue([]);
+    (findAllSequencers as jest.Mock<any>).mockResolvedValue([
+      { id: "s1", name: "Inactive", type: "INSTANTLY", status: "INACTIVE" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/tags/page")).default;
+    const jsx = await Page();
+    render(jsx);
+    expect(screen.getByTestId("tag-list-client")).toHaveTextContent("Seq:0");
+  });
+});
+
+// ─── 23. DomainsPage — additional branches ──────────────────────────────
+
+describe("DomainsPage — additional branches", () => {
+  function setupDomainBranchMocks() {
+    mockAuth();
+    (findDomainsPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countDomainsByNsStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (countDomainsByDnsStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+  }
+
+  it("asserts nsStatus and dnsStatus are passed to repository", async () => {
+    setupDomainBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    await Page({ searchParams: Promise.resolve({ nsStatus: "ACTIVE,PENDING", dnsStatus: "VERIFIED" }) });
+    expect(findDomainsPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ nsStatuses: ["ACTIVE", "PENDING"], dnsStatuses: ["VERIFIED"] }),
+    );
+  });
+
+  it("handles empty filter params with default page", async () => {
+    setupDomainBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    await Page({ searchParams: Promise.resolve({}) });
+    expect(findDomainsPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1 }),
+    );
+  });
+
+  it("handles search + customer filters", async () => {
+    setupDomainBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    await Page({ searchParams: Promise.resolve({ search: "acme", customer: "c1" }) });
+    expect(findDomainsPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ search: "acme", customerId: "c1" }),
+    );
+  });
+
+  it("parses explicit page from searchParams", async () => {
+    setupDomainBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    await Page({ searchParams: Promise.resolve({ page: "3" }) });
+    expect(findDomainsPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 3 }),
+    );
+  });
+
+  it("falls back to page 1 for negative page value", async () => {
+    setupDomainBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "-1" }) });
+    expect(el).toBeDefined();
+  });
+});
+
+// ─── 24. ProfilesPage — filter branches ─────────────────────────────────
+
+describe("ProfilesPage — filter branches", () => {
+  function setupProfileBranchMocks() {
+    mockAuth();
+    (findProfilesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countProfilesByGenderGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+  }
+
+  it("asserts gender filters are passed to repository", async () => {
+    setupProfileBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+    await Page({ searchParams: Promise.resolve({ gender: "MALE,FEMALE", page: "2" }) });
+    expect(findProfilesPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ genders: ["MALE", "FEMALE"], page: 2 }),
+    );
+  });
+
+  it("handles customer + search filters", async () => {
+    setupProfileBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+    await Page({ searchParams: Promise.resolve({ customer: "c1", search: "john" }) });
+    expect(findProfilesPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ customerId: "c1", search: "john" }),
+    );
+  });
+
+  it("falls back to page 1 for negative page value", async () => {
+    setupProfileBranchMocks();
+    const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "-5" }) });
+    expect(el).toBeDefined();
+  });
+});
+
+// ─── 25. BookingsPage — edge cases ──────────────────────────────────────
+
+describe("BookingsPage — edge cases", () => {
+  function setupBookingEdgeMocks() {
+    mockAuth();
+    (findBookingsByUser as jest.Mock<any>).mockResolvedValue({
+      items: [], total: 0, page: 1, pageSize: 25,
+    });
+  }
+
+  it("clamps negative page to 1", async () => {
+    setupBookingEdgeMocks();
+    const Page = (await import("./(dashboard)/dashboard/bookings/page")).default;
+    await Page({ searchParams: Promise.resolve({ page: "-5" }) });
+    expect(findBookingsByUser).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1 }),
+    );
+  });
+
+  it("clamps zero page to 1", async () => {
+    setupBookingEdgeMocks();
+    const Page = (await import("./(dashboard)/dashboard/bookings/page")).default;
+    await Page({ searchParams: Promise.resolve({ page: "0" }) });
+    expect(findBookingsByUser).toHaveBeenCalledWith(
+      expect.objectContaining({ page: 1 }),
+    );
+  });
+});
+
+// ─── 26. WarmupStrategiesPage — tag mapping ─────────────────────────────
+
+describe("WarmupStrategiesPage — tag mapping", () => {
+  it("maps tags to tagOptions with id and label", async () => {
+    mockAuth();
+    (findAllWarmupStrategies as jest.Mock<any>).mockResolvedValue([{ id: "ws1" }]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+    (findAllTags as jest.Mock<any>).mockResolvedValue([
+      { id: "t1", label: "VIP", color: "red" },
+      { id: "t2", label: "Test", color: "blue" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/warmup-strategies/page")).default;
+    const jsx = await Page();
+    render(jsx);
+    expect(screen.getByTestId("warmup-strategy-list-client")).toHaveTextContent("Tags:2");
+  });
+});
+
+// ─── 27. DomainProvidersPage — field mapping ────────────────────────────
+
+describe("DomainProvidersPage — field mapping", () => {
+  it("maps provider with all fields including apiSecret and userId", async () => {
+    mockAuth();
+    (findAllDomainProviders as jest.Mock<any>).mockResolvedValue([
+      { id: "dp1", name: "GoDaddy", type: "GODADDY", status: "ACTIVE", apiKey: "k1", apiSecret: "s1", lastValidatedAt: null, createdAt: new Date(), updatedAt: new Date(), userId: "u1" },
+    ]);
+    const Page = (await import("./(dashboard)/dashboard/domain-providers/page")).default;
+    const jsx = await Page();
+    render(jsx);
+    expect(screen.getByTestId("domain-provider-list-client")).toHaveTextContent("Count:1");
+  });
+});
+
+// ─── 28. SettingsPage — no-session redirect (undefined user id) ─────────
+
+describe("SettingsPage — no-session redirect (undefined user id)", () => {
+  it("redirects to login when session user id is missing", async () => {
+    (auth as jest.Mock<any>).mockResolvedValue({ user: { id: undefined } });
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+    const Page = (await import("./(dashboard)/dashboard/settings/page")).default;
+    await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+    expect(redirect).toHaveBeenCalledWith("/auth/login");
+  });
+});
+
+// ─── 29. CustomersPage — parsedPage <= 0 fallback ───────────────────────
+
+describe("CustomersPage — parsedPage <= 0 fallback", () => {
+  function setupCustomerFallbackMocks() {
+    mockAuth();
+    (findCustomersPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countCustomersByStatusGroup as jest.Mock<any>).mockResolvedValue({});
+  }
+
+  it("page=0 falls back to 1", async () => {
+    setupCustomerFallbackMocks();
+    const Page = (await import("./(dashboard)/dashboard/customers/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "0" }) });
+    expect(el).toBeDefined();
+  });
+
+  it("page=-1 falls back to 1", async () => {
+    setupCustomerFallbackMocks();
+    const Page = (await import("./(dashboard)/dashboard/customers/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "-1" }) });
+    expect(el).toBeDefined();
+  });
+});
+
+// ─── 30. MailboxesPage — providers branch ───────────────────────────────
+
+describe("MailboxesPage — providers branch", () => {
+  function setupMailboxProviderMocks() {
+    mockAuth();
+    (findMailboxesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllDomains as jest.Mock<any>).mockResolvedValue([]);
+    (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+  }
+
+  it("provider param produces non-empty providers array", async () => {
+    setupMailboxProviderMocks();
+    const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ provider: "CLOUDFLARE", page: "1" }) });
+    expect(el).toBeDefined();
+  });
+
+  it("page=0 with fallback to 1", async () => {
+    setupMailboxProviderMocks();
+    const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
+    const el = await Page({ searchParams: Promise.resolve({ page: "0" }) });
+    expect(el).toBeDefined();
   });
 });
 
