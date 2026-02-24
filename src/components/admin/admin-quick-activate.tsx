@@ -189,7 +189,7 @@ export function AdminQuickActivate({
       }
 
       if (sequencers.length === 1) {
-        setSelectedSequencerId(sequencers[0]!.id);
+        setSelectedSequencerId(sequencers[0]?.id ?? "");
       } else if (!selectedSequencerId) {
         // Multiple sequencers — pause and ask admin
         updateStep("selectSequencer", { status: "waiting" });

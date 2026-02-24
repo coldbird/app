@@ -516,7 +516,7 @@ function WarmupConfigDialog({
             ? accountInfo.warmup_tag.split(",").map((t) => t.trim()).filter(Boolean)
             : [];
           const resolved = providerLabels
-            .map((label) => result.data!.find((t) => t.label === label)?.id)
+            .map((label) => (result.data ?? []).find((t) => t.label === label)?.id)
             .filter((id): id is string => id !== undefined);
           setTagIds(resolved);
         }

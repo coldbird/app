@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { findAllSequencers } from "@/repositories/sequencer.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { findAllDomains } from "@/repositories/domain.repository";
@@ -7,7 +8,8 @@ import { serializeForClient } from "@/lib/utils";
 
 export default async function SequencersPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const [sequencers, customers, domains] = await Promise.all([
     findAllSequencers(userId),
     findAllCustomers(userId),

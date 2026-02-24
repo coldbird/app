@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { UpdateProfileForm } from "@/components/account/update-profile-form";
 import { ChangeEmailForm } from "@/components/account/change-email-form";
 import { ChangePasswordForm } from "@/components/account/change-password-form";
@@ -8,8 +9,9 @@ import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 export default async function AccountPage() {
   // Layout already ensures auth — we just need session data for the form defaults
   const session = await auth();
-  const user = session!.user!;
-  const onboarding = await findOrCreateOnboarding(user.id!);
+  if (!session?.user?.id) { redirect("/login"); }
+  const user = session.user;
+  const onboarding = await findOrCreateOnboarding(user.id);
   const nameVal = user.name;
   const emailVal = user.email;
 

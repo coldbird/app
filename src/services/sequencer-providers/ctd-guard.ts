@@ -56,9 +56,9 @@ async function ensureTrackingCname(
     if (!isConflict) {
       return { success: false, error: `Failed to create tracking CNAME: ${cnameResult.error}` };
     }
-    console.log(`[CTD] CNAME for ${trackingFqdn} already exists`);
+    console.info(`[CTD] CNAME for ${trackingFqdn} already exists`);
   } else {
-    console.log(`[CTD] Created CNAME ${trackingFqdn} → ${provider.trackingCnameTarget}`);
+    console.info(`[CTD] Created CNAME ${trackingFqdn} → ${provider.trackingCnameTarget}`);
   }
 
   cnameEnsuredCache.add(trackingFqdn.toLowerCase());

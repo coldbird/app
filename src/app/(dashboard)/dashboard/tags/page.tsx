@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { findAllTags } from "@/repositories/tag.repository";
 import { findAllSequencers } from "@/repositories/sequencer.repository";
 import { TagListClient } from "@/components/tags/tag-list-client";
@@ -7,7 +8,8 @@ import type { TagRow, SequencerOption } from "@/types";
 
 export default async function TagsPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
 
   const [tags, sequencers] = await Promise.all([
     findAllTags(userId),

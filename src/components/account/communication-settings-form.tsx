@@ -62,7 +62,7 @@ function PhoneSettingsCard({
   readonly detectedCountry?: string;
 }) {
   const defaultCountry = findCountryByCode(detectedCountry ?? DEFAULT_COUNTRY_CODE) ??
-    findCountryByCode(DEFAULT_COUNTRY_CODE)!;
+    findCountryByCode(DEFAULT_COUNTRY_CODE) ?? { code: DEFAULT_COUNTRY_CODE, name: "United States", dialCode: "+1", flag: "🇺🇸" } as CountryCode;
 
   const [isEditing, setIsEditing] = useState(false);
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(defaultCountry);

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { findMailboxById } from "@/repositories/mailbox.repository";
 import { MailboxDetailClient } from "@/components/mailboxes/mailbox-detail-client";
@@ -11,7 +11,8 @@ export default async function MailboxDetailPage({
 }) {
   const { id } = await params;
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const mailbox = await findMailboxById(id, userId);
 
   if (!mailbox) {

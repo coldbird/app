@@ -88,7 +88,7 @@ export function CustomerListClient({
     }
     setDomainStatus("checking");
     setDomainError("");
-    clearTimeout(domainDebounceRef.current!);
+    if (domainDebounceRef.current) clearTimeout(domainDebounceRef.current);
     domainDebounceRef.current = setTimeout(async () => {
       const result = await validateDomainExistsAction(value);
       const isValid = result.success && result.data ? result.data.valid : false;

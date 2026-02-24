@@ -121,8 +121,8 @@ export async function getHealthAnalytics(
     points,
     trends,
     granularity,
-    from: from.toISOString().split("T")[0]!,
-    to: to.toISOString().split("T")[0]!,
+    from: from.toISOString().split("T")[0] ?? "",
+    to: to.toISOString().split("T")[0] ?? "",
     ...(domainId ? { domainId } : {}),
     ...(mailboxId ? { mailboxId } : {}),
   };
@@ -154,8 +154,8 @@ function computeTrends(
   const curReplyRate = curSent > 0 ? curReplied / curSent : 0;
   const prevReplyRate = prevSent > 0 ? prevReplied / prevSent : 0;
 
-  const curWarmup = current.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore!);
-  const prevWarmup = previous.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore!);
+  const curWarmup = current.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore ?? 0);
+  const prevWarmup = previous.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore ?? 0);
 
   return {
     inboxRate: buildTrend(avg(current.map((p) => p.inboxRate)), avg(previous.map((p) => p.inboxRate))),

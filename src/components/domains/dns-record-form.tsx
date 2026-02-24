@@ -57,7 +57,7 @@ export function DnsRecordForm({ domainId, domainName, record, onClose, onSaved }
       ttl: Number(ttl),
       proxied: isProxyable ? proxied : false,
       priority: resolvedPriority,
-      ...(isEdit ? { recordId: record!.id } : {}),
+      ...(isEdit && record ? { recordId: record.id } : {}),
     };
 
     execute(() => (isEdit ? updateDnsRecordAction(payload) : createDnsRecordAction(payload)));

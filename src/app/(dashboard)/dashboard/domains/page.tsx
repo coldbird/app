@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import {
   findDomainsPaginated,
   countDomainsByNsStatusGroup,
@@ -25,7 +26,8 @@ interface DomainsPageProps {
 
 export default async function DomainsPage({ searchParams }: DomainsPageProps) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const params = await searchParams;
 
   const pageParam = params.page;

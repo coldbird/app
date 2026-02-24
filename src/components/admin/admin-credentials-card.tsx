@@ -189,7 +189,7 @@ function PasswordSection({
               variant="ghost"
               size="icon"
               className="size-7"
-              onClick={() => copyToClipboard(mailbox.password!, "Password")}
+              onClick={() => copyToClipboard(mailbox.password ?? "", "Password")}
             >
               <IconCopy className="size-3.5 text-muted-foreground" />
             </Button>
@@ -278,7 +278,7 @@ function AppPasswordSection({
               variant="ghost"
               size="icon"
               className="size-7"
-              onClick={() => copyToClipboard(mailbox.appPassword!, "App Password")}
+              onClick={() => copyToClipboard(mailbox.appPassword ?? "", "App Password")}
             >
               <IconCopy className="size-3.5 text-muted-foreground" />
             </Button>

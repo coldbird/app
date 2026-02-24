@@ -18,8 +18,8 @@ export function SparklineChart({ points }: SparklineChartProps) {
   }));
 
   // Color based on trend: green if last > first, red otherwise
-  const first = data[0]!.rate;
-  const last = data[data.length - 1]!.rate;
+  const first = data[0]?.rate ?? 0;
+  const last = data[data.length - 1]?.rate ?? 0;
   const strokeColor = last >= first ? "hsl(142, 71%, 45%)" : "hsl(0, 72%, 51%)";
 
   return (

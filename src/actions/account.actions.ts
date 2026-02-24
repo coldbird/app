@@ -24,10 +24,11 @@ export async function updateNameAction(
     return { success: false, error: "Not authenticated." };
   }
 
+  const userId = session.user.id;
   const raw = { name: formData.get("name") };
 
   return withValidation(updateNameSchema, raw, async (data) => {
-    await updateUserName(session.user!.id!, data.name);
+    await updateUserName(userId, data.name);
     return { success: true };
   });
 }
@@ -41,10 +42,11 @@ export async function requestEmailChangeAction(
     return { success: false, error: "Not authenticated." };
   }
 
+  const userId = session.user.id;
   const raw = { email: formData.get("email") };
 
   return withValidation(requestEmailChangeSchema, raw, async (data) => {
-    return requestEmailChange(session.user!.id!, data.email);
+    return requestEmailChange(userId, data.email);
   });
 }
 
@@ -61,10 +63,11 @@ export async function verifyEmailChangeAction(
     return { success: false, error: "Not authenticated." };
   }
 
+  const userId = session.user.id;
   const raw = { code: formData.get("code") };
 
   return withValidation(verifyEmailChangeOtpSchema, raw, async (data) => {
-    return verifyEmailChange(session.user!.id!, data.code);
+    return verifyEmailChange(userId, data.code);
   });
 }
 
@@ -77,6 +80,7 @@ export async function changePasswordAction(
     return { success: false, error: "Not authenticated." };
   }
 
+  const userId = session.user.id;
   const raw = {
     currentPassword: formData.get("currentPassword"),
     newPassword: formData.get("newPassword"),
@@ -84,7 +88,7 @@ export async function changePasswordAction(
   };
 
   return withValidation(changePasswordSchema, raw, async (data) => {
-    const currentUser = await findUserById(session.user!.id!);
+    const currentUser = await findUserById(userId);
     if (!currentUser || !currentUser.password) {
       return { success: false, error: "User not found." };
     }
@@ -102,7 +106,7 @@ export async function changePasswordAction(
     }
 
     const hashedPassword = await bcrypt.hash(data.newPassword, SALT_ROUNDS);
-    await updateUserPasswordById(session.user!.id!, hashedPassword);
+    await updateUserPasswordById(userId, hashedPassword);
 
     return { success: true };
   });

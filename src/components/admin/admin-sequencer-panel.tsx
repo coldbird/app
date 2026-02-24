@@ -171,7 +171,8 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
 
   // ── Disconnect ──
   function handleDisconnect() {
-    const link = currentLink!;
+    if (!currentLink) return;
+    const link = currentLink;
     startTransition(async () => {
       const result = await adminDisconnectMailboxFromSequencerAction(mailbox.id, link.sequencer.id);
       if (result.success) {
@@ -251,7 +252,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
             <div>
               <CardTitle className="text-base">Sequencer & Warmup</CardTitle>
               <CardDescription>
-                {isConnected ? `Connected to ${currentLink!.sequencer.name}` : "Not connected to any sequencer."}
+                {isConnected ? `Connected to ${currentLink?.sequencer.name}` : "Not connected to any sequencer."}
               </CardDescription>
             </div>
           </div>
@@ -616,7 +617,7 @@ function WarmupConfigDialog({
             : [];
           /* v8 ignore stop */
           const resolved = providerLabels
-            .map((label) => result.data!.find((t) => t.label === label)?.id)
+            .map((label) => (result.data ?? []).find((t) => t.label === label)?.id)
             .filter((id): id is string => id !== undefined);
           setTagIds(resolved);
         }

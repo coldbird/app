@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     const payload = (await request.json()) as InstantlyWebhookPayload;
     const { event_type, event_data } = payload;
 
-    console.log(`[webhook/instantly] Received event: ${event_type}`, JSON.stringify(payload).slice(0, 500));
+    console.info(`[webhook/instantly] Received event: ${event_type}`, JSON.stringify(payload).slice(0, 500));
 
     if (!event_type) {
       return NextResponse.json({ ok: false, error: "Missing event_type" }, { status: 400 });
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
         break;
       // Future event types can be added here
       default:
-        console.log(`[webhook/instantly] Ignoring event type: ${event_type}`);
+        console.info(`[webhook/instantly] Ignoring event type: ${event_type}`);
     }
 
     // Always return 200 so Instantly doesn't disable the webhook
@@ -74,7 +74,7 @@ async function handleAccountError(
 
   const reason = `[${errorType}] ${errorMessage}`;
 
-  console.log(`[webhook/instantly] account_error for ${email}: ${reason}`);
+  console.info(`[webhook/instantly] account_error for ${email}: ${reason}`);
 
   // Find the SequencerMailbox row for this email
   const link = await findSequencerMailboxByProviderAccountId(email);
@@ -88,7 +88,7 @@ async function handleAccountError(
   // Mark as UNHEALTHY
   await updateSequencerMailboxHealth(link.id, "UNHEALTHY", reason);
 
-  console.log(
+  console.info(
     `[webhook/instantly] Marked SequencerMailbox ${link.id} (${email}) as UNHEALTHY: ${reason}`,
   );
 }

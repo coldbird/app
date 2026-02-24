@@ -215,12 +215,13 @@ export function DomainOnboardingWizard({
           return;
         }
 
-        setNameservers(nsResult.data.nameservers);
+        const assignedNs = nsResult.data.nameservers;
+        setNameservers(assignedNs);
 
         // Attempt auto-NS update before falling back to manual step 3
         const autoResult = await onboardingAutoUpdateNameserversAction(
           resumeDomain.name.trim().toLowerCase(),
-          nsResult.data.nameservers,
+          assignedNs,
         );
 
         if (autoResult.success && autoResult.data) {
@@ -236,7 +237,7 @@ export function DomainOnboardingWizard({
             setPollCount((c) => c + 1);
             const checkResult = await onboardingCheckNameserversAction(
               resumeDomain.name.trim().toLowerCase(),
-              nsResult.data!.nameservers,
+              assignedNs,
             );
             if (checkResult.success && checkResult.data) {
               setCurrentNs(checkResult.data.currentNameservers);
@@ -371,12 +372,13 @@ export function DomainOnboardingWizard({
     }
 
     // ── Normal flow: domain NOT on Cloudflare ──
-    setNameservers(nsResult.data.nameservers);
+    const assignedNs = nsResult.data.nameservers;
+    setNameservers(assignedNs);
 
     // ── Attempt auto-NS update via connected domain providers ──
     const autoNsResult = await onboardingAutoUpdateNameserversAction(
       domainName.trim().toLowerCase(),
-      nsResult.data.nameservers,
+      assignedNs,
     );
 
     if (autoNsResult.success && autoNsResult.data) {
@@ -394,7 +396,7 @@ export function DomainOnboardingWizard({
         setPollCount((c) => c + 1);
         const checkResult = await onboardingCheckNameserversAction(
           domainName.trim().toLowerCase(),
-          nsResult.data!.nameservers,
+          assignedNs,
         );
         if (checkResult.success && checkResult.data) {
           setCurrentNs(checkResult.data.currentNameservers);

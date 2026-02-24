@@ -593,7 +593,7 @@ export function MailboxDetailClient({
                   {mailbox.smtpUsername ? (
                     <div className="flex items-center gap-1.5">
                       <code className="text-sm">{mailbox.smtpUsername}</code>
-                      <button onClick={() => copy(mailbox.smtpUsername!, "Username")} className="text-muted-foreground hover:text-foreground">
+                      <button onClick={() => copy(mailbox.smtpUsername ?? "", "Username")} className="text-muted-foreground hover:text-foreground">
                         <IconCopy className="size-3.5" />
                       </button>
                     </div>
@@ -611,7 +611,7 @@ export function MailboxDetailClient({
                   {mailbox.imapUsername ? (
                     <div className="flex items-center gap-1.5">
                       <code className="text-sm">{mailbox.imapUsername}</code>
-                      <button onClick={() => copy(mailbox.imapUsername!, "Username")} className="text-muted-foreground hover:text-foreground">
+                      <button onClick={() => copy(mailbox.imapUsername ?? "", "Username")} className="text-muted-foreground hover:text-foreground">
                         <IconCopy className="size-3.5" />
                       </button>
                     </div>

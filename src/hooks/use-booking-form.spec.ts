@@ -570,7 +570,7 @@ describe("useBookingForm — timezone abbreviation fallback", () => {
       MockDateTimeFormat as unknown as typeof Intl.DateTimeFormat;
 
     // Re-import to pick up the mocked Intl
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+     
     const mod = require("@/hooks/use-booking-form") as {
       useBookingForm: typeof useBookingForm;
     };
@@ -589,7 +589,7 @@ describe("useBookingForm — timezone abbreviation fallback", () => {
   });
 
   it("uses timeZoneName when formatToParts provides it (normal path)", () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+     
     const mod = require("@/hooks/use-booking-form") as {
       useBookingForm: typeof useBookingForm;
     };

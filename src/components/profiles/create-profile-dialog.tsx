@@ -70,13 +70,14 @@ export function CreateProfileDialog({
 
   const getUploadUrl = useCallback(
     (fileName: string, contentType: string, fileSizeBytes: number) => {
-      const form = formRef.current!;
-      const firstNameEl = form.querySelector<HTMLInputElement>("input[name=firstName]")!;
-      const lastNameEl = form.querySelector<HTMLInputElement>("input[name=lastName]")!;
-      const ageEl = form.querySelector<HTMLInputElement>("input[name=age]")!;
-      const firstNameRaw = firstNameEl.value;
-      const lastNameRaw = lastNameEl.value;
-      const ageRaw = ageEl.value;
+      const form = formRef.current;
+      if (!form) return getProfileImageUploadUrlAction(
+        { customerId: "unknown", firstName: "unknown", lastName: "unknown", gender: "FEMALE", age: 35 },
+        fileName, contentType, fileSizeBytes,
+      );
+      const firstNameRaw = form.querySelector<HTMLInputElement>("input[name=firstName]")?.value ?? "";
+      const lastNameRaw = form.querySelector<HTMLInputElement>("input[name=lastName]")?.value ?? "";
+      const ageRaw = form.querySelector<HTMLInputElement>("input[name=age]")?.value ?? "";
       const firstName = errorFallback(firstNameRaw, "unknown");
       const lastName = errorFallback(lastNameRaw, "unknown");
       const ageVal = errorFallback(ageRaw, "35");

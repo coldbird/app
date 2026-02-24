@@ -28,7 +28,7 @@ const eslintConfig = defineConfig([
       "prefer-const": "error",
       "no-var": "error",
       // ── Code quality rules ────────────────────────────────────────
-      "no-console": ["warn", { allow: ["warn", "error"] }],
+      "no-console": ["warn", { allow: ["info", "warn", "error"] }],
       "eqeqeq": ["error", "always"],
       "no-duplicate-imports": "error",
     },
@@ -64,6 +64,12 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": "off",
       // Mock factories may call hooks outside component context
       "react-hooks/rules-of-hooks": "off",
+      // Non-null assertions are standard in tests (screen.getByText()!, mock.calls[0]!, etc.)
+      "@typescript-eslint/no-non-null-assertion": "off",
+      // Test mocks use plain <img> elements, not Next.js <Image>
+      "@next/next/no-img-element": "off",
+      // Test mocks may use simplified ARIA
+      "jsx-a11y/role-has-required-aria-props": "off",
     },
   },
   // Test utility files — same relaxations as spec files
@@ -72,6 +78,8 @@ const eslintConfig = defineConfig([
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "react/display-name": "off",
+      "@typescript-eslint/no-non-null-assertion": "off",
+      "@next/next/no-img-element": "off",
     },
   },
   // Override default ignores of eslint-config-next.

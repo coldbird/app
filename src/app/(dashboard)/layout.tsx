@@ -15,7 +15,7 @@ export default async function DashboardLayout({
 }>) {
   const session = await auth();
 
-  if (!session?.user) {
+  if (!session?.user?.id) {
     redirect(AUTH_ROUTES.LOGIN);
   }
 
@@ -26,7 +26,7 @@ export default async function DashboardLayout({
   };
 
   // Ensure onboarding record exists (creates for legacy users who signed up before onboarding was added)
-  const onboarding = await findOrCreateOnboarding(session.user.id!);
+  const onboarding = await findOrCreateOnboarding(session.user.id);
   const onboardingStep = onboarding.currentStep;
   // New signups: record created within last 60s and still on first step
   const now = new Date();

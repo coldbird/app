@@ -2,8 +2,8 @@ import { Resend } from "resend";
 import { AUTH_ROUTES } from "@/lib/constants";
 
 const resend = new Resend(process.env.AUTH_RESEND_KEY);
-const fromEmail = process.env.RESEND_FROM_EMAIL!;
-const appUrl = process.env.NEXT_PUBLIC_APP_URL!;
+const fromEmail = process.env.RESEND_FROM_EMAIL ?? "";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
 
 // ─── Email Result Type ──────────────────────────────────────────────────────
 

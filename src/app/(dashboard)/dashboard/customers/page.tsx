@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import {
   findCustomersPaginated,
   countCustomersByStatusGroup,
@@ -21,7 +22,8 @@ interface CustomersPageProps {
 
 export default async function CustomersPage({ searchParams }: CustomersPageProps) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const params = await searchParams;
 
   const pageParam = params.page;

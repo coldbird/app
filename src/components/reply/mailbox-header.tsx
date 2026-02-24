@@ -118,7 +118,7 @@ export function MailboxHeader({ mailbox, onRefresh, refreshing }: Props) {
                 {displayName
                   .split(/[\s@]/)
                   .slice(0, 2)
-                  .map((s) => s[0]!.toUpperCase())
+                  .map((s) => (s[0] ?? "").toUpperCase())
                   .join("")}
               </AvatarFallback>
             </Avatar>

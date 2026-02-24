@@ -62,7 +62,7 @@ export async function addSequencer(
     );
     if (webhookResult.success && webhookResult.data?.id) {
       await updateSequencer(sequencer.id, { webhookId: webhookResult.data.id });
-      console.log(`[sequencer] Webhook registered for ${data.name}: ${webhookResult.data.id}`);
+      console.info(`[sequencer] Webhook registered for ${data.name}: ${webhookResult.data.id}`);
     } else {
       console.warn(`[sequencer] Failed to register webhook for ${data.name}: ${webhookResult.error}`);
     }
@@ -120,7 +120,7 @@ export async function removeSequencer(id: string, userId: string): Promise<Actio
   if (existing.webhookId) {
     try {
       await provider.deleteWebhook(existing.apiKey, existing.webhookId);
-      console.log(`[sequencer] Webhook ${existing.webhookId} deleted for ${existing.name}`);
+      console.info(`[sequencer] Webhook ${existing.webhookId} deleted for ${existing.name}`);
     } catch (err) {
       console.warn("[sequencer] Webhook cleanup failed (non-fatal):", err);
     }
@@ -305,14 +305,14 @@ async function startWarmupForLink(
   // Retry with increasing delays to handle the race condition.
   for (let attempt = 0; attempt <= WARMUP_MAX_RETRIES; attempt++) {
     const waitMs = WARMUP_RETRY_DELAYS[attempt] ?? WARMUP_RETRY_DELAYS[0];
-    console.log(`[warmup] Waiting ${waitMs}ms before enabling warmup for ${providerAccountId} (attempt ${attempt + 1}/${WARMUP_MAX_RETRIES + 1})`);
+    console.info(`[warmup] Waiting ${waitMs}ms before enabling warmup for ${providerAccountId} (attempt ${attempt + 1}/${WARMUP_MAX_RETRIES + 1})`);
     await delay(waitMs);
 
     const result = await provider.startWarmup(sequencer.apiKey, providerAccountId, ctdGuard.data ?? warmupConfig);
 
     if (result.success) {
       await updateSequencerMailboxStatus(linkId, "WARMING" as const, new Date());
-      console.log(`[warmup] Warmup enabled for ${providerAccountId} on attempt ${attempt + 1}`);
+      console.info(`[warmup] Warmup enabled for ${providerAccountId} on attempt ${attempt + 1}`);
       return;
     }
 

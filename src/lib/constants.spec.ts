@@ -142,7 +142,7 @@ describe("constants", () => {
     it("uses env var when WEBHOOK_BASE_URL is set", () => {
       jest.resetModules();
       process.env.WEBHOOK_BASE_URL = "https://custom.example.com";
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
+       
       const c = require("@/lib/constants");
       expect(c.WEBHOOK_BASE_URL).toBe("https://custom.example.com");
     });

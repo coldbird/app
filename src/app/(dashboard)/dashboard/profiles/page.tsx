@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import {
   findProfilesPaginated,
   countProfilesByGenderGroup,
@@ -23,7 +24,8 @@ interface ProfilesPageProps {
 
 export default async function ProfilesPage({ searchParams }: ProfilesPageProps) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const params = await searchParams;
 
   const pageParam = params.page;

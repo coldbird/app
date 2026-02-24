@@ -146,11 +146,11 @@ async function verifyCtdStatus(
         { params: { host: trackingFqdn }, ...authHeaders(apiKey) },
       );
 
-      console.log(`[CTD] Status check for ${trackingFqdn}: cname=${res.data?.cname}, ssl=${res.data?.ssl} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`);
+      console.info(`[CTD] Status check for ${trackingFqdn}: cname=${res.data?.cname}, ssl=${res.data?.ssl} (attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`);
 
       const ctdData = res.data;
       if (ctdData && ctdData.cname === true && ctdData.ssl === true) {
-        console.log(`[CTD] Instantly verified CNAME + SSL for ${trackingFqdn} (attempt ${attempt + 1})`);
+        console.info(`[CTD] Instantly verified CNAME + SSL for ${trackingFqdn} (attempt ${attempt + 1})`);
         return true;
       }
     } catch (err: unknown) {
@@ -162,7 +162,7 @@ async function verifyCtdStatus(
     }
 
     if (attempt < CTD_POLL_MAX_ATTEMPTS - 1) {
-      console.log(
+      console.info(
         `[CTD] CTD not fully verified for ${trackingFqdn}, retrying in ${CTD_POLL_INTERVAL_MS}ms `
         + `(attempt ${attempt + 1}/${CTD_POLL_MAX_ATTEMPTS})`,
       );
@@ -582,9 +582,9 @@ export const instantlyProvider: SequencerProvider = {
     const emailLower = providerAccountId.toLowerCase();
 
     // Verify Instantly has detected the CTD CNAME before enabling it
-    console.log(`[updateWarmupSettings] ${emailLower} — warmCustomTrackingDomain=${config.warmCustomTrackingDomain}`);
+    console.info(`[updateWarmupSettings] ${emailLower} — warmCustomTrackingDomain=${config.warmCustomTrackingDomain}`);
     const ctd = await resolveCtdConfig(config, emailLower, apiKey);
-    console.log(`[updateWarmupSettings] ${emailLower} — CTD resolved: enabled=${ctd.config.warmCustomTrackingDomain}, message=${ctd.message ?? "none"}`);
+    console.info(`[updateWarmupSettings] ${emailLower} — CTD resolved: enabled=${ctd.config.warmCustomTrackingDomain}, message=${ctd.message ?? "none"}`);
 
     const payload = buildWarmupPayload(ctd.config, emailLower);
 

@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { findDomainById } from "@/repositories/domain.repository";
 import { DomainDetailClient } from "@/components/domains/domain-detail-client";
@@ -11,7 +11,8 @@ export default async function DomainDetailPage({
 }) {
   const { id } = await params;
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const domain = await findDomainById(id, userId);
 
   if (!domain) {

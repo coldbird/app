@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { findCustomerById } from "@/repositories/customer.repository";
 import { CustomerDetailClient } from "@/components/customers/customer-detail-client";
@@ -11,7 +11,8 @@ export default async function CustomerDetailPage({
 }) {
   const { id } = await params;
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const customer = await findCustomerById(id, userId);
 
   if (!customer) {

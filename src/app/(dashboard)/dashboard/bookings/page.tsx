@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { findBookingsByUser } from "@/repositories/booking.repository";
 import { BookingListClient } from "@/components/bookings/booking-list-client";
 import { serializeForClient } from "@/lib/utils";
@@ -12,7 +13,8 @@ interface BookingsPageProps {
 
 export default async function BookingsPage({ searchParams }: BookingsPageProps) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const params = await searchParams;
 
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);

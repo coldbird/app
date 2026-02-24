@@ -90,7 +90,7 @@ describe("GET /api/cron/health-summary", () => {
 
   it("should log and continue when snapshots are deleted (L48-50 branch)", async () => {
     mockDeleteSnapshotsOlderThan.mockResolvedValue(42);
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "info").mockImplementation(() => {});
 
     await GET(makeRequest(undefined, CRON_SECRET));
 
@@ -102,7 +102,7 @@ describe("GET /api/cron/health-summary", () => {
 
   it("should not log when no snapshots deleted (L48 false branch)", async () => {
     mockDeleteSnapshotsOlderThan.mockResolvedValue(0);
-    const consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "info").mockImplementation(() => {});
 
     await GET(makeRequest(undefined, CRON_SECRET));
 

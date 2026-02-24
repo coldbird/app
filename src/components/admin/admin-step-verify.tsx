@@ -149,7 +149,7 @@ export function AdminStepVerify({
           </Button>
           {verifying && (
             <span className="text-xs text-muted-foreground">
-              Connecting to {config!.imapHost}...
+              Connecting to {config?.imapHost}...
             </span>
           )}
         </div>

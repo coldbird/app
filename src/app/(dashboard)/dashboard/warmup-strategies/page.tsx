@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { findAllWarmupStrategies } from "@/repositories/warmup-strategy.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { findAllTags } from "@/repositories/tag.repository";
@@ -7,7 +8,8 @@ import { serializeForClient } from "@/lib/utils";
 
 export default async function WarmupStrategiesPage() {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const [strategies, customers, tags] = await Promise.all([
     findAllWarmupStrategies(userId),
     findAllCustomers(userId),

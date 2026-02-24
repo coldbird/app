@@ -34,7 +34,7 @@ export async function getSparklineData(
   for (const r of rows) {
     const points = map.get(r.mailboxId) ?? [];
     points.push({
-      date: r.date.toISOString().split("T")[0]!,
+      date: r.date.toISOString().split("T")[0] ?? "",
       inboxRate: Math.round(r.inboxRate * 10000) / 10000,
     });
     map.set(r.mailboxId, points);
@@ -77,7 +77,7 @@ export async function getHeatmapData(
   return rows.map((r) => ({
     mailboxId: r.mailboxId,
     emailAddress: r.emailAddress,
-    date: r.date.toISOString().split("T")[0]!,
+    date: r.date.toISOString().split("T")[0] ?? "",
     inboxRate: Math.round(r.inboxRate * 10000) / 10000,
   }));
 }

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import { countCustomers } from "@/repositories/customer.repository";
 import { countDomains } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider } from "@/repositories/mailbox.repository";
@@ -20,7 +21,8 @@ import Link from "next/link";
 
 export default async function DashboardPage() {
   const session = await auth();
-  const user = session!.user!;
+  if (!session?.user?.id) { redirect("/login"); }
+  const user = session.user;
   const rawName = user.name;
   const userName = rawName ? rawName : "there";
   const userId = user.id;

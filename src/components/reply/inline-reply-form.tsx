@@ -230,7 +230,7 @@ export function InlineReplyForm({
                 type="button"
                 variant="ghost"
                 size="sm"
-                onClick={() => fileInputRef.current!.click()}
+                onClick={() => fileInputRef.current?.click()}
                 className="h-8 gap-1.5 text-xs"
               >
                 <IconPaperclip className="size-3.5" />

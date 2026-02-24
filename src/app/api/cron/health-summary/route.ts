@@ -46,7 +46,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     cutoff.setDate(cutoff.getDate() - 90);
     const deleted = await deleteSnapshotsOlderThan(cutoff);
     if (deleted > 0) {
-      console.log(`[health-summary] Deleted ${deleted} snapshots older than 90 days`);
+      console.info(`[health-summary] Deleted ${deleted} snapshots older than 90 days`);
     }
 
     Sentry.captureCheckIn(

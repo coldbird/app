@@ -83,7 +83,7 @@ export function HealthCheckButton() {
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n\n");
-        buffer = lines.pop()!;
+        buffer = lines.pop() ?? "";
 
         for (const line of lines) {
           const dataLine = line.replace(/^data: /, "").trim();
@@ -152,7 +152,7 @@ export function HealthCheckButton() {
             {isError && (
               <div className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3">
                 <IconAlertTriangle className="size-5 text-destructive mt-0.5 shrink-0" />
-                <p className="text-sm text-destructive">{progress!.message}</p>
+                <p className="text-sm text-destructive">{progress?.message}</p>
               </div>
             )}
 

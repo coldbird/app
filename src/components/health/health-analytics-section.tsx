@@ -38,8 +38,8 @@ export function HealthAnalyticsSection({
   const [isPending, startTransition] = useTransition();
 
   function fetchAnalytics(g: AnalyticsGranularity, days: number, domain?: string, mailbox?: string) {
-    const to = new Date().toISOString().split("T")[0]!;
-    const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split("T")[0]!;
+    const to = new Date().toISOString().split("T")[0] ?? "";
+    const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? "";
 
     startTransition(async () => {
       const result = await getHealthAnalyticsAction({ granularity: g, from, to, domainId: domain, mailboxId: mailbox });

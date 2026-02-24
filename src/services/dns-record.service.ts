@@ -51,9 +51,9 @@ export async function getDnsRecords(
   userId: string,
 ): Promise<ActionResult<DnsRecord[]>> {
   const domain = await getDomainWithZone(domainId, userId);
-  if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
-  return listAllDnsRecords(domain.cloudflareZoneId!);
+  return listAllDnsRecords(domain.cloudflareZoneId);
 }
 
 export async function createDnsRecord(
@@ -64,12 +64,12 @@ export async function createDnsRecord(
   if (data.type === "NS") return { success: false, error: "NS records cannot be created." };
 
   const domain = await getDomainWithZone(domainId, userId);
-  if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
   const sessionError = await assertActiveEditSession(domainId, userId);
   if (sessionError) return sessionError as ActionResult<DnsRecord>;
 
-  return createCloudflareDnsRecord(domain.cloudflareZoneId!, data);
+  return createCloudflareDnsRecord(domain.cloudflareZoneId, data);
 }
 
 export async function updateDnsRecord(
@@ -81,12 +81,12 @@ export async function updateDnsRecord(
   if (data.type === "NS") return { success: false, error: "NS records cannot be edited." };
 
   const domain = await getDomainWithZone(domainId, userId);
-  if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
   const sessionError = await assertActiveEditSession(domainId, userId);
   if (sessionError) return sessionError as ActionResult<DnsRecord>;
 
-  return updateCloudflareDnsRecord(domain.cloudflareZoneId!, recordId, data);
+  return updateCloudflareDnsRecord(domain.cloudflareZoneId, recordId, data);
 }
 
 // ─── OTP Flow ───────────────────────────────────────────────────────────────
@@ -155,9 +155,9 @@ export async function getDomainSecurityLevel(
   userId: string,
 ): Promise<ActionResult<{ level: SecurityLevel }>> {
   const domain = await getDomainWithZone(domainId, userId);
-  if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
-  return getZoneSecurityLevel(domain.cloudflareZoneId!);
+  return getZoneSecurityLevel(domain.cloudflareZoneId);
 }
 
 export async function setDomainSecurityLevel(
@@ -166,10 +166,10 @@ export async function setDomainSecurityLevel(
   level: SecurityLevel,
 ): Promise<ActionResult> {
   const domain = await getDomainWithZone(domainId, userId);
-  if (!domain) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
 
   const sessionError = await assertActiveEditSession(domainId, userId);
   if (sessionError) return sessionError;
 
-  return setZoneSecurityLevel(domain.cloudflareZoneId!, level);
+  return setZoneSecurityLevel(domain.cloudflareZoneId, level);
 }

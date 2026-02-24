@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { redirect } from "next/navigation";
 import {
   findMailboxesPaginated,
   countMailboxesByStatusGroup,
@@ -29,7 +30,8 @@ interface MailboxesPageProps {
 
 export default async function MailboxesPage({ searchParams }: MailboxesPageProps) {
   const session = await auth();
-  const userId = session!.user!.id;
+  if (!session?.user?.id) { redirect("/login"); }
+  const userId = session.user.id;
   const params = await searchParams;
 
   const page = Math.max(1, parseInt(params.page ?? "1", 10) || 1);

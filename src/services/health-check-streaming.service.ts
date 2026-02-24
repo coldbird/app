@@ -97,7 +97,9 @@ export async function runUserHealthCheckWithProgress(
 
     // Fetch analytics per batch with granular progress
     for (let i = 0; i < batches.length; i++) {
-      const { group, emails } = batches[i]!;
+      const batch = batches[i];
+      if (!batch) continue;
+      const { group, emails } = batch;
       fetchedSoFar += emails.length;
 
       onProgress({
@@ -149,7 +151,8 @@ export async function runUserHealthCheckWithProgress(
     const warnings: string[] = [];
 
     for (let i = 0; i < mailboxes.length; i++) {
-      const mb = mailboxes[i]!;
+      const mb = mailboxes[i];
+      if (!mb) continue;
       const entries = allAnalytics.get(mb.emailAddress.toLowerCase()) ?? [];
 
       if (entries.length === 0) {
