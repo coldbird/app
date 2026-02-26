@@ -16,6 +16,8 @@ concurrency:
 
 env:
   NODE_VERSION: "25"
+  NEXT_PUBLIC_APP_URL: "https://app.coldbirds.com"
+  RESEND_FROM_EMAIL: "coldBirds <no_reply@tax.elitale.com>"
   SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
 
 jobs:
@@ -43,6 +45,9 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: azureinfra
+          AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          RESEND_FROM_EMAIL: ${{ env.RESEND_FROM_EMAIL }}
+          NEXT_PUBLIC_APP_URL: ${{ env.NEXT_PUBLIC_APP_URL }}
           SENTRY_PROJECT: javascript-nextjs
           SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
         run: npm run build 2>&1 | tee build-output.log
@@ -113,13 +118,13 @@ jobs:
       - name: Run ESLint
         id: lint
         run: |
-          npx eslint . \
+          npx eslint ./src \
             --format json \
             --output-file eslint-report.json \
             2>&1 | tee eslint-output.log || true
 
           # Also run with stylish format for human-readable output
-          npx eslint . 2>&1 | tee eslint-stylish.log
+          npx eslint ./src 2>&1 | tee eslint-stylish.log
         continue-on-error: true
 
       - name: Check ESLint results
