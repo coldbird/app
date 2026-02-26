@@ -1485,3 +1485,150 @@ describe("MailboxesPage — providers branch", () => {
   });
 });
 
+// ─── 31. Auth redirect branch coverage for all pages ────────────────────
+
+describe("Auth redirect branches — session?.user?.id optional chaining", () => {
+  beforeEach(() => {
+    (redirect as unknown as jest.Mock<any>).mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+  });
+
+  // Helper: tests null session, null user, undefined id
+  const authScenarios = [
+    { desc: "null session", session: null },
+    { desc: "session with null user", session: { user: null } },
+    { desc: "session with undefined id", session: { user: { id: undefined } } },
+  ] as const;
+
+  describe("DashboardPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("AccountPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/account/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("BookingsPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/bookings/page")).default;
+        await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("CustomersPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/customers/page")).default;
+        await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("DomainsPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/domains/page")).default;
+        await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("MailboxesPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
+        await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("ProfilesPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/profiles/page")).default;
+        await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("SequencersPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/sequencers/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("TagsPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/tags/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("DomainProvidersPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/domain-providers/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("WarmupStrategiesPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/warmup-strategies/page")).default;
+        await expect(Page()).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+});
+
+// ─── 32. MailboxesPage — domain/customer/profile filter branches ─────────
+
+describe("MailboxesPage — all filter branches", () => {
+  function setupMocks() {
+    mockAuth();
+    (findMailboxesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
+    (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
+    (findAllDomains as jest.Mock<any>).mockResolvedValue([]);
+    (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([]);
+    (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
+  }
+
+  it("passes domain, customer, profile filter params", async () => {
+    setupMocks();
+    const Page = (await import("./(dashboard)/dashboard/mailboxes/page")).default;
+    await Page({ searchParams: Promise.resolve({ domain: "d1", customer: "c1", profile: "p1", search: "test" }) });
+    expect(findMailboxesPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ domainId: "d1", customerId: "c1", virtualProfileId: "p1", search: "test" }),
+    );
+  });
+});
+

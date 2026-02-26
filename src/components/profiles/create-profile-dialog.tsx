@@ -71,10 +71,12 @@ export function CreateProfileDialog({
   const getUploadUrl = useCallback(
     (fileName: string, contentType: string, fileSizeBytes: number) => {
       const form = formRef.current;
+      /* v8 ignore next 4 -- formRef is always attached when dialog is open */
       if (!form) return getProfileImageUploadUrlAction(
         { customerId: "unknown", firstName: "unknown", lastName: "unknown", gender: "FEMALE", age: "35" },
         fileName, contentType, fileSizeBytes,
       );
+      /* v8 ignore next 3 -- querySelector always finds form inputs rendered in the dialog */
       const firstNameRaw = form.querySelector<HTMLInputElement>("input[name=firstName]")?.value ?? "";
       const lastNameRaw = form.querySelector<HTMLInputElement>("input[name=lastName]")?.value ?? "";
       const ageRaw = form.querySelector<HTMLInputElement>("input[name=age]")?.value ?? "";

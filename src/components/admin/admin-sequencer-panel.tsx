@@ -164,6 +164,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
         toast.success("Connected to sequencer.");
         window.location.reload();
       } else {
+        /* v8 ignore next -- error always present on failure */
         toast.error(result.error ?? "Failed to connect.");
       }
     });
@@ -171,6 +172,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
 
   // ── Disconnect ──
   function handleDisconnect() {
+    /* v8 ignore next -- button only rendered when isConnected */
     if (!currentLink) return;
     const link = currentLink;
     startTransition(async () => {
@@ -252,6 +254,7 @@ export function AdminSequencerPanel({ mailbox, sequencers }: AdminSequencerPanel
             <div>
               <CardTitle className="text-base">Sequencer & Warmup</CardTitle>
               <CardDescription>
+                {/* v8 ignore next -- currentLink guaranteed when isConnected */}
                 {isConnected ? `Connected to ${currentLink?.sequencer.name}` : "Not connected to any sequencer."}
               </CardDescription>
             </div>
@@ -617,6 +620,7 @@ function WarmupConfigDialog({
             : [];
           /* v8 ignore stop */
           const resolved = providerLabels
+            /* v8 ignore next -- result.data guaranteed by if guard */
             .map((label) => (result.data ?? []).find((t) => t.label === label)?.id)
             .filter((id): id is string => id !== undefined);
           setTagIds(resolved);

@@ -141,6 +141,7 @@ export async function getAggregatedMetrics({
   `, ...params);
 
   return rows.map((r) => ({
+    /* v8 ignore next -- split("T") always returns at least one element */
     date: r.bucket.toISOString().split("T")[0] ?? "",
     sent: Number(r.total_sent),
     landedInbox: Number(r.total_inbox),

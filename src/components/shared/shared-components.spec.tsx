@@ -252,6 +252,7 @@ beforeEach(() => {
 
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { BirdErrorScene } from "@/components/shared/bird-error-scene";
 import { FormErrorBanner, FieldError } from "@/components/shared/form-errors";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -1219,5 +1220,114 @@ describe("ImageUpload — handleFileSelect via file input", () => {
     fireEvent.click(replaceBtn);
     expect(clickSpy).toHaveBeenCalled();
     clickSpy.mockRestore();
+  });
+});
+
+// ===========================================================================
+// BirdErrorScene
+// ===========================================================================
+
+const mockRouter = {
+  push: jest.fn(),
+  replace: jest.fn(),
+  refresh: jest.fn(),
+  back: jest.fn(),
+  prefetch: jest.fn(),
+};
+
+describe("BirdErrorScene", () => {
+  beforeEach(() => {
+    const nav = jest.requireMock("next/navigation") as { useRouter: jest.Mock };
+    nav.useRouter.mockReturnValue(mockRouter);
+  });
+
+  it("renders default unknown scene with 3 birds", () => {
+    render(<BirdErrorScene />);
+    expect(screen.getByText("Something Went Squawk")).toBeInTheDocument();
+    expect(screen.getByText("Try Again")).toBeInTheDocument();
+    expect(screen.getByText("Back to Nest")).toBeInTheDocument();
+    // Default birdCount is 3 — birds have viewBox "0 0 80 80", clouds "0 0 200 80"
+    const birds = document.querySelectorAll('svg[viewBox="0 0 80 80"]');
+    expect(birds.length).toBe(3);
+  });
+
+  it("renders a known sceneKey (404) with custom birdCount", () => {
+    render(<BirdErrorScene sceneKey="404" />);
+    expect(screen.getByText("Nest Not Found")).toBeInTheDocument();
+    // 404 scene has birdCount: 4
+    const birds = document.querySelectorAll('svg[viewBox="0 0 80 80"]');
+    expect(birds.length).toBe(4);
+  });
+
+  it("falls back to 'unknown' for unrecognised sceneKey", () => {
+    render(<BirdErrorScene sceneKey="bogus" />);
+    expect(screen.getByText("Something Went Squawk")).toBeInTheDocument();
+  });
+
+  it("uses configOverride when provided", () => {
+    render(
+      <BirdErrorScene
+        config={{
+          statusCode: 503,
+          title: "Custom Title",
+          description: "Custom desc",
+          birdQuote: "Squawk!",
+          birdCount: 1,
+        }}
+      />,
+    );
+    expect(screen.getByText("Custom Title")).toBeInTheDocument();
+    const birds = document.querySelectorAll('svg[viewBox="0 0 80 80"]');
+    expect(birds.length).toBe(1);
+  });
+
+  it("calls onRetry instead of router.refresh when provided", () => {
+    const onRetry = jest.fn();
+    render(<BirdErrorScene onRetry={onRetry} />);
+    fireEvent.click(screen.getByText("Try Again"));
+    expect(onRetry).toHaveBeenCalled();
+    expect(mockRouter.refresh).not.toHaveBeenCalled();
+  });
+
+  it("calls router.refresh when onRetry is not provided", () => {
+    render(<BirdErrorScene />);
+    fireEvent.click(screen.getByText("Try Again"));
+    expect(mockRouter.refresh).toHaveBeenCalled();
+  });
+
+  it("hides the home button when hideHome is true", () => {
+    render(<BirdErrorScene hideHome />);
+    expect(screen.queryByText("Back to Nest")).not.toBeInTheDocument();
+  });
+
+  it("navigates to /dashboard when Back to Nest is clicked", () => {
+    render(<BirdErrorScene />);
+    fireEvent.click(screen.getByText("Back to Nest"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("renders ColdBird with flip class for odd-positioned birds", () => {
+    render(<BirdErrorScene sceneKey="403" />);
+    // 403 has birdCount: 2, so bird 0 is normal and bird 1 is flipped
+    const birds = document.querySelectorAll('svg[viewBox="0 0 80 80"]');
+    expect(birds.length).toBe(2);
+    // First bird should NOT have scale-x-[-1], second should
+    expect(birds[0]!.getAttribute("class")).not.toContain("scale-x-[-1]");
+    expect(birds[1]!.getAttribute("class")).toContain("scale-x-[-1]");
+  });
+
+  it("renders config with no birdCount (defaults to 3)", () => {
+    render(
+      <BirdErrorScene
+        config={{
+          statusCode: 999,
+          title: "No Count",
+          description: "Desc",
+          birdQuote: "Quote",
+        }}
+      />,
+    );
+    const birds = document.querySelectorAll('svg[viewBox="0 0 80 80"]');
+    expect(birds.length).toBe(3);
   });
 });

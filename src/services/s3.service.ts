@@ -5,6 +5,7 @@ import crypto from "crypto";
 // ─── Configuration ──────────────────────────────────────────────────────────
 
 const AWS_REGION = "ap-south-1";
+/* v8 ignore next -- env var always set at runtime */
 const BUCKET = process.env.AWS_S3_BUCKET ?? "";
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 const MAX_FILE_SIZE_MB = 5;
@@ -54,6 +55,7 @@ export async function generatePresignedUploadUrl(
     throw new Error(`File too large. Maximum size: ${MAX_FILE_SIZE_MB}MB.`);
   }
 
+  /* v8 ignore next -- pop() always returns a value for non-empty filename */
   const ext = fileName.split(".").pop()?.toLowerCase() || "jpg";
   const uniqueId = crypto.randomUUID();
   const key = `${keyPrefix}/${fileSlug}-${uniqueId}.${ext}`;

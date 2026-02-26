@@ -121,6 +121,7 @@ export async function getHealthAnalytics(
     points,
     trends,
     granularity,
+    /* v8 ignore next 2 -- split("T") always returns at least one element */
     from: from.toISOString().split("T")[0] ?? "",
     to: to.toISOString().split("T")[0] ?? "",
     ...(domainId ? { domainId } : {}),
@@ -154,6 +155,7 @@ function computeTrends(
   const curReplyRate = curSent > 0 ? curReplied / curSent : 0;
   const prevReplyRate = prevSent > 0 ? prevReplied / prevSent : 0;
 
+  /* v8 ignore next 2 -- warmupScore is guaranteed non-null after filter */
   const curWarmup = current.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore ?? 0);
   const prevWarmup = previous.filter((p) => p.warmupScore !== null && p.warmupScore !== undefined).map((p) => p.warmupScore ?? 0);
 

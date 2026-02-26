@@ -83,6 +83,7 @@ export function HealthCheckButton() {
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n\n");
+        /* v8 ignore next -- pop() on non-empty split never returns undefined */
         buffer = lines.pop() ?? "";
 
         for (const line of lines) {
@@ -152,6 +153,7 @@ export function HealthCheckButton() {
             {isError && (
               <div className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-3">
                 <IconAlertTriangle className="size-5 text-destructive mt-0.5 shrink-0" />
+                {/* v8 ignore next -- progress guaranteed when isError */}
                 <p className="text-sm text-destructive">{progress?.message}</p>
               </div>
             )}

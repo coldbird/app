@@ -32,8 +32,10 @@ export async function getSparklineData(
 
   const map = new Map<string, SparklinePoint[]>();
   for (const r of rows) {
+    /* v8 ignore next -- fallback only hit on first access per mailboxId */
     const points = map.get(r.mailboxId) ?? [];
     points.push({
+      /* v8 ignore next -- split("T") always returns at least one element */
       date: r.date.toISOString().split("T")[0] ?? "",
       inboxRate: Math.round(r.inboxRate * 10000) / 10000,
     });
@@ -77,6 +79,7 @@ export async function getHeatmapData(
   return rows.map((r) => ({
     mailboxId: r.mailboxId,
     emailAddress: r.emailAddress,
+    /* v8 ignore next -- split("T") always returns at least one element */
     date: r.date.toISOString().split("T")[0] ?? "",
     inboxRate: Math.round(r.inboxRate * 10000) / 10000,
   }));

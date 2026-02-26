@@ -90,7 +90,14 @@ jest.mock("next/error", () => ({
   __esModule: true,
   default: ({ statusCode }: any) => <div data-testid="next-error">Error {statusCode}</div>,
 }));
-
+/* ── BirdErrorScene mock ───────────────────────────────────────────── */
+jest.mock("@/components/shared/bird-error-scene", () => ({
+  BirdErrorScene: ({ sceneKey, onRetry }: { sceneKey: string; onRetry?: () => void }) => (
+    <div data-testid="bird-error-scene" data-scene={sceneKey}>
+      {onRetry && <button data-testid="retry-btn" onClick={onRetry}>Retry</button>}
+    </div>
+  ),
+}));
 /* ── Imports ───────────────────────────────────────────────────────────── */
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 import { isAdminAuthenticated } from "@/actions/admin.actions";
@@ -320,5 +327,74 @@ describe("GlobalError", () => {
     const resetFn = jest.fn();
     render(<GlobalError error={testError} reset={resetFn} />);
     expect(Sentry.captureException).toHaveBeenCalledWith(testError);
+  });
+
+  it("calls reset when Try Again button is clicked", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    const GlobalError = (await import("./global-error")).default;
+    const testError = new Error("Reset test");
+    const resetFn = jest.fn();
+    render(<GlobalError error={testError} reset={resetFn} />);
+    fireEvent.click(screen.getByText("↻ Try Again"));
+    expect(resetFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders Back to Nest link", async () => {
+    const GlobalError = (await import("./global-error")).default;
+    render(<GlobalError error={new Error("test")} reset={jest.fn()} />);
+    const link = screen.getByText("🏠 Back to Nest");
+    expect(link).toBeInTheDocument();
+    expect(link.closest("a")).toHaveAttribute("href", "/dashboard");
+  });
+
+  it("renders bird SVGs with alternating scaleX transform", async () => {
+    const GlobalError = (await import("./global-error")).default;
+    render(<GlobalError error={new Error("test")} reset={jest.fn()} />);
+    const birds = document.querySelectorAll(".bird");
+    expect(birds).toHaveLength(5);
+  });
+});
+
+// ─── 7. ErrorPage ────────────────────────────────────────────────────────
+
+describe("ErrorPage", () => {
+  it("renders BirdErrorScene with 500 sceneKey", async () => {
+    const ErrorPage = (await import("./error")).default;
+    const testError = new Error("Page error");
+    const resetFn = jest.fn();
+    render(<ErrorPage error={testError} reset={resetFn} />);
+    expect(screen.getByTestId("bird-error-scene")).toHaveAttribute("data-scene", "500");
+  });
+
+  it("reports error to Sentry on mount", async () => {
+    const ErrorPage = (await import("./error")).default;
+    const testError = new Error("Sentry error page");
+    render(<ErrorPage error={testError} reset={jest.fn()} />);
+    expect(Sentry.captureException).toHaveBeenCalledWith(testError);
+  });
+
+  it("passes reset as onRetry to BirdErrorScene", async () => {
+    const { fireEvent } = await import("@testing-library/react");
+    const ErrorPage = (await import("./error")).default;
+    const resetFn = jest.fn();
+    render(<ErrorPage error={new Error("test")} reset={resetFn} />);
+    fireEvent.click(screen.getByTestId("retry-btn"));
+    expect(resetFn).toHaveBeenCalledTimes(1);
+  });
+});
+
+// ─── 8. NotFound ─────────────────────────────────────────────────────────
+
+describe("NotFound", () => {
+  it("renders BirdErrorScene with 404 sceneKey", async () => {
+    const NotFound = (await import("./not-found")).default;
+    render(<NotFound />);
+    expect(screen.getByTestId("bird-error-scene")).toHaveAttribute("data-scene", "404");
+  });
+
+  it("does not render retry button", async () => {
+    const NotFound = (await import("./not-found")).default;
+    render(<NotFound />);
+    expect(screen.queryByTestId("retry-btn")).not.toBeInTheDocument();
   });
 });

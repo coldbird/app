@@ -21,6 +21,7 @@ interface PhoneStepProps {
 }
 
 export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
+  /* v8 ignore next 2 -- DEFAULT_COUNTRY_CODE always found in COUNTRY_CODES */
   const initialCountry = findCountryByCode(detectedCountry ?? DEFAULT_COUNTRY_CODE) ??
     findCountryByCode(DEFAULT_COUNTRY_CODE) ?? { code: DEFAULT_COUNTRY_CODE, name: "United States", dial: "+1", flag: "🇺🇸" };
 

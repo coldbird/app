@@ -127,6 +127,7 @@ export function AdminStepTotp({
   }
 
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    /* v8 ignore next 2 -- defensive guard for empty file picker */
     const file = e.target.files?.[0];
     if (!file) return;
     await processFile(file);

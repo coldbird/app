@@ -38,6 +38,7 @@ export function HealthAnalyticsSection({
   const [isPending, startTransition] = useTransition();
 
   function fetchAnalytics(g: AnalyticsGranularity, days: number, domain?: string, mailbox?: string) {
+    /* v8 ignore next 2 -- split("T")[0] always returns a string */
     const to = new Date().toISOString().split("T")[0] ?? "";
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? "";
 

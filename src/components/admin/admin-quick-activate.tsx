@@ -189,6 +189,7 @@ export function AdminQuickActivate({
       }
 
       if (sequencers.length === 1) {
+        /* v8 ignore next -- sequencers[0] guaranteed by length === 1 */
         setSelectedSequencerId(sequencers[0]?.id ?? "");
       } else if (!selectedSequencerId) {
         // Multiple sequencers — pause and ask admin

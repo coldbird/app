@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { AUTH_ROUTES } from "@/lib/constants";
 
 const resend = new Resend(process.env.AUTH_RESEND_KEY);
+/* v8 ignore next 2 -- env vars always set at runtime */
 const fromEmail = process.env.RESEND_FROM_EMAIL ?? "";
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
 

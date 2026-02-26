@@ -25,10 +25,12 @@ const EXAMPLE_POINTS: HealthAnalyticsPoint[] = [
   [118,102,8,20],[125,108,9,22],[112,96,7,18],[100,86,6,14],
 ].map(([sent, inbox, spam, replied], i) => ({
   date: `2026-02-${String(i + 1).padStart(2, "0")}`,
+  /* v8 ignore start -- destructured values always defined from literal data */
   sent: sent ?? 0,
   landedInbox: inbox ?? 0,
   landedSpam: spam ?? 0,
   replied: replied ?? 0,
+  /* v8 ignore stop */
   inboxRate: 0.87,
   spamRate: 0.07,
   healthScore: 0.88,

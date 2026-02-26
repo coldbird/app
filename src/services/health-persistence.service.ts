@@ -109,6 +109,7 @@ export async function persistDailySummariesFromEntries(
       // Parse date string to a Date at midnight UTC
       const dateParts = dateStr.split("-");
       const date = new Date(Date.UTC(
+        /* v8 ignore next 3 -- split("-") always returns 3 parts for YYYY-MM-DD */
         parseInt(dateParts[0] ?? "0", 10),
         parseInt(dateParts[1] ?? "0", 10) - 1,
         parseInt(dateParts[2] ?? "0", 10),

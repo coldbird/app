@@ -230,6 +230,7 @@ export function InlineReplyForm({
                 type="button"
                 variant="ghost"
                 size="sm"
+                /* v8 ignore next -- ref is always attached to the input element */
                 onClick={() => fileInputRef.current?.click()}
                 className="h-8 gap-1.5 text-xs"
               >

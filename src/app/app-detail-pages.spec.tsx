@@ -336,3 +336,47 @@ describe("ReplyMailboxFolderPage", () => {
     expect(screen.getByTestId("reply-mailbox-client")).toHaveTextContent("Sent Mail");
   });
 });
+
+// ─── 6. Auth redirect branch coverage — session?.user?.id chaining ──────
+
+describe("Detail pages — auth redirect branches", () => {
+  beforeEach(() => {
+    mockRedirect.mockImplementation(() => { throw new Error("NEXT_REDIRECT"); });
+  });
+
+  const authScenarios = [
+    { desc: "null session", session: null },
+    { desc: "session with null user", session: { user: null } },
+    { desc: "session with undefined id", session: { user: { id: undefined } } },
+  ] as const;
+
+  describe("CustomerDetailPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/customers/[id]/page")).default;
+        await expect(Page({ params: Promise.resolve({ id: "c1" }) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("DomainDetailPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/domains/[id]/page")).default;
+        await expect(Page({ params: Promise.resolve({ id: "d1" }) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+
+  describe("MailboxDetailPage", () => {
+    authScenarios.forEach(({ desc, session }) => {
+      it(`redirects for ${desc}`, async () => {
+        (auth as jest.Mock<any>).mockResolvedValue(session);
+        const Page = (await import("./(dashboard)/dashboard/mailboxes/[id]/page")).default;
+        await expect(Page({ params: Promise.resolve({ id: "mb1" }) })).rejects.toThrow("NEXT_REDIRECT");
+      });
+    });
+  });
+});

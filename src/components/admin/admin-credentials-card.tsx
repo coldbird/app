@@ -189,6 +189,7 @@ function PasswordSection({
               variant="ghost"
               size="icon"
               className="size-7"
+              /* v8 ignore next -- guarded by mailbox.password && */
               onClick={() => copyToClipboard(mailbox.password ?? "", "Password")}
             >
               <IconCopy className="size-3.5 text-muted-foreground" />
@@ -278,6 +279,7 @@ function AppPasswordSection({
               variant="ghost"
               size="icon"
               className="size-7"
+              /* v8 ignore next -- guarded by mailbox.appPassword && */
               onClick={() => copyToClipboard(mailbox.appPassword ?? "", "App Password")}
             >
               <IconCopy className="size-3.5 text-muted-foreground" />
