@@ -11,3 +11,4 @@ export { ImageUpload, type GetUploadUrlFn } from "./image-upload";
 export { SettingsCard } from "./settings-card";
 export { Logo } from "./logo";
 export { TagMultiSelect, type TagOption } from "./tag-multi-select";
+export { BirdErrorScene, ERROR_SCENES, type ErrorSceneConfig } from "./bird-error-scene";

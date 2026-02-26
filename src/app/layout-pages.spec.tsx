@@ -306,17 +306,19 @@ describe("HomePage", () => {
 // ─── 6. GlobalError ──────────────────────────────────────────────────────
 
 describe("GlobalError", () => {
-  it("renders error page with status code 0", async () => {
+  it("renders bird-themed 500 error page", async () => {
     const GlobalError = (await import("./global-error")).default;
     const testError = new Error("Test error");
-    render(<GlobalError error={testError} />);
-    expect(screen.getByTestId("next-error")).toHaveTextContent("Error 0");
+    const resetFn = jest.fn();
+    render(<GlobalError error={testError} reset={resetFn} />);
+    expect(screen.getByText("Internal Bird Malfunction")).toBeInTheDocument();
   });
 
   it("reports error to Sentry", async () => {
     const GlobalError = (await import("./global-error")).default;
     const testError = new Error("Sentry test");
-    render(<GlobalError error={testError} />);
+    const resetFn = jest.fn();
+    render(<GlobalError error={testError} reset={resetFn} />);
     expect(Sentry.captureException).toHaveBeenCalledWith(testError);
   });
 });

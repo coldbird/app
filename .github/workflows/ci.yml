@@ -1,0 +1,500 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# coldBirds CI — Build + Lint + Test + 100 % Coverage Gate
+# Sends detailed Slack notifications on any failure.
+# ──────────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "25"
+  SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+jobs:
+  # ── 1. Build ──────────────────────────────────────────────────────────────
+  build:
+    name: "Build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Build Next.js
+        id: build
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: azureinfra
+          SENTRY_PROJECT: javascript-nextjs
+          SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+        run: npm run build 2>&1 | tee build-output.log
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-output.log
+
+      - name: Slack — build failure
+        if: failure()
+        run: |
+          # Extract last 80 lines of build errors (keeps Slack payload under 3000 chars)
+          ERRORS=$(tail -80 build-output.log | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
+          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
+          AUTHOR=$(git log -1 --pretty=%an)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
+
+          curl -sS -X POST "$SLACK_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d @- <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "🚨 Build Failed — coldBirds CI", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Run:*\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Logs>" }
+                ]
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Build Errors:*\n\`\`\`${ERRORS}\`\`\`" }
+              }
+            ]
+          }
+          EOF
+
+  # ── 2. Lint ───────────────────────────────────────────────────────────────
+  lint:
+    name: "ESLint"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Run ESLint
+        id: lint
+        run: |
+          npx eslint . \
+            --format json \
+            --output-file eslint-report.json \
+            2>&1 | tee eslint-output.log || true
+
+          # Also run with stylish format for human-readable output
+          npx eslint . 2>&1 | tee eslint-stylish.log
+        continue-on-error: true
+
+      - name: Check ESLint results
+        id: lint_check
+        run: |
+          node - <<'SCRIPT'
+          const fs = require("fs");
+
+          const reportPath = "eslint-report.json";
+          if (!fs.existsSync(reportPath)) {
+            fs.appendFileSync(process.env.GITHUB_ENV, "LINT_PASS=false\n");
+            fs.appendFileSync(process.env.GITHUB_ENV, "LINT_ERRORS=ESLint report not found\n");
+            process.exit(1);
+          }
+
+          const report = JSON.parse(fs.readFileSync(reportPath, "utf-8"));
+          let totalErrors = 0;
+          let totalWarnings = 0;
+          const errorFiles = [];
+
+          for (const file of report) {
+            if (file.errorCount > 0 || file.warningCount > 0) {
+              const relPath = file.filePath.replace(process.cwd() + "/", "");
+              const issues = [];
+              for (const msg of file.messages) {
+                const severity = msg.severity === 2 ? "error" : "warn";
+                issues.push(`  L${msg.line}:${msg.column} ${severity} ${msg.message} (${msg.ruleId})`);
+              }
+              if (file.errorCount > 0) {
+                errorFiles.push({ file: relPath, errors: file.errorCount, warnings: file.warningCount, issues });
+              }
+              totalErrors += file.errorCount;
+              totalWarnings += file.warningCount;
+            }
+          }
+
+          console.log(`ESLint: ${totalErrors} errors, ${totalWarnings} warnings across ${errorFiles.length} files`);
+
+          if (totalErrors === 0) {
+            fs.appendFileSync(process.env.GITHUB_ENV, "LINT_PASS=true\n");
+            console.log("ESLint passed (0 errors)");
+            process.exit(0);
+          }
+
+          // Build report for Slack
+          const lines = [`${totalErrors} errors, ${totalWarnings} warnings\n`];
+          errorFiles.sort((a, b) => b.errors - a.errors);
+          for (const f of errorFiles.slice(0, 20)) {
+            lines.push(`${f.file} (${f.errors} errors)`);
+            for (const issue of f.issues.slice(0, 5)) {
+              lines.push(issue);
+            }
+            if (f.issues.length > 5) lines.push(`  ... and ${f.issues.length - 5} more`);
+          }
+          if (errorFiles.length > 20) lines.push(`\n... and ${errorFiles.length - 20} more files`);
+
+          const lintReport = lines.join("\n");
+          console.log(lintReport);
+
+          const delimiter = "EOF_LINT_" + Date.now();
+          fs.appendFileSync(process.env.GITHUB_ENV, "LINT_PASS=false\n");
+          fs.appendFileSync(process.env.GITHUB_ENV, `LINT_REPORT<<${delimiter}\n${lintReport}\n${delimiter}\n`);
+
+          const fileList = errorFiles.map(f => f.file).join("\n");
+          fs.appendFileSync(process.env.GITHUB_ENV, `LINT_FILES<<${delimiter}\n${fileList}\n${delimiter}\n`);
+
+          process.exit(1);
+          SCRIPT
+
+      - name: Upload lint report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-report
+          path: |
+            eslint-report.json
+            eslint-stylish.log
+
+      - name: Slack — lint failure
+        if: failure() && env.LINT_PASS == 'false'
+        run: |
+          REPORT=$(echo "$LINT_REPORT" | head -50 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
+          FILES=$(echo "$LINT_FILES" | head -20 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-1400)
+          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
+          AUTHOR=$(git log -1 --pretty=%an)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
+
+          curl -sS -X POST "$SLACK_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d @- <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "🧹 ESLint Errors — coldBirds CI", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Run:*\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Logs>" }
+                ]
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Lint Errors (copy → paste to fix):*\n\`\`\`${REPORT}\`\`\`" }
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Files with errors:*\n\`\`\`${FILES}\`\`\`" }
+              }
+            ]
+          }
+          EOF
+
+  # ── 3. Test + Coverage ────────────────────────────────────────────────────
+  test:
+    name: "Test & Coverage (100%)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      # ── Run tests with JSON + text coverage reporters ───────────────────
+      - name: Run tests
+        id: test
+        run: |
+          npx jest \
+            --ci \
+            --forceExit \
+            --coverage \
+            --coverageReporters=json-summary \
+            --coverageReporters=text \
+            --coverageReporters=text-summary \
+            2>&1 | tee test-output.log
+
+          # Capture jest exit code (pipefail not needed — tee preserves it)
+          echo "TEST_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
+      # ── Check 100% coverage ─────────────────────────────────────────────
+      - name: Enforce 100% coverage
+        id: coverage
+        if: always() && steps.test.outcome != 'skipped'
+        run: |
+          node - <<'SCRIPT'
+          const fs = require("fs");
+
+          // ── Read coverage summary ──────────────────────────────────────
+          const summaryPath = "coverage/coverage-summary.json";
+          if (!fs.existsSync(summaryPath)) {
+            fs.appendFileSync(process.env.GITHUB_ENV, "COV_PASS=false\n");
+            fs.appendFileSync(process.env.GITHUB_ENV, "COV_REPORT=Coverage summary file not found — tests may have crashed.\n");
+            process.exit(1);
+          }
+
+          const summary = JSON.parse(fs.readFileSync(summaryPath, "utf-8"));
+          const metrics = ["statements", "branches", "functions", "lines"];
+          const failures = [];
+          const fileGaps = [];
+
+          // ── Check totals ───────────────────────────────────────────────
+          const totals = summary.total;
+          for (const m of metrics) {
+            const pct = totals[m]?.pct ?? 0;
+            if (pct < 100) {
+              failures.push(`${m}: ${pct}%`);
+            }
+          }
+
+          // ── Find per-file gaps ─────────────────────────────────────────
+          for (const [filePath, data] of Object.entries(summary)) {
+            if (filePath === "total") continue;
+            const gaps = [];
+            for (const m of metrics) {
+              const pct = data[m]?.pct ?? 0;
+              const total = data[m]?.total ?? 0;
+              const covered = data[m]?.covered ?? 0;
+              if (pct < 100 && total > 0) {
+                gaps.push(`${m}: ${pct}% (${covered}/${total})`);
+              }
+            }
+            if (gaps.length > 0) {
+              // Strip the CWD prefix for readability
+              const displayPath = filePath.replace(process.cwd() + "/", "");
+              fileGaps.push({ file: displayPath, gaps });
+            }
+          }
+
+          // ── Build report ───────────────────────────────────────────────
+          const lines = [];
+          if (failures.length > 0) {
+            lines.push(`TOTAL COVERAGE GAPS: ${failures.join(" | ")}`);
+          }
+          lines.push(`\nUncovered files (${fileGaps.length}):\n`);
+          // Sort by file path for consistent output
+          fileGaps.sort((a, b) => a.file.localeCompare(b.file));
+          for (const { file, gaps } of fileGaps) {
+            lines.push(`  ${file}`);
+            lines.push(`    → ${gaps.join(" | ")}`);
+          }
+
+          const report = lines.join("\n");
+          console.log(report);
+
+          // ── Write to env for Slack step ────────────────────────────────
+          // Use a delimiter to handle multi-line values
+          const delimiter = "EOF_COV_" + Date.now();
+          fs.appendFileSync(process.env.GITHUB_ENV, `COV_PASS=${failures.length === 0}\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `COV_REPORT<<${delimiter}\n${report}\n${delimiter}\n`);
+
+          // ── Also write uncovered file list for easy copy-paste ─────────
+          const fileList = fileGaps.map(f => f.file).join("\n");
+          fs.appendFileSync(process.env.GITHUB_ENV, `COV_FILES<<${delimiter}\n${fileList}\n${delimiter}\n`);
+
+          if (failures.length > 0) process.exit(1);
+          SCRIPT
+
+      # ── Upload artifacts ────────────────────────────────────────────────
+      - name: Upload test output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            test-output.log
+            coverage/coverage-summary.json
+
+      # ── Slack — test failures ───────────────────────────────────────────
+      - name: Slack — test failure
+        if: failure() && env.TEST_EXIT_CODE != '0'
+        run: |
+          # Extract failed test names and error snippets
+          FAILURES=$(grep -A 5 "●" test-output.log | head -100 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
+          SUMMARY=$(grep -E "^(Tests|Test Suites):" test-output.log | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
+          AUTHOR=$(git log -1 --pretty=%an)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
+
+          curl -sS -X POST "$SLACK_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d @- <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "❌ Tests Failed — coldBirds CI", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Summary:*\n${SUMMARY}" }
+                ]
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Failing Tests:*\n\`\`\`${FAILURES}\`\`\`" }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "View Run" },
+                    "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      # ── Slack — coverage below 100% ────────────────────────────────────
+      - name: Slack — coverage gap
+        if: failure() && env.COV_PASS == 'false'
+        run: |
+          # Truncate for Slack block limit
+          REPORT=$(echo "$COV_REPORT" | head -60 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
+          FILES=$(echo "$COV_FILES" | head -30 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-1400)
+          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
+          AUTHOR=$(git log -1 --pretty=%an)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
+
+          # Read totals for the header
+          STMTS=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.statements.pct+'%')" 2>/dev/null || echo "??%")
+          BRANCHES=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.branches.pct+'%')" 2>/dev/null || echo "??%")
+          FUNCS=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.functions.pct+'%')" 2>/dev/null || echo "??%")
+          LINES=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.lines.pct+'%')" 2>/dev/null || echo "??%")
+
+          curl -sS -X POST "$SLACK_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d @- <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "📉 Coverage Below 100% — coldBirds CI", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Totals:*\nStmts ${STMTS} | Branch ${BRANCHES}\nFuncs ${FUNCS} | Lines ${LINES}" }
+                ]
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Coverage Gaps (copy → paste to fix):*\n\`\`\`${REPORT}\`\`\`" }
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Uncovered Files:*\n\`\`\`${FILES}\`\`\`" }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "View Run" },
+                    "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      # ── Slack — all green 🎉 ───────────────────────────────────────────
+      - name: Slack — success
+        if: success()
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
+          AUTHOR=$(git log -1 --pretty=%an)
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
+
+          curl -sS -X POST "$SLACK_WEBHOOK" \
+            -H "Content-Type: application/json" \
+            -d @- <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "✅ Tests & Coverage Passed — coldBirds", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Coverage:*\n💯 100% across all metrics\n*Lint:*\n✅ (see lint job)" }
+                ]
+              }
+            ]
+          }
+          EOF

@@ -60,7 +60,7 @@ export function computeMailboxHealth(
   now: Date,
   accountInfo: ProviderAccountInfo | null,
 ): ComputedMailboxHealth {
-  const cutoff = new Date();
+  const cutoff = new Date(now.getTime());
   cutoff.setDate(cutoff.getDate() - HEALTH_CONSTANTS.ANALYTICS_LOOKBACK_DAYS);
 
   const recentEntries = entries.filter((e) => new Date(e.date) >= cutoff);

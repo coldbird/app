@@ -241,3 +241,9 @@
 .dark .ql-editor a {
   color: oklch(0.7 0.15 250);
 }
+
+/* ── Error page cloud float animation ─────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
