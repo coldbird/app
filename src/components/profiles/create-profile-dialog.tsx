@@ -72,7 +72,7 @@ export function CreateProfileDialog({
     (fileName: string, contentType: string, fileSizeBytes: number) => {
       const form = formRef.current;
       if (!form) return getProfileImageUploadUrlAction(
-        { customerId: "unknown", firstName: "unknown", lastName: "unknown", gender: "FEMALE", age: 35 },
+        { customerId: "unknown", firstName: "unknown", lastName: "unknown", gender: "FEMALE", age: "35" },
         fileName, contentType, fileSizeBytes,
       );
       const firstNameRaw = form.querySelector<HTMLInputElement>("input[name=firstName]")?.value ?? "";

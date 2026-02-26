@@ -22,7 +22,7 @@ interface PhoneStepProps {
 
 export function PhoneStep({ onAdvance, detectedCountry }: PhoneStepProps) {
   const initialCountry = findCountryByCode(detectedCountry ?? DEFAULT_COUNTRY_CODE) ??
-    findCountryByCode(DEFAULT_COUNTRY_CODE) ?? { code: DEFAULT_COUNTRY_CODE, name: "United States", dialCode: "+1", flag: "🇺🇸" } as CountryCode;
+    findCountryByCode(DEFAULT_COUNTRY_CODE) ?? { code: DEFAULT_COUNTRY_CODE, name: "United States", dial: "+1", flag: "🇺🇸" };
 
   const [selectedCountry, setSelectedCountry] = useState<CountryCode>(initialCountry);
   const [number, setNumber] = useState("");
