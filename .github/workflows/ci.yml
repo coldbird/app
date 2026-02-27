@@ -276,6 +276,22 @@ jobs:
 
       # ── Run tests with JSON + text coverage reporters ───────────────────
       - name: Run tests
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: azureinfra
+          AWS_ACCESS_KEY_ID: "key"
+          AWS_SECRET_ACCESS_KEY: "secret"
+          AWS_S3_BUCKET: "cold-birds-secret" # files will be publicly redable
+          AWS_DEFAULT_REGION: "ap-south-1"
+          TWILLIO_A_SID: "sid"
+          TWILLIO_AUTH_SECRET: "secret"
+          TWILLIO_PRIMARY_TOKEN: "primary"
+          TWILLIO_FROM_NUMBER: "+1776689896"
+          AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          RESEND_FROM_EMAIL: ${{ env.RESEND_FROM_EMAIL }}
+          NEXT_PUBLIC_APP_URL: ${{ env.NEXT_PUBLIC_APP_URL }}
+          SENTRY_PROJECT: javascript-nextjs
+          SENTRY_ENVIRONMENT: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
         id: test
         run: |
           npx jest \
