@@ -6,9 +6,9 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [*]
   pull_request:
-    branches: [main, develop]
+    branches: [*]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,7 +18,6 @@ env:
   NODE_VERSION: "25"
   NEXT_PUBLIC_APP_URL: "https://app.coldbirds.com"
   RESEND_FROM_EMAIL: "coldBirds <no_reply@tax.elitale.com>"
-  SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_URL }}
 
 jobs:
   # ── 1. Build ──────────────────────────────────────────────────────────────
@@ -27,9 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.0.2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -59,7 +58,7 @@ jobs:
           name: build-log
           path: build-output.log
 
-      - name: Slack — build failure
+      - name: Prepare Slack payload — build failure
         if: failure()
         run: |
           # Extract last 80 lines of build errors (keeps Slack payload under 3000 chars)
@@ -69,9 +68,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
 
-          curl -sS -X POST "$SLACK_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d @- <<EOF
+          cat > slack-payload.json <<EOF
           {
             "blocks": [
               {
@@ -95,6 +92,14 @@ jobs:
           }
           EOF
 
+      - name: Slack — build failure
+        if: failure()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
+
   # ── 2. Lint ───────────────────────────────────────────────────────────────
   lint:
     name: "ESLint"
@@ -102,9 +107,9 @@ jobs:
     timeout-minutes: 10
     needs: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.0.2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -203,7 +208,7 @@ jobs:
             eslint-report.json
             eslint-stylish.log
 
-      - name: Slack — lint failure
+      - name: Prepare Slack payload — lint failure
         if: failure() && env.LINT_PASS == 'false'
         run: |
           REPORT=$(echo "$LINT_REPORT" | head -50 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
@@ -213,9 +218,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
 
-          curl -sS -X POST "$SLACK_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d @- <<EOF
+          cat > slack-payload.json <<EOF
           {
             "blocks": [
               {
@@ -243,6 +246,14 @@ jobs:
           }
           EOF
 
+      - name: Slack — lint failure
+        if: failure() && env.LINT_PASS == 'false'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
+
   # ── 3. Test + Coverage ────────────────────────────────────────────────────
   test:
     name: "Test & Coverage (100%)"
@@ -250,9 +261,9 @@ jobs:
     timeout-minutes: 20
     needs: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6.0.2
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -368,7 +379,7 @@ jobs:
             coverage/coverage-summary.json
 
       # ── Slack — test failures ───────────────────────────────────────────
-      - name: Slack — test failure
+      - name: Prepare Slack payload — test failure
         if: failure() && env.TEST_EXIT_CODE != '0'
         run: |
           # Extract failed test names and error snippets
@@ -379,9 +390,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
 
-          curl -sS -X POST "$SLACK_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d @- <<EOF
+          cat > slack-payload-test.json <<EOF
           {
             "blocks": [
               {
@@ -415,8 +424,16 @@ jobs:
           }
           EOF
 
+      - name: Slack — test failure
+        if: failure() && env.TEST_EXIT_CODE != '0'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload-test.json
+
       # ── Slack — coverage below 100% ────────────────────────────────────
-      - name: Slack — coverage gap
+      - name: Prepare Slack payload — coverage gap
         if: failure() && env.COV_PASS == 'false'
         run: |
           # Truncate for Slack block limit
@@ -433,9 +450,7 @@ jobs:
           FUNCS=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.functions.pct+'%')" 2>/dev/null || echo "??%")
           LINES=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.lines.pct+'%')" 2>/dev/null || echo "??%")
 
-          curl -sS -X POST "$SLACK_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d @- <<EOF
+          cat > slack-payload-cov.json <<EOF
           {
             "blocks": [
               {
@@ -473,8 +488,16 @@ jobs:
           }
           EOF
 
+      - name: Slack — coverage gap
+        if: failure() && env.COV_PASS == 'false'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload-cov.json
+
       # ── Slack — all green 🎉 ───────────────────────────────────────────
-      - name: Slack — success
+      - name: Prepare Slack payload — success
         if: success()
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
@@ -482,9 +505,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
 
-          curl -sS -X POST "$SLACK_WEBHOOK" \
-            -H "Content-Type: application/json" \
-            -d @- <<EOF
+          cat > slack-payload.json <<EOF
           {
             "blocks": [
               {
@@ -503,3 +524,11 @@ jobs:
             ]
           }
           EOF
+
+      - name: Slack — success
+        if: success()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
