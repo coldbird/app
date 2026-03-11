@@ -17,7 +17,7 @@ coldBirds is a cold email infrastructure management SaaS that handles the full l
 
 ## Architecture Decisions
 
-| Date | Decision | Rationale |
+| Date | Decision | Rationale |q
 |------|----------|-----------|
 | 2026-02-12 | Layered architecture: UI → Actions → Services → Repos → DB | Clean separation, testability, SOLID compliance |
 | 2026-02-12 | Soft deletes for Domains and Mailboxes | Data recovery, audit trail |
@@ -147,6 +147,30 @@ _(Updated each session)_
   - **Snapshot retention**: 90-day auto-cleanup runs during daily `health-summary` cron via `deleteSnapshotsOlderThan()`.
   - **Prisma createMany chunking**: `createManyHealthSnapshots()` chunks at 2000 rows to stay within ~32K parameter limit.
   - **Vercel function timeouts**: `maxDuration` exports on cron routes (300s health-check, 180s health-summary).
+
+---
+
+## AWS Lambda + SST Deployment
+
+- **Deployment stack**: SST v3 Ion (`sst.aws.Nextjs`) + OpenNext + CloudFront + Lambda (`ap-south-1`), deployed via `npm run deploy` → `open-next build && sst deploy`
+- **Auth.js v5 `UntrustedHost` fix**: Must set `trustHost: true` in `authConfig` (`src/lib/auth.config.ts`) — Lambda/CloudFront does not trigger Auth.js auto-detection (only Vercel/CF Pages do). Also add `AUTH_URL` and `AUTH_TRUST_HOST: "true"` to SST `environment` block as belt-and-suspenders.
+- **S3 presigned URL 403 fix**: Do NOT use `ACL: 'public-read'` in `PutObjectCommand` — AWS blocks ACLs by default (Block Public Access). Instead: (1) disable Block Public Access on bucket, (2) apply a bucket policy granting public `s3:GetObject`, (3) configure CORS rules. Run `npx tsx scripts/set-s3-cors.ts` once to apply all three. Script does all steps in order.
+- **S3 IAM permissions**: The Lambda execution role needs `s3:PutObject` + `s3:GetObject` on the bucket. Grant via `aws.iam.RolePolicy` attached to `app.nodes.server!.nodes.role.name` in `sst.config.ts`.
+- **Env var timing**: Module-level `const X = process.env.FOO ?? ""` is evaluated at module load (import time), before `beforeEach` sets values in tests. Always read `process.env` inside functions for values that change per-test.
+- **SST `environment` block**: Env vars set here are injected into the Lambda at deploy time. They are NOT in `.env` — must be set via CI secrets or SST config. Currently injecting: `AUTH_URL`, `AUTH_TRUST_HOST`, `AWS_S3_BUCKET`, `CRON_SECRET`.
+
+### Cron Jobs on AWS Lambda (EventBridge Scheduler)
+
+- **Pattern**: `sst.aws.Cron` creates an EventBridge Scheduler rule → invokes a dedicated Lambda handler → handler makes an authenticated HTTP fetch to the Next.js cron route.
+- **Why not direct Lambda cron?**: The cron routes already have Sentry check-in reporting, auth validation, and business logic — calling them over HTTP reuses all of that without duplication.
+- **Handler files**: `src/cron/health-check.ts` and `src/cron/health-summary.ts` — each exports a `handler()` async function that fetches the corresponding `/api/cron/*` endpoint with `Authorization: Bearer $CRON_SECRET`.
+- **EventBridge cron format**: `cron(minutes hours day-of-month month day-of-week year)`. Use `?` as placeholder for whichever of day-of-month/day-of-week is not being specified (AWS requires one of them to be `?`). Example: `cron(0 */6 * * ? *)` = every 6 hours.
+- **Timeouts**: Set via `job.timeout` in `sst.aws.Cron` (e.g. `"5 minutes"`). Match the `maxDuration` export on the corresponding Next.js route.
+- **`CRON_SECRET` env var**: Must be set in `.env` locally and as a GitHub secret (`CRON_SECRET`) for CD. SST reads it via `process.env.CRON_SECRET ?? ""` at deploy time and injects it into both the Next.js Lambda (`environment` block) and the cron handler Lambdas (`cronEnv`).
+- **Cron schedule summary**:
+  - `HealthCheckCron` → `cron(0 */6 * * ? *)` → `src/cron/health-check.handler` → `GET /api/cron/health-check`
+  - `HealthSummaryCron` → `cron(0 1 * * ? *)` → `src/cron/health-summary.handler` → `GET /api/cron/health-summary`
+- **Adding a new cron**: (1) Create `src/app/api/cron/[name]/route.ts` with Bearer auth + Sentry check-in, (2) Create `src/cron/[name].ts` Lambda handler that fetches the route, (3) Add `sst.aws.Cron` entry in `sst.config.ts`, (4) Add handler to `cronEnv` environment block.
 
 ---
 
