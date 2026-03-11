@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { AUTH_TRUST_HOST } from "./constants";
 
 /**
  * Edge-compatible Auth.js configuration.
@@ -7,6 +8,7 @@ import type { NextAuthConfig } from "next-auth";
  */
 export const authConfig = {
   session: { strategy: "jwt" },
+  trustHost: AUTH_TRUST_HOST,
   pages: {
     signIn: "/auth/login",
     error: "/auth/login",

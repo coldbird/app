@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "build": "next build",
+    "prebuild": "rm -rf ./.next",
     "dev": "next dev",
     "lint": "eslint",
     "start": "next start",
     "test": "jest",
-    "deploy": "npx @opennextjs/aws@latest build && npx sst deploy"
+    "deploy": "rm -rf .open-next ./.next && npx @opennextjs/aws@latest build && npx sst deploy"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

@@ -67,3 +67,8 @@ export const WEBHOOK_BASE_URL =
 export const WEBHOOK_ROUTES = {
   INSTANTLY: "/api/webhooks/instantly",
 } as const;
+
+export const AUTH_TRUST_HOST = process.env.AUTH_TRUST_HOST === 'true' ? true : false
+
+export const AUTH_URL =
+  process.env.AUTH_URL ?? "https://app.coldbirds.com";
