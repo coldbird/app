@@ -5,8 +5,6 @@ import crypto from "crypto";
 // ─── Configuration ──────────────────────────────────────────────────────────
 
 const AWS_REGION = "ap-south-1";
-/* v8 ignore next -- env var always set at runtime */
-const BUCKET = process.env.AWS_S3_BUCKET ?? "";
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
 const MAX_FILE_SIZE_MB = 5;
 const PRESIGNED_URL_EXPIRY_SECONDS = 300; // 5 minutes
@@ -45,6 +43,9 @@ export async function generatePresignedUploadUrl(
   contentType: string,
   fileSizeBytes: number,
 ): Promise<PresignedUploadResult> {
+  /* v8 ignore next -- env var always set at runtime */
+  const BUCKET = process.env.AWS_S3_BUCKET ?? "";
+
   // Validate content type
   if (!ALLOWED_IMAGE_TYPES.includes(contentType as AllowedImageType)) {
     throw new Error(`Unsupported file type: ${contentType}. Allowed: ${ALLOWED_IMAGE_TYPES.join(", ")}`);

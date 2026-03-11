@@ -153,4 +153,60 @@ describe("constants", () => {
       );
     });
   });
+
+  // ── AUTH_TRUST_HOST ───────────────────────────────────────────────
+  describe("AUTH_TRUST_HOST", () => {
+    const origVal = process.env.AUTH_TRUST_HOST;
+
+    afterEach(() => {
+      if (origVal !== undefined) {
+        process.env.AUTH_TRUST_HOST = origVal;
+      } else {
+        delete process.env.AUTH_TRUST_HOST;
+      }
+      jest.resetModules();
+    });
+
+    it("is true when AUTH_TRUST_HOST env var is 'true'", () => {
+      jest.resetModules();
+      process.env.AUTH_TRUST_HOST = "true";
+      const c = require("@/lib/constants");
+      expect(c.AUTH_TRUST_HOST).toBe(true);
+    });
+
+    it("is false when AUTH_TRUST_HOST env var is not set", () => {
+      jest.resetModules();
+      delete process.env.AUTH_TRUST_HOST;
+      const c = require("@/lib/constants");
+      expect(c.AUTH_TRUST_HOST).toBe(false);
+    });
+  });
+
+  // ── AUTH_URL ──────────────────────────────────────────────────────
+  describe("AUTH_URL", () => {
+    const origVal = process.env.AUTH_URL;
+
+    afterEach(() => {
+      if (origVal !== undefined) {
+        process.env.AUTH_URL = origVal;
+      } else {
+        delete process.env.AUTH_URL;
+      }
+      jest.resetModules();
+    });
+
+    it("uses AUTH_URL env var when set", () => {
+      jest.resetModules();
+      process.env.AUTH_URL = "https://staging.coldbirds.com";
+      const c = require("@/lib/constants");
+      expect(c.AUTH_URL).toBe("https://staging.coldbirds.com");
+    });
+
+    it("falls back to app.coldbirds.com when AUTH_URL is not set", () => {
+      jest.resetModules();
+      delete process.env.AUTH_URL;
+      const c = require("@/lib/constants");
+      expect(c.AUTH_URL).toBe("https://app.coldbirds.com");
+    });
+  });
 });

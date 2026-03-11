@@ -385,8 +385,8 @@ jobs:
           SCRIPT
 
       # ── Upload artifacts ────────────────────────────────────────────────
-      - name: Upload test output on failure
-        if: failure()
+      - name: Upload test output and coverage summary
+        if: always() && steps.test.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
           name: test-output

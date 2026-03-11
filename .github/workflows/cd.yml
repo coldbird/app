@@ -1,0 +1,259 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# coldBirds CD — Deploy to AWS (production)
+# Runs only after CI passes with 100% coverage on all metrics.
+# ──────────────────────────────────────────────────────────────────────────────
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+concurrency:
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "25"
+  NEXT_PUBLIC_APP_URL: "https://app.coldbirds.com"
+  RESEND_FROM_EMAIL: "coldBirds <no_reply@tax.elitale.com>"
+
+jobs:
+  # ── Guard: verify CI passed with 100% coverage ───────────────────────────
+  verify-coverage:
+    name: "Verify CI — 100% Coverage"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Only run if the CI workflow completed successfully
+    if: github.event.workflow_run.conclusion == 'success'
+    outputs:
+      coverage-ok: ${{ steps.check.outputs.coverage-ok }}
+
+    steps:
+      - name: Download coverage-summary artifact from CI run
+        uses: actions/download-artifact@v4
+        with:
+          name: test-output
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: coverage-from-ci
+
+      - name: Enforce 100% coverage on all metrics
+        id: check
+        run: |
+          node - <<'SCRIPT'
+          const fs = require("fs");
+
+          const summaryPath = "coverage-from-ci/coverage/coverage-summary.json";
+          if (!fs.existsSync(summaryPath)) {
+            console.error("❌ coverage-summary.json not found in CI artifacts.");
+            process.exit(1);
+          }
+
+          const summary = JSON.parse(fs.readFileSync(summaryPath, "utf-8"));
+          const metrics = ["statements", "branches", "functions", "lines"];
+          const totals = summary.total;
+          const failures = [];
+
+          for (const m of metrics) {
+            const pct = totals[m]?.pct ?? 0;
+            if (pct < 100) {
+              failures.push(`${m}: ${pct}%`);
+            }
+          }
+
+          if (failures.length > 0) {
+            console.error(`❌ Coverage below 100%: ${failures.join(", ")}`);
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "coverage-ok=false\n");
+            process.exit(1);
+          }
+
+          console.log("✅ All coverage metrics at 100%. Proceeding to deploy.");
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, "coverage-ok=true\n");
+          SCRIPT
+
+      - name: Prepare Slack payload — coverage gate blocked deploy
+        if: failure()
+        run: |
+          COMMIT_MSG=$(echo "${{ github.event.workflow_run.head_commit.message }}" | sed 's/"/\\"/g' | head -1)
+          AUTHOR="${{ github.event.workflow_run.head_commit.author.name }}"
+          SHORT_SHA=$(echo "${{ github.event.workflow_run.head_sha }}" | cut -c1-7)
+
+          cat > slack-payload.json <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "🚫 Deploy Blocked — Coverage Gate Failed", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\nmain" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Reason:*\nCoverage below 100% on statements, branches, functions, or lines" }
+                ]
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": { "type": "plain_text", "text": "View CI Run" },
+                    "url": "${{ github.event.workflow_run.html_url }}"
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Slack — coverage gate blocked deploy
+        if: failure()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
+
+  # ── Deploy to AWS via SST ─────────────────────────────────────────────────
+  deploy:
+    name: "Deploy — Production (AWS + SST)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify-coverage
+    if: needs.verify-coverage.outputs.coverage-ok == 'true'
+
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: "Configure AWS Credentials"
+        uses: aws-actions/configure-aws-credentials@v6.0.0
+        with:
+            aws-region: ${{ vars.AWS_DEFAULT_REGION }}
+            aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+            aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - uses: actions/setup-node@v6.3.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Build open-next + deploy via SST
+        id: deploy
+        env:
+          AWS_S3_BUCKET: "cold-birds"
+          # App environment variables
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TWILLIO_A_SID: ${{ secrets.TWILLIO_A_SID }}
+          TWILLIO_AUTH_SECRET: ${{ secrets.TWILLIO_AUTH_SECRET }}
+          TWILLIO_PRIMARY_TOKEN: ${{ secrets.TWILLIO_PRIMARY_TOKEN }}
+          TWILLIO_FROM_NUMBER: ${{ secrets.TWILLIO_FROM_NUMBER }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: azureinfra
+          SENTRY_PROJECT: javascript-nextjs
+          SENTRY_ENVIRONMENT: production
+          RESEND_FROM_EMAIL: ${{ env.RESEND_FROM_EMAIL }}
+          NEXT_PUBLIC_APP_URL: ${{ env.NEXT_PUBLIC_APP_URL }}
+          # Injected by sst.config.ts environment block, but also needed at build time
+          AUTH_URL: "https://app.coldbirds.com"
+          AUTH_TRUST_HOST: "true"
+        run: |
+          npm run deploy -- --stage production 2>&1 | tee deploy-output.log
+          echo "DEPLOY_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+
+      - name: Upload deploy log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deploy-log
+          path: deploy-output.log
+
+      - name: Prepare Slack payload — deploy failure
+        if: failure()
+        run: |
+          ERRORS=$(tail -80 deploy-output.log | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
+          COMMIT_MSG=$(echo "${{ github.event.workflow_run.head_commit.message }}" | sed 's/"/\\"/g' | head -1)
+          AUTHOR="${{ github.event.workflow_run.head_commit.author.name }}"
+          SHORT_SHA=$(echo "${{ github.event.workflow_run.head_sha }}" | cut -c1-7)
+
+          cat > slack-payload.json <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "🚨 Deploy Failed — coldBirds Production", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\nmain" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*Run:*\n<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Logs>" }
+                ]
+              },
+              {
+                "type": "section",
+                "text": { "type": "mrkdwn", "text": "*Deploy Errors:*\n\`\`\`${ERRORS}\`\`\`" }
+              }
+            ]
+          }
+          EOF
+
+      - name: Slack — deploy failure
+        if: failure()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
+
+      - name: Prepare Slack payload — deploy success
+        if: success()
+        run: |
+          COMMIT_MSG=$(echo "${{ github.event.workflow_run.head_commit.message }}" | sed 's/"/\\"/g' | head -1)
+          AUTHOR="${{ github.event.workflow_run.head_commit.author.name }}"
+          SHORT_SHA=$(echo "${{ github.event.workflow_run.head_sha }}" | cut -c1-7)
+
+          cat > slack-payload.json <<EOF
+          {
+            "blocks": [
+              {
+                "type": "header",
+                "text": { "type": "plain_text", "text": "🚀 Deployed to Production — coldBirds", "emoji": true }
+              },
+              {
+                "type": "section",
+                "fields": [
+                  { "type": "mrkdwn", "text": "*Branch:*\nmain" },
+                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
+                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
+                  { "type": "mrkdwn", "text": "*URL:*\n<https://app.coldbirds.com|app.coldbirds.com>" }
+                ]
+              }
+            ]
+          }
+          EOF
+
+      - name: Slack — deploy success
+        if: success()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload-file-path: slack-payload.json
