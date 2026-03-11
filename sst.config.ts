@@ -11,6 +11,8 @@ export default $config({
     };
   },
   async run() {
+    const APP_URL = process.env.AUTH_URL ?? "https://app.coldbirds.com";
+
     const app = new sst.aws.Nextjs("coldbirds-app", {
       domain: {
         name: "app.coldbirds.com",
@@ -34,6 +36,35 @@ export default $config({
         }),
       });
     }
+
+    // ── Scheduled Cron Jobs (EventBridge → Lambda → HTTP) ──────────────────
+    // EventBridge cron format: cron(minutes hours day-of-month month day-of-week year)
+    // ? = wildcard placeholder required when either day-of-month or day-of-week is set.
+
+    const cronEnv = {
+      APP_URL,
+      CRON_SECRET: process.env.CRON_SECRET ?? "",
+    };
+
+    // Health Check — every 6 hours
+    new sst.aws.Cron("HealthCheckCron", {
+      schedule: "cron(0 */6 * * ? *)",
+      job: {
+        handler: "src/cron/health-check.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
+    // Daily Health Summary — every day at 1:00 AM UTC
+    new sst.aws.Cron("HealthSummaryCron", {
+      schedule: "cron(0 1 * * ? *)",
+      job: {
+        handler: "src/cron/health-summary.handler",
+        timeout: "3 minutes",
+        environment: cronEnv,
+      },
+    });
 
     return {
       url: app.url,
