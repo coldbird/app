@@ -114,9 +114,12 @@ export function AdminQuickActivate({
 
   // Gate: credentials must be present
   const isGsuite = mailbox.provider === "GSUITE";
+  const isM365 = mailbox.provider === "MICROSOFT365";
   const credentialsReady = isGsuite
     ? !!mailbox.totpSecret && !!mailbox.appPassword
-    : !!mailbox.password;
+    : isM365
+      ? !!mailbox.oauthAccessToken
+      : !!mailbox.password;
 
   function updateStep(key: StepKey, state: StepState) {
     setSteps((prev) => ({ ...prev, [key]: state }));
@@ -301,7 +304,9 @@ export function AdminQuickActivate({
           <p className="text-sm text-muted-foreground">
             {isGsuite
               ? "Set both TOTP secret and App Password in the Credentials card above to enable Quick Activate."
-              : "Ensure the mailbox password is set in the Credentials card above to enable Quick Activate."}
+              : isM365
+                ? "Connect Microsoft OAuth in the Credentials card above to enable Quick Activate."
+                : "Ensure the mailbox password is set in the Credentials card above to enable Quick Activate."}
           </p>
         </CardContent>
       )}

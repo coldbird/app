@@ -36,11 +36,15 @@ export async function sendReplyEmail(
   smtpConfig: MailboxConnectionConfig,
   options: SendEmailOptions,
 ): Promise<SendResult> {
+  const auth = smtpConfig.accessToken
+    ? { type: "OAuth2" as const, user: smtpConfig.user, accessToken: smtpConfig.accessToken }
+    : { user: smtpConfig.user, pass: smtpConfig.pass };
+
   const transporter = createTransport({
     host: smtpConfig.host,
     port: smtpConfig.port,
     secure: smtpConfig.secure,
-    auth: { user: smtpConfig.user, pass: smtpConfig.pass },
+    auth,
     connectionTimeout: 15_000,
     greetingTimeout: 15_000,
     socketTimeout: 15_000,

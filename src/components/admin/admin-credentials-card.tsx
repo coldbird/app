@@ -32,12 +32,15 @@ import {
   IconUpload,
   IconX,
   IconCheck,
+  IconBrandOffice,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
   updateMailboxPasswordAdminAction,
   saveAppPasswordAction,
   saveTotpSecretAction,
+  initiateM365OAuthAction,
+  disconnectM365OAuthAction,
 } from "@/actions/admin.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { AdminTotpDisplay } from "./admin-totp-display";
@@ -110,6 +113,13 @@ export function AdminCredentialsCard({
 }: AdminCredentialsCardProps) {
   const router = useRouter();
   const isPending = mailbox.status === "PENDING";
+  const isGsuite = mailbox.provider === "GSUITE";
+  const isM365 = mailbox.provider === "MICROSOFT365";
+
+  function onSaved() {
+    router.refresh();
+    onCredentialsSaved?.();
+  }
 
   return (
     <Card className="overflow-hidden">
@@ -130,26 +140,23 @@ export function AdminCredentialsCard({
         {/* Password */}
         <PasswordSection mailbox={mailbox} isPending={isPending} />
 
-        {/* App Password */}
-        <AppPasswordSection
-          mailbox={mailbox}
-          onSaved={() => {
-            router.refresh();
-            onCredentialsSaved?.();
-          }}
-        />
+        {/* GSuite: App Password + TOTP */}
+        {isGsuite && (
+          <>
+            <div className="h-px bg-border" />
+            <AppPasswordSection mailbox={mailbox} onSaved={onSaved} />
+            <div className="h-px bg-border" />
+            <TotpSection mailbox={mailbox} onSaved={onSaved} />
+          </>
+        )}
 
-        {/* Divider */}
-        <div className="h-px bg-border" />
-
-        {/* TOTP Section */}
-        <TotpSection
-          mailbox={mailbox}
-          onSaved={() => {
-            router.refresh();
-            onCredentialsSaved?.();
-          }}
-        />
+        {/* M365: Microsoft OAuth connection */}
+        {isM365 && (
+          <>
+            <div className="h-px bg-border" />
+            <M365OAuthSection mailbox={mailbox} />
+          </>
+        )}
       </CardContent>
     </Card>
   );
@@ -547,6 +554,91 @@ function TotpSection({
       {mailbox.totpSecret && (
         <div className="rounded-xl border bg-muted/20 p-4">
           <AdminTotpDisplay secret={mailbox.totpSecret} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── M365 OAuth ──────────────────────────────────────────────────────────────
+
+function M365OAuthSection({ mailbox }: { readonly mailbox: AdminMailboxRow }) {
+  const router = useRouter();
+  const [isConnecting, setIsConnecting] = useState(false);
+
+  const { execute: disconnect, isPending: isDisconnecting } = useServerAction({
+    successMessage: "Microsoft account disconnected.",
+    onSuccess: () => router.refresh(),
+  });
+
+  const isConnected = !!mailbox.oauthAccessToken;
+
+  async function handleConnect() {
+    setIsConnecting(true);
+    try {
+      const result = await initiateM365OAuthAction(mailbox.id);
+      if (result.success && result.data) {
+        window.location.href = result.data;
+      } else {
+        toast.error(result.error ?? "Failed to start OAuth flow.");
+        setIsConnecting(false);
+      }
+    } catch {
+      toast.error("Failed to start OAuth flow.");
+      setIsConnecting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        Microsoft OAuth
+      </span>
+      {isConnected ? (
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex size-6 items-center justify-center rounded-full bg-emerald-500/10">
+              <IconCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400">Connected</p>
+              {mailbox.oauthTokenExpiresAt && (
+                <p className="text-xs text-muted-foreground">
+                  Expires {new Date(mailbox.oauthTokenExpiresAt).toLocaleDateString()}
+                </p>
+              )}
+            </div>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isDisconnecting}
+            onClick={() => disconnect(() => disconnectM365OAuthAction(mailbox.id))}
+          >
+            {isDisconnecting ? (
+              <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+            ) : (
+              <IconX className="mr-1.5 size-4" />
+            )}
+            Disconnect
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between">
+          <p className="text-sm text-muted-foreground">Not connected</p>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={isConnecting}
+            onClick={handleConnect}
+          >
+            {isConnecting ? (
+              <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+            ) : (
+              <IconBrandOffice className="mr-1.5 size-4" />
+            )}
+            Connect with Microsoft
+          </Button>
         </div>
       )}
     </div>

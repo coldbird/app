@@ -167,3 +167,60 @@ describe("resolveSmtpConfig", () => {
     expect(config?.pass).toBe("ms-pass");
   });
 });
+
+// ─── M365 OAuth paths ─────────────────────────────────────────────────────────
+
+const m365Mailbox = {
+  ...baseMailbox,
+  provider: "MICROSOFT365",
+  password: "basic-pass",
+  appPassword: null,
+  oauthAccessToken: "oauth-token-abc",
+};
+
+describe("resolveImapConfig — M365 OAuth", () => {
+  it("should return accessToken and empty pass when OAuth token is present", () => {
+    const config = resolveImapConfig(m365Mailbox);
+    expect(config).toEqual({
+      host: "outlook.office365.com",
+      port: 993,
+      user: "user@example.com",
+      pass: "",
+      secure: true,
+      accessToken: "oauth-token-abc",
+    });
+  });
+
+  it("should fall through to password path when oauthAccessToken is null", () => {
+    const config = resolveImapConfig({ ...m365Mailbox, oauthAccessToken: null });
+    expect(config?.accessToken).toBeUndefined();
+    expect(config?.pass).toBe("basic-pass");
+  });
+
+  it("should fall through to password path when oauthAccessToken is undefined", () => {
+    const { oauthAccessToken: _omit, ...withoutToken } = m365Mailbox;
+    const config = resolveImapConfig(withoutToken);
+    expect(config?.accessToken).toBeUndefined();
+    expect(config?.pass).toBe("basic-pass");
+  });
+});
+
+describe("resolveSmtpConfig — M365 OAuth", () => {
+  it("should return accessToken and empty pass when OAuth token is present", () => {
+    const config = resolveSmtpConfig(m365Mailbox);
+    expect(config).toEqual({
+      host: "smtp.office365.com",
+      port: 587,
+      user: "user@example.com",
+      pass: "",
+      secure: false,
+      accessToken: "oauth-token-abc",
+    });
+  });
+
+  it("should fall through to password path when oauthAccessToken is null", () => {
+    const config = resolveSmtpConfig({ ...m365Mailbox, oauthAccessToken: null });
+    expect(config?.accessToken).toBeUndefined();
+    expect(config?.pass).toBe("basic-pass");
+  });
+});

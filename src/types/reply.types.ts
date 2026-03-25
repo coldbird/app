@@ -7,6 +7,8 @@ export interface MailboxConnectionConfig {
   readonly user: string;
   readonly pass: string;
   readonly secure: boolean;
+  /** OAuth 2.0 access token (M365 only). When set, used instead of `pass`. */
+  readonly accessToken?: string;
 }
 
 /** IMAP folder metadata. */

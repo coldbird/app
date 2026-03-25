@@ -1093,6 +1093,86 @@ describe("AdminService", () => {
     });
   });
 
+  // ─── confirmAndConnectMailbox — M365 OAuth path ────────────────────────────
+
+  describe("confirmAndConnectMailbox — M365 OAuth path", () => {
+    const oauthMailbox = {
+      ...buildMailbox({ id: "mb_1", provider: "MICROSOFT365" }),
+      domain: { customerId: "cust_1" },
+      adminConfirmed: false,
+      oauthAccessToken: "valid-oauth-token",
+      password: null,
+      appPassword: null,
+    };
+
+    it("should confirm without password when M365 has OAuth token", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(oauthMailbox);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({ success: true });
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({
+          smtpHost: "smtp.office365.com",
+          smtpPassword: "",
+          imapPassword: "",
+        }),
+      );
+      // getMailPassword should NOT be called for the OAuth path
+      expect(mailConfig.getMailPassword).not.toHaveBeenCalled();
+    });
+
+    it("should fail when M365 OAuth confirm succeeds but userId cannot be resolved", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(oauthMailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue(null);
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("could not resolve");
+    });
+
+    it("should fail when M365 OAuth confirm succeeds but sequencer connection fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(oauthMailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({
+        success: false,
+        error: "Provider error",
+      });
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("sequencer connection failed");
+    });
+
+    it("should fall through to password path when M365 has no OAuth token", async () => {
+      const mailboxNoOAuth = {
+        ...oauthMailbox,
+        oauthAccessToken: null,
+        password: "basic-pass",
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailboxNoOAuth);
+      adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      sequencerService.connectMailboxToSequencer.mockResolvedValue({ success: true });
+
+      const result = await confirmAndConnectMailbox("mb_1", "seq_1");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({ smtpPassword: "basic-pass" }),
+      );
+    });
+  });
+
   // ─── listAdminMailboxes — no filter ───────────────────────────────────────
 
   describe("listAdminMailboxes — both branches", () => {

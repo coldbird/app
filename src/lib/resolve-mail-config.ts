@@ -22,6 +22,8 @@ interface MailboxRecord {
   readonly smtpPort: number | null;
   readonly smtpUsername: string | null;
   readonly smtpPassword: string | null;
+  /** M365 OAuth 2.0 access token. When present, used instead of basic-auth password. */
+  readonly oauthAccessToken?: string | null;
 }
 
 /**
@@ -38,13 +40,18 @@ export function resolveImapConfig(
 
   if (!host || !port) return null;
 
+  const user = mailbox.imapUsername ?? mailbox.emailAddress;
+
+  // M365 OAuth: bypass password — caller must provide a fresh access token
+  if (mailbox.provider === "MICROSOFT365" && mailbox.oauthAccessToken) {
+    return { host, port, user, pass: "", secure: port === 993, accessToken: mailbox.oauthAccessToken };
+  }
+
   const pass =
     mailbox.imapPassword ??
     getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
 
   if (!pass) return null;
-
-  const user = mailbox.imapUsername ?? mailbox.emailAddress;
 
   return { host, port, user, pass, secure: port === 993 };
 }
@@ -63,13 +70,18 @@ export function resolveSmtpConfig(
 
   if (!host || !port) return null;
 
+  const user = mailbox.smtpUsername ?? mailbox.emailAddress;
+
+  // M365 OAuth: bypass password — caller must provide a fresh access token
+  if (mailbox.provider === "MICROSOFT365" && mailbox.oauthAccessToken) {
+    return { host, port, user, pass: "", secure: false, accessToken: mailbox.oauthAccessToken };
+  }
+
   const pass =
     mailbox.smtpPassword ??
     getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
 
   if (!pass) return null;
-
-  const user = mailbox.smtpUsername ?? mailbox.emailAddress;
 
   return { host, port, user, pass, secure: false };
 }

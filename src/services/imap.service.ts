@@ -14,11 +14,15 @@ import {
 // ─── Connection helper ──────────────────────────────────────────────────────
 
 function createClient(config: MailboxConnectionConfig): ImapFlow {
+  const auth = config.accessToken
+    ? { user: config.user, accessToken: config.accessToken }
+    : { user: config.user, pass: config.pass };
+
   const client = new ImapFlow({
     host: config.host,
     port: config.port,
     secure: config.secure,
-    auth: { user: config.user, pass: config.pass },
+    auth,
     logger: false,
     greetingTimeout: 10_000,
     socketTimeout: 15_000,

@@ -198,6 +198,44 @@ export async function confirmAndConnectMailbox(
     return { success: false, error: `Unknown provider: ${mailbox.provider}` };
   }
 
+  // ── M365 OAuth path ─────────────────────────────────────────────────────
+  // When an OAuth token is present, skip the password requirement entirely.
+  // Hosts/ports are stored; runtime auth uses the token (auto-refreshed).
+  if (mailbox.provider === "MICROSOFT365" && mailbox.oauthAccessToken) {
+    await confirmMailboxAdmin(mailboxId, {
+      smtpHost: config.smtpHost,
+      smtpPort: config.smtpPort,
+      smtpUsername: mailbox.emailAddress,
+      smtpPassword: "",
+      imapHost: config.imapHost,
+      imapPort: config.imapPort,
+      imapUsername: mailbox.emailAddress,
+      imapPassword: "",
+    });
+
+    const oauthUserId = await findUserIdByCustomerId(mailbox.domain.customerId);
+    if (!oauthUserId) {
+      return { success: false, error: "Confirmed, but could not resolve mailbox owner." };
+    }
+
+    const oauthConnectResult = await connectMailboxToSequencer(
+      mailboxId,
+      sequencerId,
+      LINK_METHOD.MANUAL,
+      oauthUserId,
+    );
+
+    if (!oauthConnectResult.success) {
+      return {
+        success: false,
+        error: `Confirmed, but sequencer connection failed: ${oauthConnectResult.error}`,
+      };
+    }
+
+    return { success: true };
+  }
+
+  // ── Password-based path (GSuite, SMTP, M365 without OAuth) ──────────────
   const password = getMailPassword(
     mailbox.provider,
     mailbox.password,

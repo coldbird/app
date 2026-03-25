@@ -31,6 +31,7 @@ import {
   IconCheck,
   IconAlertTriangle,
   IconSelector,
+  IconInfoCircle,
 } from "@tabler/icons-react";
 import { cn, generateSecurePassword } from "@/lib/utils";
 import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
@@ -101,6 +102,14 @@ export function CreateMailboxForm({
     setProfileId("");
   }, [customerId]);
 
+  // Auto-generate password when switching to M365 (OAuth is used; password stored for fallback)
+  useEffect(() => {
+    if (provider === "MICROSOFT365") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: auto-populate for M365
+      setPassword(generateSecurePassword());
+    }
+  }, [provider]);
+
   // Debounced username availability check
   useEffect(() => {
     if (!username || !selectedDomain) {
@@ -133,7 +142,7 @@ export function CreateMailboxForm({
     });
   }
 
-  const canSubmit = customerId && domainId && profileId && username && password && !usernameExists && !checkingUsername;
+  const canSubmit = customerId && domainId && profileId && username && (provider === "MICROSOFT365" || !!password) && !usernameExists && !checkingUsername;
 
   return (
     <form action={handleSubmit} className="space-y-5">
@@ -362,29 +371,36 @@ export function CreateMailboxForm({
       </div>
 
       {/* Password with auto-generate */}
-      <div className="space-y-2">
-        <Label htmlFor="password" className="text-sm font-medium">Password</Label>
-        <div className="flex items-center gap-2">
-          <Input
-            id="password"
-            name="password"
-            type="text"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter or generate a password"
-            required
-            className="font-mono text-sm"
-          />
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateSecurePassword())}>
-                <IconRefresh className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Generate password</TooltipContent>
-          </Tooltip>
+      {provider === "MICROSOFT365" ? (
+        <div className="flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+          <IconInfoCircle className="size-4 shrink-0" />
+          Authentication will use Microsoft OAuth — configure in the admin panel after creation.
         </div>
-      </div>
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+          <div className="flex items-center gap-2">
+            <Input
+              id="password"
+              name="password"
+              type="text"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter or generate a password"
+              required
+              className="font-mono text-sm"
+            />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button type="button" variant="outline" size="icon" onClick={() => setPassword(generateSecurePassword())}>
+                  <IconRefresh className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Generate password</TooltipContent>
+            </Tooltip>
+          </div>
+        </div>
+      )}
 
       <Separator />
 

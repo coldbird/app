@@ -418,7 +418,9 @@ describe("MailVerifyService", () => {
       expect(result.data?.smtp.success).toBe(true);
     });
 
-    it("should fall back to basic SMTP (IMAP skipped) when no OAuth token", async () => {
+    it("should fall back to basic IMAP and SMTP when no OAuth token", async () => {
+      const mockClient = { connect: jest.fn<any>().mockResolvedValue(undefined), logout: jest.fn<any>(), on: jest.fn<any>() };
+      ImapFlow.mockImplementation(() => mockClient);
       const mockTransport = { verify: jest.fn<any>().mockResolvedValue(true), close: jest.fn<any>() };
       nodemailer.createTransport.mockReturnValue(mockTransport);
 
@@ -427,8 +429,9 @@ describe("MailVerifyService", () => {
       );
 
       expect(result.success).toBe(true);
-      expect(result.data?.imap.success).toBe(true);  // skipped
-      expect(ImapFlow).not.toHaveBeenCalled();
+      expect(result.data?.imap.success).toBe(true);
+      expect(result.data?.smtp.success).toBe(true);
+      expect(ImapFlow).toHaveBeenCalled();
       const callArgs = nodemailer.createTransport.mock.calls[0][0] as Record<string, unknown>;
       expect((callArgs.auth as Record<string, unknown>).type).not.toBe("OAuth2");
     });

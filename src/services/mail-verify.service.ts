@@ -176,9 +176,8 @@ export async function verifySmtpCredentials(
  * Resolves server details + password automatically.
  *
  * For MICROSOFT365:
- *  - IMAP is skipped (returns a synthetic success result).
- *  - If an oauthAccessToken is provided, SMTP is tested via SASL XOAUTH2.
- *  - Otherwise falls back to basic-auth SMTP test.
+ *  - If an oauthAccessToken is provided, both IMAP and SMTP are tested via SASL XOAUTH2.
+ *  - Otherwise falls back to basic-auth on both IMAP and SMTP.
  */
 export async function verifyMailboxCredentials(
   provider: string,
@@ -212,17 +211,21 @@ export async function verifyMailboxCredentials(
       };
     }
 
-    // No OAuth token — fall back to basic-auth SMTP only (IMAP skipped)
+    // No OAuth token — fall back to basic-auth on both IMAP and SMTP
     const password = getMailPassword(provider, mailboxPassword, appPassword);
     if (!password) {
       return { success: false, error: "Mailbox password is missing." };
     }
-    const imap: ActionResult = { success: true }; // skipped
-    const smtp = await verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password);
+    const [imap, smtp] = await Promise.all([
+      verifyImapCredentials(config.imapHost, config.imapPort, email, password),
+      verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password),
+    ]);
     return {
-      success: smtp.success,
+      success: imap.success && smtp.success,
       data: { imap, smtp },
-      error: smtp.success ? undefined : smtp.error,
+      error: !imap.success || !smtp.success
+        ? [imap.error, smtp.error].filter(Boolean).join(" | ")
+        : undefined,
     };
   }
 

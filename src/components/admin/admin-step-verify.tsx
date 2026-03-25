@@ -97,9 +97,15 @@ export function AdminStepVerify({
                 <p className="font-mono font-medium">{emailAddress}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">Password</span>
+                <span className="text-muted-foreground">
+                  {provider === "MICROSOFT365" ? "Auth" : "Password"}
+                </span>
                 <p className="font-mono font-medium text-muted-foreground">
-                  {provider === "GSUITE" ? "App Password" : "Mailbox Password"}
+                  {provider === "GSUITE"
+                    ? "App Password"
+                    : provider === "MICROSOFT365"
+                      ? "OAuth 2.0 Token"
+                      : "Mailbox Password"}
                 </p>
               </div>
             </div>

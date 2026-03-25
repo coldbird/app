@@ -829,17 +829,17 @@ describe("AdminQuickActivate", () => {
     expect(buttons.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("shows credentials ready for MICROSOFT365 provider with password", () => {
-    const mailbox = makeMailbox({ provider: "MICROSOFT365", password: "ms-pass", totpSecret: null, appPassword: null });
+  it("shows credentials ready for MICROSOFT365 provider with OAuth token", () => {
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: "token123", totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
     render(<AdminQuickActivate mailbox={mailbox} sequencers={defaultSequencers} />);
     const buttons = screen.getAllByText("Quick Activate");
     expect(buttons.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("shows credentials NOT ready for MICROSOFT365 without password", () => {
-    const mailbox = makeMailbox({ provider: "MICROSOFT365", password: null, totpSecret: null, appPassword: null });
+  it("shows credentials NOT ready for MICROSOFT365 without OAuth token", () => {
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", password: null, oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
     render(<AdminQuickActivate mailbox={mailbox} sequencers={defaultSequencers} />);
-    expect(screen.getByText(/Ensure the mailbox password is set/)).toBeDefined();
+    expect(screen.getByText(/Connect Microsoft OAuth/)).toBeDefined();
   });
 
   it("runs full activation flow successfully", async () => {
@@ -1580,9 +1580,9 @@ describe("AdminStepVerify", () => {
     expect(screen.getByText("App Password")).toBeDefined();
   });
 
-  it("shows Mailbox Password label for MICROSOFT365", () => {
+  it("shows OAuth 2.0 Token label for MICROSOFT365", () => {
     render(<AdminStepVerify mailboxId="mbx-1" provider="MICROSOFT365" emailAddress="a@b.com" stepNumber={2} onVerified={jest.fn<any>()} />);
-    expect(screen.getByText("Mailbox Password")).toBeDefined();
+    expect(screen.getByText("OAuth 2.0 Token")).toBeDefined();
   });
 
   it("calls verifyCredentialsAction on verify click", async () => {
@@ -4407,18 +4407,19 @@ describe("AdminQuickActivate (step failures & sequencer continue)", () => {
     );
   });
 
-  it("shows credentials-needed hint for non-GSUITE without password", () => {
+  it("shows credentials-needed hint for MICROSOFT365 without OAuth token", () => {
     const mailbox = makeMailbox({
       provider: "MICROSOFT365",
       password: null,
+      oauthAccessToken: null,
       totpSecret: null,
       appPassword: null,
-    });
+    } as Partial<AdminMailboxRow>);
     render(
       <AdminQuickActivate mailbox={mailbox} sequencers={defaultSequencers} />,
     );
     expect(
-      screen.getByText(/Ensure the mailbox password is set/),
+      screen.getByText(/Connect Microsoft OAuth/),
     ).toBeDefined();
   });
 
