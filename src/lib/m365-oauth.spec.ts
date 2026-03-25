@@ -57,13 +57,23 @@ describe("m365-oauth", () => {
     });
 
     it("should throw when AZURE_CLIENT_ID is missing", () => {
-      delete process.env.AZURE_CLIENT_ID;
-      expect(() => buildM365AuthUrl("mbx-123")).toThrow("AZURE_CLIENT_ID");
+      const saved = process.env.AZURE_CLIENT_ID;
+      process.env.AZURE_CLIENT_ID = "";
+      try {
+        expect(() => buildM365AuthUrl("mbx-123")).toThrow("AZURE_CLIENT_ID");
+      } finally {
+        process.env.AZURE_CLIENT_ID = saved;
+      }
     });
 
     it("should throw when NEXT_PUBLIC_APP_URL is missing", () => {
-      delete process.env.NEXT_PUBLIC_APP_URL;
-      expect(() => buildM365AuthUrl("mbx-123")).toThrow("NEXT_PUBLIC_APP_URL");
+      const saved = process.env.NEXT_PUBLIC_APP_URL;
+      process.env.NEXT_PUBLIC_APP_URL = "";
+      try {
+        expect(() => buildM365AuthUrl("mbx-123")).toThrow("NEXT_PUBLIC_APP_URL");
+      } finally {
+        process.env.NEXT_PUBLIC_APP_URL = saved;
+      }
     });
   });
 
@@ -81,9 +91,14 @@ describe("m365-oauth", () => {
       expect(() => decodeM365State("tampered.jwt.token")).toThrow();
     });
 
-    it("should throw when NEXTAUTH_SECRET is missing", () => {
-      delete process.env.NEXTAUTH_SECRET;
-      expect(() => decodeM365State("any-state")).toThrow("NEXTAUTH_SECRET");
+    it("should throw when AUTH_SECRET is missing", () => {
+      const saved = process.env.AUTH_SECRET;
+      process.env.AUTH_SECRET = "";
+      try {
+        expect(() => decodeM365State("any-state")).toThrow("AUTH_SECRET");
+      } finally {
+        process.env.AUTH_SECRET = saved;
+      }
     });
   });
 

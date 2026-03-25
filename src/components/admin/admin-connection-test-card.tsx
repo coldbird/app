@@ -82,7 +82,7 @@ export function AdminConnectionTestCard({
       });
     } else {
       const err: ConnectionResult = { success: false, error: result.error };
-      if (!isM365) setImapResult(err);
+      setImapResult(err);
       setSmtpResult(err);
       onTestComplete?.({ imap: false, smtp: false });
     }
@@ -112,7 +112,7 @@ export function AdminConnectionTestCard({
   }
 
   const hasResults = imapResult !== null || smtpResult !== null;
-  const allPassed = smtpResult?.success && (isM365 || imapResult?.success);
+  const allPassed = imapResult?.success && smtpResult?.success;
 
   const expiryLabel = oauthTokenExpiresAt
     ? new Date(oauthTokenExpiresAt).toLocaleString(undefined, {
@@ -132,7 +132,7 @@ export function AdminConnectionTestCard({
             <CardTitle className="text-base">Connection Test</CardTitle>
             <CardDescription>
               {isM365
-                ? "Verify SMTP connectivity via Microsoft OAuth 2.0."
+                ? "Verify IMAP and SMTP connectivity via Microsoft OAuth 2.0."
                 : "Test IMAP and SMTP connectivity to verify credentials are working."}
             </CardDescription>
           </div>
@@ -236,7 +236,7 @@ export function AdminConnectionTestCard({
         {/* ── Test results ───────────────────────────────────────────────── */}
         {hasResults && (
           <div className="space-y-2">
-            {!isM365 && <ConnectionResultRow label="IMAP" result={imapResult} />}
+            <ConnectionResultRow label="IMAP" result={imapResult} />
             <ConnectionResultRow label="SMTP" result={smtpResult} />
           </div>
         )}
@@ -265,7 +265,7 @@ export function AdminConnectionTestCard({
           </Button>
           {verifying && (
             <span className="text-xs text-muted-foreground">
-              {isM365 ? "Testing SMTP via OAuth…" : "Testing IMAP & SMTP..."}
+              {isM365 ? "Testing IMAP & SMTP via OAuth…" : "Testing IMAP & SMTP..."}
             </span>
           )}
           {isM365 && !oauthConnected && (

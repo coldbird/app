@@ -64,6 +64,50 @@ export async function verifyImapCredentials(
 }
 
 /**
+ * Verify IMAP credentials via OAuth 2.0 (SASL XOAUTH2) using ImapFlow.
+ * Used for Microsoft 365 mailboxes once an access token is available.
+ */
+export async function verifyImapWithOAuth(
+  host: string,
+  port: number,
+  user: string,
+  accessToken: string,
+): Promise<ActionResult> {
+  const client = new ImapFlow({
+    host,
+    port,
+    secure: port === 993,
+    auth: { user, accessToken },
+    logger: false,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
+  } as ConstructorParameters<typeof ImapFlow>[0]);
+
+  let capturedError: Error | null = null;
+  client.on("error", (err: Error) => {
+    if (!capturedError) capturedError = err;
+  });
+
+  try {
+    await client.connect();
+    await client.logout();
+    return { success: true };
+  } catch (err: unknown) {
+    const source = capturedError ?? err;
+    const responseText =
+      source && typeof source === "object" && "responseText" in source
+        ? String((source as Record<string, unknown>).responseText)
+        : null;
+    const baseMessage = source instanceof Error ? source.message : "Unknown error";
+    const detail =
+      responseText && responseText !== baseMessage
+        ? `${baseMessage} — ${responseText}`
+        : baseMessage;
+    return { success: false, error: `IMAP OAuth2 failed: ${detail}` };
+  }
+}
+
+/**
  * Verify SMTP credentials using OAuth 2.0 (SASL XOAUTH2) via nodemailer.
  * Used for Microsoft 365 mailboxes once an access token is available.
  */
@@ -152,23 +196,29 @@ export async function verifyMailboxCredentials(
 
   // ── Microsoft 365 special path ───────────────────────────────────────────
   if (provider === "MICROSOFT365") {
-    // IMAP is deliberately skipped — always return a pass placeholder.
-    const imap: ActionResult = { success: true };
-
-    let smtp: ActionResult;
     if (oauthAccessToken) {
-      smtp = await verifySmtpWithOAuth(config.smtpHost, config.smtpPort, email, oauthAccessToken);
-    } else {
-      const password = getMailPassword(provider, mailboxPassword, appPassword);
-      if (!password) {
-        return {
-          success: false,
-          error: "Mailbox password is missing.",
-        };
-      }
-      smtp = await verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password);
+      // Run IMAP and SMTP OAuth checks in parallel
+      const [imap, smtp] = await Promise.all([
+        verifyImapWithOAuth(config.imapHost, config.imapPort, email, oauthAccessToken),
+        verifySmtpWithOAuth(config.smtpHost, config.smtpPort, email, oauthAccessToken),
+      ]);
+      return {
+        success: imap.success && smtp.success,
+        data: { imap, smtp },
+        error:
+          !imap.success || !smtp.success
+            ? [imap.error, smtp.error].filter(Boolean).join(" | ")
+            : undefined,
+      };
     }
 
+    // No OAuth token — fall back to basic-auth SMTP only (IMAP skipped)
+    const password = getMailPassword(provider, mailboxPassword, appPassword);
+    if (!password) {
+      return { success: false, error: "Mailbox password is missing." };
+    }
+    const imap: ActionResult = { success: true }; // skipped
+    const smtp = await verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password);
     return {
       success: smtp.success,
       data: { imap, smtp },

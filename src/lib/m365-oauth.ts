@@ -33,7 +33,7 @@ const AUTH_URL =
 const TOKEN_URL =
   "https://login.microsoftonline.com/common/oauth2/v2.0/token";
 const SMTP_SCOPE =
-  "https://outlook.office365.com/SMTP.Send offline_access";
+  "https://outlook.office365.com/SMTP.Send https://outlook.office365.com/IMAP.AccessAsUser.All offline_access";
 const STATE_TTL_SECONDS = 600; // 10 minutes
 
 // ─── Internal helpers ────────────────────────────────────────────────────────
@@ -87,7 +87,8 @@ export function buildM365AuthUrl(mailboxId: string): string {
  * Throws if the signature is invalid or the token has expired.
  */
 export function decodeM365State(state: string): M365OAuthState {
-  return jwt.verify(state, getJwtSecret()) as M365OAuthState;
+  const secret = getJwtSecret(); // throws early if AUTH_SECRET is missing
+  return jwt.verify(state, secret) as M365OAuthState;
 }
 
 /**
