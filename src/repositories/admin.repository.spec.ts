@@ -49,6 +49,9 @@ import {
   findAdminDomainsForFilter,
   updateMailboxPasswordAdmin,
   toggleMailboxIsAdmin,
+  saveMailboxOAuthTokens,
+  clearMailboxOAuthTokens,
+  findMailboxOAuthFields,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -411,6 +414,73 @@ describe("AdminRepository", () => {
       expect(mockPrisma.mailbox.delete).toHaveBeenCalledWith({
         where: { id: "mb1" },
       });
+    });
+  });
+
+  // ─── OAuth token helpers ───────────────────────────────────────────────────
+
+  describe("saveMailboxOAuthTokens", () => {
+    it("should persist access token, refresh token, and expiry", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1" });
+      const expiresAt = new Date(Date.now() + 3_600_000);
+
+      await saveMailboxOAuthTokens("mb1", {
+        accessToken: "acc-123",
+        refreshToken: "ref-456",
+        expiresAt,
+      });
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: {
+          oauthAccessToken: "acc-123",
+          oauthRefreshToken: "ref-456",
+          oauthTokenExpiresAt: expiresAt,
+        },
+      });
+    });
+  });
+
+  describe("clearMailboxOAuthTokens", () => {
+    it("should set all three OAuth fields to null", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1" });
+
+      await clearMailboxOAuthTokens("mb1");
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: {
+          oauthAccessToken: null,
+          oauthRefreshToken: null,
+          oauthTokenExpiresAt: null,
+        },
+      });
+    });
+  });
+
+  describe("findMailboxOAuthFields", () => {
+    it("should return OAuth token fields for existing mailbox", async () => {
+      const expiresAt = new Date();
+      mockPrisma.mailbox.findFirst.mockResolvedValue({
+        oauthAccessToken: "acc",
+        oauthRefreshToken: "ref",
+        oauthTokenExpiresAt: expiresAt,
+      });
+
+      const result = await findMailboxOAuthFields("mb1");
+
+      expect(result?.oauthAccessToken).toBe("acc");
+      expect(result?.oauthRefreshToken).toBe("ref");
+      expect(result?.oauthTokenExpiresAt).toBe(expiresAt);
+      expect(mockPrisma.mailbox.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: "mb1", deletedAt: null } }),
+      );
+    });
+
+    it("should return null for unknown mailbox", async () => {
+      mockPrisma.mailbox.findFirst.mockResolvedValue(null);
+      const result = await findMailboxOAuthFields("unknown");
+      expect(result).toBeNull();
     });
   });
 });

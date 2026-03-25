@@ -84,6 +84,9 @@ export type MailboxMinAggregateOutputType = {
   warmupSpamProtection: number | null
   warmupMarkImportant: number | null
   warmupHasOverrides: boolean | null
+  oauthAccessToken: string | null
+  oauthRefreshToken: string | null
+  oauthTokenExpiresAt: Date | null
   healthScore: number | null
   isDegraded: boolean | null
   lastHealthCheck: Date | null
@@ -127,6 +130,9 @@ export type MailboxMaxAggregateOutputType = {
   warmupSpamProtection: number | null
   warmupMarkImportant: number | null
   warmupHasOverrides: boolean | null
+  oauthAccessToken: string | null
+  oauthRefreshToken: string | null
+  oauthTokenExpiresAt: Date | null
   healthScore: number | null
   isDegraded: boolean | null
   lastHealthCheck: Date | null
@@ -170,6 +176,9 @@ export type MailboxCountAggregateOutputType = {
   warmupSpamProtection: number
   warmupMarkImportant: number
   warmupHasOverrides: number
+  oauthAccessToken: number
+  oauthRefreshToken: number
+  oauthTokenExpiresAt: number
   healthScore: number
   isDegraded: number
   lastHealthCheck: number
@@ -239,6 +248,9 @@ export type MailboxMinAggregateInputType = {
   warmupSpamProtection?: true
   warmupMarkImportant?: true
   warmupHasOverrides?: true
+  oauthAccessToken?: true
+  oauthRefreshToken?: true
+  oauthTokenExpiresAt?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -282,6 +294,9 @@ export type MailboxMaxAggregateInputType = {
   warmupSpamProtection?: true
   warmupMarkImportant?: true
   warmupHasOverrides?: true
+  oauthAccessToken?: true
+  oauthRefreshToken?: true
+  oauthTokenExpiresAt?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -325,6 +340,9 @@ export type MailboxCountAggregateInputType = {
   warmupSpamProtection?: true
   warmupMarkImportant?: true
   warmupHasOverrides?: true
+  oauthAccessToken?: true
+  oauthRefreshToken?: true
+  oauthTokenExpiresAt?: true
   healthScore?: true
   isDegraded?: true
   lastHealthCheck?: true
@@ -455,6 +473,9 @@ export type MailboxGroupByOutputType = {
   warmupSpamProtection: number | null
   warmupMarkImportant: number | null
   warmupHasOverrides: boolean
+  oauthAccessToken: string | null
+  oauthRefreshToken: string | null
+  oauthTokenExpiresAt: Date | null
   healthScore: number | null
   isDegraded: boolean
   lastHealthCheck: Date | null
@@ -521,6 +542,9 @@ export type MailboxWhereInput = {
   warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
+  oauthAccessToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthRefreshToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -571,6 +595,9 @@ export type MailboxOrderByWithRelationInput = {
   warmupSpamProtection?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupMarkImportant?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupHasOverrides?: Prisma.SortOrder
+  oauthAccessToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  oauthRefreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  oauthTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   healthScore?: Prisma.SortOrderInput | Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -624,6 +651,9 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
+  oauthAccessToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthRefreshToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -674,6 +704,9 @@ export type MailboxOrderByWithAggregationInput = {
   warmupSpamProtection?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupMarkImportant?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupHasOverrides?: Prisma.SortOrder
+  oauthAccessToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  oauthRefreshToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  oauthTokenExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   healthScore?: Prisma.SortOrderInput | Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -725,6 +758,9 @@ export type MailboxScalarWhereWithAggregatesInput = {
   warmupSpamProtection?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
   warmupMarkImportant?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
   warmupHasOverrides?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
+  oauthAccessToken?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  oauthRefreshToken?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
+  oauthTokenExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
   healthScore?: Prisma.FloatNullableWithAggregatesFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
@@ -765,6 +801,9 @@ export type MailboxCreateInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -815,6 +854,9 @@ export type MailboxUncheckedCreateInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -859,6 +901,9 @@ export type MailboxUpdateInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -909,6 +954,9 @@ export type MailboxUncheckedUpdateInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -956,6 +1004,9 @@ export type MailboxCreateManyInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -996,6 +1047,9 @@ export type MailboxUpdateManyMutationInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1039,6 +1093,9 @@ export type MailboxUncheckedUpdateManyInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1092,6 +1149,9 @@ export type MailboxCountOrderByAggregateInput = {
   warmupSpamProtection?: Prisma.SortOrder
   warmupMarkImportant?: Prisma.SortOrder
   warmupHasOverrides?: Prisma.SortOrder
+  oauthAccessToken?: Prisma.SortOrder
+  oauthRefreshToken?: Prisma.SortOrder
+  oauthTokenExpiresAt?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -1147,6 +1207,9 @@ export type MailboxMaxOrderByAggregateInput = {
   warmupSpamProtection?: Prisma.SortOrder
   warmupMarkImportant?: Prisma.SortOrder
   warmupHasOverrides?: Prisma.SortOrder
+  oauthAccessToken?: Prisma.SortOrder
+  oauthRefreshToken?: Prisma.SortOrder
+  oauthTokenExpiresAt?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -1190,6 +1253,9 @@ export type MailboxMinOrderByAggregateInput = {
   warmupSpamProtection?: Prisma.SortOrder
   warmupMarkImportant?: Prisma.SortOrder
   warmupHasOverrides?: Prisma.SortOrder
+  oauthAccessToken?: Prisma.SortOrder
+  oauthRefreshToken?: Prisma.SortOrder
+  oauthTokenExpiresAt?: Prisma.SortOrder
   healthScore?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
@@ -1449,6 +1515,9 @@ export type MailboxCreateWithoutDomainInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1497,6 +1566,9 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1573,6 +1645,9 @@ export type MailboxScalarWhereInput = {
   warmupSpamProtection?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupMarkImportant?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   warmupHasOverrides?: Prisma.BoolFilter<"Mailbox"> | boolean
+  oauthAccessToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthRefreshToken?: Prisma.StringNullableFilter<"Mailbox"> | string | null
+  oauthTokenExpiresAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   healthScore?: Prisma.FloatNullableFilter<"Mailbox"> | number | null
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -1613,6 +1688,9 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1661,6 +1739,9 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1731,6 +1812,9 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1780,6 +1864,9 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1839,6 +1926,9 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1888,6 +1978,9 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1931,6 +2024,9 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -1979,6 +2075,9 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2049,6 +2148,9 @@ export type MailboxCreateWithoutHealthSnapshotsInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2098,6 +2200,9 @@ export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2157,6 +2262,9 @@ export type MailboxUpdateWithoutHealthSnapshotsInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2206,6 +2314,9 @@ export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2249,6 +2360,9 @@ export type MailboxCreateWithoutDailySummariesInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2298,6 +2412,9 @@ export type MailboxUncheckedCreateWithoutDailySummariesInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2357,6 +2474,9 @@ export type MailboxUpdateWithoutDailySummariesInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2406,6 +2526,9 @@ export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2449,6 +2572,9 @@ export type MailboxCreateWithoutBookingsInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2498,6 +2624,9 @@ export type MailboxUncheckedCreateWithoutBookingsInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2557,6 +2686,9 @@ export type MailboxUpdateWithoutBookingsInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2606,6 +2738,9 @@ export type MailboxUncheckedUpdateWithoutBookingsInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2651,6 +2786,9 @@ export type MailboxCreateManyDomainInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2691,6 +2829,9 @@ export type MailboxUpdateWithoutDomainInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2739,6 +2880,9 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2785,6 +2929,9 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2827,6 +2974,9 @@ export type MailboxCreateManyVirtualProfileInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -2867,6 +3017,9 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2915,6 +3068,9 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2961,6 +3117,9 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3003,6 +3162,9 @@ export type MailboxCreateManyWarmupStrategyInput = {
   warmupSpamProtection?: number | null
   warmupMarkImportant?: number | null
   warmupHasOverrides?: boolean
+  oauthAccessToken?: string | null
+  oauthRefreshToken?: string | null
+  oauthTokenExpiresAt?: Date | string | null
   healthScore?: number | null
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
@@ -3043,6 +3205,9 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3091,6 +3256,9 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3137,6 +3305,9 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   warmupSpamProtection?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupMarkImportant?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   warmupHasOverrides?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  oauthAccessToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthRefreshToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oauthTokenExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   healthScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3238,6 +3409,9 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   warmupSpamProtection?: boolean
   warmupMarkImportant?: boolean
   warmupHasOverrides?: boolean
+  oauthAccessToken?: boolean
+  oauthRefreshToken?: boolean
+  oauthTokenExpiresAt?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -3289,6 +3463,9 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warmupSpamProtection?: boolean
   warmupMarkImportant?: boolean
   warmupHasOverrides?: boolean
+  oauthAccessToken?: boolean
+  oauthRefreshToken?: boolean
+  oauthTokenExpiresAt?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -3335,6 +3512,9 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   warmupSpamProtection?: boolean
   warmupMarkImportant?: boolean
   warmupHasOverrides?: boolean
+  oauthAccessToken?: boolean
+  oauthRefreshToken?: boolean
+  oauthTokenExpiresAt?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -3381,6 +3561,9 @@ export type MailboxSelectScalar = {
   warmupSpamProtection?: boolean
   warmupMarkImportant?: boolean
   warmupHasOverrides?: boolean
+  oauthAccessToken?: boolean
+  oauthRefreshToken?: boolean
+  oauthTokenExpiresAt?: boolean
   healthScore?: boolean
   isDegraded?: boolean
   lastHealthCheck?: boolean
@@ -3390,7 +3573,7 @@ export type MailboxSelectScalar = {
   deletedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "oauthAccessToken" | "oauthRefreshToken" | "oauthTokenExpiresAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -3457,6 +3640,9 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     warmupSpamProtection: number | null
     warmupMarkImportant: number | null
     warmupHasOverrides: boolean
+    oauthAccessToken: string | null
+    oauthRefreshToken: string | null
+    oauthTokenExpiresAt: Date | null
     healthScore: number | null
     isDegraded: boolean
     lastHealthCheck: Date | null
@@ -3927,6 +4113,9 @@ export interface MailboxFieldRefs {
   readonly warmupSpamProtection: Prisma.FieldRef<"Mailbox", 'Int'>
   readonly warmupMarkImportant: Prisma.FieldRef<"Mailbox", 'Int'>
   readonly warmupHasOverrides: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly oauthAccessToken: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly oauthRefreshToken: Prisma.FieldRef<"Mailbox", 'String'>
+  readonly oauthTokenExpiresAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly healthScore: Prisma.FieldRef<"Mailbox", 'Float'>
   readonly isDegraded: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly lastHealthCheck: Prisma.FieldRef<"Mailbox", 'DateTime'>

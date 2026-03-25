@@ -294,6 +294,7 @@ jest.mock("@/lib/mail-server-config", () => ({
   PROVIDER_MAIL_CONFIG: {
     GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
     MICROSOFT365: { smtpHost: "smtp.office365.com", smtpPort: 587, imapHost: "outlook.office365.com", imapPort: 993 },
+    SMTP: { smtpHost: "smtp.coldbirds.com", smtpPort: 587, imapHost: "imap.coldbirds.com", imapPort: 993 },
   },
   getMailPassword: jest.fn<any>(),
 }));
@@ -327,6 +328,8 @@ const mockRestoreMailboxAction = jest.fn<any>();
 const mockHardDeleteDomainAction = jest.fn<any>();
 const mockHardDeleteMailboxAction = jest.fn<any>();
 const mockAdminLogoutAction = jest.fn<any>();
+const mockInitiateM365OAuthAction = jest.fn<any>();
+const mockDisconnectM365OAuthAction = jest.fn<any>();
 
 jest.mock("@/actions/admin.actions", () => ({
   toggleMailboxIsAdminAction: (...a: unknown[]) => mockToggleMailboxIsAdminAction(...a),
@@ -351,6 +354,8 @@ jest.mock("@/actions/admin.actions", () => ({
   hardDeleteDomainAction: (...a: unknown[]) => mockHardDeleteDomainAction(...a),
   hardDeleteMailboxAction: (...a: unknown[]) => mockHardDeleteMailboxAction(...a),
   adminLogoutAction: (...a: unknown[]) => mockAdminLogoutAction(...a),
+  initiateM365OAuthAction: (...a: unknown[]) => mockInitiateM365OAuthAction(...a),
+  disconnectM365OAuthAction: (...a: unknown[]) => mockDisconnectM365OAuthAction(...a),
 }));
 jest.mock("@/actions/health.actions", () => ({
   suspendMailboxAction: jest.fn<any>().mockResolvedValue({ success: true }),
@@ -2087,10 +2092,21 @@ describe("AdminConnectionTestCard (actual)", () => {
     expect(screen.getByText("smtp.gmail.com:587")).toBeDefined();
   });
 
-  it("shows MICROSOFT365 server config", () => {
+  it("shows Microsoft OAuth section for MICROSOFT365", () => {
     render(<ActualCard mailboxId="mbx-1" provider="MICROSOFT365" emailAddress="a@b.com" />);
-    expect(screen.getByText("outlook.office365.com:993")).toBeDefined();
-    expect(screen.getByText("smtp.office365.com:587")).toBeDefined();
+    expect(screen.getByText("Microsoft OAuth 2.0")).toBeDefined();
+    expect(screen.getByText("Connect Microsoft Account")).toBeDefined();
+  });
+
+  it("shows Not Connected badge when oauthConnected is false", () => {
+    render(<ActualCard mailboxId="mbx-1" provider="MICROSOFT365" emailAddress="a@b.com" oauthConnected={false} />);
+    expect(screen.getByText("Not Connected")).toBeDefined();
+  });
+
+  it("shows Connected badge when oauthConnected is true", () => {
+    render(<ActualCard mailboxId="mbx-1" provider="MICROSOFT365" emailAddress="a@b.com" oauthConnected={true} />);
+    expect(screen.getByText("Connected")).toBeDefined();
+    expect(screen.getByText("Disconnect")).toBeDefined();
   });
 
   it("shows Test Connection button initially", () => {
@@ -2103,8 +2119,8 @@ describe("AdminConnectionTestCard (actual)", () => {
     expect(screen.getByText("App Password")).toBeDefined();
   });
 
-  it("shows Mailbox Password for non-GSUITE", () => {
-    render(<ActualCard mailboxId="mbx-1" provider="MICROSOFT365" emailAddress="a@b.com" />);
+  it("shows Mailbox Password for non-GSUITE non-M365", () => {
+    render(<ActualCard mailboxId="mbx-1" provider="SMTP" emailAddress="a@b.com" />);
     expect(screen.getByText("Mailbox Password")).toBeDefined();
   });
 

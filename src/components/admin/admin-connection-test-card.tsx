@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -9,14 +10,18 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   IconPlugConnected,
+  IconPlugConnectedX,
   IconCircleCheck,
   IconCircleX,
   IconLoader2,
   IconRefresh,
+  IconBrandWindows,
 } from "@tabler/icons-react";
-import { verifyCredentialsAction } from "@/actions/admin.actions";
+import { toast } from "sonner";
+import { verifyCredentialsAction, initiateM365OAuthAction, disconnectM365OAuthAction } from "@/actions/admin.actions";
 import { PROVIDER_MAIL_CONFIG } from "@/lib/mail-server-config";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -30,9 +35,15 @@ interface AdminConnectionTestCardProps {
   readonly mailboxId: string;
   readonly provider: string;
   readonly emailAddress: string;
+  /** Whether a valid OAuth token is stored (M365 only) */
+  readonly oauthConnected?: boolean;
+  /** ISO string of when the OAuth token expires (M365 only) */
+  readonly oauthTokenExpiresAt?: string | null;
   /** Called after a test run with the IMAP/SMTP results */
   readonly onTestComplete?: (result: { imap: boolean; smtp: boolean }) => void;
 }
+
+const IS_M365 = (provider: string) => provider === "MICROSOFT365";
 
 // ─── Component ──────────────────────────────────────────────────────────────
 
@@ -40,13 +51,20 @@ export function AdminConnectionTestCard({
   mailboxId,
   provider,
   emailAddress,
+  oauthConnected = false,
+  oauthTokenExpiresAt,
   onTestComplete,
 }: AdminConnectionTestCardProps) {
+  const router = useRouter();
   const [verifying, setVerifying] = useState(false);
+  const [connectingOAuth, setConnectingOAuth] = useState(false);
+  const [disconnecting, setDisconnecting] = useState(false);
   const [imapResult, setImapResult] = useState<ConnectionResult | null>(null);
   const [smtpResult, setSmtpResult] = useState<ConnectionResult | null>(null);
 
   const config = PROVIDER_MAIL_CONFIG[provider];
+  const isM365 = IS_M365(provider);
+  const canTest = !isM365 || oauthConnected;
 
   async function handleVerify() {
     setVerifying(true);
@@ -64,14 +82,44 @@ export function AdminConnectionTestCard({
       });
     } else {
       const err: ConnectionResult = { success: false, error: result.error };
-      setImapResult(err);
+      if (!isM365) setImapResult(err);
       setSmtpResult(err);
       onTestComplete?.({ imap: false, smtp: false });
     }
   }
 
+  async function handleConnectOAuth() {
+    setConnectingOAuth(true);
+    const result = await initiateM365OAuthAction(mailboxId);
+    setConnectingOAuth(false);
+    if (!result.success || !result.data) {
+      toast.error(result.error ?? "Failed to start Microsoft login.");
+      return;
+    }
+    window.location.href = result.data.url;
+  }
+
+  async function handleDisconnectOAuth() {
+    setDisconnecting(true);
+    const result = await disconnectM365OAuthAction(mailboxId);
+    setDisconnecting(false);
+    if (!result.success) {
+      toast.error(result.error ?? "Failed to disconnect OAuth.");
+      return;
+    }
+    toast.success("Microsoft OAuth disconnected.");
+    router.refresh();
+  }
+
   const hasResults = imapResult !== null || smtpResult !== null;
-  const allPassed = imapResult && imapResult.success && smtpResult && smtpResult.success;
+  const allPassed = smtpResult?.success && (isM365 || imapResult?.success);
+
+  const expiryLabel = oauthTokenExpiresAt
+    ? new Date(oauthTokenExpiresAt).toLocaleString(undefined, {
+        dateStyle: "short",
+        timeStyle: "short",
+      })
+    : null;
 
   return (
     <Card className="overflow-hidden">
@@ -83,13 +131,80 @@ export function AdminConnectionTestCard({
           <div>
             <CardTitle className="text-base">Connection Test</CardTitle>
             <CardDescription>
-              Test IMAP and SMTP connectivity to verify credentials are working.
+              {isM365
+                ? "Verify SMTP connectivity via Microsoft OAuth 2.0."
+                : "Test IMAP and SMTP connectivity to verify credentials are working."}
             </CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4 p-6">
-        {config && (
+
+        {/* ── M365 OAuth section ─────────────────────────────────────────── */}
+        {isM365 && (
+          <div className="rounded-lg border bg-muted/20 p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <IconBrandWindows className="size-4" />
+                Microsoft OAuth 2.0
+              </div>
+              {oauthConnected ? (
+                <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-700 dark:text-emerald-400">
+                  <IconCircleCheck className="size-3" />
+                  Connected
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="gap-1 border-orange-500/40 text-orange-700 dark:text-orange-400">
+                  <IconPlugConnectedX className="size-3" />
+                  Not Connected
+                </Badge>
+              )}
+            </div>
+
+            {oauthConnected && expiryLabel && (
+              <p className="text-xs text-muted-foreground">
+                Token expires: {expiryLabel}
+              </p>
+            )}
+
+            <div className="flex gap-2">
+              {!oauthConnected ? (
+                <Button
+                  size="sm"
+                  variant="default"
+                  onClick={handleConnectOAuth}
+                  disabled={connectingOAuth}
+                  className="shadow-sm"
+                >
+                  {connectingOAuth ? (
+                    <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+                  ) : (
+                    <IconBrandWindows className="mr-1.5 size-4" />
+                  )}
+                  {connectingOAuth ? "Redirecting…" : "Connect Microsoft Account"}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleDisconnectOAuth}
+                  disabled={disconnecting}
+                  className="text-destructive hover:text-destructive"
+                >
+                  {disconnecting ? (
+                    <IconLoader2 className="mr-1.5 size-4 animate-spin" />
+                  ) : (
+                    <IconPlugConnectedX className="mr-1.5 size-4" />
+                  )}
+                  {disconnecting ? "Disconnecting…" : "Disconnect"}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── Server info (non-M365) ──────────────────────────────────────── */}
+        {!isM365 && config && (
           <div className="rounded-lg border bg-muted/20 p-4">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
@@ -118,17 +233,19 @@ export function AdminConnectionTestCard({
           </div>
         )}
 
+        {/* ── Test results ───────────────────────────────────────────────── */}
         {hasResults && (
           <div className="space-y-2">
-            <ConnectionResultRow label="IMAP" result={imapResult} />
+            {!isM365 && <ConnectionResultRow label="IMAP" result={imapResult} />}
             <ConnectionResultRow label="SMTP" result={smtpResult} />
           </div>
         )}
 
+        {/* ── Test button ─────────────────────────────────────────────────── */}
         <div className="flex items-center gap-2">
           <Button
             onClick={handleVerify}
-            disabled={verifying}
+            disabled={verifying || !canTest}
             variant={allPassed ? "outline" : "default"}
             size="sm"
             className="shadow-sm"
@@ -148,7 +265,12 @@ export function AdminConnectionTestCard({
           </Button>
           {verifying && (
             <span className="text-xs text-muted-foreground">
-              Testing IMAP & SMTP...
+              {isM365 ? "Testing SMTP via OAuth…" : "Testing IMAP & SMTP..."}
+            </span>
+          )}
+          {isM365 && !oauthConnected && (
+            <span className="text-xs text-muted-foreground">
+              Connect Microsoft Account first to enable testing.
             </span>
           )}
         </div>
@@ -184,3 +306,4 @@ function ConnectionResultRow({
     </div>
   );
 }
+

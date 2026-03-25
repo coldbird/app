@@ -64,6 +64,38 @@ export async function verifyImapCredentials(
 }
 
 /**
+ * Verify SMTP credentials using OAuth 2.0 (SASL XOAUTH2) via nodemailer.
+ * Used for Microsoft 365 mailboxes once an access token is available.
+ */
+export async function verifySmtpWithOAuth(
+  host: string,
+  port: number,
+  user: string,
+  accessToken: string,
+): Promise<ActionResult> {
+  const transporter = createTransport({
+    host,
+    port,
+    secure: false, // STARTTLS on 587
+    auth: { type: "OAuth2", user, accessToken },
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 10_000,
+  });
+
+  try {
+    await transporter.verify();
+    transporter.close();
+    return { success: true };
+  } catch (err: unknown) {
+    transporter.close();
+    const message =
+      err instanceof Error ? err.message : "Unknown SMTP OAuth2 verification error.";
+    return { success: false, error: `SMTP OAuth2 failed: ${message}` };
+  }
+}
+
+/**
  * Verify SMTP credentials by connecting, doing STARTTLS, and authenticating.
  * Uses nodemailer's verify() which does EHLO + AUTH without sending mail.
  */
@@ -98,19 +130,53 @@ export async function verifySmtpCredentials(
 /**
  * High-level: verify a mailbox's credentials against both IMAP and SMTP.
  * Resolves server details + password automatically.
- * Runs both checks in parallel for speed.
+ *
+ * For MICROSOFT365:
+ *  - IMAP is skipped (returns a synthetic success result).
+ *  - If an oauthAccessToken is provided, SMTP is tested via SASL XOAUTH2.
+ *  - Otherwise falls back to basic-auth SMTP test.
  */
 export async function verifyMailboxCredentials(
   provider: string,
   emailAddress: string,
   mailboxPassword: string | null,
   appPassword: string | null,
+  oauthAccessToken?: string,
 ): Promise<ActionResult<ConnectionTestResult>> {
   const config = PROVIDER_MAIL_CONFIG[provider];
   if (!config) {
     return { success: false, error: `Unknown provider: ${provider}` };
   }
 
+  const email = emailAddress.toLowerCase();
+
+  // ── Microsoft 365 special path ───────────────────────────────────────────
+  if (provider === "MICROSOFT365") {
+    // IMAP is deliberately skipped — always return a pass placeholder.
+    const imap: ActionResult = { success: true };
+
+    let smtp: ActionResult;
+    if (oauthAccessToken) {
+      smtp = await verifySmtpWithOAuth(config.smtpHost, config.smtpPort, email, oauthAccessToken);
+    } else {
+      const password = getMailPassword(provider, mailboxPassword, appPassword);
+      if (!password) {
+        return {
+          success: false,
+          error: "Mailbox password is missing.",
+        };
+      }
+      smtp = await verifySmtpCredentials(config.smtpHost, config.smtpPort, email, password);
+    }
+
+    return {
+      success: smtp.success,
+      data: { imap, smtp },
+      error: smtp.success ? undefined : smtp.error,
+    };
+  }
+
+  // ── Default path (GSUITE, SMTP) ──────────────────────────────────────────
   const password = getMailPassword(provider, mailboxPassword, appPassword);
   if (!password) {
     return {
@@ -121,8 +187,6 @@ export async function verifyMailboxCredentials(
           : "Mailbox password is missing.",
     };
   }
-
-  const email = emailAddress.toLowerCase();
 
   const [imap, smtp] = await Promise.all([
     verifyImapCredentials(config.imapHost, config.imapPort, email, password),

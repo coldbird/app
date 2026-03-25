@@ -20,6 +20,8 @@ export interface AdminMailboxRow {
   readonly adminNotes: string | null;
   readonly adminConfirmed: boolean;
   readonly adminConfirmedAt: string | null;
+  readonly oauthAccessToken: string | null;
+  readonly oauthTokenExpiresAt: string | null;
   readonly createdAt: string;
   readonly domain: {
     readonly id: string;

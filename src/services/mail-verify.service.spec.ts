@@ -30,6 +30,7 @@ jest.mock("@/lib/mail-server-config", () => ({
 import {
   verifyImapCredentials,
   verifySmtpCredentials,
+  verifySmtpWithOAuth,
   verifyMailboxCredentials,
 } from "./mail-verify.service";
 
@@ -301,6 +302,109 @@ describe("MailVerifyService", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("Server rejected");
+    });
+  });
+
+  // ─── verifySmtpWithOAuth ───────────────────────────────────────────────────
+
+  describe("verifySmtpWithOAuth", () => {
+    it("should succeed with OAuth2 transport when verify passes", async () => {
+      const mockTransport = { verify: jest.fn<any>().mockResolvedValue(true), close: jest.fn<any>() };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifySmtpWithOAuth("smtp.office365.com", 587, "user@company.com", "access-token");
+
+      expect(result.success).toBe(true);
+      // Confirm OAuth2 auth type was passed to nodemailer
+      const callArgs = nodemailer.createTransport.mock.calls[0][0] as Record<string, unknown>;
+      expect((callArgs.auth as Record<string, unknown>).type).toBe("OAuth2");
+      expect((callArgs.auth as Record<string, unknown>).accessToken).toBe("access-token");
+    });
+
+    it("should fail and include error message when verify throws", async () => {
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue(new Error("535 Authentication unsuccessful")),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifySmtpWithOAuth("smtp.office365.com", 587, "user@company.com", "bad-token");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("SMTP OAuth2 failed");
+      expect(result.error).toContain("535 Authentication unsuccessful");
+    });
+
+    it("should use fallback message for non-Error exceptions", async () => {
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue("raw string"),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifySmtpWithOAuth("smtp.office365.com", 587, "user@company.com", "token");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown SMTP OAuth2 verification error");
+    });
+  });
+
+  // ─── verifyMailboxCredentials — MICROSOFT365 paths ────────────────────────
+
+  describe("verifyMailboxCredentials — MICROSOFT365", () => {
+    it("should skip IMAP and test SMTP via OAuth when token provided", async () => {
+      const mockTransport = { verify: jest.fn<any>().mockResolvedValue(true), close: jest.fn<any>() };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifyMailboxCredentials(
+        "MICROSOFT365", "user@company.com", null, null, "access-token",
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.data?.imap.success).toBe(true);  // skipped = success
+      expect(result.data?.smtp.success).toBe(true);
+      // IMAP client must NOT have been constructed
+      expect(ImapFlow).not.toHaveBeenCalled();
+
+      const callArgs = nodemailer.createTransport.mock.calls[0][0] as Record<string, unknown>;
+      expect((callArgs.auth as Record<string, unknown>).type).toBe("OAuth2");
+    });
+
+    it("should fall back to basic SMTP when no OAuth token", async () => {
+      const mockTransport = { verify: jest.fn<any>().mockResolvedValue(true), close: jest.fn<any>() };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifyMailboxCredentials(
+        "MICROSOFT365", "user@company.com", "basic-pass", null,
+      );
+
+      expect(result.success).toBe(true);
+      expect(result.data?.imap.success).toBe(true);  // skipped
+      const callArgs = nodemailer.createTransport.mock.calls[0][0] as Record<string, unknown>;
+      expect((callArgs.auth as Record<string, unknown>).type).not.toBe("OAuth2");
+    });
+
+    it("should fail SMTP with OAuth when token is invalid", async () => {
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue(new Error("535 Authentication failed")),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifyMailboxCredentials(
+        "MICROSOFT365", "user@company.com", null, null, "bad-token",
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.data?.imap.success).toBe(true);  // skipped = success
+      expect(result.data?.smtp.success).toBe(false);
+    });
+
+    it("should return password missing error when no OAuth token and no password", async () => {
+      const result = await verifyMailboxCredentials("MICROSOFT365", "user@company.com", null, null);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("password is missing");
     });
   });
 });

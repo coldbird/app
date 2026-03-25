@@ -9,6 +9,9 @@ import {
   saveMailboxAppPassword,
   updateMailboxPasswordAdmin,
   findUserIdByCustomerId,
+  findMailboxOAuthFields,
+  saveMailboxOAuthTokens,
+  clearMailboxOAuthTokens,
 } from "@/repositories/admin.repository";
 import {
   connectMailboxToSequencer,
@@ -116,17 +119,63 @@ export async function updateMailboxPasswordAsAdmin(
 
 // ─── Verify Credentials ────────────────────────────────────────────────────
 
+/**
+ * Retrieve (and auto-refresh if needed) a valid M365 OAuth access token.
+ * Returns null when no OAuth connection exists or refresh fails.
+ */
+export async function getValidM365AccessToken(mailboxId: string): Promise<string | null> {
+  const fields = await findMailboxOAuthFields(mailboxId);
+  if (!fields?.oauthAccessToken) return null;
+
+  // Token still valid with a 60s safety buffer
+  const bufferMs = 60_000;
+  if (
+    fields.oauthTokenExpiresAt &&
+    fields.oauthTokenExpiresAt.getTime() - bufferMs > Date.now()
+  ) {
+    return fields.oauthAccessToken;
+  }
+
+  // Try refreshing
+  if (!fields.oauthRefreshToken) return null;
+
+  try {
+    const { refreshM365AccessToken } = await import("@/lib/m365-oauth");
+    const newTokens = await refreshM365AccessToken(fields.oauthRefreshToken);
+    await saveMailboxOAuthTokens(mailboxId, newTokens);
+    return newTokens.accessToken;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clear M365 OAuth tokens (disconnect OAuth).
+ */
+export async function clearM365OAuthTokens(mailboxId: string): Promise<ActionResult> {
+  const mailbox = await findAdminMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+  await clearMailboxOAuthTokens(mailboxId);
+  return { success: true };
+}
+
 export async function verifyCredentials(
   mailboxId: string,
 ): Promise<ActionResult<ConnectionTestResult>> {
   const mailbox = await findAdminMailboxById(mailboxId);
   if (!mailbox) return { success: false, error: "Mailbox not found." };
 
+  const oauthAccessToken =
+    mailbox.provider === "MICROSOFT365"
+      ? await getValidM365AccessToken(mailboxId)
+      : undefined;
+
   return verifyMailboxCredentials(
     mailbox.provider,
     mailbox.emailAddress,
     mailbox.password,
     mailbox.appPassword,
+    oauthAccessToken ?? undefined,
   );
 }
 

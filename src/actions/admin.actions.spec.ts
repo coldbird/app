@@ -55,6 +55,8 @@ import {
   adminRetryMailboxOnProviderAction,
   adminUpdateMailboxWarmupConfigAction,
   adminUpdateMailboxStatusAction,
+  initiateM365OAuthAction,
+  disconnectM365OAuthAction,
 } from "./admin.actions";
 
 const adminService = require("@/services/admin.service") as {
@@ -74,6 +76,7 @@ const adminService = require("@/services/admin.service") as {
   adminGetMailboxWarmupAnalytics: jest.Mock<any>;
   adminRetryMailboxOnProvider: jest.Mock<any>;
   adminUpdateMailboxWarmupConfig: jest.Mock<any>;
+  clearM365OAuthTokens: jest.Mock<any>;
 };
 
 const cloudflare = require("@/services/cloudflare.service") as {
@@ -643,6 +646,60 @@ describe("AdminActions", () => {
         const result = await adminUpdateMailboxStatusAction("mb_1", status);
         expect(result.success).toBe(true);
       }
+    });
+  });
+
+  // ─── initiateM365OAuthAction ──────────────────────────────────────────────────────
+
+  describe("initiateM365OAuthAction", () => {
+    it("should return OAuth URL for authenticated admin", async () => {
+      jest.doMock("@/lib/m365-oauth", () => ({
+        buildM365AuthUrl: jest.fn(() => "https://login.microsoftonline.com/auth"),
+      }));
+
+      const result = await initiateM365OAuthAction("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(result.data?.url).toBeTruthy();
+    });
+
+    it("should return unauthorized for unauthenticated caller", async () => {
+      mockCookies.get.mockReturnValueOnce(undefined);
+      const result = await initiateM365OAuthAction("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unauthorized");
+    });
+
+    it("should return error for missing mailboxId", async () => {
+      const result = await initiateM365OAuthAction("");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("required");
+    });
+  });
+
+  // ─── disconnectM365OAuthAction ───────────────────────────────────────────────
+
+  describe("disconnectM365OAuthAction", () => {
+    it("should clear OAuth tokens for authenticated admin", async () => {
+      adminService.clearM365OAuthTokens.mockResolvedValue({ success: true });
+
+      const result = await disconnectM365OAuthAction("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(adminService.clearM365OAuthTokens).toHaveBeenCalledWith("mb_1");
+    });
+
+    it("should return unauthorized for unauthenticated caller", async () => {
+      mockCookies.get.mockReturnValueOnce(undefined);
+      const result = await disconnectM365OAuthAction("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unauthorized");
+    });
+
+    it("should return error for missing mailboxId", async () => {
+      const result = await disconnectM365OAuthAction("");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("required");
     });
   });
 });

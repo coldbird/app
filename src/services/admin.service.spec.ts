@@ -49,6 +49,8 @@ import {
   adminRetryMailboxOnProvider,
   adminGetMailboxWarmupAnalytics,
   adminUpdateMailboxWarmupConfig,
+  getValidM365AccessToken,
+  clearM365OAuthTokens,
 } from "./admin.service";
 
 import { buildMailbox } from "@/test-utils";
@@ -61,6 +63,9 @@ const adminRepo = require("@/repositories/admin.repository") as {
   saveMailboxAppPassword: jest.Mock<any>;
   confirmMailboxAdmin: jest.Mock<any>;
   findUserIdByCustomerId: jest.Mock<any>;
+  findMailboxOAuthFields: jest.Mock<any>;
+  saveMailboxOAuthTokens: jest.Mock<any>;
+  clearMailboxOAuthTokens: jest.Mock<any>;
 };
 
 const mailVerify = require("@/services/mail-verify.service") as {
@@ -1107,6 +1112,134 @@ describe("AdminService", () => {
 
       expect(result.success).toBe(true);
       expect(adminRepo.findMailboxesWithActiveNs).toHaveBeenCalledWith({ statuses: ["ACTIVE"] });
+    });
+  });
+
+  // ─── getValidM365AccessToken ───────────────────────────────────────────────
+
+  describe("getValidM365AccessToken", () => {
+    it("should return access token when valid and not expired", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: "valid-token",
+        oauthRefreshToken: "refresh-token",
+        oauthTokenExpiresAt: new Date(Date.now() + 3_600_000), // 1 hour from now
+      });
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBe("valid-token");
+    });
+
+    it("should return null when no OAuth connection exists", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: null,
+        oauthRefreshToken: null,
+        oauthTokenExpiresAt: null,
+      });
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBeNull();
+    });
+
+    it("should return null when mailbox not found", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue(null);
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBeNull();
+    });
+
+    it("should return null when token expired and no refresh token", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: "expired-token",
+        oauthRefreshToken: null,
+        oauthTokenExpiresAt: new Date(Date.now() - 1_000), // expired
+      });
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBeNull();
+    });
+  });
+
+  // ─── clearM365OAuthTokens ─────────────────────────────────────────────────
+
+  describe("clearM365OAuthTokens", () => {
+    it("should clear tokens for existing mailbox", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({ id: "mb1", provider: "MICROSOFT365" });
+      adminRepo.clearMailboxOAuthTokens.mockResolvedValue(undefined);
+
+      const result = await clearM365OAuthTokens("mb1");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.clearMailboxOAuthTokens).toHaveBeenCalledWith("mb1");
+    });
+
+    it("should fail when mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await clearM365OAuthTokens("mb1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+  });
+
+  // ─── verifyCredentials — M365 OAuth path ──────────────────────────────────
+
+  describe("verifyCredentials — M365 with OAuth", () => {
+    it("should pass OAuth access token to verifyMailboxCredentials for M365", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb1", provider: "MICROSOFT365" }),
+        password: null,
+        appPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: "oauth-token",
+        oauthRefreshToken: "refresh",
+        oauthTokenExpiresAt: new Date(Date.now() + 3_600_000),
+      });
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: { imap: { success: true }, smtp: { success: true } },
+      });
+
+      const result = await verifyCredentials("mb1");
+
+      expect(result.success).toBe(true);
+      expect(mailVerify.verifyMailboxCredentials).toHaveBeenCalledWith(
+        "MICROSOFT365",
+        expect.any(String),
+        null,
+        null,
+        "oauth-token",
+      );
+    });
+
+    it("should pass undefined oauth token for non-M365 providers", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb1", provider: "GSUITE" }),
+        password: "pass",
+        appPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: { imap: { success: true }, smtp: { success: true } },
+      });
+
+      await verifyCredentials("mb1");
+
+      expect(mailVerify.verifyMailboxCredentials).toHaveBeenCalledWith(
+        "GSUITE",
+        expect.any(String),
+        "pass",
+        null,
+        undefined,
+      );
+      expect(adminRepo.findMailboxOAuthFields).not.toHaveBeenCalled();
     });
   });
 });

@@ -502,6 +502,11 @@ model Mailbox {
   warmupMarkImportant      Int?      // Override: mark important %
   warmupHasOverrides       Boolean  @default(false) // True when any override is set
 
+  // OAuth 2.0 tokens (Microsoft 365)
+  oauthAccessToken    String?   @db.Text  // Current access token
+  oauthRefreshToken   String?   @db.Text  // Refresh token for re-auth
+  oauthTokenExpiresAt DateTime?           // Expiry timestamp of access token
+
   // Health monitoring fields
   healthScore      Float?            // Latest inbox placement rate (0.0 – 1.0)
   isDegraded       Boolean  @default(false)  // True when inbox rate < threshold

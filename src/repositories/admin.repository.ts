@@ -183,6 +183,9 @@ export async function findAdminMailboxById(id: string) {
       adminNotes: true,
       adminConfirmed: true,
       adminConfirmedAt: true,
+      oauthAccessToken: true,
+      oauthRefreshToken: true,
+      oauthTokenExpiresAt: true,
       createdAt: true,
       updatedAt: true,
       domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true, cloudflareZoneId: true } },
@@ -247,6 +250,51 @@ export async function updateMailboxPasswordAdmin(id: string, password: string) {
   return prisma.mailbox.update({
     where: { id },
     data: { password },
+  });
+}
+
+/**
+ * Save Microsoft 365 OAuth tokens for a mailbox.
+ */
+export async function saveMailboxOAuthTokens(
+  id: string,
+  tokens: { accessToken: string; refreshToken: string; expiresAt: Date },
+): Promise<void> {
+  await prisma.mailbox.update({
+    where: { id },
+    data: {
+      oauthAccessToken: tokens.accessToken,
+      oauthRefreshToken: tokens.refreshToken,
+      oauthTokenExpiresAt: tokens.expiresAt,
+    },
+  });
+}
+
+/**
+ * Clear all stored OAuth tokens for a mailbox (disconnect).
+ */
+export async function clearMailboxOAuthTokens(id: string): Promise<void> {
+  await prisma.mailbox.update({
+    where: { id },
+    data: {
+      oauthAccessToken: null,
+      oauthRefreshToken: null,
+      oauthTokenExpiresAt: null,
+    },
+  });
+}
+
+/**
+ * Fetch only the OAuth token fields for a mailbox (lightweight for auto-refresh checks).
+ */
+export async function findMailboxOAuthFields(id: string) {
+  return prisma.mailbox.findFirst({
+    where: { id, deletedAt: null },
+    select: {
+      oauthAccessToken: true,
+      oauthRefreshToken: true,
+      oauthTokenExpiresAt: true,
+    },
   });
 }
 

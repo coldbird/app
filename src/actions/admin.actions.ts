@@ -28,6 +28,7 @@ import {
   adminGetMailboxWarmupAnalytics,
   adminRetryMailboxOnProvider,
   adminUpdateMailboxWarmupConfig,
+  clearM365OAuthTokens,
 } from "@/services/admin.service";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import type { MailboxStatus } from "@/prisma/enums";
@@ -325,4 +326,44 @@ export async function adminUpdateMailboxStatusAction(
   await updateMailboxStatus(id, status as MailboxStatus);
   revalidatePath("/admin/mailboxes");
   return { success: true };
+}
+
+// ─── Microsoft 365 OAuth ───────────────────────────────────────────────────────────
+
+/**
+ * Build a Microsoft OAuth authorization URL for the given mailbox.
+ * The client should redirect the page to the returned URL.
+ */
+export async function initiateM365OAuthAction(
+  mailboxId: string,
+): Promise<ActionResult<{ url: string }>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!mailboxId) return { success: false, error: "Mailbox ID is required." };
+
+  try {
+    const { buildM365AuthUrl } = await import("@/lib/m365-oauth");
+    const url = buildM365AuthUrl(mailboxId);
+    return { success: true, data: { url } };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to initiate OAuth.";
+    return { success: false, error: message };
+  }
+}
+
+/**
+ * Disconnect a Microsoft 365 mailbox from OAuth (clears stored tokens).
+ */
+export async function disconnectM365OAuthAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!mailboxId) return { success: false, error: "Mailbox ID is required." };
+
+  const result = await clearM365OAuthTokens(mailboxId);
+  if (result.success) {
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+  }
+  return result;
 }

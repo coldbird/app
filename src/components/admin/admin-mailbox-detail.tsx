@@ -207,6 +207,8 @@ export function AdminMailboxDetail({
         mailboxId={mailbox.id}
         provider={mailbox.provider}
         emailAddress={mailbox.emailAddress}
+        oauthConnected={mailbox.oauthAccessToken !== null}
+        oauthTokenExpiresAt={mailbox.oauthTokenExpiresAt}
       />
 
       {/* ── Admin Notes ────────────────────────────────────────────────── */}
