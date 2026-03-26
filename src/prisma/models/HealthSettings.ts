@@ -1186,6 +1186,11 @@ export type HealthSettingsFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` HealthSettings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of HealthSettings.
+   */
   distinct?: Prisma.HealthSettingsScalarFieldEnum | Prisma.HealthSettingsScalarFieldEnum[]
 }
 

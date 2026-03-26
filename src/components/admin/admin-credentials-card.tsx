@@ -578,7 +578,7 @@ function M365OAuthSection({ mailbox }: { readonly mailbox: AdminMailboxRow }) {
     try {
       const result = await initiateM365OAuthAction(mailbox.id);
       if (result.success && result.data) {
-        window.location.href = result.data;
+        window.location.href = result.data.url;
       } else {
         toast.error(result.error ?? "Failed to start OAuth flow.");
         setIsConnecting(false);

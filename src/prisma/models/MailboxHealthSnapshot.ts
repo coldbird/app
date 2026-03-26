@@ -1572,6 +1572,11 @@ export type MailboxHealthSnapshotFindManyArgs<ExtArgs extends runtime.Types.Exte
    * Skip the first `n` MailboxHealthSnapshots.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of MailboxHealthSnapshots.
+   */
   distinct?: Prisma.MailboxHealthSnapshotScalarFieldEnum | Prisma.MailboxHealthSnapshotScalarFieldEnum[]
 }
 

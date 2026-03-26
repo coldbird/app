@@ -1330,6 +1330,11 @@ export type DnsEditTokenFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Skip the first `n` DnsEditTokens.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of DnsEditTokens.
+   */
   distinct?: Prisma.DnsEditTokenScalarFieldEnum | Prisma.DnsEditTokenScalarFieldEnum[]
 }
 

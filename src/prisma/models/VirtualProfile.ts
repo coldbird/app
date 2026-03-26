@@ -1439,6 +1439,11 @@ export type VirtualProfileFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` VirtualProfiles.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of VirtualProfiles.
+   */
   distinct?: Prisma.VirtualProfileScalarFieldEnum | Prisma.VirtualProfileScalarFieldEnum[]
 }
 

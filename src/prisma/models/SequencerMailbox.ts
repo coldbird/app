@@ -1547,6 +1547,11 @@ export type SequencerMailboxFindManyArgs<ExtArgs extends runtime.Types.Extension
    * Skip the first `n` SequencerMailboxes.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of SequencerMailboxes.
+   */
   distinct?: Prisma.SequencerMailboxScalarFieldEnum | Prisma.SequencerMailboxScalarFieldEnum[]
 }
 

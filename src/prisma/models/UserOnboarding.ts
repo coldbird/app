@@ -2215,6 +2215,11 @@ export type UserOnboardingFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Skip the first `n` UserOnboardings.
    */
   skip?: number
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+   * 
+   * Filter by unique combinations of UserOnboardings.
+   */
   distinct?: Prisma.UserOnboardingScalarFieldEnum | Prisma.UserOnboardingScalarFieldEnum[]
 }
 
