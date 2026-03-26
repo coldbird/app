@@ -1,17 +1,19 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { IconShieldSearch, IconSettings, IconSearch, IconX } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
-import { SpamTestMailboxCard } from "@/components/spam-test/spam-test-mailbox-card";
 import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import type { SpamTestDashboardItem } from "@/types";
+import { cn } from "@/lib/utils";
+import type { SpamTestDashboardItem, SpamTestDaySummary } from "@/types";
 import type { HealthDomainOption } from "@/types/health.types";
 
 interface MailboxOption {
@@ -27,29 +29,34 @@ interface SpamTestListClientProps {
   readonly seedCount: number;
 }
 
-function SpamTestMailboxEmptyCard({ emailAddress, mailboxId, seedCount }: { emailAddress: string; mailboxId: string; seedCount: number }) {
+function DayCell({ summary }: { summary: SpamTestDaySummary | undefined }) {
+  if (!summary || summary.totalCount === 0) {
+    return <span className="text-xs text-muted-foreground">—</span>;
+  }
+  const pct = Math.round(summary.inboxRate * 100);
   return (
-    <Link href={`/dashboard/spam-test/${mailboxId}`}>
-      <Card className="hover:shadow-md transition-shadow cursor-pointer h-full opacity-60">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium truncate">{emailAddress}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-xs text-muted-foreground">No tests run yet</p>
-        </CardContent>
-        <CardFooter className="pt-0 pb-3">
-          <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-            <SpamTestRunButton mailboxId={mailboxId} seedCount={seedCount} />
-          </div>
-        </CardFooter>
-      </Card>
-    </Link>
+    <div className="flex flex-col items-center gap-0.5">
+      <span
+        className={cn(
+          "text-sm font-semibold",
+          pct >= 80 ? "text-green-600" : pct >= 50 ? "text-yellow-600" : "text-red-600",
+        )}
+      >
+        {pct}%
+      </span>
+      <span className="text-[10px] text-muted-foreground">
+        {summary.inboxCount}/{summary.totalCount}
+      </span>
+    </div>
   );
 }
 
 export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedCount }: SpamTestListClientProps) {
   const [search, setSearch] = useState("");
   const [domainId, setDomainId] = useState<string | undefined>(undefined);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 20;
+  const router = useRouter();
 
   const itemMap = useMemo(
     () => new Map(items.map((item) => [item.mailboxId, item])),
@@ -65,15 +72,31 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
     });
   }, [mailboxOptions, domainId, search]);
 
+  const paginated = useMemo(
+    () => filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    [filtered, page],
+  );
+
+  // Collect all distinct day labels from items (up to 4, newest last)
+  const dayHeaders = useMemo(() => {
+    const allDates = new Set<string>();
+    for (const item of items) {
+      for (const d of item.daySummaries) allDates.add(d.date);
+    }
+    return Array.from(allDates).sort().slice(-4);
+  }, [items]);
+
   const hasActiveFilters = !!search || !!domainId;
 
   function handleClear() {
     setSearch("");
     setDomainId(undefined);
+    setPage(1);
   }
 
   function handleDomainChange(value: string) {
     setDomainId(value === "all" ? undefined : value);
+    setPage(1);
   }
 
   return (
@@ -106,7 +129,7 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
               <Input
                 placeholder="Search mailbox..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                 className="h-8 pl-9 text-xs"
               />
             </div>
@@ -128,16 +151,88 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
           {filtered.length === 0 ? (
             <p className="text-sm text-muted-foreground">No mailboxes match filters.</p>
           ) : (
-            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((m) => {
-                const data = itemMap.get(m.id);
-                return data ? (
-                  <SpamTestMailboxCard key={m.id} item={data} seedCount={seedCount} />
-                ) : (
-                  <SpamTestMailboxEmptyCard key={m.id} emailAddress={m.emailAddress} mailboxId={m.id} seedCount={seedCount} />
-                );
-              })}
+            <>
+            <div className="rounded-lg border">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                    <TableHead className="min-w-[200px]">Mailbox</TableHead>
+                    {dayHeaders.map((date) => (
+                      <TableHead key={date} className="w-24 text-center">
+                        {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      </TableHead>
+                    ))}
+                    <TableHead className="w-20 text-center">Avg</TableHead>
+                    <TableHead className="w-28">Last Test</TableHead>
+                    <TableHead className="w-32" />
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {paginated.map((m) => {
+                    const data = itemMap.get(m.id);
+                    const avgPct = data ? Math.round(data.avgInboxRate * 100) : null;
+                    const hasAnyTest = data?.daySummaries.some((d) => d.totalCount > 0) ?? false;
+                    const summaryByDate = data
+                      ? new Map(data.daySummaries.map((d) => [d.date, d]))
+                      : new Map<string, SpamTestDaySummary>();
+
+                    return (
+                      <TableRow
+                        key={m.id}
+                        className="cursor-pointer"
+                        onClick={() => router.push(`/dashboard/spam-test/${m.id}`)}
+                      >
+                        <TableCell>
+                          <span className="text-sm font-medium">{m.emailAddress}</span>
+                        </TableCell>
+
+                        {dayHeaders.map((date) => (
+                          <TableCell key={date} className="text-center">
+                            <DayCell summary={summaryByDate.get(date)} />
+                          </TableCell>
+                        ))}
+
+                        <TableCell className="text-center">
+                          {hasAnyTest && avgPct !== null ? (
+                            <span
+                              className={cn(
+                                "text-sm font-bold",
+                                avgPct >= 80 ? "text-green-600" : avgPct >= 50 ? "text-yellow-600" : "text-red-600",
+                              )}
+                            >
+                              {avgPct}%
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+
+                        <TableCell>
+                          {data?.lastTestAt ? (
+                            <span className="text-xs text-muted-foreground">
+                              {new Date(data.lastTestAt).toLocaleDateString()}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">—</span>
+                          )}
+                        </TableCell>
+
+                        <TableCell onClick={(e) => { e.stopPropagation(); }}>
+                          <SpamTestRunButton mailboxId={m.id} seedCount={seedCount} />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             </div>
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={filtered.length}
+              onPageChange={setPage}
+            />
+            </>
           )}
         </>
       )}
