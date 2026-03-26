@@ -16,6 +16,7 @@ export const PUBLIC_ROUTES = [
   AUTH_ROUTES.FORGOT_PASSWORD,
   AUTH_ROUTES.RESET_PASSWORD,
   AUTH_ROUTES.VERIFY_EMAIL,
+  "/.well-known/microsoft-identity-association.json",
   "/admin",
   "/api/webhooks",
   "/api/cron",
