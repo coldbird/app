@@ -173,6 +173,9 @@ jobs:
           AUTH_URL: "https://app.coldbirds.com"
           AUTH_TRUST_HOST: "true"
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          NEXT_PUBLIC_AZURE_CLIENT_ID: ${{ secrets.NEXT_PUBLIC_AZURE_CLIENT_ID }}
         run: |
           npm run deploy -- --stage production 2>&1 | tee deploy-output.log
           echo "DEPLOY_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
