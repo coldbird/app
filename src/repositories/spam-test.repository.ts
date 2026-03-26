@@ -214,6 +214,24 @@ export async function findResultsBySpamTest(spamTestId: string) {
   });
 }
 
+// ─── Cron: find RUNNING tests older than a cutoff (for collect phase) ────────
+
+export async function findRunningSpamTestsOlderThan(cutoffDate: Date) {
+  return prisma.spamTest.findMany({
+    where: {
+      status: "RUNNING",
+      runAt: { lte: cutoffDate },
+    },
+    select: {
+      id: true,
+      configId: true,
+      mailboxId: true,
+      runAt: true,
+      mailbox: { select: { emailAddress: true } },
+    },
+  });
+}
+
 // ─── Dashboard aggregates ────────────────────────────────────────────────────
 
 export async function findSpamTestDashboardData(userId: string, days: number) {

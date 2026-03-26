@@ -11,6 +11,7 @@ import {
   findEnabledSpamTestConfigs,
   findActiveMailboxesForSpamTest,
   findMailboxForManualSpamTest,
+  findRunningSpamTestsOlderThan,
   countTodaySpamTestsForMailbox,
   createSpamTest,
   updateSpamTest,
@@ -290,8 +291,179 @@ export async function runSpamTestForMailbox(
   });
 }
 
-// ─── Cron: run all scheduled tests ──────────────────────────────────────────
+// ─── Batch concurrency helper ───────────────────────────────────────────────
 
+async function runInBatches<T>(
+  items: readonly T[],
+  fn: (item: T) => Promise<void>,
+  concurrency: number,
+): Promise<void> {
+  for (let i = 0; i < items.length; i += concurrency) {
+    const chunk = items.slice(i, i + concurrency);
+    await Promise.allSettled(chunk.map(fn));
+  }
+}
+
+// ─── Dispatch phase: send emails for all eligible mailboxes ─────────────────
+
+type EnabledConfig = Awaited<ReturnType<typeof findEnabledSpamTestConfigs>>[number];
+type ActiveMailbox = Awaited<ReturnType<typeof findActiveMailboxesForSpamTest>>[number];
+
+async function dispatchSingleMailboxTest(
+  config: EnabledConfig,
+  mailboxData: ActiveMailbox,
+): Promise<void> {
+  const mailbox: SpamMailbox = {
+    ...mailboxData,
+    fromName: mailboxData.virtualProfile
+      ? `${mailboxData.virtualProfile.firstName} ${mailboxData.virtualProfile.lastName}`.trim()
+      : config.fromName,
+  };
+
+  const test = await createSpamTest({ configId: config.id, mailboxId: mailboxData.id });
+  await updateSpamTest(test.id, { status: "RUNNING", runAt: new Date() });
+
+  const sendResult = await sendSpamTestEmail(
+    mailbox,
+    config.seedEmails,
+    config.subjectLine,
+    config.bodyHtml,
+    (config.attachments as unknown as SpamTestAttachment[]) ?? [],
+  );
+
+  if (!sendResult.success) {
+    await updateSpamTest(test.id, {
+      status: "FAILED",
+      error: sendResult.error ?? "Send failed.",
+      completedAt: new Date(),
+    });
+  }
+}
+
+const DISPATCH_CONCURRENCY = parseInt(process.env.SPAM_TEST_DISPATCH_CONCURRENCY ?? "20", 10);
+
+export async function dispatchScheduledSpamTests(): Promise<{ dispatched: number; skipped: number }> {
+  const configs = await findEnabledSpamTestConfigs();
+  let dispatched = 0;
+  let skipped = 0;
+
+  for (const config of configs) {
+    const mailboxes = await findActiveMailboxesForSpamTest(config.userId);
+
+    // Check daily limit per mailbox and build eligible list
+    const eligible: ActiveMailbox[] = [];
+    for (const mailboxData of mailboxes) {
+      const todayCount = await countTodaySpamTestsForMailbox(mailboxData.id);
+      if (todayCount >= config.testsPerDay) {
+        skipped++;
+      } else {
+        eligible.push(mailboxData);
+      }
+    }
+
+    // Dispatch eligible mailboxes in parallel batches
+    await runInBatches(
+      eligible,
+      (mailboxData) => dispatchSingleMailboxTest(config, mailboxData),
+      DISPATCH_CONCURRENCY,
+    );
+    dispatched += eligible.length;
+  }
+
+  return { dispatched, skipped };
+}
+
+// ─── Collect phase: fetch results for RUNNING tests ──────────────────────────
+
+async function collectSingleTestResult(
+  test: Awaited<ReturnType<typeof findRunningSpamTestsOlderThan>>[number],
+): Promise<boolean> {
+  const apiData = await fetchSpamResultsForMailbox(test.mailbox.emailAddress);
+
+  if (!apiData) {
+    await updateSpamTest(test.id, {
+      status: "FAILED",
+      error: "API returned no data during collect phase.",
+      completedAt: new Date(),
+    });
+    return false;
+  }
+
+  const resultRows = apiData.results
+    .filter((r) => r.placement !== "not_found")
+    .map((r) => ({
+      emailAddress: r.seedMailbox,
+      fromName: apiData.sender,
+      fromAddress: apiData.sender,
+      subjectLine: "Scheduled Spam Test",
+      labels: r.rawFolder ?? r.placement,
+      placement: parsePlacementFromApi(r.placement),
+      esp: null,
+      utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
+      color: null,
+    }));
+
+  await saveSpamTestResults(test.id, resultRows);
+
+  const inboxCount = resultRows.filter((r) => r.placement === "INBOX").length;
+  const spamCount = resultRows.filter((r) => r.placement === "SPAM").length;
+  const promotionsCount = resultRows.filter((r) => r.placement === "PROMOTIONS").length;
+  const socialCount = resultRows.filter((r) => r.placement === "SOCIAL").length;
+  const updatesCount = resultRows.filter((r) => r.placement === "UPDATES").length;
+  const otherCount = resultRows.filter((r) => r.placement === "OTHER").length;
+  const totalCount = resultRows.length;
+  const inboxRate = totalCount > 0 ? inboxCount / totalCount : 0;
+
+  await updateSpamTest(test.id, {
+    status: "COMPLETED",
+    completedAt: new Date(),
+    inboxCount,
+    spamCount,
+    promotionsCount,
+    socialCount,
+    updatesCount,
+    otherCount,
+    totalCount,
+    inboxRate,
+  });
+
+  return true;
+}
+
+const COLLECT_CONCURRENCY = parseInt(process.env.SPAM_TEST_COLLECT_CONCURRENCY ?? "20", 10);
+
+export async function collectScheduledSpamTestResults(): Promise<{ collected: number; failed: number }> {
+  const cutoff = new Date(Date.now() - RESULT_WAIT_MS);
+  const runningTests = await findRunningSpamTestsOlderThan(cutoff);
+
+  let collected = 0;
+  let failed = 0;
+
+  await runInBatches(
+    runningTests,
+    async (test) => {
+      try {
+        const ok = await collectSingleTestResult(test);
+        if (ok) collected++;
+        else failed++;
+      } catch (err) {
+        failed++;
+        await updateSpamTest(test.id, {
+          status: "FAILED",
+          error: err instanceof Error ? err.message : "Collect phase error.",
+          completedAt: new Date(),
+        }).catch(() => undefined);
+      }
+    },
+    COLLECT_CONCURRENCY,
+  );
+
+  return { collected, failed };
+}
+
+// ─── Cron: run all scheduled tests (deprecated — use dispatch + collect) ─────
+
+/** @deprecated Use dispatchScheduledSpamTests() + collectScheduledSpamTestResults() for scalable execution. */
 export async function runScheduledSpamTests(): Promise<{ ran: number; skipped: number }> {
   const configs = await findEnabledSpamTestConfigs();
   let ran = 0;

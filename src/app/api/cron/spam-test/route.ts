@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { runScheduledSpamTests } from "@/services/spam-test.service";
+import { dispatchScheduledSpamTests } from "@/services/spam-test.service";
 
 // Vercel serverless function timeout (seconds)
 export const maxDuration = 300;
 
-const MONITOR_SLUG = "spam-test";
+const MONITOR_SLUG = "spam-test-dispatch";
 
 const MONITOR_CONFIG = {
-  schedule: { type: "crontab" as const, value: "0 8 * * *" }, // daily at 8 UTC
+  schedule: { type: "crontab" as const, value: "0 8 * * *" }, // daily at 8:00 UTC
   checkinMargin: 10,
   maxRuntime: 290,
   timezone: "Etc/UTC",
@@ -30,7 +30,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   );
 
   try {
-    const result = await runScheduledSpamTests();
+    const result = await dispatchScheduledSpamTests();
 
     Sentry.captureCheckIn(
       { checkInId, monitorSlug: MONITOR_SLUG, status: "ok" },
