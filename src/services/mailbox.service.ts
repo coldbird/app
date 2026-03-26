@@ -5,6 +5,7 @@ import {
   findMailboxById,
   findMailboxByEmail,
   createMailbox,
+  purgeDeletedMailboxByEmail,
   updateMailboxStatus,
   updateMailboxPassword,
   deleteMailbox,
@@ -54,12 +55,16 @@ export async function addMailbox(
   }
 
   const existing = await findMailboxByEmail(data.emailAddress);
-  if (existing) {
+  if (existing && !existing.deletedAt) {
     return {
       success: false,
       error: "Validation failed.",
       fieldErrors: { emailAddress: ["This email address is already in use."] },
     };
+  }
+  // Soft-deleted record occupies the unique slot — purge it so creation succeeds
+  if (existing?.deletedAt) {
+    await purgeDeletedMailboxByEmail(data.emailAddress);
   }
 
   const smtpData = data.provider === "SMTP"

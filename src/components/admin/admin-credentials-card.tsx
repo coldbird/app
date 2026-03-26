@@ -140,15 +140,11 @@ export function AdminCredentialsCard({
         {/* Password */}
         <PasswordSection mailbox={mailbox} isPending={isPending} />
 
-        {/* GSuite: App Password + TOTP */}
-        {isGsuite && (
-          <>
+     
             <div className="h-px bg-border" />
             <AppPasswordSection mailbox={mailbox} onSaved={onSaved} />
             <div className="h-px bg-border" />
             <TotpSection mailbox={mailbox} onSaved={onSaved} />
-          </>
-        )}
 
         {/* M365: Microsoft OAuth connection */}
         {isM365 && (

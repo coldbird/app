@@ -146,9 +146,14 @@ export async function findMailboxById(id: string, userId: string) {
   });
 }
 
-/** Global uniqueness check — email addresses are @unique across all users */
+/** Global uniqueness check — checks ALL rows including soft-deleted (unique constraint is DB-wide) */
 export async function findMailboxByEmail(emailAddress: string) {
-  return prisma.mailbox.findFirst({ where: { emailAddress, ...notDeleted } });
+  return prisma.mailbox.findFirst({ where: { emailAddress } });
+}
+
+/** Hard-delete any soft-deleted mailbox with this email so the address can be reused */
+export async function purgeDeletedMailboxByEmail(emailAddress: string) {
+  return prisma.mailbox.deleteMany({ where: { emailAddress, deletedAt: { not: null } } });
 }
 
 export async function createMailbox(data: {
@@ -163,7 +168,12 @@ export async function createMailbox(data: {
   smtpUsername?: string;
   smtpPassword?: string;
 }) {
-  return prisma.mailbox.create({ data });
+  try{
+    return await prisma.mailbox.create({ data });
+  }catch(e){
+    console.log(JSON.stringify(e))
+    throw e
+  }
 }
 
 export async function updateMailboxStatus(id: string, status: MailboxStatus) {

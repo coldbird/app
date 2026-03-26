@@ -370,13 +370,7 @@ export function CreateMailboxForm({
         )}
       </div>
 
-      {/* Password with auto-generate */}
-      {provider === "MICROSOFT365" ? (
-        <div className="flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-700 dark:border-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-          <IconInfoCircle className="size-4 shrink-0" />
-          Authentication will use Microsoft OAuth — configure in the admin panel after creation.
-        </div>
-      ) : (
+   
         <div className="space-y-2">
           <Label htmlFor="password" className="text-sm font-medium">Password</Label>
           <div className="flex items-center gap-2">
@@ -400,7 +394,6 @@ export function CreateMailboxForm({
             </Tooltip>
           </div>
         </div>
-      )}
 
       <Separator />
 
