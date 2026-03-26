@@ -80,6 +80,39 @@ export async function findActiveMailboxesForSpamTest(userId: string) {
       smtpPassword: true,
       appPassword: true,
       provider: true,
+      virtualProfile: {
+        select: { firstName: true, lastName: true },
+      },
+    },
+  });
+}
+
+// ─── Manual spam test: single mailbox with OAuth fields ─────────────────────
+
+export async function findMailboxForManualSpamTest(mailboxId: string, userId: string) {
+  return prisma.mailbox.findFirst({
+    where: {
+      id: mailboxId,
+      deletedAt: null,
+      status: { not: "DISABLED" },
+      domain: { customer: { userId } },
+    },
+    select: {
+      id: true,
+      emailAddress: true,
+      password: true,
+      appPassword: true,
+      provider: true,
+      smtpHost: true,
+      smtpPort: true,
+      smtpUsername: true,
+      smtpPassword: true,
+      oauthAccessToken: true,
+      oauthRefreshToken: true,
+      oauthTokenExpiresAt: true,
+      virtualProfile: {
+        select: { firstName: true, lastName: true },
+      },
     },
   });
 }

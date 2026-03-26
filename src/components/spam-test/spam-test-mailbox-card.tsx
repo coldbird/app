@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { SpamTestDaySummaryCard } from "@/components/spam-test/spam-test-day-summary";
+import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
 import { cn } from "@/lib/utils";
 import type { SpamTestDashboardItem } from "@/types";
 
 interface SpamTestMailboxCardProps {
   readonly item: SpamTestDashboardItem;
+  readonly seedCount: number;
 }
 
-export function SpamTestMailboxCard({ item }: SpamTestMailboxCardProps) {
+export function SpamTestMailboxCard({ item, seedCount }: SpamTestMailboxCardProps) {
   const avgPct = Math.round(item.avgInboxRate * 100);
   const hasAnyTest = item.daySummaries.some((d) => d.totalCount > 0);
 
@@ -44,6 +46,11 @@ export function SpamTestMailboxCard({ item }: SpamTestMailboxCardProps) {
             </p>
           )}
         </CardContent>
+        <CardFooter className="pt-0 pb-3">
+          <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+            <SpamTestRunButton mailboxId={item.mailboxId} seedCount={seedCount} />
+          </div>
+        </CardFooter>
       </Card>
     </Link>
   );

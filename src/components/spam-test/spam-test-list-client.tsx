@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
 import { SpamTestMailboxCard } from "@/components/spam-test/spam-test-mailbox-card";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SpamTestDashboardItem } from "@/types";
 import type { HealthDomainOption } from "@/types/health.types";
 
@@ -23,9 +24,10 @@ interface SpamTestListClientProps {
   readonly items: SpamTestDashboardItem[];
   readonly domainOptions: readonly HealthDomainOption[];
   readonly mailboxOptions: readonly MailboxOption[];
+  readonly seedCount: number;
 }
 
-function SpamTestMailboxEmptyCard({ emailAddress, mailboxId }: { emailAddress: string; mailboxId: string }) {
+function SpamTestMailboxEmptyCard({ emailAddress, mailboxId, seedCount }: { emailAddress: string; mailboxId: string; seedCount: number }) {
   return (
     <Link href={`/dashboard/spam-test/${mailboxId}`}>
       <Card className="hover:shadow-md transition-shadow cursor-pointer h-full opacity-60">
@@ -35,12 +37,17 @@ function SpamTestMailboxEmptyCard({ emailAddress, mailboxId }: { emailAddress: s
         <CardContent>
           <p className="text-xs text-muted-foreground">No tests run yet</p>
         </CardContent>
+        <CardFooter className="pt-0 pb-3">
+          <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
+            <SpamTestRunButton mailboxId={mailboxId} seedCount={seedCount} />
+          </div>
+        </CardFooter>
       </Card>
     </Link>
   );
 }
 
-export function SpamTestListClient({ items, domainOptions, mailboxOptions }: SpamTestListClientProps) {
+export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedCount }: SpamTestListClientProps) {
   const [search, setSearch] = useState("");
   const [domainId, setDomainId] = useState<string | undefined>(undefined);
 
@@ -125,9 +132,9 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions }: Spa
               {filtered.map((m) => {
                 const data = itemMap.get(m.id);
                 return data ? (
-                  <SpamTestMailboxCard key={m.id} item={data} />
+                  <SpamTestMailboxCard key={m.id} item={data} seedCount={seedCount} />
                 ) : (
-                  <SpamTestMailboxEmptyCard key={m.id} emailAddress={m.emailAddress} mailboxId={m.id} />
+                  <SpamTestMailboxEmptyCard key={m.id} emailAddress={m.emailAddress} mailboxId={m.id} seedCount={seedCount} />
                 );
               })}
             </div>

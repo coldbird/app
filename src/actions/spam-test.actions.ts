@@ -7,9 +7,11 @@ import {
   getSpamDashboard,
   getMailboxSpamDetail,
   lookupSeedEmailProviders,
+  startManualSpamTest,
+  pollManualSpamTestResults,
 } from "@/services/spam-test.service";
 import { saveSpamTestConfigSchema } from "@/lib/validators/spam-test";
-import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SeedEmailMxRecord } from "@/types";
+import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SeedEmailMxRecord, ManualSpamTestStartResult, ManualSpamTestPollResult } from "@/types";
 import { revalidatePath } from "next/cache";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
@@ -58,4 +60,20 @@ export async function getMailboxSpamDetailAction(
 
 export async function lookupSeedEmailProvidersAction(): Promise<ActionResult<SeedEmailMxRecord[]>> {
   return withAuth((userId) => lookupSeedEmailProviders(userId));
+}
+
+// ─── Manual Spam Test ────────────────────────────────────────────────────────
+
+export async function startManualSpamTestAction(
+  mailboxId: string,
+): Promise<ActionResult<ManualSpamTestStartResult>> {
+  return withAuth((userId) => startManualSpamTest(userId, mailboxId));
+}
+
+export async function pollSpamTestResultsAction(
+  testId: string,
+  mailboxEmail: string,
+  seedCount: number,
+): Promise<ActionResult<ManualSpamTestPollResult>> {
+  return withAuth(() => pollManualSpamTestResults(testId, mailboxEmail, seedCount));
 }

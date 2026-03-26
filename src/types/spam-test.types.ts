@@ -94,14 +94,34 @@ export interface SeedEmailMxRecord {
 
 // ─── External API Response Shape ─────────────────────────────────────────────
 
+export interface SpamTestApiSeedResult {
+  readonly seedMailbox: string;
+  readonly placement: string;  // "inbox" | "spam" | "not_found" | ...
+  readonly rawFolder: string | null;
+  readonly latestEmailDate: string | null; // ISO string or null
+  readonly error: string | null;
+}
+
 export interface SpamTestApiResult {
-  readonly Age: string;
-  readonly Color: string;
-  readonly FromName: string;
-  readonly FromAddress: string;
-  readonly Labels: string;
-  readonly EmailAddress: string;
-  readonly SubjectLine: string;
-  readonly ESP: string;
-  readonly UtcDate: string;  // "/Date(1234567890000)/"
+  readonly sender: string;
+  readonly results: readonly SpamTestApiSeedResult[];
+  readonly checkedAt: string; // ISO string
+}
+
+// ─── Manual Spam Test (Fire + Poll) ──────────────────────────────────────────
+
+export interface ManualSpamTestStartResult {
+  readonly testId: string;
+  readonly mailboxEmail: string;
+  readonly seedCount: number;
+}
+
+export type ManualSpamTestStatus = "RUNNING" | "COMPLETED" | "FAILED";
+
+export interface ManualSpamTestPollResult {
+  readonly status: ManualSpamTestStatus;
+  readonly received: number;
+  readonly total: number;
+  readonly inboxRate?: number;
+  readonly error?: string;
 }

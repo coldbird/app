@@ -10,6 +10,7 @@ import {
   upsertSpamTestConfig,
   findEnabledSpamTestConfigs,
   findActiveMailboxesForSpamTest,
+  findMailboxForManualSpamTest,
   countTodaySpamTestsForMailbox,
   createSpamTest,
   updateSpamTest,
@@ -19,14 +20,15 @@ import {
 } from "@/repositories/spam-test.repository";
 import {
   fetchSpamResultsForMailbox,
-  parseLabelsToPlacement,
-  parseDotNetDate,
+  parsePlacementFromApi,
 } from "@/services/spam-test-api.service";
-import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SpamTestDaySummary, SpamTestAttachment, SeedEmailMxRecord } from "@/types";
+import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SpamTestDaySummary, SpamTestAttachment, SeedEmailMxRecord, ManualSpamTestStartResult, ManualSpamTestPollResult } from "@/types";
 import type { SaveSpamTestConfigInput } from "@/lib/validators/spam-test";
 import type { Prisma } from "@/prisma/client";
 import { lookupDomainsMx } from "@/lib/mx-lookup";
 import { upsertSeedEmailMx, findSeedEmailMxByEmails } from "@/repositories/seed-email-mx.repository";
+import { saveMailboxOAuthTokens } from "@/repositories/admin.repository";
+import { refreshM365AccessToken } from "@/lib/m365-oauth";
 
 // ─── Config Management ───────────────────────────────────────────────────────
 
@@ -152,6 +154,7 @@ interface SpamMailbox {
   readonly smtpPort: number | null;
   readonly smtpUsername: string | null;
   readonly smtpPassword: string | null;
+  readonly oauthAccessToken?: string | null;
 }
 
 async function sendSpamTestEmail(
@@ -159,6 +162,7 @@ async function sendSpamTestEmail(
   seedEmails: readonly string[],
   subjectLine: string,
   bodyHtml: string,
+  attachments: readonly SpamTestAttachment[] = [],
 ): Promise<{ success: boolean; error?: string }> {
   const smtpHost = mailbox.smtpHost ?? PROVIDER_MAIL_CONFIG[mailbox.provider]?.smtpHost;
   const smtpPort = mailbox.smtpPort ?? PROVIDER_MAIL_CONFIG[mailbox.provider]?.smtpPort;
@@ -166,17 +170,25 @@ async function sendSpamTestEmail(
     return { success: false, error: "SMTP not configured for this mailbox." };
   }
 
-  const password =
-    mailbox.smtpPassword ??
-    getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
-  if (!password) return { success: false, error: "Mailbox password missing." };
-
   const authUser = mailbox.smtpUsername ?? mailbox.emailAddress;
+  let transportAuth:
+    | { type: "OAuth2"; user: string; accessToken: string }
+    | { user: string; pass: string };
+  if (mailbox.oauthAccessToken) {
+    transportAuth = { type: "OAuth2", user: authUser, accessToken: mailbox.oauthAccessToken };
+  } else {
+    const password =
+      mailbox.smtpPassword ??
+      getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
+    if (!password) return { success: false, error: "Mailbox password missing." };
+    transportAuth = { user: authUser, pass: password };
+  }
+
   const transporter = createTransport({
     host: smtpHost,
     port: smtpPort,
     secure: false,
-    auth: { user: authUser, pass: password },
+    auth: transportAuth,
     connectionTimeout: 15_000,
     greetingTimeout: 15_000,
     socketTimeout: 15_000,
@@ -189,6 +201,11 @@ async function sendSpamTestEmail(
         to,
         subject: subjectLine,
         html: bodyHtml,
+        attachments: attachments.map((a) => ({
+          filename: a.name,
+          path: a.url,
+          contentType: a.mimeType,
+        })),
       });
     }
     transporter.close();
@@ -213,12 +230,13 @@ export async function runSpamTestForMailbox(
   seedEmails: readonly string[],
   subjectLine: string,
   bodyHtml: string,
+  attachments: readonly SpamTestAttachment[] = [],
 ): Promise<void> {
   const test = await createSpamTest({ configId, mailboxId });
 
   await updateSpamTest(test.id, { status: "RUNNING", runAt: new Date() });
 
-  const sendResult = await sendSpamTestEmail(mailbox, seedEmails, subjectLine, bodyHtml);
+  const sendResult = await sendSpamTestEmail(mailbox, seedEmails, subjectLine, bodyHtml, attachments);
   if (!sendResult.success) {
     await updateSpamTest(test.id, {
       status: "FAILED",
@@ -231,19 +249,21 @@ export async function runSpamTestForMailbox(
   // Wait for emails to land before fetching results
   await new Promise((resolve) => setTimeout(resolve, RESULT_WAIT_MS));
 
-  const apiResults = await fetchSpamResultsForMailbox(mailbox.emailAddress);
+  const apiData = await fetchSpamResultsForMailbox(mailbox.emailAddress);
 
-  const resultRows = apiResults.map((r) => ({
-    emailAddress: r.EmailAddress,
-    fromName: r.FromName,
-    fromAddress: r.FromAddress,
-    subjectLine: r.SubjectLine,
-    labels: r.Labels,
-    placement: parseLabelsToPlacement(r.Labels),
-    esp: r.ESP || null,
-    utcDate: parseDotNetDate(r.UtcDate),
-    color: r.Color || null,
-  }));
+  const resultRows = (apiData?.results ?? [])
+    .filter((r) => r.placement !== "not_found")
+    .map((r) => ({
+      emailAddress: r.seedMailbox,
+      fromName: mailbox.emailAddress,
+      fromAddress: mailbox.emailAddress,
+      subjectLine: subjectLine,
+      labels: r.rawFolder ?? r.placement,
+      placement: parsePlacementFromApi(r.placement),
+      esp: null,
+      utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
+      color: null,
+    }));
 
   await saveSpamTestResults(test.id, resultRows);
 
@@ -288,7 +308,9 @@ export async function runScheduledSpamTests(): Promise<{ ran: number; skipped: n
 
       const mailbox: SpamMailbox = {
         ...mailboxData,
-        fromName: config.fromName,
+        fromName: mailboxData.virtualProfile
+          ? `${mailboxData.virtualProfile.firstName} ${mailboxData.virtualProfile.lastName}`.trim()
+          : config.fromName,
       };
 
       await runSpamTestForMailbox(
@@ -298,6 +320,7 @@ export async function runScheduledSpamTests(): Promise<{ ran: number; skipped: n
         config.seedEmails,
         config.subjectLine,
         config.bodyHtml,
+        (config.attachments as unknown as SpamTestAttachment[]) ?? [],
       );
       ran++;
     }
@@ -422,6 +445,182 @@ export async function getMailboxSpamDetail(
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load mailbox spam detail.",
+    };
+  }
+}
+
+// ─── Manual Spam Test ────────────────────────────────────────────────────────
+
+/**
+ * Fire phase: send spam test email for one mailbox and create a RUNNING test record.
+ * Returns testId + runAt so the client can poll for results.
+ */
+export async function startManualSpamTest(
+  userId: string,
+  mailboxId: string,
+): Promise<ActionResult<ManualSpamTestStartResult>> {
+  try {
+    const config = await findSpamTestConfigByUserId(userId);
+    if (!config || config.seedEmails.length === 0) {
+      return {
+        success: false,
+        error: "No spam test configuration found. Please configure seed emails first.",
+      };
+    }
+
+    const mailboxData = await findMailboxForManualSpamTest(mailboxId, userId);
+    if (!mailboxData) {
+      return { success: false, error: "Mailbox not found or not accessible." };
+    }
+
+    // Auto-refresh M365 OAuth token if expired
+    let oauthAccessToken: string | null = mailboxData.oauthAccessToken ?? null;
+    if (mailboxData.provider === "MICROSOFT365" && mailboxData.oauthRefreshToken) {
+      const bufferMs = 60_000;
+      const tokenExpired =
+        !mailboxData.oauthTokenExpiresAt ||
+        mailboxData.oauthTokenExpiresAt.getTime() - bufferMs <= Date.now();
+
+      if (tokenExpired) {
+        try {
+          const newTokens = await refreshM365AccessToken(mailboxData.oauthRefreshToken);
+          await saveMailboxOAuthTokens(mailboxId, newTokens);
+          oauthAccessToken = newTokens.accessToken;
+        } catch {
+          oauthAccessToken = null;
+        }
+      }
+    }
+
+    const mailbox: SpamMailbox = {
+      ...mailboxData,
+      fromName: mailboxData.virtualProfile
+        ? `${mailboxData.virtualProfile.firstName} ${mailboxData.virtualProfile.lastName}`.trim()
+        : config.fromName,
+      oauthAccessToken,
+    };
+
+    const test = await createSpamTest({ configId: config.id, mailboxId: mailboxData.id });
+    const runAt = new Date();
+    await updateSpamTest(test.id, { status: "RUNNING", runAt });
+
+    const sendResult = await sendSpamTestEmail(
+      mailbox,
+      config.seedEmails,
+      config.subjectLine,
+      config.bodyHtml,
+      (config.attachments as unknown as SpamTestAttachment[]) ?? [],
+    );
+
+    if (!sendResult.success) {
+      await updateSpamTest(test.id, {
+        status: "FAILED",
+        error: sendResult.error ?? "Send failed.",
+        completedAt: new Date(),
+      });
+      return { success: false, error: sendResult.error ?? "Failed to send spam test email." };
+    }
+
+    return {
+      success: true,
+      data: {
+        testId: test.id,
+        mailboxEmail: mailboxData.emailAddress,
+        seedCount: config.seedEmails.length,
+      },
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to start spam test.",
+    };
+  }
+}
+
+/**
+ * Poll phase: check if the spam test API has results for this mailbox.
+ * Polling continues until all seed mailboxes report a non-"not_found" placement.
+ */
+export async function pollManualSpamTestResults(
+  testId: string,
+  mailboxEmail: string,
+  seedCount: number,
+): Promise<ActionResult<ManualSpamTestPollResult>> {
+  try {
+    const apiData = await fetchSpamResultsForMailbox(mailboxEmail);
+
+    // API not yet reachable — keep polling
+    if (!apiData) {
+      return {
+        success: true,
+        data: { status: "RUNNING", received: 0, total: seedCount },
+      };
+    }
+
+    const total = Math.max(apiData.results.length, seedCount);
+    const delivered = apiData.results.filter((r) => r.placement !== "not_found");
+
+    if (delivered.length < apiData.results.length) {
+      return {
+        success: true,
+        data: { status: "RUNNING", received: delivered.length, total },
+      };
+    }
+
+    // All seed mailboxes have resolved placements — save and complete
+    const resultRows = apiData.results.map((r) => ({
+      emailAddress: r.seedMailbox,
+      fromName: apiData.sender,
+      fromAddress: apiData.sender,
+      subjectLine: "Manual Spam Test",
+      labels: r.rawFolder ?? r.placement,
+      placement: parsePlacementFromApi(r.placement),
+      esp: null,
+      utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
+      color: null,
+    }));
+
+    await saveSpamTestResults(testId, resultRows);
+
+    const inboxCount = resultRows.filter((r) => r.placement === "INBOX").length;
+    const spamCount = resultRows.filter((r) => r.placement === "SPAM").length;
+    const promotionsCount = resultRows.filter((r) => r.placement === "PROMOTIONS").length;
+    const socialCount = resultRows.filter((r) => r.placement === "SOCIAL").length;
+    const updatesCount = resultRows.filter((r) => r.placement === "UPDATES").length;
+    const otherCount = resultRows.filter((r) => r.placement === "OTHER").length;
+    const totalCount = resultRows.length;
+    const inboxRate = totalCount > 0 ? inboxCount / totalCount : 0;
+
+    await updateSpamTest(testId, {
+      status: "COMPLETED",
+      completedAt: new Date(),
+      inboxCount,
+      spamCount,
+      promotionsCount,
+      socialCount,
+      updatesCount,
+      otherCount,
+      totalCount,
+      inboxRate,
+    });
+
+    return {
+      success: true,
+      data: { status: "COMPLETED", received: totalCount, total: seedCount, inboxRate },
+    };
+  } catch (err) {
+    try {
+      await updateSpamTest(testId, {
+        status: "FAILED",
+        error: err instanceof Error ? err.message : "Poll failed.",
+        completedAt: new Date(),
+      });
+    } catch {
+      // ignore secondary errors
+    }
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to poll spam test results.",
     };
   }
 }
