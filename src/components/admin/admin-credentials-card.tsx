@@ -113,7 +113,6 @@ export function AdminCredentialsCard({
 }: AdminCredentialsCardProps) {
   const router = useRouter();
   const isPending = mailbox.status === "PENDING";
-  const isGsuite = mailbox.provider === "GSUITE";
   const isM365 = mailbox.provider === "MICROSOFT365";
 
   function onSaved() {
