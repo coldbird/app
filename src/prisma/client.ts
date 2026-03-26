@@ -151,3 +151,18 @@ export type Booking = Prisma.BookingModel
  * 
  */
 export type BookingAttendee = Prisma.BookingAttendeeModel
+/**
+ * Model SpamTestConfig
+ * 
+ */
+export type SpamTestConfig = Prisma.SpamTestConfigModel
+/**
+ * Model SpamTest
+ * 
+ */
+export type SpamTest = Prisma.SpamTestModel
+/**
+ * Model SpamTestResult
+ * 
+ */
+export type SpamTestResult = Prisma.SpamTestResultModel

@@ -72,7 +72,10 @@ export const ModelName = {
   HealthSettings: 'HealthSettings',
   MailboxDailySummary: 'MailboxDailySummary',
   Booking: 'Booking',
-  BookingAttendee: 'BookingAttendee'
+  BookingAttendee: 'BookingAttendee',
+  SpamTestConfig: 'SpamTestConfig',
+  SpamTest: 'SpamTest',
+  SpamTestResult: 'SpamTestResult'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -506,6 +509,65 @@ export const BookingAttendeeScalarFieldEnum = {
 } as const
 
 export type BookingAttendeeScalarFieldEnum = (typeof BookingAttendeeScalarFieldEnum)[keyof typeof BookingAttendeeScalarFieldEnum]
+
+
+export const SpamTestConfigScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fromName: 'fromName',
+  subjectLine: 'subjectLine',
+  bodyHtml: 'bodyHtml',
+  attachments: 'attachments',
+  seedEmails: 'seedEmails',
+  testsPerDay: 'testsPerDay',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpamTestConfigScalarFieldEnum = (typeof SpamTestConfigScalarFieldEnum)[keyof typeof SpamTestConfigScalarFieldEnum]
+
+
+export const SpamTestScalarFieldEnum = {
+  id: 'id',
+  configId: 'configId',
+  mailboxId: 'mailboxId',
+  status: 'status',
+  scheduledAt: 'scheduledAt',
+  runAt: 'runAt',
+  completedAt: 'completedAt',
+  error: 'error',
+  inboxCount: 'inboxCount',
+  spamCount: 'spamCount',
+  promotionsCount: 'promotionsCount',
+  socialCount: 'socialCount',
+  updatesCount: 'updatesCount',
+  otherCount: 'otherCount',
+  totalCount: 'totalCount',
+  inboxRate: 'inboxRate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpamTestScalarFieldEnum = (typeof SpamTestScalarFieldEnum)[keyof typeof SpamTestScalarFieldEnum]
+
+
+export const SpamTestResultScalarFieldEnum = {
+  id: 'id',
+  spamTestId: 'spamTestId',
+  emailAddress: 'emailAddress',
+  fromName: 'fromName',
+  fromAddress: 'fromAddress',
+  subjectLine: 'subjectLine',
+  labels: 'labels',
+  placement: 'placement',
+  esp: 'esp',
+  utcDate: 'utcDate',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type SpamTestResultScalarFieldEnum = (typeof SpamTestResultScalarFieldEnum)[keyof typeof SpamTestResultScalarFieldEnum]
 
 
 export const SortOrder = {

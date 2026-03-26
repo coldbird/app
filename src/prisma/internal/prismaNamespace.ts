@@ -405,7 +405,10 @@ export const ModelName = {
   HealthSettings: 'HealthSettings',
   MailboxDailySummary: 'MailboxDailySummary',
   Booking: 'Booking',
-  BookingAttendee: 'BookingAttendee'
+  BookingAttendee: 'BookingAttendee',
+  SpamTestConfig: 'SpamTestConfig',
+  SpamTest: 'SpamTest',
+  SpamTestResult: 'SpamTestResult'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -421,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2053,6 +2056,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SpamTestConfig: {
+      payload: Prisma.$SpamTestConfigPayload<ExtArgs>
+      fields: Prisma.SpamTestConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpamTestConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpamTestConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.SpamTestConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpamTestConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        findMany: {
+          args: Prisma.SpamTestConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>[]
+        }
+        create: {
+          args: Prisma.SpamTestConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        createMany: {
+          args: Prisma.SpamTestConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpamTestConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.SpamTestConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        update: {
+          args: Prisma.SpamTestConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.SpamTestConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpamTestConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpamTestConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.SpamTestConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.SpamTestConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpamTestConfig>
+        }
+        groupBy: {
+          args: Prisma.SpamTestConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpamTestConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    SpamTest: {
+      payload: Prisma.$SpamTestPayload<ExtArgs>
+      fields: Prisma.SpamTestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpamTestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpamTestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        findFirst: {
+          args: Prisma.SpamTestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpamTestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        findMany: {
+          args: Prisma.SpamTestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>[]
+        }
+        create: {
+          args: Prisma.SpamTestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        createMany: {
+          args: Prisma.SpamTestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpamTestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>[]
+        }
+        delete: {
+          args: Prisma.SpamTestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        update: {
+          args: Prisma.SpamTestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        deleteMany: {
+          args: Prisma.SpamTestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpamTestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpamTestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>[]
+        }
+        upsert: {
+          args: Prisma.SpamTestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestPayload>
+        }
+        aggregate: {
+          args: Prisma.SpamTestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpamTest>
+        }
+        groupBy: {
+          args: Prisma.SpamTestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpamTestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestCountAggregateOutputType> | number
+        }
+      }
+    }
+    SpamTestResult: {
+      payload: Prisma.$SpamTestResultPayload<ExtArgs>
+      fields: Prisma.SpamTestResultFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SpamTestResultFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SpamTestResultFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        findFirst: {
+          args: Prisma.SpamTestResultFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SpamTestResultFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        findMany: {
+          args: Prisma.SpamTestResultFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>[]
+        }
+        create: {
+          args: Prisma.SpamTestResultCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        createMany: {
+          args: Prisma.SpamTestResultCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SpamTestResultCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>[]
+        }
+        delete: {
+          args: Prisma.SpamTestResultDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        update: {
+          args: Prisma.SpamTestResultUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        deleteMany: {
+          args: Prisma.SpamTestResultDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SpamTestResultUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SpamTestResultUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>[]
+        }
+        upsert: {
+          args: Prisma.SpamTestResultUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SpamTestResultPayload>
+        }
+        aggregate: {
+          args: Prisma.SpamTestResultAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSpamTestResult>
+        }
+        groupBy: {
+          args: Prisma.SpamTestResultGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestResultGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SpamTestResultCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SpamTestResultCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2509,6 +2734,65 @@ export const BookingAttendeeScalarFieldEnum = {
 export type BookingAttendeeScalarFieldEnum = (typeof BookingAttendeeScalarFieldEnum)[keyof typeof BookingAttendeeScalarFieldEnum]
 
 
+export const SpamTestConfigScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fromName: 'fromName',
+  subjectLine: 'subjectLine',
+  bodyHtml: 'bodyHtml',
+  attachments: 'attachments',
+  seedEmails: 'seedEmails',
+  testsPerDay: 'testsPerDay',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpamTestConfigScalarFieldEnum = (typeof SpamTestConfigScalarFieldEnum)[keyof typeof SpamTestConfigScalarFieldEnum]
+
+
+export const SpamTestScalarFieldEnum = {
+  id: 'id',
+  configId: 'configId',
+  mailboxId: 'mailboxId',
+  status: 'status',
+  scheduledAt: 'scheduledAt',
+  runAt: 'runAt',
+  completedAt: 'completedAt',
+  error: 'error',
+  inboxCount: 'inboxCount',
+  spamCount: 'spamCount',
+  promotionsCount: 'promotionsCount',
+  socialCount: 'socialCount',
+  updatesCount: 'updatesCount',
+  otherCount: 'otherCount',
+  totalCount: 'totalCount',
+  inboxRate: 'inboxRate',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SpamTestScalarFieldEnum = (typeof SpamTestScalarFieldEnum)[keyof typeof SpamTestScalarFieldEnum]
+
+
+export const SpamTestResultScalarFieldEnum = {
+  id: 'id',
+  spamTestId: 'spamTestId',
+  emailAddress: 'emailAddress',
+  fromName: 'fromName',
+  fromAddress: 'fromAddress',
+  subjectLine: 'subjectLine',
+  labels: 'labels',
+  placement: 'placement',
+  esp: 'esp',
+  utcDate: 'utcDate',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type SpamTestResultScalarFieldEnum = (typeof SpamTestResultScalarFieldEnum)[keyof typeof SpamTestResultScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2925,6 +3209,34 @@ export type EnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 export type ListEnumBookingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BookingStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'SpamTestStatus'
+ */
+export type EnumSpamTestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpamTestStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SpamTestStatus[]'
+ */
+export type ListEnumSpamTestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpamTestStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SpamPlacement'
+ */
+export type EnumSpamPlacementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpamPlacement'>
+    
+
+
+/**
+ * Reference to a field of type 'SpamPlacement[]'
+ */
+export type ListEnumSpamPlacementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SpamPlacement[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -3042,6 +3354,9 @@ export type GlobalOmitConfig = {
   mailboxDailySummary?: Prisma.MailboxDailySummaryOmit
   booking?: Prisma.BookingOmit
   bookingAttendee?: Prisma.BookingAttendeeOmit
+  spamTestConfig?: Prisma.SpamTestConfigOmit
+  spamTest?: Prisma.SpamTestOmit
+  spamTestResult?: Prisma.SpamTestResultOmit
 }
 
 /* Types for Logging */
