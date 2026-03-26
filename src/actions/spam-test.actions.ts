@@ -6,9 +6,10 @@ import {
   getSpamTestConfig,
   getSpamDashboard,
   getMailboxSpamDetail,
+  lookupSeedEmailProviders,
 } from "@/services/spam-test.service";
 import { saveSpamTestConfigSchema } from "@/lib/validators/spam-test";
-import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem } from "@/types";
+import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SeedEmailMxRecord } from "@/types";
 import { revalidatePath } from "next/cache";
 
 // ─── Config ──────────────────────────────────────────────────────────────────
@@ -51,4 +52,10 @@ export async function getMailboxSpamDetailAction(
   days = 4,
 ): Promise<ActionResult<SpamTestRow[]>> {
   return withAuth(() => getMailboxSpamDetail(mailboxId, days));
+}
+
+// ─── MX Lookup ───────────────────────────────────────────────────────────────
+
+export async function lookupSeedEmailProvidersAction(): Promise<ActionResult<SeedEmailMxRecord[]>> {
+  return withAuth((userId) => lookupSeedEmailProviders(userId));
 }

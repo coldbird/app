@@ -81,6 +81,17 @@ export interface SpamTestDashboardItem {
   readonly daySummaries: readonly SpamTestDaySummary[];
 }
 
+// ─── Seed Email MX Lookup ────────────────────────────────────────────────────
+
+export interface SeedEmailMxRecord {
+  readonly id: string;
+  readonly email: string;
+  readonly domain: string;
+  readonly mxHost: string | null;
+  readonly provider: string;
+  readonly checkedAt: string;   // ISO string (serialized from Date)
+}
+
 // ─── External API Response Shape ─────────────────────────────────────────────
 
 export interface SpamTestApiResult {

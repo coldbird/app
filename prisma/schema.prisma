@@ -869,3 +869,17 @@ model SpamTestResult {
   @@index([placement])
 }
 
+// ─── Seed Email MX Lookup ─────────────────────────────────────────────────────
+
+model SeedEmailMxLookup {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  domain    String
+  mxHost    String?
+  provider  String   // GOOGLE_WORKSPACE | MICROSOFT_365 | YAHOO | PROTONMAIL | BARRACUDA | MIMECAST | PROOFPOINT | AMAZON_SES | MAILGUN | CUSTOM | UNKNOWN
+  checkedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+

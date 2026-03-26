@@ -75,7 +75,8 @@ export const ModelName = {
   BookingAttendee: 'BookingAttendee',
   SpamTestConfig: 'SpamTestConfig',
   SpamTest: 'SpamTest',
-  SpamTestResult: 'SpamTestResult'
+  SpamTestResult: 'SpamTestResult',
+  SeedEmailMxLookup: 'SeedEmailMxLookup'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -568,6 +569,19 @@ export const SpamTestResultScalarFieldEnum = {
 } as const
 
 export type SpamTestResultScalarFieldEnum = (typeof SpamTestResultScalarFieldEnum)[keyof typeof SpamTestResultScalarFieldEnum]
+
+
+export const SeedEmailMxLookupScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  domain: 'domain',
+  mxHost: 'mxHost',
+  provider: 'provider',
+  checkedAt: 'checkedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SeedEmailMxLookupScalarFieldEnum = (typeof SeedEmailMxLookupScalarFieldEnum)[keyof typeof SeedEmailMxLookupScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -7,19 +7,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { IconLoader2 } from "@tabler/icons-react";
+import { IconLoader2, IconRadar } from "@tabler/icons-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { SpamTestEmailCard } from "@/components/spam-test/spam-test-email-card";
 import { SeedEmailInput } from "@/components/spam-test/seed-email-input";
-import { saveSpamTestConfigAction } from "@/actions/spam-test.actions";
+import { saveSpamTestConfigAction, lookupSeedEmailProvidersAction } from "@/actions/spam-test.actions";
 import { toast } from "sonner";
-import type { SpamTestConfigRow, SpamTestAttachment } from "@/types";
+import type { SpamTestConfigRow, SpamTestAttachment, SeedEmailMxRecord } from "@/types";
 
 interface SpamTestConfigFormProps {
   readonly config: SpamTestConfigRow | null;
+  readonly initialMxRecords?: readonly SeedEmailMxRecord[];
 }
 
-export function SpamTestConfigForm({ config }: SpamTestConfigFormProps) {
+export function SpamTestConfigForm({ config, initialMxRecords }: SpamTestConfigFormProps) {
   const [emailFields, setEmailFields] = useState({
     fromName: config?.fromName ?? "",
     subjectLine: config?.subjectLine ?? "",
@@ -30,8 +31,10 @@ export function SpamTestConfigForm({ config }: SpamTestConfigFormProps) {
   const [seedEmails, setSeedEmails] = useState<string[]>([...(config?.seedEmails ?? [])]);
   const [testsPerDay, setTestsPerDay] = useState(config?.testsPerDay ?? 1);
   const [enabled, setEnabled] = useState(config?.enabled ?? true);
+  const [mxRecords, setMxRecords] = useState<SeedEmailMxRecord[]>([...(initialMxRecords ?? [])]);
 
   const [isPending, startTransition] = useTransition();
+  const [isCheckingProviders, startCheckTransition] = useTransition();
 
   function handleSave() {
     startTransition(async () => {
@@ -57,6 +60,23 @@ export function SpamTestConfigForm({ config }: SpamTestConfigFormProps) {
     });
   }
 
+  function handleCheckProviders() {
+    startCheckTransition(async () => {
+      const result = await lookupSeedEmailProvidersAction();
+      if (result.success && result.data) {
+        setMxRecords(result.data);
+        toast.success(`Providers checked for ${result.data.length} seed address${result.data.length !== 1 ? "es" : ""}.`);
+      } else {
+        toast.error(result.error ?? "Failed to check providers.");
+      }
+    });
+  }
+
+  // Most recent checkedAt across all records
+  const lastChecked = mxRecords.length > 0
+    ? new Date(Math.max(...mxRecords.map((r) => new Date(r.checkedAt).getTime())))
+    : null;
+
   return (
     <div className="flex flex-col gap-6 px-4 lg:px-6 py-4 max-w-3xl">
       <PageHeader
@@ -75,11 +95,36 @@ export function SpamTestConfigForm({ config }: SpamTestConfigFormProps) {
           <SpamTestEmailCard value={emailFields} onChange={setEmailFields} />
           <Separator />
           <div className="flex flex-col gap-1.5">
-            <p className="text-sm font-medium">Seed Email Addresses</p>
-            <p className="text-xs text-muted-foreground mb-1">
-              Addresses that will receive the test email. Type and press Enter or comma to add.
-            </p>
-            <SeedEmailInput value={seedEmails} onChange={setSeedEmails} />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium">Seed Email Addresses</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Addresses that will receive the test email. Type and press Enter or comma to add.
+                </p>
+              </div>
+              <div className="flex flex-col items-end gap-1 shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCheckProviders}
+                  disabled={seedEmails.length === 0 || isCheckingProviders}
+                  className="h-8 text-xs"
+                >
+                  {isCheckingProviders
+                    ? <IconLoader2 className="mr-1.5 size-3.5 animate-spin" />
+                    : <IconRadar className="mr-1.5 size-3.5" />
+                  }
+                  Check Providers
+                </Button>
+                {lastChecked && (
+                  <span className="text-[10px] text-muted-foreground">
+                    Last checked {lastChecked.toLocaleDateString()}
+                  </span>
+                )}
+              </div>
+            </div>
+            <SeedEmailInput value={seedEmails} onChange={setSeedEmails} providers={mxRecords} />
           </div>
           <Separator />
           <div className="flex flex-col gap-4">

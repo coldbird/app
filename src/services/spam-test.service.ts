@@ -22,9 +22,11 @@ import {
   parseLabelsToPlacement,
   parseDotNetDate,
 } from "@/services/spam-test-api.service";
-import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SpamTestDaySummary, SpamTestAttachment } from "@/types";
+import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SpamTestDaySummary, SpamTestAttachment, SeedEmailMxRecord } from "@/types";
 import type { SaveSpamTestConfigInput } from "@/lib/validators/spam-test";
 import type { Prisma } from "@/prisma/client";
+import { lookupDomainsMx } from "@/lib/mx-lookup";
+import { upsertSeedEmailMx, findSeedEmailMxByEmails } from "@/repositories/seed-email-mx.repository";
 
 // ─── Config Management ───────────────────────────────────────────────────────
 
@@ -90,6 +92,50 @@ export async function getSpamTestConfig(userId: string): Promise<ActionResult<Sp
     return {
       success: false,
       error: err instanceof Error ? err.message : "Failed to load spam test config.",
+    };
+  }
+}
+
+// ─── Seed Email MX Lookup ────────────────────────────────────────────────────
+
+export async function lookupSeedEmailProviders(
+  userId: string,
+): Promise<ActionResult<SeedEmailMxRecord[]>> {
+  try {
+    const config = await findSpamTestConfigByUserId(userId);
+    if (!config || config.seedEmails.length === 0) {
+      return { success: true, data: [] };
+    }
+
+    // Deduplicate domains and look them up in parallel chunks
+    const domains = config.seedEmails.map((e) => e.split("@")[1]).filter(Boolean);
+    const domainResults = await lookupDomainsMx(domains);
+
+    // Upsert each email's MX result
+    await Promise.all(
+      config.seedEmails.map((email) => {
+        const domain = email.split("@")[1] ?? "";
+        const result = domainResults.get(domain) ?? { mxHost: null, provider: "UNKNOWN" };
+        return upsertSeedEmailMx(email, domain, result.mxHost, result.provider);
+      }),
+    );
+
+    // Return fresh records
+    const rows = await findSeedEmailMxByEmails(config.seedEmails);
+    const data: SeedEmailMxRecord[] = rows.map((r) => ({
+      id: r.id,
+      email: r.email,
+      domain: r.domain,
+      mxHost: r.mxHost,
+      provider: r.provider,
+      checkedAt: r.checkedAt.toISOString(),
+    }));
+
+    return { success: true, data };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Failed to lookup MX providers.",
     };
   }
 }

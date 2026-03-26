@@ -87,6 +87,7 @@ export type {
   SpamTestDaySummary,
   SpamTestDashboardItem,
   SpamTestApiResult,
+  SeedEmailMxRecord,
 } from "./spam-test.types";
 
 export { SpamTestStatus, SpamPlacement } from "./spam-test.types";

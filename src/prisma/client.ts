@@ -166,3 +166,8 @@ export type SpamTest = Prisma.SpamTestModel
  * 
  */
 export type SpamTestResult = Prisma.SpamTestResultModel
+/**
+ * Model SeedEmailMxLookup
+ * 
+ */
+export type SeedEmailMxLookup = Prisma.SeedEmailMxLookupModel

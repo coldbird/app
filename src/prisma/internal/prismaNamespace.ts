@@ -408,7 +408,8 @@ export const ModelName = {
   BookingAttendee: 'BookingAttendee',
   SpamTestConfig: 'SpamTestConfig',
   SpamTest: 'SpamTest',
-  SpamTestResult: 'SpamTestResult'
+  SpamTestResult: 'SpamTestResult',
+  SeedEmailMxLookup: 'SeedEmailMxLookup'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2278,6 +2279,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SeedEmailMxLookup: {
+      payload: Prisma.$SeedEmailMxLookupPayload<ExtArgs>
+      fields: Prisma.SeedEmailMxLookupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SeedEmailMxLookupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SeedEmailMxLookupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        findFirst: {
+          args: Prisma.SeedEmailMxLookupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SeedEmailMxLookupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        findMany: {
+          args: Prisma.SeedEmailMxLookupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>[]
+        }
+        create: {
+          args: Prisma.SeedEmailMxLookupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        createMany: {
+          args: Prisma.SeedEmailMxLookupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SeedEmailMxLookupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>[]
+        }
+        delete: {
+          args: Prisma.SeedEmailMxLookupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        update: {
+          args: Prisma.SeedEmailMxLookupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        deleteMany: {
+          args: Prisma.SeedEmailMxLookupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SeedEmailMxLookupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SeedEmailMxLookupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>[]
+        }
+        upsert: {
+          args: Prisma.SeedEmailMxLookupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SeedEmailMxLookupPayload>
+        }
+        aggregate: {
+          args: Prisma.SeedEmailMxLookupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSeedEmailMxLookup>
+        }
+        groupBy: {
+          args: Prisma.SeedEmailMxLookupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeedEmailMxLookupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SeedEmailMxLookupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SeedEmailMxLookupCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2791,6 +2866,19 @@ export const SpamTestResultScalarFieldEnum = {
 } as const
 
 export type SpamTestResultScalarFieldEnum = (typeof SpamTestResultScalarFieldEnum)[keyof typeof SpamTestResultScalarFieldEnum]
+
+
+export const SeedEmailMxLookupScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  domain: 'domain',
+  mxHost: 'mxHost',
+  provider: 'provider',
+  checkedAt: 'checkedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SeedEmailMxLookupScalarFieldEnum = (typeof SeedEmailMxLookupScalarFieldEnum)[keyof typeof SeedEmailMxLookupScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3357,6 +3445,7 @@ export type GlobalOmitConfig = {
   spamTestConfig?: Prisma.SpamTestConfigOmit
   spamTest?: Prisma.SpamTestOmit
   spamTestResult?: Prisma.SpamTestResultOmit
+  seedEmailMxLookup?: Prisma.SeedEmailMxLookupOmit
 }
 
 /* Types for Logging */
