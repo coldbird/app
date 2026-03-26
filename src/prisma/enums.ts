@@ -141,6 +141,28 @@ export const BookingStatus = {
 export type BookingStatus = (typeof BookingStatus)[keyof typeof BookingStatus]
 
 
+export const SpamTestStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type SpamTestStatus = (typeof SpamTestStatus)[keyof typeof SpamTestStatus]
+
+
+export const SpamPlacement = {
+  INBOX: 'INBOX',
+  SPAM: 'SPAM',
+  PROMOTIONS: 'PROMOTIONS',
+  SOCIAL: 'SOCIAL',
+  UPDATES: 'UPDATES',
+  OTHER: 'OTHER'
+} as const
+
+export type SpamPlacement = (typeof SpamPlacement)[keyof typeof SpamPlacement]
+
+
 export const OnboardingStep = {
   PHONE_VERIFICATION: 'PHONE_VERIFICATION',
   WHATSAPP_CONSENT: 'WHATSAPP_CONSENT',

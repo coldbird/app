@@ -677,6 +677,40 @@ export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
 }
 
+export type EnumSpamTestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamTestStatus | Prisma.EnumSpamTestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel> | $Enums.SpamTestStatus
+}
+
+export type EnumSpamTestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamTestStatus | Prisma.EnumSpamTestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamTestStatusWithAggregatesFilter<$PrismaModel> | $Enums.SpamTestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel>
+}
+
+export type EnumSpamPlacementFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamPlacement | Prisma.EnumSpamPlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel> | $Enums.SpamPlacement
+}
+
+export type EnumSpamPlacementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamPlacement | Prisma.EnumSpamPlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamPlacementWithAggregatesFilter<$PrismaModel> | $Enums.SpamPlacement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1302,6 +1336,40 @@ export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSpamTestStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamTestStatus | Prisma.EnumSpamTestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel> | $Enums.SpamTestStatus
+}
+
+export type NestedEnumSpamTestStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamTestStatus | Prisma.EnumSpamTestStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamTestStatus[] | Prisma.ListEnumSpamTestStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamTestStatusWithAggregatesFilter<$PrismaModel> | $Enums.SpamTestStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSpamTestStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumSpamPlacementFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamPlacement | Prisma.EnumSpamPlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel> | $Enums.SpamPlacement
+}
+
+export type NestedEnumSpamPlacementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SpamPlacement | Prisma.EnumSpamPlacementFieldRefInput<$PrismaModel>
+  in?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SpamPlacement[] | Prisma.ListEnumSpamPlacementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSpamPlacementWithAggregatesFilter<$PrismaModel> | $Enums.SpamPlacement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSpamPlacementFilter<$PrismaModel>
 }
 
 

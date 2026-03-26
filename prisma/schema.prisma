@@ -102,6 +102,22 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum SpamTestStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum SpamPlacement {
+  INBOX
+  SPAM
+  PROMOTIONS
+  SOCIAL
+  UPDATES
+  OTHER
+}
+
 enum OnboardingStep {
   PHONE_VERIFICATION
   WHATSAPP_CONSENT
@@ -191,6 +207,7 @@ model User {
   healthSettings    HealthSettings?
   bookings          Booking[]
   tags              Tag[]
+  spamTestConfig    SpamTestConfig?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -517,9 +534,10 @@ model Mailbox {
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
   sequencerMailboxes SequencerMailbox[]
-  healthSnapshots    MailboxHealthSnapshot[]
-  dailySummaries     MailboxDailySummary[]
-  bookings           Booking[]
+  healthSnapshots       MailboxHealthSnapshot[]
+  dailySummaries        MailboxDailySummary[]
+  bookings              Booking[]
+  spamTests             SpamTest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -775,3 +793,93 @@ model BookingAttendee {
 
   @@index([bookingId])
 }
+
+// ─── Spam Test Models ───────────────────────────────────────────────────────
+
+model SpamTestConfig {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  fromName    String
+  subjectLine String
+  bodyHtml    String   @db.Text
+  attachments Json     @default("[]")   // SpamTestAttachment[]
+  seedEmails  String[] @default([])
+  testsPerDay Int      @default(1)
+  enabled     Boolean  @default(true)
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tests SpamTest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model SpamTest {
+  id               String          @id @default(cuid())
+  configId         String
+  mailboxId        String
+  status           SpamTestStatus  @default(PENDING)
+  scheduledAt      DateTime        @default(now())
+  runAt            DateTime?
+  completedAt      DateTime?
+  error            String?         @db.Text
+  inboxCount       Int             @default(0)
+  spamCount        Int             @default(0)
+  promotionsCount  Int             @default(0)
+  socialCount      Int             @default(0)
+  updatesCount     Int             @default(0)
+  otherCount       Int             @default(0)
+  totalCount       Int             @default(0)
+  inboxRate        Float           @default(0)
+
+  config  SpamTestConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  mailbox Mailbox        @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  results SpamTestResult[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([configId])
+  @@index([mailboxId])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([mailboxId, scheduledAt])
+}
+
+model SpamTestResult {
+  id           String        @id @default(cuid())
+  spamTestId   String
+  emailAddress String
+  fromName     String
+  fromAddress  String
+  subjectLine  String
+  labels       String        // raw comma-separated labels from API
+  placement    SpamPlacement
+  esp          String?
+  utcDate      DateTime
+  color        String?
+
+  spamTest SpamTest @relation(fields: [spamTestId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([spamTestId])
+  @@index([placement])
+}
+
+// ─── Seed Email MX Lookup ─────────────────────────────────────────────────────
+
+model SeedEmailMxLookup {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  domain    String
+  mxHost    String?
+  provider  String   // GOOGLE_WORKSPACE | MICROSOFT_365 | YAHOO | PROTONMAIL | BARRACUDA | MIMECAST | PROOFPOINT | AMAZON_SES | MAILGUN | CUSTOM | UNKNOWN
+  checkedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+

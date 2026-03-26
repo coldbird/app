@@ -78,3 +78,20 @@ export type {
   MailboxWarmupOverrides,
   WarmupOverrideFields,
 } from "./warmup.types";
+
+export type {
+  SpamTestAttachment,
+  SpamTestConfigRow,
+  SpamTestRow,
+  SpamTestResultRow,
+  SpamTestDaySummary,
+  SpamTestDashboardItem,
+  SpamTestApiResult,
+  SpamTestApiSeedResult,
+  SeedEmailMxRecord,
+  ManualSpamTestStartResult,
+  ManualSpamTestStatus,
+  ManualSpamTestPollResult,
+} from "./spam-test.types";
+
+export { SpamTestStatus, SpamPlacement } from "./spam-test.types";

@@ -86,6 +86,8 @@ curl -s -X GET \
 |---|---|---|---|
 | Health Check | Every 6 hours | `0 */6 * * *` | 1st |
 | Daily Summary | Daily at 1:00 AM UTC | `0 1 * * *` | 2nd (after health check produces snapshots) |
+| Spam Test Dispatch | Daily at 8:00 AM UTC | `0 8 * * *` | 3rd (sends spam test emails to seed mailboxes) |
+| Spam Test Collect | Daily at 8:05 AM UTC | `5 8 * * *` | 4th (fetches placement results, 5 min after dispatch) |
 
 ---
 

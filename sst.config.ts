@@ -66,6 +66,26 @@ export default $config({
       },
     });
 
+    // Spam Test Dispatch — daily at 8:00 AM UTC (sends emails to seed mailboxes)
+    new sst.aws.Cron("SpamTestDispatchCron", {
+      schedule: "cron(0 8 * * ? *)",
+      job: {
+        handler: "src/cron/spam-test.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
+    // Spam Test Collect — daily at 8:05 AM UTC (fetches placement results for dispatched tests)
+    new sst.aws.Cron("SpamTestCollectCron", {
+      schedule: "cron(5 8 * * ? *)",
+      job: {
+        handler: "src/cron/spam-test-collect.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
     return {
       url: app.url,
     };

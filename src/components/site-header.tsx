@@ -24,6 +24,8 @@ const ROUTE_LABELS: Record<string, string> = {
   analytics: "Analytics",
   settings: "Settings",
   account: "Account",
+  "spam-test": "Spam Test",
+  config: "Config",
 }
 
 export function SiteHeader() {

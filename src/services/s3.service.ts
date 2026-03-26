@@ -75,3 +75,39 @@ export async function generatePresignedUploadUrl(
 
   return { uploadUrl, publicUrl, key };
 }
+
+/**
+ * Generates a presigned PUT URL for any file type (used for email attachments).
+ * No MIME type restriction; max 25MB per file.
+ */
+export async function generateAttachmentPresignedUploadUrl(
+  keyPrefix: string,
+  fileName: string,
+  contentType: string,
+  fileSizeBytes: number,
+): Promise<PresignedUploadResult> {
+  const BUCKET = process.env.AWS_S3_BUCKET ?? "";
+  const MAX_ATTACHMENT_MB = 25;
+
+  if (fileSizeBytes > MAX_ATTACHMENT_MB * 1024 * 1024) {
+    throw new Error(`File too large. Maximum attachment size: ${MAX_ATTACHMENT_MB}MB.`);
+  }
+
+  const ext = fileName.split(".").pop()?.toLowerCase() || "bin";
+  const uniqueId = crypto.randomUUID();
+  const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 80);
+  const key = `${keyPrefix}/${uniqueId}-${safeName}.${ext}`;
+
+  const command = new PutObjectCommand({
+    Bucket: BUCKET,
+    Key: key,
+    ContentType: contentType,
+  });
+
+  const uploadUrl = await getSignedUrl(s3, command, {
+    expiresIn: PRESIGNED_URL_EXPIRY_SECONDS,
+  });
+
+  const publicUrl = `https://${BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
+  return { uploadUrl, publicUrl, key };
+}

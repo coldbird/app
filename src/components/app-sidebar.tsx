@@ -16,6 +16,7 @@ import {
   IconCalendarEvent,
   IconMessageReply,
   IconTag,
+  IconShieldSearch,
 } from "@tabler/icons-react"
 
 import { Logo } from "@/components/shared"
@@ -88,6 +89,11 @@ const data = {
       title: "Reply",
       url: "/dashboard/reply",
       icon: IconMessageReply,
+    },
+    {
+      title: "Spam Test",
+      url: "/dashboard/spam-test",
+      icon: IconShieldSearch,
     },
   ],
   navSecondary: [

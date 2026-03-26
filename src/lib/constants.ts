@@ -45,6 +45,7 @@ export const DASHBOARD_ROUTES = {
   TAGS: "/dashboard/tags",
   BOOKINGS: "/dashboard/bookings",
   REPLY: "/dashboard/reply",
+  SPAM_TEST: "/dashboard/spam-test",
   ANALYTICS: "/dashboard/analytics",
   SETTINGS: "/dashboard/settings",
   ACCOUNT: "/dashboard/account",
