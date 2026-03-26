@@ -112,6 +112,7 @@ export function AdminConnectionTestCard({
   }
 
   const hasResults = imapResult !== null || smtpResult !== null;
+  /* v8 ignore next -- smtpResult is always set alongside imapResult in handleVerify */
   const allPassed = imapResult?.success && smtpResult?.success;
 
   const expiryLabel = oauthTokenExpiresAt

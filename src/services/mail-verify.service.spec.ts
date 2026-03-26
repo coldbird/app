@@ -23,6 +23,7 @@ jest.mock("@/lib/mail-server-config", () => ({
   PROVIDER_MAIL_CONFIG: {
     GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
     MICROSOFT365: { smtpHost: "smtp.office365.com", smtpPort: 587, imapHost: "outlook.office365.com", imapPort: 993 },
+    SMTP: { smtpHost: "smtp.coldbirds.com", smtpPort: 587, imapHost: "imap.coldbirds.com", imapPort: 993 },
   },
   getMailPassword: jest.fn((_p: string, pass: string, appPass: string | null) => appPass ?? pass),
 }));
@@ -209,6 +210,58 @@ describe("MailVerifyService", () => {
       expect(result.error).toContain("IMAP OAuth2 failed");
       expect(result.error).toContain("AUTHENTICATE failed");
     });
+
+    it("should include responseText detail when different from base message", async () => {
+      const errorWithResponse = Object.assign(new Error("Command failed"), {
+        responseText: "Invalid credentials (Failure)",
+      });
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue(errorWithResponse),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapWithOAuth("outlook.office365.com", 993, "user@company.com", "bad-token");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Command failed");
+      expect(result.error).toContain("Invalid credentials (Failure)");
+    });
+
+    it("should use 'Unknown error' when source is not an Error instance", async () => {
+      const mockClient = {
+        connect: jest.fn<any>().mockRejectedValue("raw string error"),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>(),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapWithOAuth("outlook.office365.com", 993, "user@company.com", "bad-token");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unknown error");
+    });
+
+    it("should use capturedError as source when error event fires before connect throws", async () => {
+      let errorCallback: ((err: Error) => void) | null = null;
+      const capturedErr = Object.assign(new Error("OAuth2 auth failed"), {
+        responseText: "OAuth2 auth failed",
+      });
+      const mockClient = {
+        connect: jest.fn<any>().mockImplementation(async () => {
+          if (errorCallback) errorCallback(capturedErr);
+          throw new Error("connection closed");
+        }),
+        logout: jest.fn<any>(),
+        on: jest.fn<any>().mockImplementation((event: string, cb: (err: Error) => void) => {
+          if (event === "error") errorCallback = cb;
+        }),
+      };
+      ImapFlow.mockImplementation(() => mockClient);
+
+      const result = await verifyImapWithOAuth("outlook.office365.com", 993, "user@company.com", "bad-token");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("OAuth2 auth failed");
+    });
   });
 
   // ─── verifyMailboxCredentials ──────────────────────────────────────────────
@@ -265,6 +318,13 @@ describe("MailVerifyService", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("password is missing");
+    });
+
+    it("should return 'Mailbox password is missing' for SMTP provider with no password (line 240 branch)", async () => {
+      const result = await verifyMailboxCredentials("SMTP", "user@coldbirds.com", null, null);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox password is missing.");
     });
 
     it("should combine errors from both IMAP and SMTP failures", async () => {
@@ -434,6 +494,25 @@ describe("MailVerifyService", () => {
       expect(ImapFlow).toHaveBeenCalled();
       const callArgs = nodemailer.createTransport.mock.calls[0][0] as Record<string, unknown>;
       expect((callArgs.auth as Record<string, unknown>).type).not.toBe("OAuth2");
+    });
+
+    it("should combine errors in fallback path when SMTP fails (line 227 branch)", async () => {
+      const mockClient = { connect: jest.fn<any>().mockResolvedValue(undefined), logout: jest.fn<any>(), on: jest.fn<any>() };
+      ImapFlow.mockImplementation(() => mockClient);
+      const mockTransport = {
+        verify: jest.fn<any>().mockRejectedValue(new Error("SMTP auth failed")),
+        close: jest.fn<any>(),
+      };
+      nodemailer.createTransport.mockReturnValue(mockTransport);
+
+      const result = await verifyMailboxCredentials(
+        "MICROSOFT365", "user@company.com", "basic-pass", null,
+      );
+
+      expect(result.success).toBe(false);
+      expect(result.data?.imap.success).toBe(true);
+      expect(result.data?.smtp.success).toBe(false);
+      expect(result.error).toContain("SMTP auth failed");
     });
 
     it("should fail SMTP with OAuth when token is invalid", async () => {

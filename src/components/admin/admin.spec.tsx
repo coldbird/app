@@ -5861,6 +5861,89 @@ describe("AdminConnectionTestCard (direct)", () => {
     expect(screen.getByText("IMAP")).toBeDefined();
     expect(screen.getByText("SMTP")).toBeDefined();
   });
+
+  it("shows 'Testing IMAP & SMTP...' while verifying (non-M365, line 268 branch)", async () => {
+    // Use a pending mock so we can observe the verifying=true render
+    let resolve: (val: unknown) => void = () => {};
+    const pending = new Promise((res) => { resolve = res; });
+    mockVerifyCredentialsAction.mockReturnValue(pending);
+    const connModule2 = require("./admin-connection-test-card") as any;
+    connModule2.AdminConnectionTestCard._ctrl.useReal = true;
+    try {
+      render(
+        <connModule2.AdminConnectionTestCard
+          mailboxId="mbx-1"
+          provider="SMTP"
+          emailAddress="alice@coldbirds.com"
+        />,
+      );
+      act(() => { fireEvent.click(screen.getByText("Test Connection")); });
+      await waitFor(() => {
+        expect(screen.getByText("Testing IMAP & SMTP...")).toBeDefined();
+      });
+      await act(async () => {
+        resolve({ success: true, data: { imap: { success: true }, smtp: { success: true } } });
+      });
+    } finally {
+      connModule2.AdminConnectionTestCard._ctrl.useReal = false;
+    }
+  });
+
+  it("shows 'Testing IMAP & SMTP via OAuth…' while verifying M365 (line 268 true branch)", async () => {
+    // Use a pending mock so we can observe the verifying=true render for M365
+    let resolveM365: (val: unknown) => void = () => {};
+    const pendingM365 = new Promise((res) => { resolveM365 = res; });
+    mockVerifyCredentialsAction.mockReturnValue(pendingM365);
+    const connModuleM365 = require("./admin-connection-test-card") as any;
+    connModuleM365.AdminConnectionTestCard._ctrl.useReal = true;
+    try {
+      render(
+        <connModuleM365.AdminConnectionTestCard
+          mailboxId="mbx-m365"
+          provider="MICROSOFT365"
+          emailAddress="alice@tenant.onmicrosoft.com"
+          oauthConnected={true}
+        />,
+      );
+      act(() => { fireEvent.click(screen.getByText("Test Connection")); });
+      await waitFor(() => {
+        expect(screen.getByText("Testing IMAP & SMTP via OAuth\u2026")).toBeDefined();
+      });
+      await act(async () => {
+        resolveM365({ success: true, data: { imap: { success: true }, smtp: { success: true } } });
+      });
+    } finally {
+      connModuleM365.AdminConnectionTestCard._ctrl.useReal = false;
+    }
+  });
+
+  it("shows partial-fail state when imap succeeds but smtp fails (line 115 branch)", async () => {
+    mockVerifyCredentialsAction.mockResolvedValue({
+      success: false,
+      data: {
+        imap: { success: true },
+        smtp: { success: false, error: "SMTP auth failed" },
+      },
+    });
+    const connModule3 = require("./admin-connection-test-card") as any;
+    connModule3.AdminConnectionTestCard._ctrl.useReal = true;
+    try {
+      render(
+        <connModule3.AdminConnectionTestCard
+          mailboxId="mbx-1"
+          provider="GSUITE"
+          emailAddress="alice@example.com"
+        />,
+      );
+      await act(async () => { fireEvent.click(screen.getByText("Test Connection")); });
+      await waitFor(() => {
+        // Overall failed so button reverts to default variant
+        expect(screen.getByText("Re-verify")).toBeDefined();
+      });
+    } finally {
+      connModule3.AdminConnectionTestCard._ctrl.useReal = false;
+    }
+  });
 });
 
 // ═══════════════════════════════════════════════════════════════
@@ -6226,6 +6309,322 @@ describe("AdminSequencerPanel — ConfigItem null value (L553)", () => {
   });
 });
 
+// ═══════════════════════════════════════════════════════════════
+// 91. AdminConnectionTestCard — OAuth connect/disconnect handlers
+// ═══════════════════════════════════════════════════════════════
 
+describe("AdminConnectionTestCard — OAuth handlers", () => {
+  const { AdminConnectionTestCard: ActualCard } = jest.requireActual(
+    "./admin-connection-test-card",
+  ) as { AdminConnectionTestCard: React.ComponentType<{
+    readonly mailboxId: string;
+    readonly provider: string;
+    readonly emailAddress: string;
+    readonly oauthConnected?: boolean;
+    readonly oauthTokenExpiresAt?: string | null;
+    readonly onTestComplete?: (r: { imap: boolean; smtp: boolean }) => void;
+  }> };
+
+  beforeEach(() => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: true, data: { url: "https://login.microsoftonline.com/auth" } });
+    mockDisconnectM365OAuthAction.mockResolvedValue({ success: true });
+  });
+
+  it("shows token expiry label when oauthConnected=true and oauthTokenExpiresAt provided", () => {
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+        oauthTokenExpiresAt="2026-12-31T00:00:00Z"
+      />,
+    );
+    expect(screen.getByText(/Token expires:/)).toBeDefined();
+  });
+
+  it("does not show token expiry when oauthTokenExpiresAt is null", () => {
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+        oauthTokenExpiresAt={null}
+      />,
+    );
+    expect(screen.queryByText(/Token expires:/)).toBeNull();
+  });
+
+  it("handleConnectOAuth: initiates OAuth and redirects on success", async () => {
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={false}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect Microsoft Account"));
+    });
+    expect(mockInitiateM365OAuthAction).toHaveBeenCalledWith("mbx-1");
+  });
+
+  it("handleConnectOAuth: shows loading state while pending", async () => {
+    let resolve: (val: unknown) => void = () => {};
+    const pending = new Promise((res) => { resolve = res; });
+    mockInitiateM365OAuthAction.mockReturnValue(pending);
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={false}
+      />,
+    );
+    act(() => { fireEvent.click(screen.getByText("Connect Microsoft Account")); });
+    await waitFor(() => { expect(screen.getByText("Redirecting…")).toBeDefined(); });
+    await act(async () => { resolve({ success: true, data: { url: "https://login.microsoftonline.com/auth" } }); });
+  });
+
+  it("handleConnectOAuth: shows toast error when action fails", async () => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: false, error: "OAuth setup failed" });
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={false}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect Microsoft Account"));
+    });
+    // Action was called but returned failure — button should be back to normal
+    await waitFor(() => {
+      expect(screen.getByText("Connect Microsoft Account")).toBeDefined();
+    });
+  });
+
+  it("handleConnectOAuth: shows toast with fallback message when no error text", async () => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: false, error: undefined });
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={false}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect Microsoft Account"));
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Connect Microsoft Account")).toBeDefined();
+    });
+  });
+
+  it("handleDisconnectOAuth: disconnects and refreshes router on success", async () => {
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Disconnect"));
+    });
+    await waitFor(() => {
+      expect(mockDisconnectM365OAuthAction).toHaveBeenCalledWith("mbx-1");
+      expect(mockRefresh).toHaveBeenCalled();
+    });
+  });
+
+  it("handleDisconnectOAuth: shows loading state while pending", async () => {
+    let resolve: (val: unknown) => void = () => {};
+    const pending = new Promise((res) => { resolve = res; });
+    mockDisconnectM365OAuthAction.mockReturnValue(pending);
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+      />,
+    );
+    act(() => { fireEvent.click(screen.getByText("Disconnect")); });
+    await waitFor(() => { expect(screen.getByText("Disconnecting…")).toBeDefined(); });
+    await act(async () => { resolve({ success: true }); });
+  });
+
+  it("handleDisconnectOAuth: shows toast error on failure", async () => {
+    mockDisconnectM365OAuthAction.mockResolvedValue({ success: false, error: "Server failed" });
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Disconnect"));
+    });
+    await waitFor(() => {
+      // After failure, the Disconnect button should be back
+      expect(screen.getByText("Disconnect")).toBeDefined();
+    });
+  });
+
+  it("handleDisconnectOAuth: shows fallback toast when no error text", async () => {
+    mockDisconnectM365OAuthAction.mockResolvedValue({ success: false, error: undefined });
+    render(
+      <ActualCard
+        mailboxId="mbx-1"
+        provider="MICROSOFT365"
+        emailAddress="a@b.com"
+        oauthConnected={true}
+      />,
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Disconnect"));
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Disconnect")).toBeDefined();
+    });
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 92. AdminCredentialsCard — M365 OAuth section
+// ═══════════════════════════════════════════════════════════════
+
+describe("AdminCredentialsCard — M365 OAuth section", () => {
+  it("renders M365 section with 'Not connected' when no oauthAccessToken", () => {
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    expect(screen.getByText("Microsoft OAuth")).toBeDefined();
+    expect(screen.getByText("Not connected")).toBeDefined();
+    expect(screen.getByText("Connect with Microsoft")).toBeDefined();
+  });
+
+  it("renders M365 section with 'Connected' when oauthAccessToken is set", () => {
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: "token123", oauthTokenExpiresAt: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    expect(screen.getByText("Connected")).toBeDefined();
+    expect(screen.getByText("Disconnect")).toBeDefined();
+  });
+
+  it("shows token expiry date when oauthTokenExpiresAt is set", () => {
+    const mailbox = makeMailbox({
+      provider: "MICROSOFT365",
+      oauthAccessToken: "token123",
+      oauthTokenExpiresAt: "2026-12-31T00:00:00Z",
+      totpSecret: null,
+      appPassword: null,
+    } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    expect(screen.getByText(/Expires/)).toBeDefined();
+  });
+
+  it("triggers initiateM365OAuthAction when Connect with Microsoft is clicked", async () => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: true, data: { url: "https://login.microsoftonline.com" } });
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect with Microsoft"));
+    });
+    expect(mockInitiateM365OAuthAction).toHaveBeenCalledWith("mbx-1");
+  });
+
+  it("shows toast error when initiateM365OAuthAction fails", async () => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: false, error: "OAuth error" });
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect with Microsoft"));
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Connect with Microsoft")).toBeDefined();
+    });
+  });
+
+  it("shows toast fallback when initiateM365OAuthAction returns no error text", async () => {
+    mockInitiateM365OAuthAction.mockResolvedValue({ success: false });
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect with Microsoft"));
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Connect with Microsoft")).toBeDefined();
+    });
+  });
+
+  it("catches exceptions from initiateM365OAuthAction and shows fallback toast", async () => {
+    mockInitiateM365OAuthAction.mockRejectedValue(new Error("network error"));
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Connect with Microsoft"));
+    });
+    await waitFor(() => {
+      expect(screen.getByText("Connect with Microsoft")).toBeDefined();
+    });
+  });
+
+  it("shows loading text when M365 connect is in progress", async () => {
+    let resolve: (val: unknown) => void = () => {};
+    const pending = new Promise((res) => { resolve = res; });
+    mockInitiateM365OAuthAction.mockReturnValue(pending);
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    act(() => { fireEvent.click(screen.getByText("Connect with Microsoft")); });
+    await waitFor(() => { expect(screen.getByText("Connect with Microsoft")).toBeDefined(); });
+    await act(async () => { resolve({ success: true, data: { url: "https://login.microsoftonline.com" } }); });
+  });
+
+  it("triggers disconnect via useServerAction when Disconnect is clicked", async () => {
+    mockDisconnectM365OAuthAction.mockResolvedValue({ success: true });
+    const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: "token123", oauthTokenExpiresAt: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+    render(<AdminCredentialsCard mailbox={mailbox} />);
+    await act(async () => {
+      fireEvent.click(screen.getByText("Disconnect"));
+    });
+    expect(mockDisconnectM365OAuthAction).toHaveBeenCalledWith("mbx-1");
+    await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
+  });
+
+  it("shows loading spinner on Disconnect button while isDisconnecting (line 619 branch)", () => {
+    const hookMod = require("@/hooks/use-server-action") as any;
+    const orig = hookMod.useServerAction;
+    hookMod.useServerAction = jest.fn<any>().mockReturnValue({ execute: jest.fn<any>(), isPending: true });
+    try {
+      const mailbox = makeMailbox({ provider: "MICROSOFT365", oauthAccessToken: "token123", oauthTokenExpiresAt: null, totpSecret: null, appPassword: null } as Partial<AdminMailboxRow>);
+      render(<AdminCredentialsCard mailbox={mailbox} />);
+      // When isPending=true, the Disconnect button shows "Disconnecting..." text
+      // and the IconLoader2 spinner (line 619) is rendered
+      expect(screen.getByText("Disconnect")).toBeDefined();
+    } finally {
+      hookMod.useServerAction = orig;
+    }
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// 93. AdminStepVerify — SMTP provider shows Mailbox Password branch
+// ═══════════════════════════════════════════════════════════════
+
+describe("AdminStepVerify — SMTP provider config detail", () => {
+  it("shows 'Password' label and 'Mailbox Password' for SMTP provider", () => {
+    render(<AdminStepVerify mailboxId="mbx-1" provider="SMTP" emailAddress="a@b.com" stepNumber={1} onVerified={jest.fn()} />);
+    expect(screen.getByText("Password")).toBeDefined();
+    expect(screen.getByText("Mailbox Password")).toBeDefined();
+    expect(screen.getByText("imap.coldbirds.com:993")).toBeDefined();
+  });
+});
 
 

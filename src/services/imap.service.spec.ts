@@ -83,6 +83,19 @@ beforeEach(() => {
 // ── listFolders ─────────────────────────────────────────────────────────────
 
 describe("listFolders", () => {
+  it("uses accessToken auth when config has accessToken (OAuth2 branch)", async () => {
+    const oauthConfig = { ...config, pass: undefined, accessToken: "oauth-token" };
+    const client = mockImapClient({
+      list: jest.fn<any>().mockResolvedValue([
+        { name: "INBOX", path: "INBOX", specialUse: "\\Inbox", flags: new Set() },
+      ]),
+      status: jest.fn<any>().mockResolvedValue({ messages: 0, unseen: 0 }),
+    });
+    const folders = await listFolders(oauthConfig);
+    expect(folders).toHaveLength(1);
+    expect(client.connect).toHaveBeenCalled();
+  });
+
   it("returns folders with message and unseen counts", async () => {
     const client = mockImapClient({
       list: jest.fn<any>().mockResolvedValue([

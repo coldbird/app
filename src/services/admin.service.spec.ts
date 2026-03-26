@@ -1241,6 +1241,48 @@ describe("AdminService", () => {
 
       expect(token).toBeNull();
     });
+
+    it("should refresh and return new token when expired with refresh token", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: "expired-token",
+        oauthRefreshToken: "valid-refresh-token",
+        oauthTokenExpiresAt: new Date(Date.now() - 1_000), // expired
+      });
+      adminRepo.saveMailboxOAuthTokens.mockResolvedValue(undefined);
+
+      jest.resetModules();
+      jest.doMock("@/lib/m365-oauth", () => ({
+        refreshM365AccessToken: jest.fn().mockResolvedValue({
+          accessToken: "new-access-token",
+          refreshToken: "new-refresh-token",
+          expiresAt: new Date(Date.now() + 3_600_000),
+        }),
+      }));
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBe("new-access-token");
+      expect(adminRepo.saveMailboxOAuthTokens).toHaveBeenCalledWith("mb1", expect.objectContaining({
+        accessToken: "new-access-token",
+      }));
+    });
+
+    it("should return null when token refresh throws", async () => {
+      adminRepo.findMailboxOAuthFields.mockResolvedValue({
+        oauthAccessToken: "expired-token",
+        oauthRefreshToken: "refresh-token",
+        oauthTokenExpiresAt: new Date(Date.now() - 1_000), // expired
+      });
+
+      jest.resetModules();
+      jest.doMock("@/lib/m365-oauth", () => ({
+        refreshM365AccessToken: jest.fn().mockRejectedValue(new Error("Refresh failed")),
+      }));
+
+      const token = await getValidM365AccessToken("mb1");
+
+      expect(token).toBeNull();
+    });
   });
 
   // ─── clearM365OAuthTokens ─────────────────────────────────────────────────

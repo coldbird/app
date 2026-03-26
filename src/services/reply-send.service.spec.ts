@@ -138,4 +138,14 @@ describe("sendReplyEmail", () => {
     const sendMailArg = mockSendMail.mock.calls[0]?.[0] as Record<string, unknown>;
     expect(sendMailArg.cc).toBeUndefined();
   });
+
+  it("should configure transport with OAuth2 auth when accessToken is provided", async () => {
+    const oauthConfig = { ...smtpConfig, accessToken: "oauth-access-token" };
+    await sendReplyEmail(oauthConfig, baseOptions);
+    expect(mockCreateTransport).toHaveBeenCalledWith(
+      expect.objectContaining({
+        auth: { type: "OAuth2", user: "user@gmail.com", accessToken: "oauth-access-token" },
+      }),
+    );
+  });
 });

@@ -675,6 +675,26 @@ describe("AdminActions", () => {
       expect(result.success).toBe(false);
       expect(result.error).toContain("required");
     });
+
+    it("should return error message when buildM365AuthUrl throws an Error", async () => {
+      jest.resetModules();
+      jest.doMock("@/lib/m365-oauth", () => ({
+        buildM365AuthUrl: jest.fn(() => { throw new Error("OAuth config malformed"); }),
+      }));
+      const result = await initiateM365OAuthAction("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("OAuth config malformed");
+    });
+
+    it("should return fallback message when non-Error is thrown", async () => {
+      jest.resetModules();
+      jest.doMock("@/lib/m365-oauth", () => ({
+        buildM365AuthUrl: jest.fn(() => { throw "unexpected string error"; }),
+      }));
+      const result = await initiateM365OAuthAction("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to initiate OAuth.");
+    });
   });
 
   // ─── disconnectM365OAuthAction ───────────────────────────────────────────────
