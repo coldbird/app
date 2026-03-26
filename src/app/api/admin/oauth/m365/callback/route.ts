@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/actions/admin.actions";
 import { decodeM365State, exchangeM365Code } from "@/lib/m365-oauth";
 import { saveMailboxOAuthTokens } from "@/repositories/admin.repository";
