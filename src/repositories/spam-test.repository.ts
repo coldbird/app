@@ -219,7 +219,6 @@ export async function findResultsBySpamTest(spamTestId: string) {
 export async function findRunningSpamTestsOlderThan(cutoffDate: Date) {
   return prisma.spamTest.findMany({
     where: {
-      status: "RUNNING",
       runAt: { lte: cutoffDate },
     },
     select: {

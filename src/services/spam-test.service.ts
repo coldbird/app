@@ -435,7 +435,6 @@ const COLLECT_CONCURRENCY = parseInt(process.env.SPAM_TEST_COLLECT_CONCURRENCY ?
 export async function collectScheduledSpamTestResults(): Promise<{ collected: number; failed: number }> {
   const cutoff = new Date(Date.now() - RESULT_WAIT_MS);
   const runningTests = await findRunningSpamTestsOlderThan(cutoff);
-
   let collected = 0;
   let failed = 0;
 
