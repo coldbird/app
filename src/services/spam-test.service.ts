@@ -171,16 +171,18 @@ async function sendSpamTestEmail(
     return { success: false, error: "SMTP not configured for this mailbox." };
   }
 
-  const authUser = mailbox.smtpUsername ?? mailbox.emailAddress;
+  const authUser = (mailbox.smtpUsername ?? mailbox.emailAddress).toLowerCase();
   let transportAuth:
     | { type: "OAuth2"; user: string; accessToken: string }
     | { user: string; pass: string };
   if (mailbox.oauthAccessToken) {
     transportAuth = { type: "OAuth2", user: authUser, accessToken: mailbox.oauthAccessToken };
   } else {
+    // For GSUITE, always use App Password (via getMailPassword) — Gmail rejects regular passwords.
+    // smtpPassword is only used for custom SMTP providers where getMailPassword returns null.
     const password =
-      mailbox.smtpPassword ??
-      getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
+      getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword) ??
+      mailbox.smtpPassword;
     if (!password) return { success: false, error: "Mailbox password missing." };
     transportAuth = { user: authUser, pass: password };
   }
@@ -716,12 +718,24 @@ export async function pollManualSpamTestResults(
   testId: string,
   mailboxEmail: string,
   seedCount: number,
+  finalPoll = false,
 ): Promise<ActionResult<ManualSpamTestPollResult>> {
   try {
     const apiData = await fetchSpamResultsForMailbox(mailboxEmail);
 
-    // API not yet reachable — keep polling
+    // API not yet reachable — keep polling (unless final poll)
     if (!apiData) {
+      if (finalPoll) {
+        await updateSpamTest(testId, {
+          status: "FAILED",
+          error: "Timed out — API returned no data.",
+          completedAt: new Date(),
+        });
+        return {
+          success: true,
+          data: { status: "COMPLETED", received: 0, total: seedCount, inboxRate: 0 },
+        };
+      }
       return {
         success: true,
         data: { status: "RUNNING", received: 0, total: seedCount },
@@ -730,15 +744,17 @@ export async function pollManualSpamTestResults(
 
     const total = Math.max(apiData.results.length, seedCount);
     const delivered = apiData.results.filter((r) => r.placement !== "not_found");
+    const allResolved = delivered.length >= apiData.results.length;
 
-    if (delivered.length < apiData.results.length) {
+    // Still waiting for some seeds and not the final poll — keep polling
+    if (!allResolved && !finalPoll) {
       return {
         success: true,
         data: { status: "RUNNING", received: delivered.length, total },
       };
     }
 
-    // All seed mailboxes have resolved placements — save and complete
+    // All resolved OR final poll — save whatever we have and complete
     const resultRows = apiData.results.map((r) => ({
       emailAddress: r.seedMailbox,
       fromName: apiData.sender,

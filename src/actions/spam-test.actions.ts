@@ -10,6 +10,7 @@ import {
   startManualSpamTest,
   pollManualSpamTestResults,
 } from "@/services/spam-test.service";
+import { findUntestedMailboxesForToday } from "@/repositories/spam-test.repository";
 import { saveSpamTestConfigSchema } from "@/lib/validators/spam-test";
 import type { ActionResult, SpamTestConfigRow, SpamTestRow, SpamTestDashboardItem, SeedEmailMxRecord, ManualSpamTestStartResult, ManualSpamTestPollResult } from "@/types";
 import { revalidatePath } from "next/cache";
@@ -74,6 +75,18 @@ export async function pollSpamTestResultsAction(
   testId: string,
   mailboxEmail: string,
   seedCount: number,
+  finalPoll = false,
 ): Promise<ActionResult<ManualSpamTestPollResult>> {
-  return withAuth(() => pollManualSpamTestResults(testId, mailboxEmail, seedCount));
+  return withAuth(() => pollManualSpamTestResults(testId, mailboxEmail, seedCount, finalPoll));
+}
+
+// ─── Untested Mailboxes ──────────────────────────────────────────────────────
+
+export async function getUntestedMailboxesAction(): Promise<
+  ActionResult<{ id: string; emailAddress: string }[]>
+> {
+  return withAuth(async (userId) => {
+    const data = await findUntestedMailboxesForToday(userId);
+    return { success: true, data };
+  });
 }

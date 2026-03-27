@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SpamTestDaySummaryCard } from "@/components/spam-test/spam-test-day-summary";
 import { SpamTestResultsTable } from "@/components/spam-test/spam-test-results-table";
+import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
 import { IconShieldSearch } from "@tabler/icons-react";
 import type { SpamTestRow, SpamTestDaySummary } from "@/types";
 
@@ -13,6 +14,7 @@ interface SpamTestDetailClientProps {
   readonly mailboxId: string;
   readonly mailboxEmail: string;
   readonly tests: SpamTestRow[];
+  readonly seedCount: number;
 }
 
 function buildDaySummaries(tests: SpamTestRow[]): SpamTestDaySummary[] {
@@ -40,7 +42,7 @@ function buildDaySummaries(tests: SpamTestRow[]): SpamTestDaySummary[] {
   return summaries;
 }
 
-export function SpamTestDetailClient({ mailboxEmail, tests }: SpamTestDetailClientProps) {
+export function SpamTestDetailClient({ mailboxId, mailboxEmail, tests, seedCount }: SpamTestDetailClientProps) {
   const daySummaries = buildDaySummaries(tests);
   const [selectedTestId, setSelectedTestId] = useState<string | null>(
     daySummaries.find((d) => d.testId)?.testId ?? null,
@@ -59,7 +61,9 @@ export function SpamTestDetailClient({ mailboxEmail, tests }: SpamTestDetailClie
       <PageHeader
         title={mailboxEmail}
         description="Spam test results — last 4 days"
-      />
+      >
+        <SpamTestRunButton mailboxId={mailboxId} seedCount={seedCount} />
+      </PageHeader>
 
       {/* Summary stats */}
       {avgInboxRate !== null && (

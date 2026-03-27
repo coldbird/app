@@ -231,6 +231,29 @@ export async function findRunningSpamTestsOlderThan(cutoffDate: Date) {
   });
 }
 
+// ─── Untested mailboxes for today ────────────────────────────────────────────
+
+export async function findUntestedMailboxesForToday(userId: string) {
+  const todayStart = new Date();
+  todayStart.setUTCHours(0, 0, 0, 0);
+
+  return prisma.mailbox.findMany({
+    where: {
+      deletedAt: null,
+      status: { not: "DISABLED" },
+      domain: { customer: { userId }, deletedAt: null },
+      spamTests: {
+        none: { scheduledAt: { gte: todayStart }, status: "COMPLETED" },
+      },
+    },
+    select: {
+      id: true,
+      emailAddress: true,
+    },
+    orderBy: { emailAddress: "asc" },
+  });
+}
+
 // ─── Dashboard aggregates ────────────────────────────────────────────────────
 
 export async function findSpamTestDashboardData(userId: string, days: number) {

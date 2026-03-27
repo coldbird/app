@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { IconShieldSearch, IconSettings, IconSearch, IconX } from "@tabler/icons-react";
+import { IconShieldSearch, IconSettings, IconSearch, IconX, IconPlayerPlay } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,6 +12,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
 import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
+import { SpamTestBulkRunDialog } from "@/components/spam-test/spam-test-bulk-run-dialog";
+import { getUntestedMailboxesAction } from "@/actions/spam-test.actions";
 import { cn } from "@/lib/utils";
 import type { SpamTestDashboardItem, SpamTestDaySummary } from "@/types";
 import type { HealthDomainOption } from "@/types/health.types";
@@ -57,6 +59,21 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
   const [page, setPage] = useState(1);
   const PAGE_SIZE = 20;
   const router = useRouter();
+
+  const [bulkRunOpen, setBulkRunOpen] = useState(false);
+  const [bulkRunLoading, setBulkRunLoading] = useState(false);
+  const [bulkRunMailboxes, setBulkRunMailboxes] = useState<{ id: string; emailAddress: string }[]>([]);
+
+  async function handleBulkRunOpen() {
+    setBulkRunOpen(true);
+    setBulkRunLoading(true);
+    setBulkRunMailboxes([]);
+    const result = await getUntestedMailboxesAction();
+    if (result.success && result.data) {
+      setBulkRunMailboxes(result.data);
+    }
+    setBulkRunLoading(false);
+  }
 
   const itemMap = useMemo(
     () => new Map(items.map((item) => [item.mailboxId, item])),
@@ -105,6 +122,15 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
         title="Spam Test"
         description="Inbox placement monitoring — last 4 days results per active mailbox."
       >
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleBulkRunOpen}
+          disabled={seedCount === 0 || mailboxOptions.length === 0}
+        >
+          <IconPlayerPlay className="mr-2 size-4" />
+          Run All Untested
+        </Button>
         <Button variant="outline" size="sm" asChild>
           <Link href="/dashboard/spam-test/config">
             <IconSettings className="mr-2 size-4" />
@@ -112,6 +138,14 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
           </Link>
         </Button>
       </PageHeader>
+
+      <SpamTestBulkRunDialog
+        open={bulkRunOpen}
+        onOpenChange={setBulkRunOpen}
+        mailboxes={bulkRunMailboxes}
+        loading={bulkRunLoading}
+        seedCount={seedCount}
+      />
 
       {mailboxOptions.length === 0 ? (
         <EmptyState
@@ -239,3 +273,4 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
     </div>
   );
 }
+

@@ -207,6 +207,96 @@ describe("dispatchScheduledSpamTests", () => {
     const sendMailCall = mockSendMail.mock.calls[0][0] as { from: string };
     expect(sendMailCall.from).toContain("Coldbirds");
   });
+
+  it("normalizes auth username to lowercase when smtpUsername is absent", async () => {
+    repo.findEnabledSpamTestConfigs.mockResolvedValue([baseConfig]);
+    repo.findActiveMailboxesForSpamTest.mockResolvedValue([
+      { ...baseMailbox, emailAddress: "Kunal@hypemi.website", smtpUsername: null },
+    ]);
+    repo.countTodaySpamTestsForMailbox.mockResolvedValue(0);
+    repo.createSpamTest.mockResolvedValue({ id: "test_case_1" });
+    repo.updateSpamTest.mockResolvedValue({});
+    mockSendMail.mockResolvedValue({});
+
+    await dispatchScheduledSpamTests();
+
+    const transportConfig = nodemailer.createTransport.mock.calls[0][0] as {
+      auth: { user: string };
+    };
+    expect(transportConfig.auth.user).toBe("kunal@hypemi.website");
+  });
+
+  it("normalizes auth username to lowercase when smtpUsername is provided", async () => {
+    repo.findEnabledSpamTestConfigs.mockResolvedValue([baseConfig]);
+    repo.findActiveMailboxesForSpamTest.mockResolvedValue([
+      { ...baseMailbox, smtpUsername: "Kunal@hypemi.website" },
+    ]);
+    repo.countTodaySpamTestsForMailbox.mockResolvedValue(0);
+    repo.createSpamTest.mockResolvedValue({ id: "test_case_2" });
+    repo.updateSpamTest.mockResolvedValue({});
+    mockSendMail.mockResolvedValue({});
+
+    await dispatchScheduledSpamTests();
+
+    const transportConfig = nodemailer.createTransport.mock.calls[0][0] as {
+      auth: { user: string };
+    };
+    expect(transportConfig.auth.user).toBe("kunal@hypemi.website");
+  });
+
+  it("uses App Password for GSUITE even when smtpPassword is set", async () => {
+    const gsuiteMailbox = {
+      ...baseMailbox,
+      provider: "GSUITE",
+      password: "regularPass",
+      appPassword: "app-pass-token",
+      smtpPassword: "wrongSmtpPass",
+      smtpHost: null,
+      smtpPort: null,
+    };
+    mailConfig.PROVIDER_MAIL_CONFIG.GSUITE = { smtpHost: "smtp.gmail.com", smtpPort: 587 };
+    mailConfig.getMailPassword.mockReturnValue("app-pass-token");
+
+    repo.findEnabledSpamTestConfigs.mockResolvedValue([baseConfig]);
+    repo.findActiveMailboxesForSpamTest.mockResolvedValue([gsuiteMailbox]);
+    repo.countTodaySpamTestsForMailbox.mockResolvedValue(0);
+    repo.createSpamTest.mockResolvedValue({ id: "test_gsuite" });
+    repo.updateSpamTest.mockResolvedValue({});
+    mockSendMail.mockResolvedValue({});
+
+    await dispatchScheduledSpamTests();
+
+    const transportConfig = nodemailer.createTransport.mock.calls[0][0] as {
+      auth: { user: string; pass: string };
+    };
+    expect(transportConfig.auth.pass).toBe("app-pass-token");
+    expect(mailConfig.getMailPassword).toHaveBeenCalledWith("GSUITE", "regularPass", "app-pass-token");
+  });
+
+  it("falls back to smtpPassword when getMailPassword returns null", async () => {
+    const customMailbox = {
+      ...baseMailbox,
+      provider: "CUSTOM_SMTP",
+      password: null,
+      appPassword: null,
+      smtpPassword: "custom-smtp-pass",
+    };
+    mailConfig.getMailPassword.mockReturnValue(null);
+
+    repo.findEnabledSpamTestConfigs.mockResolvedValue([baseConfig]);
+    repo.findActiveMailboxesForSpamTest.mockResolvedValue([customMailbox]);
+    repo.countTodaySpamTestsForMailbox.mockResolvedValue(0);
+    repo.createSpamTest.mockResolvedValue({ id: "test_custom" });
+    repo.updateSpamTest.mockResolvedValue({});
+    mockSendMail.mockResolvedValue({});
+
+    await dispatchScheduledSpamTests();
+
+    const transportConfig = nodemailer.createTransport.mock.calls[0][0] as {
+      auth: { user: string; pass: string };
+    };
+    expect(transportConfig.auth.pass).toBe("custom-smtp-pass");
+  });
 });
 
 // ─── collectScheduledSpamTestResults ─────────────────────────────────────────

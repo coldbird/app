@@ -54,10 +54,12 @@ export function SpamTestRunButton({ mailboxId, seedCount }: SpamTestRunButtonPro
     }
 
     const timer = setTimeout(async () => {
+      const isFinalPoll = pollState.count >= MAX_POLLS - 1;
       const result = await pollSpamTestResultsAction(
         pollState.testId,
         pollState.mailboxEmail,
         seedCountRef.current,
+        isFinalPoll,
       );
 
       if (!result.success) {
