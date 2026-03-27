@@ -872,6 +872,8 @@ describe("AllMailboxesPage (analytics/all)", () => {
       pageSize: 25,
     });
     (getDomainOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
+    (getCustomerOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
+    (getProfileOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
   }
 
   it("renders AllMailboxesPageClient with default status", async () => {

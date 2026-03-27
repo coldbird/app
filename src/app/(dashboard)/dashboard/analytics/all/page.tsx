@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getDomainOptionsForUser } from "@/services/health-dashboard.service";
+import { getCustomerOptionsForUser, getDomainOptionsForUser, getProfileOptionsForUser } from "@/services/health-dashboard.service";
 import { getMailboxesHealthPaginated } from "@/services/health-views.service";
 import { serializeForClient } from "@/lib/utils";
 import { AllMailboxesPageClient } from "@/components/health/all-mailboxes-page-client";
@@ -23,15 +23,19 @@ export default async function AllMailboxesPage({ searchParams }: AllMailboxesPag
     ? (rawStatus as MailboxHealthStatus)
     : "all";
 
-  const [initialData, domainOptions] = await Promise.all([
+  const [initialData, domainOptions, customerOptions, profileOptions] = await Promise.all([
     getMailboxesHealthPaginated(userId, { page: 1, status: initialStatus }),
     getDomainOptionsForUser(userId),
+    getCustomerOptionsForUser(userId),
+    getProfileOptionsForUser(userId),
   ]);
 
   return (
     <AllMailboxesPageClient
       initialData={serializeForClient(initialData)}
       domainOptions={domainOptions}
+      customerOptions={customerOptions}
+      profileOptions={profileOptions}
       initialStatus={initialStatus}
     />
   );

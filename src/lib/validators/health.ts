@@ -60,6 +60,8 @@ export type HealthAnalyticsInput = z.infer<typeof healthAnalyticsSchema>;
 
 export const allMailboxesFilterSchema = z.object({
   search: z.string().optional(),
+  customerId: z.string().optional(),
+  profileId: z.string().optional(),
   domainId: z.string().optional(),
   provider: z.string().optional(),
   status: z.enum(["all", "degraded", "healthy"] as const).optional().default("all"),

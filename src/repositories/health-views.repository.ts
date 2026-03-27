@@ -124,6 +124,8 @@ export async function findAllMailboxesWithHealth(userId: string) {
 interface PaginatedHealthFilters {
   readonly userId: string;
   readonly search?: string;
+  readonly customerId?: string;
+  readonly profileId?: string;
   readonly domainId?: string;
   readonly provider?: string;
   readonly status?: "all" | "degraded" | "healthy";
@@ -138,6 +140,17 @@ function buildHealthWhere(filters: PaginatedHealthFilters): Prisma.MailboxWhereI
     status: { in: [...ACTIVE_MAILBOX_STATUSES] },
     domain: { customer: { userId: filters.userId }, deletedAt: null },
   };
+
+  if (filters.customerId) {
+    where.domain = {
+      ...(where.domain as object),
+      customerId: filters.customerId,
+    };
+  }
+
+  if (filters.profileId) {
+    where.virtualProfileId = filters.profileId;
+  }
 
   if (filters.search) {
     where.OR = [

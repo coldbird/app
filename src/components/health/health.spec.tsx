@@ -296,6 +296,10 @@ jest.mock("@/components/health/all-mailboxes-filter-bar", () => ({
   AllMailboxesFilterBar: (props: any) => (
     <div data-testid="all-mailboxes-filter-bar">
       <input data-testid="filter-search" value={props.search} onChange={(e: any) => props.onSearchChange(e.target.value)} />
+      <button data-testid="filter-customer" onClick={() => props.onCustomerChange("c1")}>SetCustomer</button>
+      <button data-testid="filter-customer-all" onClick={() => props.onCustomerChange("all")}>ClearCustomer</button>
+      <button data-testid="filter-profile" onClick={() => props.onProfileChange("p1")}>SetProfile</button>
+      <button data-testid="filter-profile-all" onClick={() => props.onProfileChange("all")}>ClearProfile</button>
       <button data-testid="filter-status" onClick={() => props.onStatusChange("degraded")}>SetStatus</button>
       <button data-testid="filter-domain" onClick={() => props.onDomainChange("d1")}>SetDomain</button>
       <button data-testid="filter-domain-all" onClick={() => props.onDomainChange("all")}>ClearDomain</button>
@@ -930,6 +934,8 @@ describe("AllMailboxesPageClient", () => {
   const baseProps = {
     initialData: { items: [buildAllMailboxItem()], total: 1, page: 1, pageSize: 25, hasMore: false },
     domainOptions: [{ id: "d1", name: "example.com" }],
+    customerOptions: [{ id: "c1", name: "Customer 1" }],
+    profileOptions: [{ id: "p1", firstName: "John", lastName: "Doe", customerId: "c1" }],
     initialStatus: "all" as const,
   };
 

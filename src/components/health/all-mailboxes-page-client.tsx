@@ -5,9 +5,12 @@ import Link from "next/link";
 import type {
   PaginatedMailboxHealth,
   HealthDomainOption,
+  HealthCustomerOption,
+  HealthProfileOption,
   MailboxHealthStatus,
 } from "@/types/health.types";
 import { getMailboxesHealthPaginatedAction } from "@/actions/health-views.actions";
+import { getProfileOptionsAction, getDomainOptionsAction } from "@/actions/health.actions";
 import { PageHeader, Pagination } from "@/components/shared";
 import { AllMailboxesFilterBar } from "@/components/health/all-mailboxes-filter-bar";
 import { AllMailboxesTable } from "@/components/health/all-mailboxes-table";
@@ -17,6 +20,8 @@ import { IconArrowLeft, IconLoader2 } from "@tabler/icons-react";
 interface AllMailboxesPageClientProps {
   readonly initialData: PaginatedMailboxHealth;
   readonly domainOptions: readonly HealthDomainOption[];
+  readonly customerOptions: readonly HealthCustomerOption[];
+  readonly profileOptions: readonly HealthProfileOption[];
   readonly initialStatus?: MailboxHealthStatus;
 }
 
@@ -31,9 +36,17 @@ function parseWarmupRange(range: string): { min?: number; max?: number } {
   };
 }
 
-export function AllMailboxesPageClient({ initialData, domainOptions, initialStatus = "all" }: AllMailboxesPageClientProps) {
+export function AllMailboxesPageClient({
+  initialData,
+  domainOptions: initialDomainOptions,
+  customerOptions,
+  profileOptions: initialProfileOptions,
+  initialStatus = "all",
+}: AllMailboxesPageClientProps) {
   const [data, setData] = useState<PaginatedMailboxHealth>(initialData);
   const [search, setSearch] = useState("");
+  const [customerId, setCustomerId] = useState<string | undefined>(undefined);
+  const [profileId, setProfileId] = useState<string | undefined>(undefined);
   const [domainId, setDomainId] = useState<string | undefined>(undefined);
   const [provider, setProvider] = useState<string | undefined>(undefined);
   const [status, setStatus] = useState<MailboxHealthStatus>(initialStatus);
@@ -41,10 +54,15 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
   const [isPending, startTransition] = useTransition();
   const [searchTimeout, setSearchTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
 
+  const [profileOptions, setProfileOptions] = useState<readonly HealthProfileOption[]>(initialProfileOptions);
+  const [domainOptions, setDomainOptions] = useState<readonly HealthDomainOption[]>(initialDomainOptions);
+
   const fetchPage = useCallback((page: number, overrides?: {
-    search?: string; domainId?: string; provider?: string; status?: MailboxHealthStatus; warmupRange?: string;
+    search?: string; customerId?: string; profileId?: string; domainId?: string; provider?: string; status?: MailboxHealthStatus; warmupRange?: string;
   }) => {
     const s = overrides && overrides.search !== undefined ? overrides.search : search;
+    const cId = overrides && overrides.customerId !== undefined ? overrides.customerId : customerId;
+    const pId = overrides && overrides.profileId !== undefined ? overrides.profileId : profileId;
     const d = overrides && overrides.domainId !== undefined ? overrides.domainId : domainId;
     const p = overrides && overrides.provider !== undefined ? overrides.provider : provider;
     const st = overrides && overrides.status !== undefined ? overrides.status : status;
@@ -54,6 +72,8 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
       const result = await getMailboxesHealthPaginatedAction({
         page,
         search: s || undefined,
+        customerId: cId,
+        profileId: pId,
         domainId: d,
         provider: p,
         status: st,
@@ -62,7 +82,41 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
       });
       if (result.success && result.data) setData(result.data);
     });
-  }, [search, domainId, provider, status, warmupRange]);
+  }, [search, customerId, profileId, domainId, provider, status, warmupRange]);
+
+  function handleCustomerChange(value: string) {
+    const newCustomerId = value === "all" ? undefined : value;
+    setCustomerId(newCustomerId);
+    setProfileId(undefined);
+    setDomainId(undefined);
+
+    startTransition(async () => {
+      const [profileResult, domainResult, dataResult] = await Promise.all([
+        getProfileOptionsAction(newCustomerId),
+        getDomainOptionsAction(newCustomerId),
+        getMailboxesHealthPaginatedAction({
+          page: 1,
+          search: search || undefined,
+          customerId: newCustomerId,
+          profileId: undefined,
+          domainId: undefined,
+          provider,
+          status,
+          warmupDaysMin: parseWarmupRange(warmupRange).min,
+          warmupDaysMax: parseWarmupRange(warmupRange).max,
+        }),
+      ]);
+      if (profileResult.success && profileResult.data) setProfileOptions(profileResult.data);
+      if (domainResult.success && domainResult.data) setDomainOptions(domainResult.data);
+      if (dataResult.success && dataResult.data) setData(dataResult.data);
+    });
+  }
+
+  function handleProfileChange(value: string) {
+    const newProfileId = value === "all" ? undefined : value;
+    setProfileId(newProfileId);
+    fetchPage(1, { profileId: newProfileId });
+  }
 
   function handleSearchChange(value: string) {
     setSearch(value);
@@ -95,14 +149,18 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
 
   function handleClear() {
     setSearch("");
+    setCustomerId(undefined);
+    setProfileId(undefined);
     setDomainId(undefined);
     setProvider(undefined);
     setStatus("all");
     setWarmupRange("any");
-    fetchPage(1, { search: "", domainId: undefined, provider: undefined, status: "all", warmupRange: "any" });
+    setProfileOptions(initialProfileOptions);
+    setDomainOptions(initialDomainOptions);
+    fetchPage(1, { search: "", customerId: undefined, profileId: undefined, domainId: undefined, provider: undefined, status: "all", warmupRange: "any" });
   }
 
-  const hasActiveFilters = !!search || !!domainId || !!provider || status !== "all" || warmupRange !== "any";
+  const hasActiveFilters = !!search || !!customerId || !!profileId || !!domainId || !!provider || status !== "all" || warmupRange !== "any";
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -121,12 +179,18 @@ export function AllMailboxesPageClient({ initialData, domainOptions, initialStat
       <div className="flex items-center gap-2">
         <AllMailboxesFilterBar
           search={search}
+          customerId={customerId}
+          profileId={profileId}
           domainId={domainId}
           provider={provider}
           status={status}
           warmupRange={warmupRange}
+          customerOptions={customerOptions}
+          profileOptions={profileOptions}
           domainOptions={domainOptions}
           onSearchChange={handleSearchChange}
+          onCustomerChange={handleCustomerChange}
+          onProfileChange={handleProfileChange}
           onDomainChange={handleDomainChange}
           onProviderChange={handleProviderChange}
           onStatusChange={handleStatusChange}

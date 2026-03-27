@@ -10,8 +10,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { CustomerFilterCombobox } from "@/components/health/customer-filter-combobox";
+import { ProfileFilterCombobox } from "@/components/health/profile-filter-combobox";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
-import type { HealthDomainOption, MailboxHealthStatus } from "@/types/health.types";
+import type { HealthDomainOption, HealthCustomerOption, HealthProfileOption, MailboxHealthStatus } from "@/types/health.types";
 import { IconSearch, IconX } from "@tabler/icons-react";
 
 const STATUS_OPTIONS: readonly { label: string; value: MailboxHealthStatus }[] = [
@@ -38,12 +40,18 @@ const WARMUP_OPTIONS = [
 
 interface AllMailboxesFilterBarProps {
   readonly search: string;
+  readonly customerId: string | undefined;
+  readonly profileId: string | undefined;
   readonly domainId: string | undefined;
   readonly provider: string | undefined;
   readonly status: MailboxHealthStatus;
   readonly warmupRange: string;
+  readonly customerOptions: readonly HealthCustomerOption[];
+  readonly profileOptions: readonly HealthProfileOption[];
   readonly domainOptions: readonly HealthDomainOption[];
   readonly onSearchChange: (value: string) => void;
+  readonly onCustomerChange: (value: string) => void;
+  readonly onProfileChange: (value: string) => void;
   readonly onDomainChange: (value: string) => void;
   readonly onProviderChange: (value: string) => void;
   readonly onStatusChange: (value: MailboxHealthStatus) => void;
@@ -54,12 +62,18 @@ interface AllMailboxesFilterBarProps {
 
 export function AllMailboxesFilterBar({
   search,
+  customerId,
+  profileId,
   domainId,
   provider,
   status,
   warmupRange,
+  customerOptions,
+  profileOptions,
   domainOptions,
   onSearchChange,
+  onCustomerChange,
+  onProfileChange,
   onDomainChange,
   onProviderChange,
   onStatusChange,
@@ -79,6 +93,8 @@ export function AllMailboxesFilterBar({
         />
       </div>
 
+      <CustomerFilterCombobox options={customerOptions} value={customerId} onChange={onCustomerChange} />
+      <ProfileFilterCombobox options={profileOptions} value={profileId} onChange={onProfileChange} />
       <DomainFilterCombobox options={domainOptions} value={domainId} onChange={onDomainChange} />
 
       <Select value={provider ?? "all"} onValueChange={onProviderChange}>

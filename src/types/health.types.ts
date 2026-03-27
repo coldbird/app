@@ -229,6 +229,8 @@ export type MailboxHealthStatus = "all" | "degraded" | "healthy";
 
 export interface AllMailboxesFilters {
   readonly search?: string;
+  readonly customerId?: string;
+  readonly profileId?: string;
   readonly domainId?: string;
   readonly provider?: string;
   readonly status?: MailboxHealthStatus;
