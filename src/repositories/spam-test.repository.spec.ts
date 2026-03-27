@@ -29,7 +29,7 @@ describe("findUntestedMailboxesForToday", () => {
       expect.objectContaining({
         where: expect.objectContaining({
           deletedAt: null,
-          status: { not: "DISABLED" },
+          status: "ACTIVE",
           domain: { customer: { userId: "user_1" }, deletedAt: null },
           spamTests: {
             none: { scheduledAt: { gte: expect.any(Date) }, status: "COMPLETED" },

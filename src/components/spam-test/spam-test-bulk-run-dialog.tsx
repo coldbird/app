@@ -38,6 +38,12 @@ interface SpamTestBulkRunDialogProps {
 
 type RunState = "idle" | "running" | "stopping" | "done";
 
+interface MailboxResult {
+  readonly email: string;
+  readonly status: "sent" | "collected" | "failed";
+  readonly error?: string;
+}
+
 export function SpamTestBulkRunDialog({
   open,
   onOpenChange,
@@ -56,6 +62,11 @@ export function SpamTestBulkRunDialog({
   const [collected, setCollected] = useState(0);
   const [failed, setFailed] = useState(0);
   const [stoppedEarly, setStoppedEarly] = useState(false);
+  const [results, setResults] = useState<MailboxResult[]>([]);
+
+  const addResult = useCallback((r: MailboxResult) => {
+    setResults((prev) => [...prev, r]);
+  }, []);
 
   const resetRunState = useCallback(() => {
     setState("idle");
@@ -66,6 +77,7 @@ export function SpamTestBulkRunDialog({
     setCollected(0);
     setFailed(0);
     setStoppedEarly(false);
+    setResults([]);
     abortRef.current = false;
   }, []);
 
@@ -95,10 +107,13 @@ export function SpamTestBulkRunDialog({
           setSent((n) => n + 1);
         } else {
           setFailed((n) => n + 1);
+          addResult({ email: mb.emailAddress, status: "failed", error: sendResult.error ?? "Send failed" });
           continue;
         }
-      } catch {
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Send error";
         setFailed((n) => n + 1);
+        addResult({ email: mb.emailAddress, status: "failed", error: msg });
         continue;
       }
 
@@ -127,6 +142,7 @@ export function SpamTestBulkRunDialog({
           if (pollResult.success && pollResult.data?.status === "COMPLETED") {
             didComplete = true;
             setCollected((n) => n + 1);
+            addResult({ email: mb.emailAddress, status: "collected" });
             break;
           }
         } catch {
@@ -138,13 +154,14 @@ export function SpamTestBulkRunDialog({
         // Final poll didn't return COMPLETED — count as collected anyway
         // (finalPoll=true should have saved partial results server-side)
         setCollected((n) => n + 1);
+        addResult({ email: mb.emailAddress, status: "collected" });
       }
     }
 
     setCurrentMailbox(null);
     setMailboxPhase(null);
     setState("done");
-  }, [mailboxes, seedCount]);
+  }, [mailboxes, seedCount, addResult]);
 
   function handleStop() {
     abortRef.current = true;
@@ -167,9 +184,46 @@ export function SpamTestBulkRunDialog({
   const progress = mailboxes.length > 0 ? (currentIndex / mailboxes.length) * 100 : 0;
   const isRunning = state === "running" || state === "stopping";
 
+  const resultList = results.length > 0 && (
+    <div className="max-h-48 overflow-y-auto rounded-md border bg-muted/30">
+      <div className="divide-y">
+        {results.map((r, idx) => (
+          <div key={idx} className="flex items-center gap-2 px-3 py-2 text-xs">
+            {r.status === "failed" ? (
+              <IconCircleX className="size-4 shrink-0 text-red-500" />
+            ) : (
+              <IconCircleCheck className="size-4 shrink-0 text-green-500" />
+            )}
+            <span className="truncate flex-1 font-medium">{r.email}</span>
+            {r.error && (
+              <span className="text-red-500 truncate max-w-[180px] text-right">{r.error}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const counters = (
+    <div className="grid grid-cols-3 gap-2 text-center text-xs">
+      <div className="rounded-md border bg-green-50 dark:bg-green-950/30 p-2">
+        <p className="text-lg font-semibold text-green-600 tabular-nums">{sent}</p>
+        <p className="text-muted-foreground">Sent</p>
+      </div>
+      <div className="rounded-md border bg-blue-50 dark:bg-blue-950/30 p-2">
+        <p className="text-lg font-semibold text-blue-600 tabular-nums">{collected}</p>
+        <p className="text-muted-foreground">Collected</p>
+      </div>
+      <div className="rounded-md border bg-red-50 dark:bg-red-950/30 p-2">
+        <p className="text-lg font-semibold text-red-600 tabular-nums">{failed}</p>
+        <p className="text-muted-foreground">Failed</p>
+      </div>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md" onInteractOutside={(e) => isRunning && e.preventDefault()}>
+      <DialogContent className="max-w-lg" onInteractOutside={(e) => isRunning && e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <IconPlayerPlay className="size-5" />
@@ -180,7 +234,7 @@ export function SpamTestBulkRunDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-2">
+        <div className="space-y-4">
           {loading && (
             <div className="flex items-center justify-center gap-2 py-8 text-muted-foreground">
               <IconLoader2 className="size-5 animate-spin" />
@@ -234,17 +288,8 @@ export function SpamTestBulkRunDialog({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 text-sm">
-                <span className="flex items-center gap-1 text-green-600">
-                  <IconCircleCheck className="size-4" /> {sent} sent
-                </span>
-                <span className="flex items-center gap-1 text-blue-600">
-                  <IconCircleCheck className="size-4" /> {collected} collected
-                </span>
-                <span className="flex items-center gap-1 text-red-600">
-                  <IconCircleX className="size-4" /> {failed} failed
-                </span>
-              </div>
+              {counters}
+              {resultList}
 
               <Button
                 variant="outline"
@@ -260,30 +305,20 @@ export function SpamTestBulkRunDialog({
 
           {state === "done" && (
             <div className="space-y-4">
-              <div className="rounded-lg border p-4 text-center space-y-3">
-                <p className="font-medium">
-                  {stoppedEarly ? "Tests Stopped" : "Tests Complete"}
+              <p className="text-center font-medium">
+                {stoppedEarly ? "Tests Stopped" : "Tests Complete"}
+              </p>
+
+              {counters}
+
+              {stoppedEarly && (
+                <p className="text-xs text-center text-muted-foreground">
+                  Stopped after {currentIndex} of {mailboxes.length} mailboxes.
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-                  <span className="flex items-center gap-1 text-green-600">
-                    <IconCircleCheck className="size-4" /> {sent} sent
-                  </span>
-                  <span className="flex items-center gap-1 text-blue-600">
-                    <IconCircleCheck className="size-4" /> {collected} collected
-                  </span>
-                  <span className="flex items-center gap-1 text-red-600">
-                    <IconCircleX className="size-4" /> {failed} failed
-                  </span>
-                </div>
-                {stoppedEarly && (
-                  <p className="text-xs text-muted-foreground">
-                    Stopped after {currentIndex} of {mailboxes.length} mailboxes.
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Results have been saved for collected mailboxes.
-                </p>
-              </div>
+              )}
+
+              {resultList}
+
               <Button className="w-full" onClick={handleClose}>
                 Close &amp; Refresh
               </Button>
