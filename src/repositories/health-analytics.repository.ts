@@ -72,6 +72,8 @@ interface AggregatedMetricsParams {
   readonly from: Date;
   readonly to: Date;
   readonly granularity: AnalyticsGranularity;
+  readonly customerId?: string;
+  readonly profileId?: string;
   readonly domainId?: string;
   readonly mailboxId?: string;
 }
@@ -81,6 +83,8 @@ export async function getAggregatedMetrics({
   from,
   to,
   granularity,
+  customerId,
+  profileId,
   domainId,
   mailboxId,
 }: AggregatedMetricsParams): Promise<HealthAnalyticsPoint[]> {
@@ -88,6 +92,16 @@ export async function getAggregatedMetrics({
 
   // Build parameterized query — domainId and mailboxId are optional filters
   const params: unknown[] = [userId, from, to];
+  let customerFilter = "";
+  if (customerId) {
+    params.push(customerId);
+    customerFilter = `AND c."id" = $${params.length}`;
+  }
+  let profileFilter = "";
+  if (profileId) {
+    params.push(profileId);
+    profileFilter = `AND m."virtualProfileId" = $${params.length}`;
+  }
   let domainFilter = "";
   if (domainId) {
     params.push(domainId);
@@ -134,6 +148,8 @@ export async function getAggregatedMetrics({
       AND s."date"   >= $2
       AND s."date"   <= $3
       AND m."deletedAt" IS NULL
+      ${customerFilter}
+      ${profileFilter}
       ${domainFilter}
       ${mailboxFilter}
     GROUP BY bucket

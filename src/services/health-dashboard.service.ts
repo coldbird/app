@@ -22,6 +22,8 @@ import {
 } from "@/repositories/health-analytics.repository";
 import { findDomainOptions } from "@/repositories/domain.repository";
 import { findMailboxOptions } from "@/repositories/mailbox.repository";
+import { findCustomerOptions } from "@/repositories/customer.repository";
+import { findProfileOptions } from "@/repositories/virtual-profile.repository";
 import { HEALTH_CONSTANTS } from "@/services/health-computation.service";
 
 // ─── Dashboard ──────────────────────────────────────────────────────────
@@ -51,12 +53,27 @@ export async function getHealthDashboard(userId?: string) {
 
 // ─── History ────────────────────────────────────────────────────────────
 
-export async function getDomainOptionsForUser(userId: string) {
-  return findDomainOptions(userId);
+// ─── Filter Options ───────────────────────────────────────────────────────────
+
+export async function getCustomerOptionsForUser(userId: string) {
+  return findCustomerOptions(userId);
 }
 
-export async function getMailboxOptionsForUser(userId: string, domainId?: string) {
-  return findMailboxOptions(userId, domainId);
+export async function getProfileOptionsForUser(userId: string, customerId?: string) {
+  return findProfileOptions(userId, customerId);
+}
+
+export async function getDomainOptionsForUser(userId: string, customerId?: string) {
+  return findDomainOptions(userId, customerId);
+}
+
+export async function getMailboxOptionsForUser(
+  userId: string,
+  domainId?: string,
+  customerId?: string,
+  profileId?: string,
+) {
+  return findMailboxOptions(userId, domainId, customerId, profileId);
 }
 
 export async function getMailboxHealthHistory(
@@ -90,6 +107,8 @@ interface AnalyticsParams {
   readonly from?: string;
   readonly to?: string;
   readonly granularity?: AnalyticsGranularity;
+  readonly customerId?: string;
+  readonly profileId?: string;
   readonly domainId?: string;
   readonly mailboxId?: string;
 }
@@ -103,6 +122,8 @@ export async function getHealthAnalytics(
   const from = params?.from
     ? new Date(params.from)
     : new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000); // default 30 days
+  const customerId = params?.customerId;
+  const profileId = params?.profileId;
   const domainId = params?.domainId;
   const mailboxId = params?.mailboxId;
 
@@ -111,8 +132,8 @@ export async function getHealthAnalytics(
   const prevFrom = new Date(prevTo.getTime() - rangMs);
 
   const [points, prevPoints] = await Promise.all([
-    getAggregatedMetrics({ userId, from, to, granularity, domainId, mailboxId }),
-    getAggregatedMetrics({ userId, from: prevFrom, to: prevTo, granularity, domainId, mailboxId }),
+    getAggregatedMetrics({ userId, from, to, granularity, customerId, profileId, domainId, mailboxId }),
+    getAggregatedMetrics({ userId, from: prevFrom, to: prevTo, granularity, customerId, profileId, domainId, mailboxId }),
   ]);
 
   const trends = computeTrends(points, prevPoints);
@@ -124,6 +145,8 @@ export async function getHealthAnalytics(
     /* v8 ignore next 2 -- split("T") always returns at least one element */
     from: from.toISOString().split("T")[0] ?? "",
     to: to.toISOString().split("T")[0] ?? "",
+    ...(customerId ? { customerId } : {}),
+    ...(profileId ? { profileId } : {}),
     ...(domainId ? { domainId } : {}),
     ...(mailboxId ? { mailboxId } : {}),
   };

@@ -48,6 +48,14 @@ const CUSTOMER_LIST_INCLUDE = {
 
 // ── Queries ─────────────────────────────────────────────────────
 
+export async function findCustomerOptions(userId: string) {
+  return prisma.customer.findMany({
+    where: { userId },
+    select: { id: true, name: true },
+    orderBy: { name: "asc" },
+  });
+}
+
 export async function findAllCustomers(userId: string) {
   return prisma.customer.findMany({
     where: { userId },

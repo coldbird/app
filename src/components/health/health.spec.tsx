@@ -219,12 +219,17 @@ jest.mock("@/lib/ui-constants", () => ({
 const mockGetDiagnosis = jest.fn<any>();
 const mockGetAnalytics = jest.fn<any>().mockResolvedValue({ success: true, data: null });
 const mockGetMailboxOptions = jest.fn<any>().mockResolvedValue({ success: true, data: [] });
+const mockGetProfileOptions = jest.fn<any>().mockResolvedValue({ success: true, data: [] });
+const mockGetDomainOptions = jest.fn<any>().mockResolvedValue({ success: true, data: [] });
 const mockUpdateHealthSettings = jest.fn<any>().mockResolvedValue({ success: true });
 
 jest.mock("@/actions/health.actions", () => ({
   getDiagnosisAction: (...args: unknown[]) => mockGetDiagnosis(...args),
   getHealthAnalyticsAction: (...args: unknown[]) => mockGetAnalytics(...args),
   getMailboxOptionsAction: (...args: unknown[]) => mockGetMailboxOptions(...args),
+  getProfileOptionsAction: (...args: unknown[]) => mockGetProfileOptions(...args),
+  getDomainOptionsAction: (...args: unknown[]) => mockGetDomainOptions(...args),
+  getCustomerOptionsAction: jest.fn<any>().mockResolvedValue({ success: true, data: [] }),
   customerSuspendMailboxAction: jest.fn<any>().mockResolvedValue({ success: true }),
   updateHealthSettingsAction: (...args: unknown[]) => mockUpdateHealthSettings(...args),
 }));
@@ -306,6 +311,24 @@ jest.mock("@/components/health/health-analytics-chart", () => ({
 }));
 jest.mock("@/components/health/health-analytics-metrics", () => ({
   HealthAnalyticsMetrics: () => <div data-testid="analytics-metrics" />,
+}));
+jest.mock("@/components/health/customer-filter-combobox", () => ({
+  CustomerFilterCombobox: ({ onChange, options }: any) => (
+    <div data-testid="customer-filter-combobox">
+      {options?.length ?? 0} customers
+      <button data-testid="cfc-all" onClick={() => onChange("all")}>All</button>
+      <button data-testid="cfc-c1" onClick={() => onChange("c1")}>C1</button>
+    </div>
+  ),
+}));
+jest.mock("@/components/health/profile-filter-combobox", () => ({
+  ProfileFilterCombobox: ({ onChange, options }: any) => (
+    <div data-testid="profile-filter-combobox">
+      {options?.length ?? 0} profiles
+      <button data-testid="pfc-all" onClick={() => onChange("all")}>All</button>
+      <button data-testid="pfc-p1" onClick={() => onChange("p1")}>P1</button>
+    </div>
+  ),
 }));
 jest.mock("@/components/health/domain-filter-combobox", () => ({
   DomainFilterCombobox: ({ onChange, options }: any) => (
@@ -591,6 +614,7 @@ describe("HealthDashboardClient", () => {
   };
   const baseProps = {
     analytics: { series: [], rangeLabel: "" } as any,
+    customerOptions: [], profileOptions: [],
     domainOptions: [], mailboxOptions: [], sparklines: {}, providerMetrics: [], heatmapCells: [],
   };
 
@@ -1038,7 +1062,9 @@ describe("HealthAnalyticsSection", () => {
   };
   const baseProps = {
     initialData: analyticsData,
-    domainOptions: [{ id: "d1", name: "example.com" }],
+    customerOptions: [{ id: "c1", name: "Customer 1" }],
+    initialProfileOptions: [{ id: "p1", firstName: "John", lastName: "Doe", customerId: "c1" }],
+    initialDomainOptions: [{ id: "d1", name: "example.com" }],
     initialMailboxOptions: [{ id: "mb1", emailAddress: "test@example.com", domainId: "d1" }],
   };
 

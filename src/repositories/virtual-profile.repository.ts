@@ -55,6 +55,17 @@ const PROFILE_LIST_INCLUDE = {
   _count: { select: { mailboxes: { where: { deletedAt: null } } } },
 } as const;
 
+export async function findProfileOptions(userId: string, customerId?: string) {
+  return prisma.virtualProfile.findMany({
+    where: {
+      customer: { userId },
+      ...(customerId ? { customerId } : {}),
+    },
+    select: { id: true, firstName: true, lastName: true, customerId: true },
+    orderBy: { firstName: "asc" },
+  });
+}
+
 export async function findAllVirtualProfiles(userId: string) {
   return prisma.virtualProfile.findMany({
     where: { customer: { userId } },

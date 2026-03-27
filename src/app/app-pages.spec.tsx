@@ -62,6 +62,8 @@ jest.mock("@/services/health-dashboard.service", () => ({
   getHealthDashboard: jest.fn<any>(),
   getHealthSettings: jest.fn<any>(),
   getHealthAnalytics: jest.fn<any>(),
+  getCustomerOptionsForUser: jest.fn<any>(),
+  getProfileOptionsForUser: jest.fn<any>(),
   getDomainOptionsForUser: jest.fn<any>(),
   getMailboxOptionsForUser: jest.fn<any>(),
 }));
@@ -221,7 +223,7 @@ import { findAllTags } from "@/repositories/tag.repository";
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 import { findAllWarmupStrategies } from "@/repositories/warmup-strategy.repository";
 import { findAllDomainProviders } from "@/repositories/domain-provider.repository";
-import { getHealthDashboard, getHealthSettings, getHealthAnalytics, getDomainOptionsForUser, getMailboxOptionsForUser } from "@/services/health-dashboard.service";
+import { getHealthDashboard, getHealthSettings, getHealthAnalytics, getCustomerOptionsForUser, getProfileOptionsForUser, getDomainOptionsForUser, getMailboxOptionsForUser } from "@/services/health-dashboard.service";
 import { getSparklines, getHeatmap, getMailboxesHealthPaginated } from "@/services/health-views.service";
 import { getProviderComparison } from "@/services/health-provider.service";
 import { resolveImapConfig } from "@/lib/resolve-mail-config";
@@ -825,6 +827,8 @@ describe("AnalyticsPage", () => {
       degradedMailboxes: [{ id: "mb1" }],
     });
     (getHealthAnalytics as jest.Mock<any>).mockResolvedValue({ trends: [] });
+    (getCustomerOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
+    (getProfileOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
     (getDomainOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
     (getMailboxOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
     (getProviderComparison as jest.Mock<any>).mockResolvedValue([]);

@@ -360,7 +360,7 @@ describe("HealthActions", () => {
       const result = await getMailboxOptionsAction({ domainId: "dom_1" });
 
       expect(result.success).toBe(true);
-      expect(healthDashboard.getMailboxOptionsForUser).toHaveBeenCalledWith("user_1", "dom_1");
+      expect(healthDashboard.getMailboxOptionsForUser).toHaveBeenCalledWith("user_1", "dom_1", undefined, undefined);
     });
 
     it("should fail when not authenticated", async () => {

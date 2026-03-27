@@ -6,6 +6,9 @@ import type {
   HealthAnalyticsData,
   MailboxDiagnosis,
   ProviderMetrics,
+  HealthCustomerOption,
+  HealthProfileOption,
+  HealthDomainOption,
   HealthMailboxOption,
 } from "@/types/health.types";
 import { withAuth, withAuthValidation, withValidation } from "@/actions/helpers";
@@ -31,6 +34,9 @@ import {
   getHealthSettings,
   updateHealthSettings,
   getHealthAnalytics,
+  getCustomerOptionsForUser,
+  getProfileOptionsForUser,
+  getDomainOptionsForUser,
   getMailboxOptionsForUser,
 } from "@/services/health-dashboard.service";
 import { diagnoseDegradedMailboxes } from "@/services/health-diagnosis.service";
@@ -161,6 +167,8 @@ export async function getHealthAnalyticsAction(
       granularity: data.granularity,
       from: data.from,
       to: data.to,
+      customerId: data.customerId,
+      profileId: data.profileId,
       domainId: data.domainId,
       mailboxId: data.mailboxId,
     });
@@ -168,13 +176,51 @@ export async function getHealthAnalyticsAction(
   });
 }
 
-// ─── Mailbox Options ────────────────────────────────────────────────────
+// ─── Customer Options ─────────────────────────────────────────────────────
+
+export async function getCustomerOptionsAction(): Promise<
+  ActionResult<readonly HealthCustomerOption[]>
+> {
+  return withAuth(async (userId) => {
+    const options = await getCustomerOptionsForUser(userId);
+    return { success: true, data: options };
+  });
+}
+
+// ─── Profile Options ──────────────────────────────────────────────────────
+
+export async function getProfileOptionsAction(
+  rawData?: { customerId?: string },
+): Promise<ActionResult<readonly HealthProfileOption[]>> {
+  return withAuth(async (userId) => {
+    const options = await getProfileOptionsForUser(userId, rawData?.customerId);
+    return { success: true, data: options };
+  });
+}
+
+// ─── Domain Options ───────────────────────────────────────────────────────
+
+export async function getDomainOptionsAction(
+  rawData?: { customerId?: string },
+): Promise<ActionResult<readonly HealthDomainOption[]>> {
+  return withAuth(async (userId) => {
+    const options = await getDomainOptionsForUser(userId, rawData?.customerId);
+    return { success: true, data: options };
+  });
+}
+
+// ─── Mailbox Options ─────────────────────────────────────────────────────
 
 export async function getMailboxOptionsAction(
-  rawData?: { domainId?: string },
+  rawData?: { domainId?: string; customerId?: string; profileId?: string },
 ): Promise<ActionResult<readonly HealthMailboxOption[]>> {
   return withAuth(async (userId) => {
-    const options = await getMailboxOptionsForUser(userId, rawData?.domainId);
+    const options = await getMailboxOptionsForUser(
+      userId,
+      rawData?.domainId,
+      rawData?.customerId,
+      rawData?.profileId,
+    );
     return { success: true, data: options };
   });
 }

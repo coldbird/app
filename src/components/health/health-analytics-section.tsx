@@ -1,13 +1,27 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import type { HealthAnalyticsData, AnalyticsGranularity, HealthDomainOption, HealthMailboxOption } from "@/types/health.types";
-import { getHealthAnalyticsAction, getMailboxOptionsAction } from "@/actions/health.actions";
+import type {
+  HealthAnalyticsData,
+  AnalyticsGranularity,
+  HealthCustomerOption,
+  HealthProfileOption,
+  HealthDomainOption,
+  HealthMailboxOption,
+} from "@/types/health.types";
+import {
+  getHealthAnalyticsAction,
+  getProfileOptionsAction,
+  getDomainOptionsAction,
+  getMailboxOptionsAction,
+} from "@/actions/health.actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { HealthAnalyticsChart } from "@/components/health/health-analytics-chart";
 import { HealthAnalyticsMetrics } from "@/components/health/health-analytics-metrics";
+import { CustomerFilterCombobox } from "@/components/health/customer-filter-combobox";
+import { ProfileFilterCombobox } from "@/components/health/profile-filter-combobox";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
 import { MailboxFilterCombobox } from "@/components/health/mailbox-filter-combobox";
 import { IconLoader2 } from "@tabler/icons-react";
@@ -20,30 +34,53 @@ const RANGE_OPTIONS = [
 
 interface HealthAnalyticsSectionProps {
   readonly initialData: HealthAnalyticsData;
-  readonly domainOptions: readonly HealthDomainOption[];
+  readonly customerOptions: readonly HealthCustomerOption[];
+  readonly initialProfileOptions: readonly HealthProfileOption[];
+  readonly initialDomainOptions: readonly HealthDomainOption[];
   readonly initialMailboxOptions: readonly HealthMailboxOption[];
 }
 
 export function HealthAnalyticsSection({
   initialData,
-  domainOptions,
+  customerOptions,
+  initialProfileOptions,
+  initialDomainOptions,
   initialMailboxOptions,
 }: HealthAnalyticsSectionProps) {
   const [data, setData] = useState<HealthAnalyticsData>(initialData);
   const [granularity, setGranularity] = useState<AnalyticsGranularity>(initialData.granularity);
   const [rangeDays, setRangeDays] = useState(30);
+  const [customerId, setCustomerId] = useState<string | undefined>(undefined);
+  const [profileId, setProfileId] = useState<string | undefined>(undefined);
   const [domainId, setDomainId] = useState<string | undefined>(undefined);
   const [mailboxId, setMailboxId] = useState<string | undefined>(undefined);
+  const [profileOptions, setProfileOptions] = useState<readonly HealthProfileOption[]>(initialProfileOptions);
+  const [domainOptions, setDomainOptions] = useState<readonly HealthDomainOption[]>(initialDomainOptions);
   const [mailboxOptions, setMailboxOptions] = useState<readonly HealthMailboxOption[]>(initialMailboxOptions);
   const [isPending, startTransition] = useTransition();
 
-  function fetchAnalytics(g: AnalyticsGranularity, days: number, domain?: string, mailbox?: string) {
+  function fetchAnalytics(
+    g: AnalyticsGranularity,
+    days: number,
+    customer?: string,
+    profile?: string,
+    domain?: string,
+    mailbox?: string,
+  ) {
     /* v8 ignore next 2 -- split("T")[0] always returns a string */
     const to = new Date().toISOString().split("T")[0] ?? "";
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split("T")[0] ?? "";
 
     startTransition(async () => {
-      const result = await getHealthAnalyticsAction({ granularity: g, from, to, domainId: domain, mailboxId: mailbox });
+      const result = await getHealthAnalyticsAction({
+        granularity: g,
+        from,
+        to,
+        customerId: customer,
+        profileId: profile,
+        domainId: domain,
+        mailboxId: mailbox,
+      });
       if (result.success && result.data) setData(result.data);
     });
   }
@@ -51,12 +88,53 @@ export function HealthAnalyticsSection({
   function handleGranularityChange(value: string) {
     const g = value as AnalyticsGranularity;
     setGranularity(g);
-    fetchAnalytics(g, rangeDays, domainId, mailboxId);
+    fetchAnalytics(g, rangeDays, customerId, profileId, domainId, mailboxId);
   }
 
   function handleRangeChange(days: number) {
     setRangeDays(days);
-    fetchAnalytics(granularity, days, domainId, mailboxId);
+    fetchAnalytics(granularity, days, customerId, profileId, domainId, mailboxId);
+  }
+
+  function handleCustomerChange(value: string) {
+    /* v8 ignore next */
+    const newCustomerId = value === "all" ? undefined : value;
+    setCustomerId(newCustomerId);
+    // Clear all downstream filters
+    setProfileId(undefined);
+    setDomainId(undefined);
+    setMailboxId(undefined);
+    fetchAnalytics(granularity, rangeDays, newCustomerId, undefined, undefined, undefined);
+
+    // Refresh profile, domain, and mailbox options for selected customer
+    startTransition(async () => {
+      const [profileRes, domainRes, mailboxRes] = await Promise.all([
+        getProfileOptionsAction({ customerId: newCustomerId }),
+        getDomainOptionsAction({ customerId: newCustomerId }),
+        getMailboxOptionsAction({ customerId: newCustomerId }),
+      ]);
+      if (profileRes.success && profileRes.data) setProfileOptions(profileRes.data);
+      if (domainRes.success && domainRes.data) setDomainOptions(domainRes.data);
+      if (mailboxRes.success && mailboxRes.data) setMailboxOptions(mailboxRes.data);
+    });
+  }
+
+  function handleProfileChange(value: string) {
+    /* v8 ignore next */
+    const newProfileId = value === "all" ? undefined : value;
+    setProfileId(newProfileId);
+    setMailboxId(undefined);
+    fetchAnalytics(granularity, rangeDays, customerId, newProfileId, domainId, undefined);
+
+    // Refresh mailbox options for selected profile + current customer/domain scope
+    startTransition(async () => {
+      const result = await getMailboxOptionsAction({
+        customerId,
+        profileId: newProfileId,
+        domainId,
+      });
+      if (result.success && result.data) setMailboxOptions(result.data);
+    });
   }
 
   function handleDomainChange(value: string) {
@@ -64,11 +142,15 @@ export function HealthAnalyticsSection({
     const newDomainId = value === "all" ? undefined : value;
     setDomainId(newDomainId);
     setMailboxId(undefined);
-    fetchAnalytics(granularity, rangeDays, newDomainId, undefined);
+    fetchAnalytics(granularity, rangeDays, customerId, profileId, newDomainId, undefined);
 
-    // Refresh mailbox options for selected domain
+    // Refresh mailbox options for selected domain + current customer/profile scope
     startTransition(async () => {
-      const result = await getMailboxOptionsAction({ domainId: newDomainId });
+      const result = await getMailboxOptionsAction({
+        domainId: newDomainId,
+        customerId,
+        profileId,
+      });
       if (result.success && result.data) setMailboxOptions(result.data);
     });
   }
@@ -77,7 +159,7 @@ export function HealthAnalyticsSection({
     /* v8 ignore next */
     const newMailboxId = value === "all" ? undefined : value;
     setMailboxId(newMailboxId);
-    fetchAnalytics(granularity, rangeDays, domainId, newMailboxId);
+    fetchAnalytics(granularity, rangeDays, customerId, profileId, domainId, newMailboxId);
   }
 
   return (
@@ -86,6 +168,8 @@ export function HealthAnalyticsSection({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-sm font-medium">Email Health Analytics</CardTitle>
           <div className="flex flex-wrap items-center gap-2">
+            <CustomerFilterCombobox options={customerOptions} value={customerId} onChange={handleCustomerChange} />
+            <ProfileFilterCombobox options={profileOptions} value={profileId} onChange={handleProfileChange} />
             <DomainFilterCombobox options={domainOptions} value={domainId} onChange={handleDomainChange} />
             <MailboxFilterCombobox options={mailboxOptions} value={mailboxId} onChange={handleMailboxChange} disabled={isPending} />
             <Tabs value={granularity} onValueChange={handleGranularityChange}>

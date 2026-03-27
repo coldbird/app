@@ -86,13 +86,20 @@ export async function findAllMailboxes(userId: string) {
   });
 }
 
-export async function findMailboxOptions(userId: string, domainId?: string) {
+export async function findMailboxOptions(
+  userId: string,
+  domainId?: string,
+  customerId?: string,
+  profileId?: string,
+) {
   return prisma.mailbox.findMany({
     where: {
       ...notDeleted,
       ...userScope(userId),
       status: "ACTIVE",
       ...(domainId ? { domainId } : {}),
+      ...(customerId ? { domain: { ...userScope(userId).domain, customerId } } : {}),
+      ...(profileId ? { virtualProfileId: profileId } : {}),
     },
     select: {
       id: true,

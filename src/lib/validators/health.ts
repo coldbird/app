@@ -50,6 +50,8 @@ export const healthAnalyticsSchema = z.object({
   granularity: z.enum(["day", "week", "month"] as const).optional().default("day"),
   from: z.string().optional(),
   to: z.string().optional(),
+  customerId: z.string().optional(),
+  profileId: z.string().optional(),
   domainId: z.string().optional(),
   mailboxId: z.string().optional(),
 });

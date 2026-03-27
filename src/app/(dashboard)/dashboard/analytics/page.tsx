@@ -1,6 +1,13 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getHealthDashboard, getHealthAnalytics, getDomainOptionsForUser, getMailboxOptionsForUser } from "@/services/health-dashboard.service";
+import {
+  getHealthDashboard,
+  getHealthAnalytics,
+  getCustomerOptionsForUser,
+  getProfileOptionsForUser,
+  getDomainOptionsForUser,
+  getMailboxOptionsForUser,
+} from "@/services/health-dashboard.service";
 import { getSparklines, getHeatmap } from "@/services/health-views.service";
 import { getProviderComparison } from "@/services/health-provider.service";
 import { serializeForClient } from "@/lib/utils";
@@ -11,10 +18,12 @@ export default async function AnalyticsPage() {
   if (!session?.user?.id) redirect("/auth/login");
   const userId = session.user.id;
 
-  const [dashboard, analytics, domainOptions, mailboxOptions, providerMetrics, heatmapCells] =
+  const [dashboard, analytics, customerOptions, profileOptions, domainOptions, mailboxOptions, providerMetrics, heatmapCells] =
     await Promise.all([
       getHealthDashboard(userId),
       getHealthAnalytics(userId, {}),
+      getCustomerOptionsForUser(userId),
+      getProfileOptionsForUser(userId),
       getDomainOptionsForUser(userId),
       getMailboxOptionsForUser(userId),
       getProviderComparison(userId),
@@ -30,6 +39,8 @@ export default async function AnalyticsPage() {
     <HealthDashboardClient
       dashboard={serializeForClient(dashboard)}
       analytics={serializeForClient(analytics)}
+      customerOptions={customerOptions}
+      profileOptions={profileOptions}
       domainOptions={domainOptions}
       mailboxOptions={mailboxOptions}
       sparklines={sparklines}

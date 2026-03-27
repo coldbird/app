@@ -85,8 +85,22 @@ export interface HealthAnalyticsData {
   readonly granularity: AnalyticsGranularity;
   readonly from: string;
   readonly to: string;
+  readonly customerId?: string;
+  readonly profileId?: string;
   readonly domainId?: string;
   readonly mailboxId?: string;
+}
+
+export interface HealthCustomerOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface HealthProfileOption {
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly customerId: string;
 }
 
 export interface HealthDomainOption {

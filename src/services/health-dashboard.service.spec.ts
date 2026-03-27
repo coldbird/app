@@ -426,7 +426,7 @@ describe("HealthDashboardService", () => {
 
       await getMailboxOptionsForUser("user_1", "dom_1");
 
-      expect(mailboxRepo.findMailboxOptions).toHaveBeenCalledWith("user_1", "dom_1");
+      expect(mailboxRepo.findMailboxOptions).toHaveBeenCalledWith("user_1", "dom_1", undefined, undefined);
     });
   });
 

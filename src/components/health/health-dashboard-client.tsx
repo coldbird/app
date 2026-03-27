@@ -3,6 +3,8 @@
 import type {
   HealthDashboardData,
   HealthAnalyticsData,
+  HealthCustomerOption,
+  HealthProfileOption,
   HealthDomainOption,
   HealthMailboxOption,
   SparklinePoint,
@@ -22,6 +24,8 @@ import { ProviderComparisonCard } from "@/components/health/provider-comparison-
 interface HealthDashboardClientProps {
   readonly dashboard: HealthDashboardData;
   readonly analytics: HealthAnalyticsData;
+  readonly customerOptions: readonly HealthCustomerOption[];
+  readonly profileOptions: readonly HealthProfileOption[];
   readonly domainOptions: readonly HealthDomainOption[];
   readonly mailboxOptions: readonly HealthMailboxOption[];
   readonly sparklines: Record<string, readonly SparklinePoint[]>;
@@ -32,6 +36,8 @@ interface HealthDashboardClientProps {
 export function HealthDashboardClient({
   dashboard,
   analytics,
+  customerOptions,
+  profileOptions,
   domainOptions,
   mailboxOptions,
   sparklines,
@@ -50,7 +56,13 @@ export function HealthDashboardClient({
         <HealthCheckButton />
       </PageHeader>
 
-      <HealthAnalyticsSection initialData={analytics} domainOptions={domainOptions} initialMailboxOptions={mailboxOptions} />
+      <HealthAnalyticsSection
+        initialData={analytics}
+        customerOptions={customerOptions}
+        initialProfileOptions={profileOptions}
+        initialDomainOptions={domainOptions}
+        initialMailboxOptions={mailboxOptions}
+      />
 
       {!hasData ? (
         <HealthEmptyState />
