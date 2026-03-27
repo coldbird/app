@@ -71,6 +71,7 @@ export interface SpamTestDaySummary {
   readonly totalCount: number;
   readonly inboxRate: number;
   readonly testId: string | null;
+  readonly testCount: number;
 }
 
 export interface SpamTestDashboardItem {

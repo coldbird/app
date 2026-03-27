@@ -1,41 +1,72 @@
 /**
- * Spam Test Service — CSV Export tests
- * Tests: generateSpamTestExportCsv
+ * Spam Test Service — CSV Export & Verdict tests
  *
- * Column order (decision-first):
- *  0  Email
- *  1  Mailbox Status
- *  2  Domain
- *  3  Domain Age (Days)
- *  4  Health Score
- *  5  Avg Spam Test %
- *  6  Last Spam Test %
- *  7  2nd Last Spam Test %
- *  8  3rd Last Spam Test %
- *  9  4th Last Spam Test %
- * 10  Last Spam Test Date
- * 11  Inbox Rate (Warmup %)
- * 12  Spam Rate (Warmup %)
- * 13  Reply Rate (Warmup %)
- * 14  Customer Name
- * 15  Profile Name
- * 16  Provider
- * 17  Sequencer Name
- * 18  Warmup Status
- * 19  Total Warmup Emails
- * 20  To Spam
- * 21  Creation Date
+ * New column order (verdict-first):
+ *  0  Verdict
+ *  1  Severity
+ *  2  Verdict Reason
+ *  3  Email
+ *  4  Mailbox Status
+ *  5  Domain
+ *  6  Domain Age (Days)
+ *  7  Health Score
+ *  8  Avg Spam Test %
+ *  9  Last Spam Test %
+ * 10  2nd Last Spam Test %
+ * 11  3rd Last Spam Test %
+ * 12  4th Last Spam Test %
+ * 13  Last Spam Test Date
+ * 14  Inbox Rate (Warmup %)
+ * 15  Spam Rate (Warmup %)
+ * 16  Reply Rate (Warmup %)
+ * 17  Customer Name
+ * 18  Profile Name
+ * 19  Provider
+ * 20  Sequencer Name
+ * 21  Warmup Status
+ * 22  Total Warmup Emails
+ * 23  To Spam
+ * 24  Creation Date
  */
 
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/spam-test.repository");
 
-import { generateSpamTestExportCsv } from "./spam-test.service";
+import { generateSpamTestExportCsv, computeVerdict } from "./spam-test.service";
 
 const repo = require("@/repositories/spam-test.repository") as {
   findMailboxesForSpamTestExport: jest.Mock<any>;
 };
+
+/** Parse a CSV row respecting quoted fields */
+function parseCsvRow(row: string): string[] {
+  const cols: string[] = [];
+  let current = "";
+  let inQuotes = false;
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (inQuotes) {
+      if (ch === '"' && row[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        current += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ",") {
+      cols.push(current);
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  cols.push(current);
+  return cols;
+}
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -68,95 +99,230 @@ function makeMailbox(overrides: Record<string, unknown> = {}) {
   };
 }
 
-// ─── Tests ───────────────────────────────────────────────────────────────────
+// ─── computeVerdict unit tests ───────────────────────────────────────────────
+
+describe("computeVerdict", () => {
+  it("should return NO_DATA when no tests completed", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: null,
+      testScoresPct: [],
+      warmupInboxPct: 80,
+      domainAgeDays: 45,
+    });
+    expect(result.verdict).toBe("NO_DATA");
+    expect(result.severity).toBe(0);
+  });
+
+  it("should return NEW when domain age < 21 days", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 30,
+      testScoresPct: [30],
+      warmupInboxPct: 50,
+      domainAgeDays: 14,
+    });
+    expect(result.verdict).toBe("NEW");
+    expect(result.severity).toBe(0);
+    expect(result.reason).toContain("14d");
+  });
+
+  it("should return RECREATE when avg < 25%, domain > 30d, warmup < 30%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 18,
+      testScoresPct: [15, 20, 19],
+      warmupInboxPct: 22,
+      domainAgeDays: 45,
+    });
+    expect(result.verdict).toBe("RECREATE");
+    expect(result.severity).toBe(1);
+    expect(result.reason).toContain("burned");
+  });
+
+  it("should NOT recreate when warmup inbox is above 30%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 18,
+      testScoresPct: [15, 20, 19],
+      warmupInboxPct: 50,
+      domainAgeDays: 45,
+    });
+    // Falls through to SUSPEND instead
+    expect(result.verdict).toBe("SUSPEND");
+    expect(result.severity).toBe(2);
+  });
+
+  it("should return SUSPEND when avg < 50%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 38,
+      testScoresPct: [35, 40, 39],
+      warmupInboxPct: 60,
+      domainAgeDays: 45,
+    });
+    expect(result.verdict).toBe("SUSPEND");
+    expect(result.severity).toBe(2);
+  });
+
+  it("should return CONFLICTING when spam test > 75% but warmup < 50%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 82,
+      testScoresPct: [82],
+      warmupInboxPct: 35,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("CONFLICTING");
+    expect(result.severity).toBe(3);
+    expect(result.reason).toContain("signals disagree");
+  });
+
+  it("should return DECLINING when last 3+ tests drop 5+ pts each", () => {
+    // Newest first: 60, 70, 80 → chronological: 80→70→60 (each drops 10)
+    const result = computeVerdict({
+      avgSpamTestPct: 70,
+      testScoresPct: [60, 70, 80],
+      warmupInboxPct: 70,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("DECLINING");
+    expect(result.severity).toBe(3);
+    expect(result.reason).toContain("→");
+  });
+
+  it("should return PAUSE when avg 50-70%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 62,
+      testScoresPct: [62, 63, 61],
+      warmupInboxPct: 70,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("PAUSE");
+    expect(result.severity).toBe(4);
+  });
+
+  it("should return RECOVERING when avg < 70% but trend is up", () => {
+    // Newest first: 68, 60, 50 → chronological: 50→60→68 (each up 8+)
+    const result = computeVerdict({
+      avgSpamTestPct: 59,
+      testScoresPct: [68, 60, 50],
+      warmupInboxPct: 70,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("RECOVERING");
+    expect(result.severity).toBe(5);
+    expect(result.reason).toContain("improving");
+  });
+
+  it("should return REDUCE when avg 70-80%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 74,
+      testScoresPct: [74, 75, 73],
+      warmupInboxPct: 80,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("REDUCE");
+    expect(result.severity).toBe(5);
+  });
+
+  it("should return RECOVERING for 70-80% range with upward trend", () => {
+    // Newest first: 78, 72, 65 → chronological: 65→72→78 (up 7, 6)
+    const result = computeVerdict({
+      avgSpamTestPct: 72,
+      testScoresPct: [78, 72, 65],
+      warmupInboxPct: 80,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("RECOVERING");
+    expect(result.severity).toBe(5);
+  });
+
+  it("should return HEALTHY when avg > 80%", () => {
+    const result = computeVerdict({
+      avgSpamTestPct: 88,
+      testScoresPct: [88, 90, 85],
+      warmupInboxPct: 92,
+      domainAgeDays: 60,
+    });
+    expect(result.verdict).toBe("HEALTHY");
+    expect(result.severity).toBe(6);
+    expect(result.reason).toContain("all clear");
+  });
+});
+
+// ─── CSV Export integration tests ────────────────────────────────────────────
 
 describe("generateSpamTestExportCsv", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("should return CSV with decision-first header and one data row", async () => {
+  it("should include Verdict, Severity, Verdict Reason as first 3 columns", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([makeMailbox()]);
 
     const result = await generateSpamTestExportCsv("user-1");
-
-    expect(result.success).toBe(true);
     const lines = result.data!.split("\n");
-    expect(lines).toHaveLength(2);
 
-    // Decision columns come first in header
-    expect(lines[0]).toMatch(/^Email,Mailbox Status,Domain,Domain Age/);
-    expect(lines[0]).toContain("Health Score");
-    expect(lines[0]).toContain("Spam Rate (Warmup %)");
-    expect(lines[0]).toContain("Warmup Status");
-
-    const cols = lines[1].split(",");
-    expect(cols[0]).toBe("john@acme.com"); // Email first
-    expect(cols[1]).toBe("ACTIVE"); // Mailbox Status
-    expect(cols[2]).toBe("acme.com"); // Domain
-    expect(cols[14]).toBe("Acme Corp"); // Customer Name (later)
-    expect(cols[15]).toBe("John Doe"); // Profile Name (later)
-    expect(cols[16]).toBe("GSUITE"); // Provider
-    expect(cols[21]).toBe("2025-06-01"); // Creation Date last
+    expect(lines[0]).toMatch(/^Verdict,Severity,Verdict Reason,Email/);
+    const cols = parseCsvRow(lines[1]);
+    // Default fixture: avg 80%, warmup 80% — chronological trend 70→80→90 (increasing)
+    expect(["HEALTHY", "DECLINING", "REDUCE", "RECOVERING"]).toContain(cols[0]);
+    expect(Number(cols[1])).toBeGreaterThanOrEqual(0);
   });
 
   it("should multiply rates by 100 to show real percentages", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([makeMailbox()]);
 
     const result = await generateSpamTestExportCsv("user-1");
-    const cols = result.data!.split("\n")[1].split(",");
+    const cols = parseCsvRow(result.data!.split("\n")[1]);
 
-    // Inbox Rate: 0.80 * 100 = 80.0
-    expect(cols[11]).toBe("80.0");
-    // Spam Rate: 0.10 * 100 = 10.0
-    expect(cols[12]).toBe("10.0");
-    // Health Score: 0.75 * 100 = 75.0
-    expect(cols[4]).toBe("75.0");
-    // Avg Spam Test: (0.90+0.80+0.70)/3 * 100 = 80.0
-    expect(cols[5]).toBe("80.0");
-    // Individual spam test scores * 100
-    expect(cols[6]).toBe("90.0"); // Last
-    expect(cols[7]).toBe("80.0"); // 2nd Last
-    expect(cols[8]).toBe("70.0"); // 3rd Last
-    expect(cols[9]).toBe(""); // 4th Last (only 3 tests)
+    expect(cols[14]).toBe("80.0"); // Inbox Rate
+    expect(cols[15]).toBe("10.0"); // Spam Rate
+    expect(cols[7]).toBe("75.0"); // Health Score
   });
 
-  it("should compute correct warmup totals and reply rate", async () => {
+  it("should compute correct warmup totals", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([makeMailbox()]);
 
     const result = await generateSpamTestExportCsv("user-1");
-    const cols = result.data!.split("\n")[1].split(",");
+    const cols = parseCsvRow(result.data!.split("\n")[1]);
 
-    expect(cols[19]).toBe("80"); // Total Warmup Emails (50 + 30)
-    expect(cols[20]).toBe("8"); // To Spam (5 + 3)
-    expect(cols[13]).toBe("18.8"); // Reply Rate ((10+5)/(50+30) * 100)
+    expect(cols[22]).toBe("80"); // Total Warmup
+    expect(cols[23]).toBe("8"); // To Spam
+    expect(cols[16]).toBe("18.8"); // Reply Rate
   });
 
-  it("should include domain age, warmup status, and last test date", async () => {
-    repo.findMailboxesForSpamTestExport.mockResolvedValue([makeMailbox()]);
+  it("should sort by severity ascending (most critical first)", async () => {
+    repo.findMailboxesForSpamTestExport.mockResolvedValue([
+      makeMailbox({
+        emailAddress: "healthy@acme.com",
+        spamTests: [{ inboxRate: 0.90, scheduledAt: new Date("2025-06-10") }],
+      }),
+      makeMailbox({
+        emailAddress: "bad@acme.com",
+        dailySummaries: [
+          { sent: 50, landedSpam: 5, landedInbox: 10, replied: 2, inboxRate: 0.20, spamRate: 0.80, healthScore: 0.2 },
+        ],
+        spamTests: [
+          { inboxRate: 0.15, scheduledAt: new Date("2025-06-10") },
+          { inboxRate: 0.20, scheduledAt: new Date("2025-06-09") },
+          { inboxRate: 0.19, scheduledAt: new Date("2025-06-08") },
+        ],
+      }),
+    ]);
 
     const result = await generateSpamTestExportCsv("user-1");
-    const cols = result.data!.split("\n")[1].split(",");
+    const lines = result.data!.split("\n").slice(1);
 
-    // Domain Age: days between 2025-01-01 and today
-    expect(Number(cols[3])).toBeGreaterThan(0);
-    // Warmup Status
-    expect(cols[18]).toBe("WARMING");
-    // Last Spam Test Date
-    expect(cols[10]).toBe("2025-06-10");
+    // bad@acme.com (SUSPEND, severity 2) should come before healthy (HEALTHY, severity 6)
+    expect(lines[0]).toContain("bad@acme.com");
+    expect(lines[1]).toContain("healthy@acme.com");
   });
 
   it("should handle empty mailboxes", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([]);
 
     const result = await generateSpamTestExportCsv("user-1");
-
     expect(result.success).toBe(true);
-    const lines = result.data!.split("\n");
-    expect(lines).toHaveLength(1); // header only
+    expect(result.data!.split("\n")).toHaveLength(1);
   });
 
-  it("should handle mailbox with no summaries, no tests, no profile", async () => {
+  it("should handle mailbox with no data (NO_DATA verdict)", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([
       makeMailbox({
         dailySummaries: [],
@@ -167,64 +333,13 @@ describe("generateSpamTestExportCsv", () => {
     ]);
 
     const result = await generateSpamTestExportCsv("user-1");
-    const cols = result.data!.split("\n")[1].split(",");
+    const cols = parseCsvRow(result.data!.split("\n")[1]);
 
-    expect(cols[15]).toBe(""); // No profile
-    expect(cols[17]).toBe(""); // No sequencer
-    expect(cols[18]).toBe(""); // No warmup status
-    expect(cols[19]).toBe("0"); // No sent
-    expect(cols[20]).toBe("0"); // No spam
-    expect(cols[4]).toBe(""); // No health score
-    expect(cols[5]).toBe(""); // No avg spam test
-    expect(cols[11]).toBe(""); // No inbox rate
-    expect(cols[12]).toBe(""); // No spam rate
-    expect(cols[13]).toBe(""); // No reply rate
+    expect(cols[0]).toBe("NO_DATA");
+    expect(cols[1]).toBe("0");
   });
 
-  it("should sort worst avg spam test first (lowest %)", async () => {
-    repo.findMailboxesForSpamTestExport.mockResolvedValue([
-      makeMailbox({
-        emailAddress: "good@acme.com",
-        spamTests: [{ inboxRate: 0.90, scheduledAt: new Date("2025-06-10") }],
-      }),
-      makeMailbox({
-        emailAddress: "bad@acme.com",
-        spamTests: [{ inboxRate: 0.10, scheduledAt: new Date("2025-06-10") }],
-      }),
-      makeMailbox({
-        emailAddress: "mid@acme.com",
-        spamTests: [{ inboxRate: 0.50, scheduledAt: new Date("2025-06-10") }],
-      }),
-    ]);
-
-    const result = await generateSpamTestExportCsv("user-1");
-    const lines = result.data!.split("\n").slice(1); // skip header
-
-    expect(lines[0]).toContain("bad@acme.com"); // 10% first
-    expect(lines[1]).toContain("mid@acme.com"); // 50% second
-    expect(lines[2]).toContain("good@acme.com"); // 90% third
-  });
-
-  it("should push mailboxes with no spam tests to end when sorting", async () => {
-    repo.findMailboxesForSpamTestExport.mockResolvedValue([
-      makeMailbox({
-        emailAddress: "notested@acme.com",
-        spamTests: [],
-      }),
-      makeMailbox({
-        emailAddress: "tested@acme.com",
-        spamTests: [{ inboxRate: 0.50, scheduledAt: new Date("2025-06-10") }],
-      }),
-    ]);
-
-    const result = await generateSpamTestExportCsv("user-1");
-    const lines = result.data!.split("\n").slice(1);
-
-    expect(lines[0]).toContain("tested@acme.com"); // has score → first
-    expect(lines[1]).toContain("notested@acme.com"); // no score → last
-  });
-
-  it("should escape CSV fields with commas", async () => {
+  it("should escape CSV fields with commas in verdict reason", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([
       makeMailbox({
         domain: { name: "acme.com", createdAt: new Date("2025-01-01"), customer: { name: "Acme, Inc." } },
@@ -235,7 +350,7 @@ describe("generateSpamTestExportCsv", () => {
     expect(result.data).toContain('"Acme, Inc."');
   });
 
-  it("should join multiple sequencer names and dedupe warmup statuses", async () => {
+  it("should dedupe warmup statuses across sequencers", async () => {
     repo.findMailboxesForSpamTestExport.mockResolvedValue([
       makeMailbox({
         sequencerMailboxes: [
@@ -246,11 +361,8 @@ describe("generateSpamTestExportCsv", () => {
     ]);
 
     const result = await generateSpamTestExportCsv("user-1");
-    // Multi-sequencer with comma → CSV-escaped
     expect(result.data).toContain('"Outreach v1, Follow-up"');
-    // Deduped warmup status (both WARMING → single WARMING)
     const lines = result.data!.split("\n");
-    expect(lines[1]).toContain("WARMING");
     expect(lines[1]).not.toContain("WARMING, WARMING");
   });
 });

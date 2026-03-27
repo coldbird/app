@@ -13,9 +13,10 @@ import type { SpamTestResultRow } from "@/types";
 
 interface SpamTestResultsTableProps {
   readonly results: readonly SpamTestResultRow[];
+  readonly seedEspMap?: Record<string, string>;
 }
 
-export function SpamTestResultsTable({ results }: SpamTestResultsTableProps) {
+export function SpamTestResultsTable({ results, seedEspMap }: SpamTestResultsTableProps) {
   if (results.length === 0) {
     return (
       <p className="text-sm text-muted-foreground py-4 text-center">
@@ -41,7 +42,7 @@ export function SpamTestResultsTable({ results }: SpamTestResultsTableProps) {
             <TableCell>
               <PlacementBadge placement={r.placement} />
             </TableCell>
-            <TableCell className="text-sm text-muted-foreground">{r.esp ?? "—"}</TableCell>
+            <TableCell className="text-sm text-muted-foreground">{r.esp || seedEspMap?.[r.emailAddress] || "—"}</TableCell>
             <TableCell className="text-sm text-muted-foreground">
               {new Date(r.utcDate).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             </TableCell>

@@ -94,7 +94,14 @@ export async function findMailboxOptions(userId: string, domainId?: string) {
       status: "ACTIVE",
       ...(domainId ? { domainId } : {}),
     },
-    select: { id: true, emailAddress: true, domainId: true },
+    select: {
+      id: true,
+      emailAddress: true,
+      domainId: true,
+      createdAt: true,
+      domain: { select: { name: true, customer: { select: { name: true } } } },
+      virtualProfile: { select: { firstName: true, lastName: true, photoUrl: true } },
+    },
     orderBy: { emailAddress: "asc" },
   });
 }

@@ -524,30 +524,40 @@ export async function getSpamDashboard(
     for (const [mailboxId, mailboxTests] of byMailbox) {
       const emailAddress = mailboxTests[0].mailbox.emailAddress;
 
-      // Build day summaries (last `days` days)
-      const daySummaries: SpamTestDaySummary[] = [];
-      for (let d = days - 1; d >= 0; d--) {
-        const day = new Date();
-        day.setDate(day.getDate() - d);
-        const dateStr = day.toISOString().slice(0, 10);
-
-        const dayTest = mailboxTests.find(
-          (t) => t.scheduledAt.toISOString().slice(0, 10) === dateStr && t.status === "COMPLETED",
-        );
-
-        daySummaries.push({
-          date: dateStr,
-          inboxCount: dayTest?.inboxCount ?? 0,
-          spamCount: dayTest?.spamCount ?? 0,
-          promotionsCount: dayTest?.promotionsCount ?? 0,
-          otherCount: (dayTest?.otherCount ?? 0) + (dayTest?.socialCount ?? 0) + (dayTest?.updatesCount ?? 0),
-          totalCount: dayTest?.totalCount ?? 0,
-          inboxRate: dayTest?.inboxRate ?? 0,
-          testId: dayTest?.id ?? null,
-        });
+      // Build day summaries — only for dates with completed tests
+      const completedByDate = new Map<string, typeof mailboxTests>();
+      for (const t of mailboxTests) {
+        if (t.status !== "COMPLETED") continue;
+        const dateStr = t.scheduledAt.toISOString().slice(0, 10);
+        const group = completedByDate.get(dateStr) ?? [];
+        group.push(t);
+        completedByDate.set(dateStr, group);
       }
 
-      const completedTests = mailboxTests.filter((t) => t.status === "COMPLETED");
+      const daySummaries: SpamTestDaySummary[] = Array.from(completedByDate.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([dateStr, dayTests]) => {
+          const inboxCount = dayTests.reduce((s, t) => s + t.inboxCount, 0);
+          const spamCount = dayTests.reduce((s, t) => s + t.spamCount, 0);
+          const promotionsCount = dayTests.reduce((s, t) => s + t.promotionsCount, 0);
+          const otherCount = dayTests.reduce((s, t) => s + (t.otherCount ?? 0) + (t.socialCount ?? 0) + (t.updatesCount ?? 0), 0);
+          const totalCount = dayTests.reduce((s, t) => s + t.totalCount, 0);
+          const inboxRate = totalCount > 0 ? inboxCount / totalCount : 0;
+
+          return {
+            date: dateStr,
+            inboxCount,
+            spamCount,
+            promotionsCount,
+            otherCount,
+            totalCount,
+            inboxRate,
+            testId: dayTests[0]?.id ?? null,
+            testCount: dayTests.length,
+          };
+        });
+
+      const completedTests = mailboxTests.filter((t) => t.status === "COMPLETED" && t.totalCount > 0);
       const avgInboxRate =
         completedTests.length > 0
           ? completedTests.reduce((sum, t) => sum + t.inboxRate, 0) / completedTests.length
@@ -822,12 +832,155 @@ function escapeCsvField(value: string): string {
   return value;
 }
 
+// ─── Verdict Engine ──────────────────────────────────────────────────────────
+
+interface VerdictInput {
+  avgSpamTestPct: number | null;    // 0–100 or null if no tests
+  testScoresPct: number[];          // last 4 scores in chronological desc order (newest first), 0–100
+  warmupInboxPct: number | null;    // latest warmup inbox rate 0–100
+  domainAgeDays: number | null;
+}
+
+interface VerdictResult {
+  verdict: string;
+  severity: number;
+  reason: string;
+}
+
+/**
+ * Detect if the last N scores form a consistent downward trend
+ * (each score >= 5 pts lower than the previous, chronologically).
+ * Scores are ordered newest-first, so we reverse to check chronological trend.
+ */
+function isDecreasingTrend(scores: number[], minPoints: number): boolean {
+  if (scores.length < minPoints) return false;
+  const chronological = [...scores].reverse(); // oldest first
+  for (let i = 1; i < chronological.length; i++) {
+    if (chronological[i - 1] - chronological[i] < 5) return false;
+  }
+  return true;
+}
+
+function isIncreasingTrend(scores: number[], minPoints: number): boolean {
+  if (scores.length < minPoints) return false;
+  const chronological = [...scores].reverse();
+  for (let i = 1; i < chronological.length; i++) {
+    if (chronological[i] - chronological[i - 1] < 5) return false;
+  }
+  return true;
+}
+
+export function computeVerdict(input: VerdictInput): VerdictResult {
+  const { avgSpamTestPct, testScoresPct, warmupInboxPct, domainAgeDays } = input;
+
+  // No data
+  if (avgSpamTestPct === null || testScoresPct.length === 0) {
+    return { verdict: "NO_DATA", severity: 0, reason: "No spam tests completed" };
+  }
+
+  // Too new
+  if (domainAgeDays !== null && domainAgeDays < 21) {
+    return {
+      verdict: "NEW",
+      severity: 0,
+      reason: `Domain age: ${domainAgeDays}d — too early for reliable data`,
+    };
+  }
+
+  // Burned — recreate
+  const warmupLow = warmupInboxPct !== null && warmupInboxPct < 30;
+  if (avgSpamTestPct < 25 && domainAgeDays !== null && domainAgeDays > 30 && warmupLow) {
+    return {
+      verdict: "RECREATE",
+      severity: 1,
+      reason: `Avg: ${avgSpamTestPct.toFixed(0)}%, Age: ${domainAgeDays}d, Warmup: ${warmupInboxPct?.toFixed(0)}% — domain is burned`,
+    };
+  }
+
+  // Suspend campaigns
+  if (avgSpamTestPct < 50) {
+    return {
+      verdict: "SUSPEND",
+      severity: 2,
+      reason: `Avg: ${avgSpamTestPct.toFixed(0)}% — pause campaigns, restart warmup`,
+    };
+  }
+
+  // Conflicting signals
+  if (warmupInboxPct !== null) {
+    if (avgSpamTestPct > 75 && warmupInboxPct < 50) {
+      return {
+        verdict: "CONFLICTING",
+        severity: 3,
+        reason: `Spam test: ${avgSpamTestPct.toFixed(0)}%, Warmup inbox: ${warmupInboxPct.toFixed(0)}% — signals disagree, review needed`,
+      };
+    }
+  }
+
+  // Declining trend
+  if (isDecreasingTrend(testScoresPct, 3)) {
+    const trend = [...testScoresPct].reverse().map((s) => s.toFixed(0)).join("→");
+    return {
+      verdict: "DECLINING",
+      severity: 3,
+      reason: `Trend: ${trend} — steady decline`,
+    };
+  }
+
+  // Pause campaigns
+  if (avgSpamTestPct < 70) {
+    // Check if recovering
+    if (isIncreasingTrend(testScoresPct, 3)) {
+      const trend = [...testScoresPct].reverse().map((s) => s.toFixed(0)).join("→");
+      return {
+        verdict: "RECOVERING",
+        severity: 5,
+        reason: `Avg: ${avgSpamTestPct.toFixed(0)}%, Trend: ${trend} — improving, continue warmup`,
+      };
+    }
+    return {
+      verdict: "PAUSE",
+      severity: 4,
+      reason: `Avg: ${avgSpamTestPct.toFixed(0)}% — stop campaigns, let warmup recover`,
+    };
+  }
+
+  // Reduce volume
+  if (avgSpamTestPct < 80) {
+    if (isIncreasingTrend(testScoresPct, 3)) {
+      const trend = [...testScoresPct].reverse().map((s) => s.toFixed(0)).join("→");
+      return {
+        verdict: "RECOVERING",
+        severity: 5,
+        reason: `Avg: ${avgSpamTestPct.toFixed(0)}%, Trend: ${trend} — improving, continue warmup`,
+      };
+    }
+    return {
+      verdict: "REDUCE",
+      severity: 5,
+      reason: `Avg: ${avgSpamTestPct.toFixed(0)}% — reduce cold volume 50%, monitor weekly`,
+    };
+  }
+
+  // Healthy
+  return {
+    verdict: "HEALTHY",
+    severity: 6,
+    reason: `Avg: ${avgSpamTestPct.toFixed(0)}%${warmupInboxPct !== null ? `, Warmup: ${warmupInboxPct.toFixed(0)}%` : ""} — all clear`,
+  };
+}
+
+// ─── CSV Builder ─────────────────────────────────────────────────────────────
+
 export async function generateSpamTestExportCsv(
   userId: string,
 ): Promise<ActionResult<string>> {
   const mailboxes = await findMailboxesForSpamTestExport(userId);
 
   const headers = [
+    "Verdict",
+    "Severity",
+    "Verdict Reason",
     "Email",
     "Mailbox Status",
     "Domain",
@@ -859,7 +1012,7 @@ export async function generateSpamTestExportCsv(
     const domainName = mb.domain?.name ?? "";
     const domainAgeDays = mb.domain?.createdAt
       ? Math.floor((today.getTime() - new Date(mb.domain.createdAt).getTime()) / 86_400_000)
-      : "";
+      : null;
     const profileName = mb.virtualProfile
       ? `${mb.virtualProfile.firstName ?? ""} ${mb.virtualProfile.lastName ?? ""}`.trim()
       : "";
@@ -881,9 +1034,10 @@ export async function generateSpamTestExportCsv(
     const totalSpam = mb.dailySummaries.reduce((sum, d) => sum + d.landedSpam, 0);
     const totalReplied = mb.dailySummaries.reduce((sum, d) => sum + d.replied, 0);
 
-    const latestInboxRate = mb.dailySummaries.length > 0
-      ? ((mb.dailySummaries[0].inboxRate ?? 0) * 100).toFixed(1)
-      : "";
+    const warmupInboxPct = mb.dailySummaries.length > 0
+      ? (mb.dailySummaries[0].inboxRate ?? 0) * 100
+      : null;
+    const latestInboxRate = warmupInboxPct !== null ? warmupInboxPct.toFixed(1) : "";
 
     const latestSpamRate = mb.dailySummaries.length > 0
       ? ((mb.dailySummaries[0].spamRate ?? 0) * 100).toFixed(1)
@@ -898,29 +1052,40 @@ export async function generateSpamTestExportCsv(
       : "";
 
     const completedTests = mb.spamTests;
-    const avgSpamTestNum = completedTests.length > 0
-      ? (completedTests.reduce((sum, t) => sum + (t.inboxRate ?? 0), 0) / completedTests.length) * 100
+    const testScoresPct = completedTests.map((t) => (t.inboxRate ?? 0) * 100);
+    const avgSpamTestPct = testScoresPct.length > 0
+      ? testScoresPct.reduce((sum, s) => sum + s, 0) / testScoresPct.length
       : null;
-    const avgSpamTest = avgSpamTestNum !== null ? avgSpamTestNum.toFixed(1) : "";
+    const avgSpamTest = avgSpamTestPct !== null ? avgSpamTestPct.toFixed(1) : "";
 
-    const testScores = [0, 1, 2, 3].map((i) =>
-      completedTests[i] != null ? ((completedTests[i].inboxRate ?? 0) * 100).toFixed(1) : "",
+    const testScoreStrs = [0, 1, 2, 3].map((i) =>
+      testScoresPct[i] != null ? testScoresPct[i].toFixed(1) : "",
     );
 
     const lastTestDate = completedTests[0]?.scheduledAt
       ? completedTests[0].scheduledAt.toISOString().split("T")[0]
       : "";
 
+    const { verdict, severity, reason } = computeVerdict({
+      avgSpamTestPct,
+      testScoresPct,
+      warmupInboxPct,
+      domainAgeDays,
+    });
+
     return {
-      avgSpamTestNum,
+      severity,
       cols: [
+        verdict,
+        String(severity),
+        reason,
         email,
         mailboxStatus,
         domainName,
-        String(domainAgeDays),
+        domainAgeDays !== null ? String(domainAgeDays) : "",
         healthScore,
         avgSpamTest,
-        ...testScores,
+        ...testScoreStrs,
         lastTestDate,
         latestInboxRate,
         latestSpamRate,
@@ -937,12 +1102,8 @@ export async function generateSpamTestExportCsv(
     };
   });
 
-  // Sort worst health first (lowest avg spam test %, nulls last)
-  computed.sort((a, b) => {
-    const aVal = a.avgSpamTestNum ?? Infinity;
-    const bVal = b.avgSpamTestNum ?? Infinity;
-    return aVal - bVal;
-  });
+  // Sort by severity ascending (most critical first), then by avg score
+  computed.sort((a, b) => a.severity - b.severity);
 
   const csv = [headers.join(","), ...computed.map((r) => r.cols.join(","))].join("\n");
 

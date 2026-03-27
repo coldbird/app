@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useMemo, useCallback, useRef, useTransition } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { IconShieldSearch, IconSettings, IconSearch, IconX, IconPlayerPlay, IconDownload } from "@tabler/icons-react";
+import { IconShieldSearch, IconSettings, IconSearch, IconX, IconPlayerPlay, IconDownload, IconArrowsSort, IconSortAscending, IconSortDescending, IconExternalLink } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -14,6 +14,7 @@ import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox
 import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
 import { SpamTestBulkRunDialog } from "@/components/spam-test/spam-test-bulk-run-dialog";
 import { getUntestedMailboxesAction, exportSpamTestReportAction } from "@/actions/spam-test.actions";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import type { SpamTestDashboardItem, SpamTestDaySummary } from "@/types";
 import type { HealthDomainOption } from "@/types/health.types";
@@ -22,6 +23,17 @@ interface MailboxOption {
   readonly id: string;
   readonly emailAddress: string;
   readonly domainId: string;
+  readonly createdAt: string;
+  readonly domain: { readonly name: string; readonly customer: { readonly name: string } | null } | null;
+  readonly virtualProfile: { readonly firstName: string; readonly lastName: string; readonly photoUrl: string | null } | null;
+}
+
+interface SpamTestFilters {
+  readonly search: string;
+  readonly domainId: string;
+  readonly page: number;
+  readonly sort: string;
+  readonly dir: string;
 }
 
 interface SpamTestListClientProps {
@@ -29,6 +41,7 @@ interface SpamTestListClientProps {
   readonly domainOptions: readonly HealthDomainOption[];
   readonly mailboxOptions: readonly MailboxOption[];
   readonly seedCount: number;
+  readonly initialFilters: SpamTestFilters;
 }
 
 function DayCell({ summary }: { summary: SpamTestDaySummary | undefined }) {
@@ -53,12 +66,44 @@ function DayCell({ summary }: { summary: SpamTestDaySummary | undefined }) {
   );
 }
 
-export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedCount }: SpamTestListClientProps) {
-  const [search, setSearch] = useState("");
-  const [domainId, setDomainId] = useState<string | undefined>(undefined);
-  const [page, setPage] = useState(1);
+export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedCount, initialFilters }: SpamTestListClientProps) {
   const PAGE_SIZE = 20;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+
+  // Derive filter state from URL search params (SSR-safe via initialFilters fallback)
+  const search = searchParams.get("search") ?? initialFilters.search;
+  const domainId = searchParams.get("domain") || undefined;
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? String(initialFilters.page), 10) || 1);
+  const sortBy = searchParams.get("sort") || initialFilters.sort || null;
+  const sortDir = searchParams.get("dir") || initialFilters.dir || "asc";
+
+  // Debounced search — local state tracks the input, URL updates after 300ms
+  const [localSearchKey, setLocalSearchKey] = useState(search);
+  const [localSearch, setLocalSearch] = useState(search);
+  if (localSearchKey !== search) {
+    setLocalSearchKey(search);
+    setLocalSearch(search);
+  }
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const pushParams = useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, val] of Object.entries(updates)) {
+        if (val === null || val === "") {
+          params.delete(key);
+        } else {
+          params.set(key, val);
+        }
+      }
+      startTransition(() => {
+        router.push(`/dashboard/spam-test?${params.toString()}`);
+      });
+    },
+    [router, searchParams, startTransition],
+  );
 
   const [bulkRunOpen, setBulkRunOpen] = useState(false);
   const [bulkRunLoading, setBulkRunLoading] = useState(false);
@@ -102,8 +147,14 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
   const filtered = useMemo(() => {
     return mailboxOptions.filter((m) => {
       const matchesDomain = !domainId || m.domainId === domainId;
+      const q = search.toLowerCase();
       const matchesSearch =
-        !search || m.emailAddress.toLowerCase().includes(search.toLowerCase());
+        !search ||
+        m.emailAddress.toLowerCase().includes(q) ||
+        (m.domain?.name.toLowerCase().includes(q) ?? false) ||
+        (m.domain?.customer?.name.toLowerCase().includes(q) ?? false) ||
+        (m.virtualProfile?.firstName.toLowerCase().includes(q) ?? false) ||
+        (m.virtualProfile?.lastName.toLowerCase().includes(q) ?? false);
       return matchesDomain && matchesSearch;
     });
   }, [mailboxOptions, domainId, search]);
@@ -122,17 +173,61 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
     return Array.from(allDates).sort().slice(-4);
   }, [items]);
 
-  const hasActiveFilters = !!search || !!domainId;
+  const hasActiveFilters = !!search || !!domainId || !!sortBy;
+
+  function handleSearchChange(value: string) {
+    setLocalSearch(value);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      pushParams({ search: value || null, page: "1" });
+    }, 300);
+  }
 
   function handleClear() {
-    setSearch("");
-    setDomainId(undefined);
-    setPage(1);
+    setLocalSearch("");
+    pushParams({ search: null, domain: null, sort: null, dir: null, page: null });
   }
 
   function handleDomainChange(value: string) {
-    setDomainId(value === "all" ? undefined : value);
-    setPage(1);
+    pushParams({ domain: value === "all" ? null : value, page: "1" });
+  }
+
+  function handlePageChange(newPage: number) {
+    pushParams({ page: String(newPage) });
+  }
+
+  function handleSort(column: string) {
+    if (sortBy === column) {
+      if (sortDir === "asc") {
+        pushParams({ sort: column, dir: "desc", page: "1" });
+      } else {
+        pushParams({ sort: null, dir: null, page: "1" });
+      }
+    } else {
+      pushParams({ sort: column, dir: "asc", page: "1" });
+    }
+  }
+
+  function SortableHeader({ column, children, className }: { column: string; children: React.ReactNode; className?: string }) {
+    const isActive = sortBy === column;
+    const Icon = isActive
+      ? sortDir === "asc" ? IconSortAscending : IconSortDescending
+      : IconArrowsSort;
+    return (
+      <TableHead className={className}>
+        <button
+          type="button"
+          onClick={() => handleSort(column)}
+          className={cn(
+            "inline-flex items-center gap-1 text-xs font-medium hover:text-foreground transition-colors",
+            isActive ? "text-foreground" : "text-muted-foreground",
+          )}
+        >
+          {children}
+          <Icon className="size-3.5" />
+        </button>
+      </TableHead>
+    );
   }
 
   return (
@@ -190,8 +285,8 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
               <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 placeholder="Search mailbox..."
-                value={search}
-                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                value={localSearch}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 className="h-8 pl-9 text-xs"
               />
             </div>
@@ -218,14 +313,15 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableHead className="min-w-[200px]">Mailbox</TableHead>
+                    <TableHead className="min-w-[280px]">Mailbox</TableHead>
+                    <SortableHeader column="created" className="w-24">Created</SortableHeader>
                     {dayHeaders.map((date) => (
                       <TableHead key={date} className="w-24 text-center">
                         {new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                       </TableHead>
                     ))}
-                    <TableHead className="w-20 text-center">Avg</TableHead>
-                    <TableHead className="w-28">Last Test</TableHead>
+                    <SortableHeader column="avg" className="w-20 text-center">Avg</SortableHeader>
+                    <SortableHeader column="lastTest" className="w-28">Last Test</SortableHeader>
                     <TableHead className="w-32" />
                   </TableRow>
                 </TableHeader>
@@ -245,7 +341,47 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
                         onClick={() => router.push(`/dashboard/spam-test/${m.id}`)}
                       >
                         <TableCell>
-                          <span className="text-sm font-medium">{m.emailAddress}</span>
+                          <div className="group/mailbox flex items-center gap-3">
+                            <Avatar size="sm">
+                              {m.virtualProfile?.photoUrl ? (
+                                <AvatarImage src={m.virtualProfile.photoUrl} alt={m.emailAddress} />
+                              ) : null}
+                              <AvatarFallback>
+                                {(m.virtualProfile?.firstName?.[0] ?? m.emailAddress[0]).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-col min-w-0">
+                              {m.virtualProfile && (
+                                <span className="text-sm font-medium truncate">
+                                  {m.virtualProfile.firstName} {m.virtualProfile.lastName}
+                                </span>
+                              )}
+                              <span className={cn(
+                                "truncate",
+                                m.virtualProfile ? "text-xs text-muted-foreground" : "text-sm font-medium",
+                              )}>
+                                {m.emailAddress}
+                              </span>
+                              {(m.domain?.customer?.name || m.domain?.name) && (
+                                <span className="text-xs text-muted-foreground truncate">
+                                  {m.domain.customer?.name ? `${m.domain.customer.name} · ` : ""}{m.domain?.name}
+                                </span>
+                              )}
+                            </div>
+                            <Link
+                              href={`/dashboard/spam-test/${m.id}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="ml-auto shrink-0 opacity-0 group-hover/mailbox:opacity-100 transition-opacity text-muted-foreground hover:text-foreground"
+                            >
+                              <IconExternalLink className="size-3.5" />
+                            </Link>
+                          </div>
+                        </TableCell>
+
+                        <TableCell>
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(m.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                          </span>
                         </TableCell>
 
                         {dayHeaders.map((date) => (
@@ -292,7 +428,7 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
               page={page}
               pageSize={PAGE_SIZE}
               total={filtered.length}
-              onPageChange={setPage}
+              onPageChange={handlePageChange}
             />
             </>
           )}
