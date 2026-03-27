@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useState, useTransition } from "react";
 import type {
   HealthDashboardData,
   HealthAnalyticsData,
@@ -9,8 +10,12 @@ import type {
   HealthMailboxOption,
   SparklinePoint,
   ProviderMetrics,
+  EspDeliverabilityData,
+  EspDeliverabilityFilters,
   HeatmapCell,
 } from "@/types/health.types";
+import { getEspDeliverabilityAction } from "@/actions/health-deliverability.actions";
+import { getProviderComparisonAction } from "@/actions/health.actions";
 import { PageHeader } from "@/components/shared";
 import { HealthOverviewCards } from "@/components/health/health-overview-cards";
 import { HealthMailboxTable } from "@/components/health/health-mailbox-table";
@@ -19,7 +24,7 @@ import { HealthEmptyState } from "@/components/health/health-empty-state";
 import { HealthCheckButton } from "@/components/health/health-check-button";
 import { HealthAnalyticsSection } from "@/components/health/health-analytics-section";
 import { HealthDiagnosisCard } from "@/components/health/health-diagnosis-card";
-import { ProviderComparisonCard } from "@/components/health/provider-comparison-card";
+import { EspDeliverabilitySection } from "@/components/health/esp-deliverability-section";
 
 interface HealthDashboardClientProps {
   readonly dashboard: HealthDashboardData;
@@ -30,6 +35,7 @@ interface HealthDashboardClientProps {
   readonly mailboxOptions: readonly HealthMailboxOption[];
   readonly sparklines: Record<string, readonly SparklinePoint[]>;
   readonly providerMetrics: readonly ProviderMetrics[];
+  readonly espDeliverability: EspDeliverabilityData;
   readonly heatmapCells: readonly HeatmapCell[];
 }
 
@@ -42,10 +48,30 @@ export function HealthDashboardClient({
   mailboxOptions,
   sparklines,
   providerMetrics,
+  espDeliverability,
   heatmapCells: _heatmapCells,
 }: HealthDashboardClientProps) {
   const { summary, degradedMailboxes, degradedDomains } = dashboard;
   const hasData = summary.totalActive > 0;
+
+  const [deliverabilityData, setDeliverabilityData] = useState(espDeliverability);
+  const [providerData, setProviderData] = useState(providerMetrics);
+  const [, startFilterTransition] = useTransition();
+
+  const handleEspFilterChange = useCallback((filters: EspDeliverabilityFilters) => {
+    startFilterTransition(async () => {
+      const [deliverabilityResult, providerResult] = await Promise.all([
+        getEspDeliverabilityAction(filters),
+        getProviderComparisonAction(filters),
+      ]);
+      if (deliverabilityResult.success) {
+        setDeliverabilityData(deliverabilityResult.data);
+      }
+      if (providerResult.success) {
+        setProviderData(providerResult.data);
+      }
+    });
+  }, []);
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-6">
@@ -62,6 +88,7 @@ export function HealthDashboardClient({
         initialProfileOptions={profileOptions}
         initialDomainOptions={domainOptions}
         initialMailboxOptions={mailboxOptions}
+        onFilterChange={handleEspFilterChange}
       />
 
       {!hasData ? (
@@ -76,7 +103,7 @@ export function HealthDashboardClient({
 
           <div className="grid gap-6 lg:grid-cols-2">
             <HealthDiagnosisCard />
-            <ProviderComparisonCard data={providerMetrics} />
+            <EspDeliverabilitySection deliverability={deliverabilityData} providerMetrics={providerData} />
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">

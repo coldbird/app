@@ -42,6 +42,7 @@ export async function getHealthDashboard(userId?: string) {
     isDegraded: m.isDegraded,
     lastHealthCheck: m.lastHealthCheck,
     degradedAt: m.degradedAt,
+    degradationReason: m.degradationReason ?? null,
     warmupStartedAt: m.sequencerMailboxes[0]?.warmupStartedAt ?? null,
     accountStatus: m.healthSnapshots[0]?.accountStatus ?? null,
     domain: m.domain,

@@ -20,6 +20,7 @@ import {
   getHealthSnapshotsSchema,
   updateHealthSettingsSchema,
   healthAnalyticsSchema,
+  espDeliverabilityFilterSchema,
 } from "@/lib/validators/health";
 import { runHealthCheck, runSingleMailboxCheck } from "@/services/health-check.service";
 import {
@@ -238,11 +239,16 @@ export async function getDiagnosisAction(): Promise<
 
 // ─── Provider Comparison ────────────────────────────────────────────────
 
-export async function getProviderComparisonAction(): Promise<
-  ActionResult<readonly ProviderMetrics[]>
-> {
-  return withAuth(async (userId) => {
-    const metrics = await getProviderComparison(userId);
+export async function getProviderComparisonAction(
+  rawData: unknown = {},
+): Promise<ActionResult<readonly ProviderMetrics[]>> {
+  return withAuthValidation(espDeliverabilityFilterSchema, rawData, async (data, userId) => {
+    const metrics = await getProviderComparison(userId, {
+      customerId: data.customerId,
+      profileId: data.profileId,
+      domainId: data.domainId,
+      mailboxId: data.mailboxId,
+    });
     return { success: true, data: metrics };
   });
 }

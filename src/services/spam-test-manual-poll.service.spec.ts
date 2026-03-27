@@ -7,6 +7,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/spam-test.repository");
 jest.mock("@/services/spam-test-api.service");
+jest.mock("@/repositories/seed-email-mx.repository");
 
 import { pollManualSpamTestResults } from "./spam-test.service";
 
@@ -18,6 +19,10 @@ const repo = require("@/repositories/spam-test.repository") as {
 const api = require("@/services/spam-test-api.service") as {
   fetchSpamResultsForMailbox: jest.Mock<any>;
   parsePlacementFromApi: jest.Mock<any>;
+};
+
+const seedMxRepo = require("@/repositories/seed-email-mx.repository") as {
+  findSeedEmailMxByEmails: jest.Mock<any>;
 };
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
@@ -45,6 +50,7 @@ const partialResults = {
 describe("pollManualSpamTestResults", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    seedMxRepo.findSeedEmailMxByEmails.mockResolvedValue([]);
     api.parsePlacementFromApi.mockImplementation((p: string) => {
       switch (p.toLowerCase()) {
         case "inbox": return "INBOX";

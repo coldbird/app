@@ -53,6 +53,7 @@ const makeHealthResult = (overrides: Partial<ComputedMailboxHealth> = {}): Compu
   dailyLimit: 50,
   accountStatus: "active",
   degradedAt: null,
+  degradationReason: null,
   ...overrides,
 });
 
@@ -84,6 +85,13 @@ describe("persistHealthResults", () => {
     expect(arg.warmupScore).toBe(90);
     expect(arg.dailyLimit).toBe(40);
     expect(arg.accountStatus).toBe("paused");
+  });
+
+  it("should include degradationReason in snapshot", async () => {
+    const result = makeHealthResult({ degradationReason: "Spam test inbox rate 25% (below 90% threshold)" });
+    await persistHealthResults([result], new Date());
+    const arg = (mockCreateManyHealthSnapshots.mock.calls[0]![0] as Record<string, unknown>[])[0] as Record<string, unknown>;
+    expect(arg.degradationReason).toBe("Spam test inbox rate 25% (below 90% threshold)");
   });
 });
 
@@ -132,6 +140,14 @@ describe("applyHealthUpdates", () => {
     const now = new Date();
     await applyHealthUpdates([makeHealthResult()], new Map(), now);
     expect(mockBulkUpdateMailboxHealthFields).toHaveBeenCalledTimes(1);
+  });
+
+  it("should include degradationReason in bulk updates", async () => {
+    const now = new Date();
+    const result = makeHealthResult({ degradationReason: "Spam test inbox rate 30% (below 90% threshold)" });
+    await applyHealthUpdates([result], new Map(), now);
+    const updates = mockBulkUpdateMailboxHealthFields.mock.calls[0]![0] as Array<Record<string, unknown>>;
+    expect(updates[0]!.degradationReason).toBe("Spam test inbox rate 30% (below 90% threshold)");
   });
 
   it("should count newly degraded mailboxes", async () => {

@@ -3,6 +3,13 @@ import { prisma } from "@/lib/db";
 // ─── Provider Comparison Data Access ────────────────────────────────────
 // Aggregates health metrics grouped by sequencer provider type.
 
+export interface ProviderComparisonFilters {
+  readonly customerId?: string;
+  readonly profileId?: string;
+  readonly domainId?: string;
+  readonly mailboxId?: string;
+}
+
 interface ProviderRow {
   readonly provider: string;
   readonly mailbox_count: bigint;
@@ -15,8 +22,34 @@ interface ProviderRow {
   readonly degraded_count: bigint;
 }
 
-export async function getProviderMetrics(userId: string): Promise<ProviderRow[]> {
-  return prisma.$queryRaw<ProviderRow[]>`
+export async function getProviderMetrics(
+  userId: string,
+  filters: ProviderComparisonFilters = {},
+): Promise<ProviderRow[]> {
+  const params: unknown[] = [userId];
+
+  let customerFilter = "";
+  if (filters.customerId) {
+    params.push(filters.customerId);
+    customerFilter = `AND c."id" = $${params.length}`;
+  }
+  let profileFilter = "";
+  if (filters.profileId) {
+    params.push(filters.profileId);
+    profileFilter = `AND m."virtualProfileId" = $${params.length}`;
+  }
+  let domainFilter = "";
+  if (filters.domainId) {
+    params.push(filters.domainId);
+    domainFilter = `AND d."id" = $${params.length}`;
+  }
+  let mailboxFilter = "";
+  if (filters.mailboxId) {
+    params.push(filters.mailboxId);
+    mailboxFilter = `AND m."id" = $${params.length}`;
+  }
+
+  return prisma.$queryRawUnsafe<ProviderRow[]>(`
     SELECT
       COALESCE(sq."type"::text, 'Unassigned') AS provider,
       COUNT(DISTINCT m."id")                  AS mailbox_count,
@@ -35,10 +68,14 @@ export async function getProviderMetrics(userId: string): Promise<ProviderRow[]>
                                     AND sq."status" = 'ACTIVE'
     LEFT JOIN "MailboxDailySummary" ds ON ds."mailboxId" = m."id"
       AND ds."date" >= CURRENT_DATE - INTERVAL '30 days'
-    WHERE c."userId" = ${userId}
+    WHERE c."userId" = $1
       AND m."deletedAt" IS NULL
       AND m."status" IN ('ACTIVE', 'WARMING', 'CREATED')
+      ${customerFilter}
+      ${profileFilter}
+      ${domainFilter}
+      ${mailboxFilter}
     GROUP BY COALESCE(sq."type"::text, 'Unassigned')
     ORDER BY mailbox_count DESC
-  `;
+  `, ...params);
 }

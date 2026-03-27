@@ -442,6 +442,18 @@ describe("HealthActions", () => {
 
       expect(result.success).toBe(false);
     });
+
+    it("should pass filters to service", async () => {
+      healthProvider.getProviderComparison.mockResolvedValue([]);
+
+      const filters = { customerId: "c-1", domainId: "d-1" };
+      await getProviderComparisonAction(filters);
+
+      expect(healthProvider.getProviderComparison).toHaveBeenCalledWith(
+        "user_1",
+        expect.objectContaining(filters),
+      );
+    });
   });
 
   // ─── getHealthAnalyticsAction edge cases ───────────────────────────────

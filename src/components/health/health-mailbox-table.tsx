@@ -12,6 +12,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { HealthScoreBadge } from "@/components/health/health-score-badge";
 import { SparklineChart } from "@/components/health/sparkline-chart";
 import { useServerAction } from "@/hooks/use-server-action";
@@ -50,6 +56,7 @@ export function HealthMailboxTable({ mailboxes, sparklines = {} }: HealthMailbox
               <TableHead>Email</TableHead>
               <TableHead>Domain</TableHead>
               <TableHead>Health Score</TableHead>
+              <TableHead>Reason</TableHead>
               <TableHead>7d Trend</TableHead>
               <TableHead>Warmup</TableHead>
               <TableHead>Status</TableHead>
@@ -68,6 +75,27 @@ export function HealthMailboxTable({ mailboxes, sparklines = {} }: HealthMailbox
                   <TableCell className="text-muted-foreground">{mb.domain.name}</TableCell>
                   <TableCell>
                     <HealthScoreBadge score={mb.healthScore} />
+                  </TableCell>
+                  <TableCell>
+                    {mb.degradationReason ? (
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Badge
+                              variant={mb.degradationReason.startsWith("Spam test") ? "destructive" : "secondary"}
+                              className="text-xs cursor-help"
+                            >
+                              {mb.degradationReason.startsWith("Spam test") ? "Spam Test" : "Warmup"}
+                            </Badge>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p className="text-xs">{mb.degradationReason}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    ) : (
+                      <span className="text-muted-foreground text-sm">—</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     <SparklineChart points={sparklines[mb.id] ?? []} />

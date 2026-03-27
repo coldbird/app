@@ -32,6 +32,7 @@ interface MailboxHealthUpdate {
   readonly isDegraded: boolean;
   readonly lastHealthCheck: Date;
   readonly degradedAt?: Date | null;
+  readonly degradationReason?: string | null;
 }
 
 export async function updateMailboxHealthFields(mailboxId: string, fields: MailboxHealthUpdate) {
@@ -42,6 +43,7 @@ export async function updateMailboxHealthFields(mailboxId: string, fields: Mailb
       isDegraded: fields.isDegraded,
       lastHealthCheck: fields.lastHealthCheck,
       degradedAt: fields.degradedAt,
+      degradationReason: fields.degradationReason ?? null,
     },
   });
 }
@@ -56,7 +58,7 @@ export async function bulkUpdateMailboxHealthFields(
   for (let i = 0; i < updates.length; i += CHUNK_SIZE) {
     const chunk = updates.slice(i, i + CHUNK_SIZE);
     const values = chunk.map(
-      (u) => Prisma.sql`(${u.mailboxId}, ${u.healthScore}::double precision, ${u.isDegraded}::boolean, ${u.lastHealthCheck}::timestamptz, ${u.degradedAt ?? null}::timestamptz)`,
+      (u) => Prisma.sql`(${u.mailboxId}, ${u.healthScore}::double precision, ${u.isDegraded}::boolean, ${u.lastHealthCheck}::timestamptz, ${u.degradedAt ?? null}::timestamptz, ${u.degradationReason ?? null}::text)`,
     );
 
     await prisma.$executeRaw`
@@ -64,9 +66,10 @@ export async function bulkUpdateMailboxHealthFields(
         "healthScore" = v."healthScore",
         "isDegraded" = v."isDegraded",
         "lastHealthCheck" = v."lastHealthCheck",
-        "degradedAt" = v."degradedAt"
+        "degradedAt" = v."degradedAt",
+        "degradationReason" = v."degradationReason"
       FROM (VALUES ${Prisma.join(values)})
-        AS v("id", "healthScore", "isDegraded", "lastHealthCheck", "degradedAt")
+        AS v("id", "healthScore", "isDegraded", "lastHealthCheck", "degradedAt", "degradationReason")
       WHERE m."id" = v."id"
     `;
   }

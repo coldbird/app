@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { collectScheduledSpamTestResults } from "@/services/spam-test.service";
+import { reevaluateDegradationAfterSpamTests } from "@/services/health-check.service";
 
 // Vercel serverless function timeout (seconds)
 export const maxDuration = 300;
@@ -31,6 +32,11 @@ export async function GET(request: Request): Promise<NextResponse> {
 
   try {
     const result = await collectScheduledSpamTestResults();
+
+    // Re-evaluate degradation for mailboxes that had spam tests collected
+    if (result.mailboxIds.length > 0) {
+      await reevaluateDegradationAfterSpamTests(result.mailboxIds);
+    }
 
     Sentry.captureCheckIn(
       { checkInId, monitorSlug: MONITOR_SLUG, status: "ok" },

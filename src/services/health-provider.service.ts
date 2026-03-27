@@ -1,13 +1,14 @@
 import type { ProviderMetrics } from "@/types/health.types";
-import { getProviderMetrics } from "@/repositories/health-provider.repository";
+import  { type ProviderComparisonFilters, getProviderMetrics } from "@/repositories/health-provider.repository";
 
 // ─── Provider Comparison Service ────────────────────────────────────────
 // Compares health metrics across sequencer providers for a user.
 
 export async function getProviderComparison(
   userId: string,
+  filters: ProviderComparisonFilters = {},
 ): Promise<readonly ProviderMetrics[]> {
-  const rows = await getProviderMetrics(userId);
+  const rows = await getProviderMetrics(userId, filters);
 
   return rows.map((r) => {
     const totalSent = Number(r.total_sent);

@@ -1,4 +1,4 @@
-import type { HealthSettingsData, ComputedMailboxHealth } from "@/types/health.types";
+import type { HealthSettingsData, ComputedMailboxHealth, SpamTestInboxData } from "@/types/health.types";
 import type { WarmupAnalyticsEntry, ProviderAccountInfo } from "@/services/sequencer-providers/types";
 import { getDomainMailboxCounts } from "@/repositories/health-check.repository";
 import { bulkUpdateDomainHealthFields } from "@/repositories/health.repository";
@@ -11,6 +11,7 @@ export const HEALTH_CONSTANTS = {
   CHECK_INTERVAL_HOURS: 6,
   ANALYTICS_LOOKBACK_DAYS: 7,
   MIN_SENT_FOR_EVALUATION: 10,
+  MIN_SPAM_TESTS_FOR_EVALUATION: 2,
 } as const;
 
 // ─── Types ──────────────────────────────────────────────────────────────
@@ -45,8 +46,8 @@ export function resolveThresholds(
 // ─── Mailbox Health Computation ─────────────────────────────────────────
 
 /**
- * Compute health metrics for a single mailbox from analytics entries.
- * When no data or insufficient send volume exists, the mailbox is treated as healthy.
+ * Compute health metrics for a single mailbox from warmup + spam test data.
+ * Spam test results take PRIORITY when sufficient tests exist (≥ MIN_SPAM_TESTS_FOR_EVALUATION).
  */
 export function computeMailboxHealth(
   mailboxId: string,
@@ -59,6 +60,7 @@ export function computeMailboxHealth(
   thresholds: ReturnType<typeof resolveThresholds>,
   now: Date,
   accountInfo: ProviderAccountInfo | null,
+  spamTestData?: SpamTestInboxData | null,
 ): ComputedMailboxHealth {
   const cutoff = new Date(now.getTime());
   cutoff.setDate(cutoff.getDate() - HEALTH_CONSTANTS.ANALYTICS_LOOKBACK_DAYS);
@@ -69,25 +71,56 @@ export function computeMailboxHealth(
   const totalSpam = recentEntries.reduce((sum, e) => sum + e.landed_spam, 0);
   const totalReplied = recentEntries.reduce((sum, e) => sum + e.replied, 0);
 
-  // Not enough data to evaluate — treat as healthy (cannot prove degradation)
-  if (totalSent < HEALTH_CONSTANTS.MIN_SENT_FOR_EVALUATION) {
+  const hasWarmupData = totalSent >= HEALTH_CONSTANTS.MIN_SENT_FOR_EVALUATION;
+  const hasSpamData = !!(spamTestData && spamTestData.testCount >= HEALTH_CONSTANTS.MIN_SPAM_TESTS_FOR_EVALUATION);
+
+  // Not enough data from either source — treat as healthy
+  if (!hasWarmupData && !hasSpamData) {
     return {
       mailboxId, email, domainId, userId,
       totalSent, totalInbox, totalSpam, totalReplied,
       inboxRate: 1, spamRate: 0, healthScore: 1,
       isDegraded: false, wasDegraded,
       degradedAt: null,
+      degradationReason: null,
       warmupScore: accountInfo?.warmup_score ?? null,
       dailyLimit: accountInfo?.daily_limit ?? null,
       accountStatus: accountInfo ? mapAccountStatus(accountInfo.status) : null,
     };
   }
 
+  // Compute warmup-based rates
   const totalDelivered = totalInbox + totalSpam;
-  const inboxRate = totalDelivered > 0 ? totalInbox / totalDelivered : 1;
-  const spamRate = totalDelivered > 0 ? totalSpam / totalDelivered : 0;
-  const healthScore = Math.round(inboxRate * 10000) / 10000;
-  const isDegraded = inboxRate < thresholds.inboxRateThreshold;
+  const warmupInboxRate = hasWarmupData
+    ? (totalDelivered > 0 ? totalInbox / totalDelivered : 1)
+    : null;
+  const spamRate = hasWarmupData
+    ? (totalDelivered > 0 ? totalSpam / totalDelivered : 0)
+    : 0;
+
+  // Determine degradation — spam test takes priority
+  let isDegraded: boolean;
+  let degradationReason: string | null = null;
+  const threshold = thresholds.inboxRateThreshold;
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+  if (hasSpamData) {
+    isDegraded = spamTestData!.inboxRate < threshold;
+    if (isDegraded) {
+      degradationReason = `Spam test inbox rate ${pct(spamTestData!.inboxRate)} (below ${pct(threshold)} threshold)`;
+    }
+  } else {
+    isDegraded = warmupInboxRate! < threshold;
+    if (isDegraded) {
+      degradationReason = `Warmup inbox rate ${pct(warmupInboxRate!)} (below ${pct(threshold)} threshold)`;
+    }
+  }
+
+  // Health score = worst signal from available data
+  const effectiveInboxRate = hasSpamData
+    ? (warmupInboxRate !== null ? Math.min(warmupInboxRate, spamTestData!.inboxRate) : spamTestData!.inboxRate)
+    : warmupInboxRate!;
+  const healthScore = Math.round(effectiveInboxRate * 10000) / 10000;
 
   return {
     mailboxId,
@@ -98,12 +131,13 @@ export function computeMailboxHealth(
     totalInbox,
     totalSpam,
     totalReplied,
-    inboxRate,
+    inboxRate: effectiveInboxRate,
     spamRate,
     healthScore,
     isDegraded,
     wasDegraded,
     degradedAt: isDegraded ? (wasDegraded ? existingDegradedAt : now) : null,
+    degradationReason,
     warmupScore: accountInfo?.warmup_score ?? null,
     dailyLimit: accountInfo?.daily_limit ?? null,
     accountStatus: accountInfo ? mapAccountStatus(accountInfo.status) : null,

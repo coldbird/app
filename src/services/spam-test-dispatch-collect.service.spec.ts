@@ -7,6 +7,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/spam-test.repository");
 jest.mock("@/services/spam-test-api.service");
+jest.mock("@/repositories/seed-email-mx.repository");
 jest.mock("nodemailer");
 jest.mock("@/lib/mail-server-config");
 
@@ -23,6 +24,10 @@ const repo = require("@/repositories/spam-test.repository") as {
   updateSpamTest: jest.Mock<any>;
   saveSpamTestResults: jest.Mock<any>;
   findRunningSpamTestsOlderThan: jest.Mock<any>;
+};
+
+const seedMxRepo = require("@/repositories/seed-email-mx.repository") as {
+  findSeedEmailMxByEmails: jest.Mock<any>;
 };
 
 const api = require("@/services/spam-test-api.service") as {
@@ -75,6 +80,8 @@ const mockTransporterClose = jest.fn();
 
 beforeEach(() => {
   jest.clearAllMocks();
+
+  seedMxRepo.findSeedEmailMxByEmails.mockResolvedValue([]);
 
   nodemailer.createTransport.mockReturnValue({
     sendMail: mockSendMail,

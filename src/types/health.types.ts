@@ -15,6 +15,7 @@ export interface HealthMailboxItem {
   readonly isDegraded: boolean;
   readonly lastHealthCheck: string | null;
   readonly degradedAt: string | null;
+  readonly degradationReason: string | null;
   readonly warmupStartedAt: string | null;
   readonly accountStatus: string | null;
   readonly domain: { readonly id: string; readonly name: string };
@@ -149,6 +150,48 @@ export interface ProviderMetrics {
   readonly degradedCount: number;
 }
 
+// ─── ESP Deliverability Types ───────────────────────────────────────────
+
+export interface EspPlacementCell {
+  readonly sendingProvider: string;
+  readonly receivingEsp: string;
+  readonly inboxRate: number;
+  readonly spamRate: number;
+  readonly promotionsRate: number;
+  readonly testCount: number;
+}
+
+export interface ReceivingEspBreakdown {
+  readonly esp: string;
+  readonly inboxCount: number;
+  readonly spamCount: number;
+  readonly promotionsCount: number;
+  readonly otherCount: number;
+  readonly totalCount: number;
+  readonly inboxRate: number;
+}
+
+export interface MailboxProviderTrend {
+  readonly date: string;
+  readonly provider: string;
+  readonly avgInboxRate: number;
+  readonly avgSpamRate: number;
+  readonly mailboxCount: number;
+}
+
+export interface EspDeliverabilityData {
+  readonly placementMatrix: readonly EspPlacementCell[];
+  readonly receivingBreakdown: readonly ReceivingEspBreakdown[];
+  readonly providerTrends: readonly MailboxProviderTrend[];
+}
+
+export interface EspDeliverabilityFilters {
+  readonly customerId?: string;
+  readonly profileId?: string;
+  readonly domainId?: string;
+  readonly mailboxId?: string;
+}
+
 // ─── Sparkline Types ────────────────────────────────────────────────────
 
 export interface SparklinePoint {
@@ -195,9 +238,17 @@ export interface ComputedMailboxHealth {
   readonly isDegraded: boolean;
   readonly wasDegraded: boolean;
   readonly degradedAt: Date | null;
+  readonly degradationReason: string | null;
   readonly warmupScore: number | null;
   readonly dailyLimit: number | null;
   readonly accountStatus: string | null;
+}
+
+export interface SpamTestInboxData {
+  readonly inboxRate: number;
+  readonly testCount: number;
+  readonly inboxCount: number;
+  readonly totalCount: number;
 }
 
 export interface HealthCheckProgress {

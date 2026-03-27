@@ -26,6 +26,7 @@ export async function persistHealthResults(
       landedSpam: r.totalSpam,
       replied: r.totalReplied,
       isDegraded: r.isDegraded,
+      degradationReason: r.degradationReason,
       warmupScore: r.warmupScore,
       dailyLimit: r.dailyLimit,
       accountStatus: r.accountStatus,
@@ -155,6 +156,7 @@ export async function applyHealthUpdates(
     isDegraded: r.isDegraded,
     lastHealthCheck: now,
     degradedAt: r.degradedAt,
+    degradationReason: r.degradationReason,
   }));
   await bulkUpdateMailboxHealthFields(bulkUpdates);
 

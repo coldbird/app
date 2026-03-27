@@ -466,4 +466,127 @@ describe("HealthComputationService", () => {
       expect(result.isDegraded).toBe(false);
     });
   });
+
+  // ─── Spam Test Integration ──────────────────────────────────────────────
+
+  describe("computeMailboxHealth — spam test integration", () => {
+    const thresholds = {
+      inboxRateThreshold: 0.9,
+      domainDegradationRatio: 0.75,
+      autoSuspend: false,
+    };
+    const now = new Date("2026-02-19T12:00:00Z");
+
+    it("should degrade when spam test inbox rate is below threshold (priority over warmup)", () => {
+      // Warmup shows 95% inbox — healthy
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 19, landed_spam: 1, replied: 5, health_score: 0.95 },
+      ];
+      // Spam test shows 25% inbox — degraded
+      const spamData = { inboxRate: 0.25, testCount: 4, inboxCount: 1, totalCount: 4 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      expect(result.isDegraded).toBe(true);
+      expect(result.degradationReason).toContain("Spam test");
+      expect(result.degradationReason).toContain("25%");
+      // Health score should be MIN(warmup, spam) = 0.25
+      expect(result.healthScore).toBeLessThanOrEqual(0.25);
+    });
+
+    it("should stay healthy when spam test inbox rate is above threshold", () => {
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 19, landed_spam: 1, replied: 5, health_score: 0.95 },
+      ];
+      const spamData = { inboxRate: 0.95, testCount: 4, inboxCount: 19, totalCount: 20 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      expect(result.isDegraded).toBe(false);
+      expect(result.degradationReason).toBeNull();
+    });
+
+    it("should ignore spam test data when testCount < MIN_SPAM_TESTS_FOR_EVALUATION", () => {
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 19, landed_spam: 1, replied: 5, health_score: 0.95 },
+      ];
+      // Only 1 test — below minimum
+      const spamData = { inboxRate: 0.0, testCount: 1, inboxCount: 0, totalCount: 1 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      // Should use warmup only — 95% inbox → healthy
+      expect(result.isDegraded).toBe(false);
+      expect(result.degradationReason).toBeNull();
+    });
+
+    it("should use warmup for degradation reason when no spam test data", () => {
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 10, landed_spam: 10, replied: 1, health_score: 0.5 },
+      ];
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, null,
+      );
+
+      expect(result.isDegraded).toBe(true);
+      expect(result.degradationReason).toContain("Warmup");
+      expect(result.degradationReason).toContain("50%");
+    });
+
+    it("should use spam test inbox rate even when no warmup data but sufficient spam tests", () => {
+      // No warmup data
+      const entries: WarmupAnalyticsEntry[] = [];
+      const spamData = { inboxRate: 0.5, testCount: 4, inboxCount: 2, totalCount: 4 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      expect(result.isDegraded).toBe(true);
+      expect(result.degradationReason).toContain("Spam test");
+      expect(result.healthScore).toBe(0.5);
+    });
+
+    it("should set healthScore to MIN of warmup and spam test inbox rates", () => {
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 18, landed_spam: 2, replied: 5, health_score: 0.9 },
+      ];
+      const spamData = { inboxRate: 0.7, testCount: 10, inboxCount: 7, totalCount: 10 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      // warmupRate = 18/20 = 0.9, spamRate = 0.7 → min = 0.7
+      expect(result.healthScore).toBe(0.7);
+    });
+
+    it("should set degradationReason to null when healthy from both signals", () => {
+      const entries: WarmupAnalyticsEntry[] = [
+        { email: "t@e.com", date: "2026-02-18", sent: 20, landed_inbox: 19, landed_spam: 1, replied: 5, health_score: 0.95 },
+      ];
+      const spamData = { inboxRate: 0.95, testCount: 5, inboxCount: 19, totalCount: 20 };
+
+      const result = computeMailboxHealth(
+        "mb_1", "t@e.com", "dom_1", "user_1",
+        false, null, entries, thresholds, now, null, spamData,
+      );
+
+      expect(result.isDegraded).toBe(false);
+      expect(result.degradationReason).toBeNull();
+    });
+  });
 });

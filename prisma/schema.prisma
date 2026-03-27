@@ -525,10 +525,11 @@ model Mailbox {
   oauthTokenExpiresAt DateTime?           // Expiry timestamp of access token
 
   // Health monitoring fields
-  healthScore      Float?            // Latest inbox placement rate (0.0 – 1.0)
-  isDegraded       Boolean  @default(false)  // True when inbox rate < threshold
-  lastHealthCheck  DateTime?         // Timestamp of last health check
-  degradedAt       DateTime?         // When mailbox first became degraded
+  healthScore        Float?            // Latest inbox placement rate (0.0 – 1.0)
+  isDegraded         Boolean  @default(false)  // True when inbox rate < threshold
+  lastHealthCheck    DateTime?         // Timestamp of last health check
+  degradedAt         DateTime?         // When mailbox first became degraded
+  degradationReason  String?           // Human-readable reason for degradation
 
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
@@ -695,7 +696,8 @@ model MailboxHealthSnapshot {
   landedInbox   Int
   landedSpam    Int
   replied       Int
-  isDegraded    Boolean
+  isDegraded         Boolean
+  degradationReason  String?         // Human-readable reason for degradation
   warmupScore   Float?              // Provider's sender reputation score (0-100)
   dailyLimit    Int?                // Current daily send limit from provider
   accountStatus String?             // Provider account status (active/disabled/banned)

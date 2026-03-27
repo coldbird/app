@@ -75,6 +75,9 @@ jest.mock("@/services/health-views.service", () => ({
 jest.mock("@/services/health-provider.service", () => ({
   getProviderComparison: jest.fn<any>(),
 }));
+jest.mock("@/services/health-deliverability.service", () => ({
+  getEspDeliverabilityData: jest.fn<any>(),
+}));
 
 jest.mock("@/lib/resolve-mail-config", () => ({
   resolveImapConfig: jest.fn<any>(),
@@ -226,6 +229,7 @@ import { findAllDomainProviders } from "@/repositories/domain-provider.repositor
 import { getHealthDashboard, getHealthSettings, getHealthAnalytics, getCustomerOptionsForUser, getProfileOptionsForUser, getDomainOptionsForUser, getMailboxOptionsForUser } from "@/services/health-dashboard.service";
 import { getSparklines, getHeatmap, getMailboxesHealthPaginated } from "@/services/health-views.service";
 import { getProviderComparison } from "@/services/health-provider.service";
+import { getEspDeliverabilityData } from "@/services/health-deliverability.service";
 import { resolveImapConfig } from "@/lib/resolve-mail-config";
 import { listFolders } from "@/services/imap.service";
 import { redirect } from "next/navigation";
@@ -833,6 +837,9 @@ describe("AnalyticsPage", () => {
     (getMailboxOptionsForUser as jest.Mock<any>).mockResolvedValue([]);
     (getProviderComparison as jest.Mock<any>).mockResolvedValue([]);
     (getHeatmap as jest.Mock<any>).mockResolvedValue([]);
+    (getEspDeliverabilityData as jest.Mock<any>).mockResolvedValue({
+      placementMatrix: [], receivingBreakdown: [], providerTrends: [],
+    });
     (getSparklines as jest.Mock<any>).mockResolvedValue(new Map([["mb1", [90, 85, 80]]]));
   }
 

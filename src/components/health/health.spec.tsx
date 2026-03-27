@@ -276,6 +276,19 @@ jest.mock("@/components/health/health-diagnosis-card", () => ({
 }));
 jest.mock("@/components/health/provider-comparison-card", () => ({
   ProviderComparisonCard: () => <div data-testid="provider-comparison" />,
+  ProviderComparisonTable: () => <div data-testid="provider-comparison-table" />,
+}));
+jest.mock("@/components/health/esp-deliverability-section", () => ({
+  EspDeliverabilitySection: () => <div data-testid="esp-deliverability-section" />,
+}));
+jest.mock("@/components/health/esp-placement-matrix", () => ({
+  EspPlacementMatrix: () => <div data-testid="esp-placement-matrix" />,
+}));
+jest.mock("@/components/health/receiving-esp-breakdown", () => ({
+  ReceivingEspBreakdownChart: () => <div data-testid="receiving-esp-breakdown" />,
+}));
+jest.mock("@/components/health/mailbox-provider-trend-chart", () => ({
+  MailboxProviderTrendChart: () => <div data-testid="mailbox-provider-trend-chart" />,
 }));
 
 // Mocked for other container tests
@@ -389,6 +402,16 @@ const { SparklineChart: RealSparklineChart } =
   jest.requireActual<any>("@/components/health/sparkline-chart");
 const { HealthRatesChart: RealHealthRatesChart } =
   jest.requireActual<any>("@/components/health/health-rates-chart");
+const { EspPlacementMatrix: RealEspPlacementMatrix } =
+  jest.requireActual<any>("@/components/health/esp-placement-matrix");
+const { ReceivingEspBreakdownChart: RealReceivingEspBreakdownChart } =
+  jest.requireActual<any>("@/components/health/receiving-esp-breakdown");
+const { MailboxProviderTrendChart: RealMailboxProviderTrendChart } =
+  jest.requireActual<any>("@/components/health/mailbox-provider-trend-chart");
+const { EspDeliverabilitySection: RealEspDeliverabilitySection } =
+  jest.requireActual<any>("@/components/health/esp-deliverability-section");
+const { ProviderComparisonTable: RealProviderComparisonTable } =
+  jest.requireActual<any>("@/components/health/provider-comparison-card");
 
 // ─── Direct imports (not mocked at module level) ────────────────────────────
 
@@ -409,6 +432,10 @@ import type {
   HeatmapCell,
   HealthSettingsData,
   HealthAnalyticsData,
+  EspPlacementCell,
+  ReceivingEspBreakdown,
+  MailboxProviderTrend,
+  EspDeliverabilityData,
 } from "@/types/health.types";
 
 // ─── Test data factories ────────────────────────────────────────────────────
@@ -433,6 +460,7 @@ function buildMailboxItem(overrides: Partial<HealthMailboxItem> = {}): HealthMai
   return {
     id: "mb1", emailAddress: "test@example.com", healthScore: 0.72, isDegraded: true,
     lastHealthCheck: "2026-02-18T00:00:00Z", degradedAt: "2026-02-15T00:00:00Z",
+    degradationReason: null,
     warmupStartedAt: "2026-02-01T00:00:00Z", accountStatus: "active",
     domain: { id: "d1", name: "example.com" },
     virtualProfile: { id: "vp1", firstName: "John", lastName: "Doe" },
@@ -620,6 +648,7 @@ describe("HealthDashboardClient", () => {
     analytics: { series: [], rangeLabel: "" } as any,
     customerOptions: [], profileOptions: [],
     domainOptions: [], mailboxOptions: [], sparklines: {}, providerMetrics: [], heatmapCells: [],
+    espDeliverability: { placementMatrix: [], receivingBreakdown: [], providerTrends: [] },
   };
 
   it("renders PageHeader with title 'Analytics'", () => {
@@ -643,10 +672,10 @@ describe("HealthDashboardClient", () => {
     expect(screen.getByTestId("check-button")).toBeDefined();
   });
 
-  it("renders diagnosis and provider comparison cards when hasData", () => {
+  it("renders diagnosis and esp deliverability section when hasData", () => {
     render(<HealthDashboardClient dashboard={baseDashboard} {...baseProps} />);
     expect(screen.getByTestId("diagnosis-card")).toBeDefined();
-    expect(screen.getByTestId("provider-comparison")).toBeDefined();
+    expect(screen.getByTestId("esp-deliverability-section")).toBeDefined();
   });
 });
 
@@ -923,6 +952,31 @@ describe("HealthMailboxTable", () => {
     expect(screen.getByText("30d")).toBeDefined();
     const warmupBadge = screen.getByText("30d").closest("[data-testid='badge']");
     expect(warmupBadge?.getAttribute("variant")).toBe("outline");
+  });
+
+  it("renders 'Spam Test' badge when degradationReason starts with Spam test", () => {
+    const mb = buildMailboxItem({ degradationReason: "Spam test inbox rate 25% (below 90% threshold)" });
+    render(<RealHealthMailboxTable mailboxes={[mb]} />);
+    expect(screen.getByText("Spam Test")).toBeDefined();
+  });
+
+  it("renders 'Warmup' badge when degradationReason starts with Warmup", () => {
+    const mb = buildMailboxItem({ degradationReason: "Warmup inbox rate 50% (below 90% threshold)" });
+    render(<RealHealthMailboxTable mailboxes={[mb]} />);
+    // "Warmup" appears in both the table header and the reason badge
+    expect(screen.getAllByText("Warmup").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("renders dash when degradationReason is null", () => {
+    const mb = buildMailboxItem({ degradationReason: null });
+    render(<RealHealthMailboxTable mailboxes={[mb]} />);
+    // Should have dashes for null values
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("renders Reason column header", () => {
+    render(<RealHealthMailboxTable mailboxes={[buildMailboxItem()]} />);
+    expect(screen.getByText("Reason")).toBeDefined();
   });
 });
 
@@ -1551,6 +1605,140 @@ describe("ProviderComparisonCard", () => {
     render(<RealProviderComparisonCard data={[buildProviderMetrics({ degradedCount: 0 })]} />);
     const zeroBadge = screen.getByText("0");
     expect(zeroBadge).toBeDefined();
+  });
+});
+
+// ===========================================================================
+// ProviderComparisonTable (Card-less export)
+// ===========================================================================
+
+describe("ProviderComparisonTable", () => {
+  it("returns empty when data is empty", () => {
+    const { container } = render(<RealProviderComparisonTable data={[]} />);
+    expect(container.querySelector("table")).toBeNull();
+  });
+
+  it("renders table headers without Card wrapper", () => {
+    render(<RealProviderComparisonTable data={[buildProviderMetrics()]} />);
+    expect(screen.getByText("Provider")).toBeDefined();
+    expect(screen.getByText("Mailboxes")).toBeDefined();
+    expect(screen.queryByText("Provider Comparison")).toBeNull();
+  });
+});
+
+// ===========================================================================
+// EspPlacementMatrix
+// ===========================================================================
+
+describe("EspPlacementMatrix", () => {
+  const matrixCell: EspPlacementCell = {
+    sendingProvider: "GSUITE", receivingEsp: "Gmail",
+    inboxRate: 0.92, spamRate: 0.05, promotionsRate: 0.03, testCount: 50,
+  };
+
+  it("shows empty state when data is empty", () => {
+    render(<RealEspPlacementMatrix data={[]} />);
+    expect(screen.getByText("No spam test data yet")).toBeDefined();
+  });
+
+  it("renders 'Sending ESP' column header", () => {
+    render(<RealEspPlacementMatrix data={[matrixCell]} />);
+    expect(screen.getByText("Sending ESP")).toBeDefined();
+  });
+
+  it("renders receiving ESP as column header", () => {
+    render(<RealEspPlacementMatrix data={[matrixCell]} />);
+    expect(screen.getByText("Gmail")).toBeDefined();
+  });
+
+  it("renders formatted provider name", () => {
+    render(<RealEspPlacementMatrix data={[matrixCell]} />);
+    expect(screen.getByText("GSuite")).toBeDefined();
+  });
+
+  it("renders inbox rate percentage", () => {
+    render(<RealEspPlacementMatrix data={[matrixCell]} />);
+    expect(screen.getByText("92%")).toBeDefined();
+  });
+
+  it("shows dash for missing provider/ESP combination", () => {
+    const cells: EspPlacementCell[] = [
+      { sendingProvider: "GSUITE", receivingEsp: "Gmail", inboxRate: 0.9, spamRate: 0.05, promotionsRate: 0.05, testCount: 10 },
+      { sendingProvider: "MICROSOFT365", receivingEsp: "Outlook", inboxRate: 0.85, spamRate: 0.1, promotionsRate: 0.05, testCount: 8 },
+    ];
+    render(<RealEspPlacementMatrix data={cells} />);
+    // GSUITE×Outlook and MICROSOFT365×Gmail should show dashes
+    expect(screen.getAllByText("—").length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+// ===========================================================================
+// ReceivingEspBreakdownChart
+// ===========================================================================
+
+describe("ReceivingEspBreakdownChart", () => {
+  const breakdownItem: ReceivingEspBreakdown = {
+    esp: "Gmail", inboxCount: 40, spamCount: 5, promotionsCount: 3, otherCount: 2,
+    totalCount: 50, inboxRate: 0.8,
+  };
+
+  it("shows empty state when data is empty", () => {
+    render(<RealReceivingEspBreakdownChart data={[]} />);
+    expect(screen.getByText("No receiving ESP data")).toBeDefined();
+  });
+
+  it("renders chart container when data exists", () => {
+    render(<RealReceivingEspBreakdownChart data={[breakdownItem]} />);
+    expect(screen.getByTestId("chart-container")).toBeDefined();
+  });
+});
+
+// ===========================================================================
+// MailboxProviderTrendChart
+// ===========================================================================
+
+describe("MailboxProviderTrendChart", () => {
+  const trendItem: MailboxProviderTrend = {
+    date: "2026-02-01", provider: "GSUITE", avgInboxRate: 0.92, avgSpamRate: 0.04, mailboxCount: 10,
+  };
+
+  it("shows empty state when data is empty", () => {
+    render(<RealMailboxProviderTrendChart data={[]} />);
+    expect(screen.getByText("No provider trend data")).toBeDefined();
+  });
+
+  it("renders chart container when data exists", () => {
+    render(<RealMailboxProviderTrendChart data={[trendItem]} />);
+    expect(screen.getByTestId("chart-container")).toBeDefined();
+  });
+});
+
+// ===========================================================================
+// EspDeliverabilitySection
+// ===========================================================================
+
+describe("EspDeliverabilitySection", () => {
+  const emptyDeliverability: EspDeliverabilityData = {
+    placementMatrix: [], receivingBreakdown: [], providerTrends: [],
+  };
+
+  it("renders 'ESP & Deliverability Insights' title", () => {
+    render(<RealEspDeliverabilitySection deliverability={emptyDeliverability} providerMetrics={[]} />);
+    expect(screen.getByText("ESP & Deliverability Insights")).toBeDefined();
+  });
+
+  it("renders all four tab triggers", () => {
+    render(<RealEspDeliverabilitySection deliverability={emptyDeliverability} providerMetrics={[]} />);
+    expect(screen.getByText("Placement Matrix")).toBeDefined();
+    expect(screen.getByText("By Receiving ESP")).toBeDefined();
+    expect(screen.getByText("Provider Trends")).toBeDefined();
+    expect(screen.getByText("Sequencer Comparison")).toBeDefined();
+  });
+
+  it("shows placement matrix tab content by default", () => {
+    render(<RealEspDeliverabilitySection deliverability={emptyDeliverability} providerMetrics={[]} />);
+    // Default tab is matrix → shows the EspPlacementMatrix mock
+    expect(screen.getByTestId("esp-placement-matrix")).toBeDefined();
   });
 });
 

@@ -9,6 +9,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/health-check.repository");
 jest.mock("@/repositories/health.repository");
+jest.mock("@/repositories/health-deliverability.repository");
 jest.mock("@/repositories/health-settings.repository");
 jest.mock("@/services/health-suspend.service");
 jest.mock("@/services/health-computation.service");
@@ -51,15 +52,21 @@ const healthPersistence = require("@/services/health-persistence.service") as {
 
 const providers = require("@/services/sequencer-providers") as { getProvider: jest.Mock };
 
+const deliverabilityRepo = require("@/repositories/health-deliverability.repository") as {
+  getSpamTestInboxRates: jest.Mock<any>;
+};
+
 describe("HealthCheckService", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    deliverabilityRepo.getSpamTestInboxRates.mockResolvedValue(new Map());
     healthComputation.HEALTH_CONSTANTS = {
       INBOX_RATE_THRESHOLD: 0.9,
       DOMAIN_DEGRADED_RATIO: 0.75,
       CHECK_INTERVAL_HOURS: 6,
       ANALYTICS_LOOKBACK_DAYS: 7,
       MIN_SENT_FOR_EVALUATION: 10,
+      MIN_SPAM_TESTS_FOR_EVALUATION: 2,
     };
     healthComputation.resolveThresholds.mockReturnValue({
       inboxRateThreshold: 0.9,

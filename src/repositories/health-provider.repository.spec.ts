@@ -6,6 +6,7 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 const mockPrisma = {
   $queryRaw: jest.fn<any>(),
+  $queryRawUnsafe: jest.fn<any>(),
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -17,7 +18,7 @@ describe("HealthProviderRepository", () => {
 
   describe("getProviderMetrics", () => {
     it("should return metrics grouped by provider type", async () => {
-      mockPrisma.$queryRaw.mockResolvedValue([
+      mockPrisma.$queryRawUnsafe.mockResolvedValue([
         {
           provider: "INSTANTLY",
           totalMailboxes: 50,
@@ -39,7 +40,7 @@ describe("HealthProviderRepository", () => {
     });
 
     it("should return empty when no mailboxes", async () => {
-      mockPrisma.$queryRaw.mockResolvedValue([]);
+      mockPrisma.$queryRawUnsafe.mockResolvedValue([]);
 
       const result = await getProviderMetrics("user_1");
 

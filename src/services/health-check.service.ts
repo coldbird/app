@@ -6,8 +6,10 @@ import {
   findActiveMailboxesWithSequencerForUser,
   findActiveMailboxWithSequencer,
   findDistinctUserIdsWithActiveMailboxes,
+  findMailboxesForReeval,
 } from "@/repositories/health-check.repository";
-import { updateMailboxHealthFields } from "@/repositories/health.repository";
+import { updateMailboxHealthFields, bulkUpdateMailboxHealthFields } from "@/repositories/health.repository";
+import { getSpamTestInboxRates } from "@/repositories/health-deliverability.repository";
 import { findAllHealthSettings, findHealthSettingsByUserId } from "@/repositories/health-settings.repository";
 import { suspendMailbox } from "@/services/health-suspend.service";
 import {
@@ -61,6 +63,10 @@ export async function runHealthCheck(): Promise<ActionResult<HealthCheckResult>>
       const { allAnalytics, accountInfoMap, errors } = await fetchAnalyticsBySequencer(mailboxes);
       allErrors.push(...errors);
 
+      // Fetch spam test inbox rates in batch for all mailboxes
+      const mailboxIds = mailboxes.map((mb) => mb.id);
+      const spamTestRates = await getSpamTestInboxRates(mailboxIds, 30);
+
       const now = new Date();
       const healthResults: ComputedMailboxHealth[] = [];
 
@@ -85,6 +91,7 @@ export async function runHealthCheck(): Promise<ActionResult<HealthCheckResult>>
           mb.id, mb.emailAddress, mb.domainId, userId,
           mb.isDegraded, mb.degradedAt, entries, thresholds, now,
           accountInfoMap.get(mb.emailAddress.toLowerCase()) ?? null,
+          spamTestRates.get(mb.id) ?? null,
         );
 
         healthResults.push(result);
@@ -144,9 +151,10 @@ export async function runSingleMailboxCheck(
     const thresholds = resolveThresholds(settingsMap, userId);
 
     const provider = getProvider(seq.type);
-    const [result, acctResult] = await Promise.all([
+    const [result, acctResult, spamTestRates] = await Promise.all([
       provider.getWarmupAnalytics(seq.apiKey, [mb.emailAddress]),
       provider.getAccount(seq.apiKey, mb.emailAddress),
+      getSpamTestInboxRates([mb.id], 30),
     ]);
     if (!result.success || !result.data) {
       return { success: false, error: result.error ?? "Failed to fetch analytics." };
@@ -159,6 +167,7 @@ export async function runSingleMailboxCheck(
       mb.id, mb.emailAddress, mb.domainId, userId,
       mb.isDegraded, mb.degradedAt, result.data, thresholds, now,
       accountInfo,
+      spamTestRates.get(mb.id) ?? null,
     );
 
     if (!computed) {
@@ -176,6 +185,7 @@ export async function runSingleMailboxCheck(
       isDegraded: computed.isDegraded,
       lastHealthCheck: now,
       degradedAt: computed.degradedAt,
+      degradationReason: computed.degradationReason,
     });
 
     if (computed.isDegraded && !mb.isDegraded && thresholds.autoSuspend) {
@@ -190,6 +200,111 @@ export async function runSingleMailboxCheck(
     const message = err instanceof Error ? err.message : "Health check failed.";
     return { success: false, error: message };
   }
+}
+
+// ─── Post-Spam-Collect Degradation Re-evaluation ────────────────────────
+
+/**
+ * Re-evaluate degradation for mailboxes that recently had spam tests collected.
+ * Called from the spam-test-collect cron after collection completes.
+ * Uses the latest health snapshot (warmup data) + spam test rates to decide degradation.
+ */
+export async function reevaluateDegradationAfterSpamTests(
+  mailboxIds: readonly string[],
+): Promise<{ updated: number }> {
+  if (mailboxIds.length === 0) return { updated: 0 };
+
+  const uniqueIds = [...new Set(mailboxIds)];
+  const [spamTestRates, mailboxes, allSettings] = await Promise.all([
+    getSpamTestInboxRates(uniqueIds, 30),
+    findMailboxesForReeval(uniqueIds),
+    findAllHealthSettings(),
+  ]);
+
+  if (mailboxes.length === 0) return { updated: 0 };
+
+  const settingsMap = new Map<string, HealthSettingsData>();
+  for (const s of allSettings) {
+    settingsMap.set(s.userId, {
+      autoSuspend: s.autoSuspend,
+      inboxRateThreshold: s.inboxRateThreshold,
+      domainDegradationRatio: s.domainDegradationRatio,
+    });
+  }
+
+  const updates: Array<{
+    mailboxId: string;
+    healthScore: number;
+    isDegraded: boolean;
+    lastHealthCheck: Date;
+    degradedAt: Date | null;
+    degradationReason: string | null;
+  }> = [];
+
+  const now = new Date();
+  const threshold = HEALTH_CONSTANTS.INBOX_RATE_THRESHOLD;
+
+  for (const mb of mailboxes) {
+    const spamData = spamTestRates.get(mb.id);
+    if (!spamData || spamData.testCount < HEALTH_CONSTANTS.MIN_SPAM_TESTS_FOR_EVALUATION) continue;
+
+    const userId = mb.domain.customer.userId;
+    const thresholds = resolveThresholds(settingsMap, userId);
+    const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+    const spamDegraded = spamData.inboxRate < thresholds.inboxRateThreshold;
+    const warmupScore = mb.healthScore ?? 1;
+    const effectiveScore = Math.min(warmupScore, spamData.inboxRate);
+    const healthScore = Math.round(effectiveScore * 10000) / 10000;
+
+    const degradationReason = spamDegraded
+      ? `Spam test inbox rate ${pct(spamData.inboxRate)} (below ${pct(thresholds.inboxRateThreshold)} threshold)`
+      : null;
+
+    // Only update if degradation status actually changed or a new reason applies
+    if (spamDegraded !== mb.isDegraded || (spamDegraded && !mb.degradationReason?.startsWith("Spam test"))) {
+      updates.push({
+        mailboxId: mb.id,
+        healthScore,
+        isDegraded: spamDegraded,
+        lastHealthCheck: now,
+        degradedAt: spamDegraded ? (mb.isDegraded ? mb.degradedAt : now) : null,
+        degradationReason,
+      });
+    }
+  }
+
+  if (updates.length > 0) {
+    await bulkUpdateMailboxHealthFields(updates);
+
+    // Auto-suspend newly degraded mailboxes
+    for (const u of updates) {
+      if (u.isDegraded) {
+        const mb = mailboxes.find((m) => m.id === u.mailboxId);
+        if (mb && !mb.isDegraded) {
+          const userId = mb.domain.customer.userId;
+          const thresholds = resolveThresholds(settingsMap, userId);
+          if (thresholds.autoSuspend) {
+            await suspendMailbox(u.mailboxId);
+          }
+        }
+      }
+    }
+
+    // Recompute domain health for affected domains
+    const domainIds = [...new Set(updates.map((u) => {
+      const mb = mailboxes.find((m) => m.id === u.mailboxId);
+      return mb?.domainId;
+    }).filter(Boolean))] as string[];
+
+    const domainUserMap = new Map<string, string>();
+    for (const mb of mailboxes) {
+      domainUserMap.set(mb.domainId, mb.domain.customer.userId);
+    }
+    await recomputeDomainHealth(domainIds, settingsMap, domainUserMap);
+  }
+
+  return { updated: updates.length };
 }
 
 // ─── Private Helpers ────────────────────────────────────────────────────

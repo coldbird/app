@@ -91,4 +91,13 @@ describe("getProviderComparison", () => {
     const result = await getProviderComparison("user-1");
     expect(result[0].replyRate).toBe(0.2); // 40/200
   });
+
+  it("should pass filters to repository", async () => {
+    mockGetProviderMetrics.mockResolvedValue([]);
+
+    const filters = { customerId: "c-1", domainId: "d-1" };
+    await getProviderComparison("user-1", filters);
+
+    expect(mockGetProviderMetrics).toHaveBeenCalledWith("user-1", filters);
+  });
 });

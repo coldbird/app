@@ -58,6 +58,15 @@ export const healthAnalyticsSchema = z.object({
 
 export type HealthAnalyticsInput = z.infer<typeof healthAnalyticsSchema>;
 
+export const espDeliverabilityFilterSchema = z.object({
+  customerId: z.string().optional(),
+  profileId: z.string().optional(),
+  domainId: z.string().optional(),
+  mailboxId: z.string().optional(),
+});
+
+export type EspDeliverabilityFilterInput = z.infer<typeof espDeliverabilityFilterSchema>;
+
 export const allMailboxesFilterSchema = z.object({
   search: z.string().optional(),
   customerId: z.string().optional(),

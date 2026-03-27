@@ -8,6 +8,7 @@ import type {
   HealthProfileOption,
   HealthDomainOption,
   HealthMailboxOption,
+  EspDeliverabilityFilters,
 } from "@/types/health.types";
 import {
   getHealthAnalyticsAction,
@@ -38,6 +39,7 @@ interface HealthAnalyticsSectionProps {
   readonly initialProfileOptions: readonly HealthProfileOption[];
   readonly initialDomainOptions: readonly HealthDomainOption[];
   readonly initialMailboxOptions: readonly HealthMailboxOption[];
+  readonly onFilterChange?: (filters: EspDeliverabilityFilters) => void;
 }
 
 export function HealthAnalyticsSection({
@@ -46,6 +48,7 @@ export function HealthAnalyticsSection({
   initialProfileOptions,
   initialDomainOptions,
   initialMailboxOptions,
+  onFilterChange,
 }: HealthAnalyticsSectionProps) {
   const [data, setData] = useState<HealthAnalyticsData>(initialData);
   const [granularity, setGranularity] = useState<AnalyticsGranularity>(initialData.granularity);
@@ -105,6 +108,7 @@ export function HealthAnalyticsSection({
     setDomainId(undefined);
     setMailboxId(undefined);
     fetchAnalytics(granularity, rangeDays, newCustomerId, undefined, undefined, undefined);
+    onFilterChange?.({ customerId: newCustomerId });
 
     // Refresh profile, domain, and mailbox options for selected customer
     startTransition(async () => {
@@ -125,6 +129,7 @@ export function HealthAnalyticsSection({
     setProfileId(newProfileId);
     setMailboxId(undefined);
     fetchAnalytics(granularity, rangeDays, customerId, newProfileId, domainId, undefined);
+    onFilterChange?.({ customerId, profileId: newProfileId, domainId });
 
     // Refresh mailbox options for selected profile + current customer/domain scope
     startTransition(async () => {
@@ -143,6 +148,7 @@ export function HealthAnalyticsSection({
     setDomainId(newDomainId);
     setMailboxId(undefined);
     fetchAnalytics(granularity, rangeDays, customerId, profileId, newDomainId, undefined);
+    onFilterChange?.({ customerId, profileId, domainId: newDomainId });
 
     // Refresh mailbox options for selected domain + current customer/profile scope
     startTransition(async () => {
@@ -160,6 +166,7 @@ export function HealthAnalyticsSection({
     const newMailboxId = value === "all" ? undefined : value;
     setMailboxId(newMailboxId);
     fetchAnalytics(granularity, rangeDays, customerId, profileId, domainId, newMailboxId);
+    onFilterChange?.({ customerId, profileId, domainId, mailboxId: newMailboxId });
   }
 
   return (

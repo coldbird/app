@@ -32,6 +32,13 @@ import { upsertSeedEmailMx, findSeedEmailMxByEmails } from "@/repositories/seed-
 import { saveMailboxOAuthTokens } from "@/repositories/admin.repository";
 import { refreshM365AccessToken } from "@/lib/m365-oauth";
 
+// ─── ESP Lookup Helper ───────────────────────────────────────────────────────
+
+async function buildEspLookup(seedEmails: readonly string[]): Promise<Map<string, string>> {
+  const mxRows = await findSeedEmailMxByEmails(seedEmails);
+  return new Map(mxRows.map((r) => [r.email, r.provider]));
+}
+
 // ─── Config Management ───────────────────────────────────────────────────────
 
 export async function saveSpamTestConfig(
@@ -255,8 +262,10 @@ export async function runSpamTestForMailbox(
 
   const apiData = await fetchSpamResultsForMailbox(mailbox.emailAddress);
 
-  const resultRows = (apiData?.results ?? [])
-    .filter((r) => r.placement !== "not_found")
+  const filteredResults = (apiData?.results ?? []).filter((r) => r.placement !== "not_found");
+  const espMap = await buildEspLookup(filteredResults.map((r) => r.seedMailbox));
+
+  const resultRows = filteredResults
     .map((r) => ({
       emailAddress: r.seedMailbox,
       fromName: mailbox.emailAddress,
@@ -264,7 +273,7 @@ export async function runSpamTestForMailbox(
       subjectLine: subjectLine,
       labels: r.rawFolder ?? r.placement,
       placement: parsePlacementFromApi(r.placement),
-      esp: null,
+      esp: espMap.get(r.seedMailbox) ?? null,
       utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
       color: null,
     }));
@@ -392,8 +401,10 @@ async function collectSingleTestResult(
     return false;
   }
 
-  const resultRows = apiData.results
-    .filter((r) => r.placement !== "not_found")
+  const filteredResults = apiData.results.filter((r) => r.placement !== "not_found");
+  const espMap = await buildEspLookup(filteredResults.map((r) => r.seedMailbox));
+
+  const resultRows = filteredResults
     .map((r) => ({
       emailAddress: r.seedMailbox,
       fromName: apiData.sender,
@@ -401,7 +412,7 @@ async function collectSingleTestResult(
       subjectLine: "Scheduled Spam Test",
       labels: r.rawFolder ?? r.placement,
       placement: parsePlacementFromApi(r.placement),
-      esp: null,
+      esp: espMap.get(r.seedMailbox) ?? null,
       utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
       color: null,
     }));
@@ -435,18 +446,22 @@ async function collectSingleTestResult(
 
 const COLLECT_CONCURRENCY = parseInt(process.env.SPAM_TEST_COLLECT_CONCURRENCY ?? "20", 10);
 
-export async function collectScheduledSpamTestResults(): Promise<{ collected: number; failed: number }> {
+export async function collectScheduledSpamTestResults(): Promise<{ collected: number; failed: number; mailboxIds: string[] }> {
   const cutoff = new Date(Date.now() - RESULT_WAIT_MS);
   const runningTests = await findRunningSpamTestsOlderThan(cutoff);
   let collected = 0;
   let failed = 0;
+  const collectedMailboxIds: string[] = [];
 
   await runInBatches(
     runningTests,
     async (test) => {
       try {
         const ok = await collectSingleTestResult(test);
-        if (ok) collected++;
+        if (ok) {
+          collected++;
+          collectedMailboxIds.push(test.mailboxId);
+        }
         else failed++;
       } catch (err) {
         failed++;
@@ -460,7 +475,7 @@ export async function collectScheduledSpamTestResults(): Promise<{ collected: nu
     COLLECT_CONCURRENCY,
   );
 
-  return { collected, failed };
+  return { collected, failed, mailboxIds: [...new Set(collectedMailboxIds)] };
 }
 
 // ─── Cron: run all scheduled tests (deprecated — use dispatch + collect) ─────
@@ -766,6 +781,8 @@ export async function pollManualSpamTestResults(
     }
 
     // All resolved OR final poll — save whatever we have and complete
+    const espMap = await buildEspLookup(apiData.results.map((r) => r.seedMailbox));
+
     const resultRows = apiData.results.map((r) => ({
       emailAddress: r.seedMailbox,
       fromName: apiData.sender,
@@ -773,7 +790,7 @@ export async function pollManualSpamTestResults(
       subjectLine: "Manual Spam Test",
       labels: r.rawFolder ?? r.placement,
       placement: parsePlacementFromApi(r.placement),
-      esp: null,
+      esp: espMap.get(r.seedMailbox) ?? null,
       utcDate: r.latestEmailDate ? new Date(r.latestEmailDate) : new Date(),
       color: null,
     }));

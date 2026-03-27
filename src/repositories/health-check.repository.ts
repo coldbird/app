@@ -138,3 +138,27 @@ export async function getDomainMailboxCounts(domainIds: string[]) {
     count: r._count.id,
   }));
 }
+
+// ─── Mailboxes for Degradation Re-evaluation ────────────────────────────
+
+export async function findMailboxesForReeval(mailboxIds: string[]) {
+  if (mailboxIds.length === 0) return [];
+  return prisma.mailbox.findMany({
+    where: {
+      id: { in: mailboxIds },
+      deletedAt: null,
+      status: { in: [...ACTIVE_MAILBOX_STATUSES] },
+    },
+    select: {
+      id: true,
+      domainId: true,
+      healthScore: true,
+      isDegraded: true,
+      degradedAt: true,
+      degradationReason: true,
+      domain: {
+        select: { customer: { select: { userId: true } } },
+      },
+    },
+  });
+}

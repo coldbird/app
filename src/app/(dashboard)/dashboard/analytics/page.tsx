@@ -10,6 +10,7 @@ import {
 } from "@/services/health-dashboard.service";
 import { getSparklines, getHeatmap } from "@/services/health-views.service";
 import { getProviderComparison } from "@/services/health-provider.service";
+import { getEspDeliverabilityData } from "@/services/health-deliverability.service";
 import { serializeForClient } from "@/lib/utils";
 import { HealthDashboardClient } from "@/components/health/health-dashboard-client";
 
@@ -18,7 +19,7 @@ export default async function AnalyticsPage() {
   if (!session?.user?.id) redirect("/auth/login");
   const userId = session.user.id;
 
-  const [dashboard, analytics, customerOptions, profileOptions, domainOptions, mailboxOptions, providerMetrics, heatmapCells] =
+  const [dashboard, analytics, customerOptions, profileOptions, domainOptions, mailboxOptions, providerMetrics, heatmapCells, espDeliverability] =
     await Promise.all([
       getHealthDashboard(userId),
       getHealthAnalytics(userId, {}),
@@ -28,6 +29,7 @@ export default async function AnalyticsPage() {
       getMailboxOptionsForUser(userId),
       getProviderComparison(userId),
       getHeatmap(userId),
+      getEspDeliverabilityData(userId),
     ]);
 
   // Fetch sparklines for degraded mailboxes (depends on dashboard result)
@@ -45,6 +47,7 @@ export default async function AnalyticsPage() {
       mailboxOptions={mailboxOptions}
       sparklines={sparklines}
       providerMetrics={serializeForClient(providerMetrics)}
+      espDeliverability={serializeForClient(espDeliverability)}
       heatmapCells={serializeForClient(heatmapCells)}
     />
   );

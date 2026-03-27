@@ -18,11 +18,67 @@ interface ProviderComparisonCardProps {
   readonly data: readonly ProviderMetrics[];
 }
 
-export function ProviderComparisonCard({ data }: ProviderComparisonCardProps) {
+function ProviderComparisonTableInner({ data }: ProviderComparisonCardProps) {
   if (data.length === 0) return null;
 
-  // Find the best performer for highlighting
   const bestInboxRate = Math.max(...data.map((d) => d.avgInboxRate));
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Provider</TableHead>
+          <TableHead className="text-center">Mailboxes</TableHead>
+          <TableHead className="text-center">Inbox Rate</TableHead>
+          <TableHead className="text-center">Spam Rate</TableHead>
+          <TableHead className="text-center">Reply Rate</TableHead>
+          <TableHead className="text-center">Volume</TableHead>
+          <TableHead className="text-center">Degraded</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.map((p) => (
+          <TableRow key={p.provider}>
+            <TableCell className="font-medium">
+              {formatSequencerType(p.provider)}
+            </TableCell>
+            <TableCell className="text-center">{p.mailboxCount}</TableCell>
+            <TableCell className="text-center">
+              <span className={p.avgInboxRate === bestInboxRate && data.length > 1 ? "text-emerald-600 font-semibold" : ""}>
+                {(p.avgInboxRate * 100).toFixed(1)}%
+              </span>
+            </TableCell>
+            <TableCell className="text-center">
+              <span className={p.avgSpamRate > 0.1 ? "text-red-600" : ""}>
+                {(p.avgSpamRate * 100).toFixed(1)}%
+              </span>
+            </TableCell>
+            <TableCell className="text-center">
+              {(p.replyRate * 100).toFixed(1)}%
+            </TableCell>
+            <TableCell className="text-center text-muted-foreground">
+              {p.totalSent.toLocaleString()}
+            </TableCell>
+            <TableCell className="text-center">
+              {p.degradedCount > 0 ? (
+                <Badge variant="destructive" className="text-xs">
+                  {p.degradedCount}
+                </Badge>
+              ) : (
+                <Badge variant="outline" className="text-xs">0</Badge>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+export { ProviderComparisonTableInner as ProviderComparisonTable };
+
+export function ProviderComparisonCard({ data }: ProviderComparisonCardProps) {
+  if (data.length === 0) return null;
 
   return (
     <Card>
@@ -34,54 +90,7 @@ export function ProviderComparisonCard({ data }: ProviderComparisonCardProps) {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Provider</TableHead>
-              <TableHead className="text-center">Mailboxes</TableHead>
-              <TableHead className="text-center">Inbox Rate</TableHead>
-              <TableHead className="text-center">Spam Rate</TableHead>
-              <TableHead className="text-center">Reply Rate</TableHead>
-              <TableHead className="text-center">Volume</TableHead>
-              <TableHead className="text-center">Degraded</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.map((p) => (
-              <TableRow key={p.provider}>
-                <TableCell className="font-medium">
-                  {formatSequencerType(p.provider)}
-                </TableCell>
-                <TableCell className="text-center">{p.mailboxCount}</TableCell>
-                <TableCell className="text-center">
-                  <span className={p.avgInboxRate === bestInboxRate && data.length > 1 ? "text-emerald-600 font-semibold" : ""}>
-                    {(p.avgInboxRate * 100).toFixed(1)}%
-                  </span>
-                </TableCell>
-                <TableCell className="text-center">
-                  <span className={p.avgSpamRate > 0.1 ? "text-red-600" : ""}>
-                    {(p.avgSpamRate * 100).toFixed(1)}%
-                  </span>
-                </TableCell>
-                <TableCell className="text-center">
-                  {(p.replyRate * 100).toFixed(1)}%
-                </TableCell>
-                <TableCell className="text-center text-muted-foreground">
-                  {p.totalSent.toLocaleString()}
-                </TableCell>
-                <TableCell className="text-center">
-                  {p.degradedCount > 0 ? (
-                    <Badge variant="destructive" className="text-xs">
-                      {p.degradedCount}
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-xs">0</Badge>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <ProviderComparisonTableInner data={data} />
       </CardContent>
     </Card>
   );
