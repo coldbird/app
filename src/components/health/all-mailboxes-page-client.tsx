@@ -92,8 +92,8 @@ export function AllMailboxesPageClient({
 
     startTransition(async () => {
       const [profileResult, domainResult, dataResult] = await Promise.all([
-        getProfileOptionsAction(newCustomerId),
-        getDomainOptionsAction(newCustomerId),
+        getProfileOptionsAction({ customerId: newCustomerId }),
+        getDomainOptionsAction({ customerId: newCustomerId }),
         getMailboxesHealthPaginatedAction({
           page: 1,
           search: search || undefined,
