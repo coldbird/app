@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { IconShieldSearch, IconSettings, IconSearch, IconX, IconPlayerPlay } from "@tabler/icons-react";
+import { IconShieldSearch, IconSettings, IconSearch, IconX, IconPlayerPlay, IconDownload } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -13,7 +13,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { DomainFilterCombobox } from "@/components/health/domain-filter-combobox";
 import { SpamTestRunButton } from "@/components/spam-test/spam-test-run-button";
 import { SpamTestBulkRunDialog } from "@/components/spam-test/spam-test-bulk-run-dialog";
-import { getUntestedMailboxesAction } from "@/actions/spam-test.actions";
+import { getUntestedMailboxesAction, exportSpamTestReportAction } from "@/actions/spam-test.actions";
 import { cn } from "@/lib/utils";
 import type { SpamTestDashboardItem, SpamTestDaySummary } from "@/types";
 import type { HealthDomainOption } from "@/types/health.types";
@@ -63,6 +63,7 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
   const [bulkRunOpen, setBulkRunOpen] = useState(false);
   const [bulkRunLoading, setBulkRunLoading] = useState(false);
   const [bulkRunMailboxes, setBulkRunMailboxes] = useState<{ id: string; emailAddress: string }[]>([]);
+  const [exporting, setExporting] = useState(false);
 
   async function handleBulkRunOpen() {
     setBulkRunOpen(true);
@@ -73,6 +74,24 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
       setBulkRunMailboxes(result.data);
     }
     setBulkRunLoading(false);
+  }
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      const result = await exportSpamTestReportAction();
+      if (result.success && result.data) {
+        const blob = new Blob([result.data], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `spam-test-report-${new Date().toISOString().split("T")[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    } finally {
+      setExporting(false);
+    }
   }
 
   const itemMap = useMemo(
@@ -122,6 +141,15 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
         title="Spam Test"
         description="Inbox placement monitoring — last 4 days results per active mailbox."
       >
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExport}
+          disabled={exporting || mailboxOptions.length === 0}
+        >
+          <IconDownload className="mr-2 size-4" />
+          {exporting ? "Exporting…" : "Export CSV"}
+        </Button>
         <Button
           variant="outline"
           size="sm"

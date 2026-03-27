@@ -9,6 +9,7 @@ import {
   lookupSeedEmailProviders,
   startManualSpamTest,
   pollManualSpamTestResults,
+  generateSpamTestExportCsv,
 } from "@/services/spam-test.service";
 import { findUntestedMailboxesForToday } from "@/repositories/spam-test.repository";
 import { saveSpamTestConfigSchema } from "@/lib/validators/spam-test";
@@ -89,4 +90,10 @@ export async function getUntestedMailboxesAction(): Promise<
     const data = await findUntestedMailboxesForToday(userId);
     return { success: true, data };
   });
+}
+
+// ─── Export ──────────────────────────────────────────────────────────────────
+
+export async function exportSpamTestReportAction(): Promise<ActionResult<string>> {
+  return withAuth((userId) => generateSpamTestExportCsv(userId));
 }

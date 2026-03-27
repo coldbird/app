@@ -18,6 +18,7 @@ import {
   saveSpamTestResults,
   findSpamTestsByMailbox,
   findSpamTestDashboardData,
+  findMailboxesForSpamTestExport,
 } from "@/repositories/spam-test.repository";
 import {
   fetchSpamResultsForMailbox,
@@ -810,4 +811,140 @@ export async function pollManualSpamTestResults(
       error: err instanceof Error ? err.message : "Failed to poll spam test results.",
     };
   }
+}
+
+// ─── CSV Export ──────────────────────────────────────────────────────────────
+
+function escapeCsvField(value: string): string {
+  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export async function generateSpamTestExportCsv(
+  userId: string,
+): Promise<ActionResult<string>> {
+  const mailboxes = await findMailboxesForSpamTestExport(userId);
+
+  const headers = [
+    "Email",
+    "Mailbox Status",
+    "Domain",
+    "Domain Age (Days)",
+    "Health Score",
+    "Avg Spam Test %",
+    "Last Spam Test %",
+    "2nd Last Spam Test %",
+    "3rd Last Spam Test %",
+    "4th Last Spam Test %",
+    "Last Spam Test Date",
+    "Inbox Rate (Warmup %)",
+    "Spam Rate (Warmup %)",
+    "Reply Rate (Warmup %)",
+    "Customer Name",
+    "Profile Name",
+    "Provider",
+    "Sequencer Name",
+    "Warmup Status",
+    "Total Warmup Emails",
+    "To Spam",
+    "Creation Date",
+  ];
+
+  const today = new Date();
+
+  const computed = mailboxes.map((mb) => {
+    const customerName = mb.domain?.customer?.name ?? "";
+    const domainName = mb.domain?.name ?? "";
+    const domainAgeDays = mb.domain?.createdAt
+      ? Math.floor((today.getTime() - new Date(mb.domain.createdAt).getTime()) / 86_400_000)
+      : "";
+    const profileName = mb.virtualProfile
+      ? `${mb.virtualProfile.firstName ?? ""} ${mb.virtualProfile.lastName ?? ""}`.trim()
+      : "";
+    const provider = mb.provider ?? "";
+    const mailboxStatus = mb.status ?? "";
+    const email = mb.emailAddress;
+    const createdAt = mb.createdAt.toISOString().split("T")[0];
+
+    const sequencerNames = mb.sequencerMailboxes
+      .map((sm) => sm.sequencer.name)
+      .filter(Boolean)
+      .join(", ");
+
+    const warmupStatuses = [...new Set(
+      mb.sequencerMailboxes.map((sm) => sm.warmupStatus).filter(Boolean),
+    )].join(", ");
+
+    const totalSent = mb.dailySummaries.reduce((sum, d) => sum + d.sent, 0);
+    const totalSpam = mb.dailySummaries.reduce((sum, d) => sum + d.landedSpam, 0);
+    const totalReplied = mb.dailySummaries.reduce((sum, d) => sum + d.replied, 0);
+
+    const latestInboxRate = mb.dailySummaries.length > 0
+      ? ((mb.dailySummaries[0].inboxRate ?? 0) * 100).toFixed(1)
+      : "";
+
+    const latestSpamRate = mb.dailySummaries.length > 0
+      ? ((mb.dailySummaries[0].spamRate ?? 0) * 100).toFixed(1)
+      : "";
+
+    const healthScore = mb.dailySummaries.length > 0
+      ? ((mb.dailySummaries[0].healthScore ?? 0) * 100).toFixed(1)
+      : "";
+
+    const replyRate = totalSent > 0
+      ? ((totalReplied / totalSent) * 100).toFixed(1)
+      : "";
+
+    const completedTests = mb.spamTests;
+    const avgSpamTestNum = completedTests.length > 0
+      ? (completedTests.reduce((sum, t) => sum + (t.inboxRate ?? 0), 0) / completedTests.length) * 100
+      : null;
+    const avgSpamTest = avgSpamTestNum !== null ? avgSpamTestNum.toFixed(1) : "";
+
+    const testScores = [0, 1, 2, 3].map((i) =>
+      completedTests[i] != null ? ((completedTests[i].inboxRate ?? 0) * 100).toFixed(1) : "",
+    );
+
+    const lastTestDate = completedTests[0]?.scheduledAt
+      ? completedTests[0].scheduledAt.toISOString().split("T")[0]
+      : "";
+
+    return {
+      avgSpamTestNum,
+      cols: [
+        email,
+        mailboxStatus,
+        domainName,
+        String(domainAgeDays),
+        healthScore,
+        avgSpamTest,
+        ...testScores,
+        lastTestDate,
+        latestInboxRate,
+        latestSpamRate,
+        replyRate,
+        customerName,
+        profileName,
+        provider,
+        sequencerNames,
+        warmupStatuses,
+        String(totalSent),
+        String(totalSpam),
+        createdAt,
+      ].map(escapeCsvField),
+    };
+  });
+
+  // Sort worst health first (lowest avg spam test %, nulls last)
+  computed.sort((a, b) => {
+    const aVal = a.avgSpamTestNum ?? Infinity;
+    const bVal = b.avgSpamTestNum ?? Infinity;
+    return aVal - bVal;
+  });
+
+  const csv = [headers.join(","), ...computed.map((r) => r.cols.join(","))].join("\n");
+
+  return { success: true, data: csv };
 }

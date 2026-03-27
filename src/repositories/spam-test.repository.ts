@@ -275,3 +275,49 @@ export async function findSpamTestDashboardData(userId: string, days: number) {
     orderBy: { scheduledAt: "desc" },
   });
 }
+
+// ─── CSV Export ──────────────────────────────────────────────────────────────
+
+export async function findMailboxesForSpamTestExport(userId: string) {
+  return prisma.mailbox.findMany({
+    where: {
+      deletedAt: null,
+      status: "ACTIVE",
+      domain: { customer: { userId }, deletedAt: null },
+    },
+    select: {
+      id: true,
+      emailAddress: true,
+      provider: true,
+      status: true,
+      createdAt: true,
+      domain: {
+        select: {
+          name: true,
+          createdAt: true,
+          customer: { select: { name: true } },
+        },
+      },
+      virtualProfile: {
+        select: { firstName: true, lastName: true },
+      },
+      sequencerMailboxes: {
+        select: {
+          warmupStatus: true,
+          sequencer: { select: { name: true } },
+        },
+      },
+      dailySummaries: {
+        select: { sent: true, landedSpam: true, landedInbox: true, replied: true, inboxRate: true, spamRate: true, healthScore: true },
+        orderBy: { date: "desc" },
+      },
+      spamTests: {
+        where: { status: "COMPLETED" },
+        select: { inboxRate: true, scheduledAt: true },
+        orderBy: { scheduledAt: "desc" },
+        take: 4,
+      },
+    },
+    orderBy: { emailAddress: "asc" },
+  });
+}
