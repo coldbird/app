@@ -1076,7 +1076,7 @@ export async function generateSpamTestExportCsv(
     const avgSpamTest = avgSpamTestPct !== null ? avgSpamTestPct.toFixed(1) : "";
 
     const testScoreStrs = [0, 1, 2, 3].map((i) =>
-      testScoresPct[i] != null ? testScoresPct[i].toFixed(1) : "",
+      testScoresPct[i] !== null && testScoresPct[i] !== undefined ? testScoresPct[i].toFixed(1) : "",
     );
 
     const lastTestDate = completedTests[0]?.scheduledAt

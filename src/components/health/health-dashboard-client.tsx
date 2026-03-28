@@ -64,10 +64,10 @@ export function HealthDashboardClient({
         getEspDeliverabilityAction(filters),
         getProviderComparisonAction(filters),
       ]);
-      if (deliverabilityResult.success) {
+      if (deliverabilityResult.success && deliverabilityResult.data) {
         setDeliverabilityData(deliverabilityResult.data);
       }
-      if (providerResult.success) {
+      if (providerResult.success && providerResult.data) {
         setProviderData(providerResult.data);
       }
     });

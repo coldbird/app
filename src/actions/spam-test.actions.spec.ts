@@ -38,7 +38,7 @@ describe("getUntestedMailboxesAction", () => {
   });
 
   it("should fail when not authenticated", async () => {
-    const authModule = require("@/lib/auth") as { auth: jest.Mock };
+    const authModule = require("@/lib/auth") as { auth: jest.Mock<any> };
     authModule.auth.mockResolvedValue(null);
 
     const result = await getUntestedMailboxesAction();

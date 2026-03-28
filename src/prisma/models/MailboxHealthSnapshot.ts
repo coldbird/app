@@ -61,6 +61,7 @@ export type MailboxHealthSnapshotMinAggregateOutputType = {
   landedSpam: number | null
   replied: number | null
   isDegraded: boolean | null
+  degradationReason: string | null
   warmupScore: number | null
   dailyLimit: number | null
   accountStatus: string | null
@@ -79,6 +80,7 @@ export type MailboxHealthSnapshotMaxAggregateOutputType = {
   landedSpam: number | null
   replied: number | null
   isDegraded: boolean | null
+  degradationReason: string | null
   warmupScore: number | null
   dailyLimit: number | null
   accountStatus: string | null
@@ -97,6 +99,7 @@ export type MailboxHealthSnapshotCountAggregateOutputType = {
   landedSpam: number
   replied: number
   isDegraded: number
+  degradationReason: number
   warmupScore: number
   dailyLimit: number
   accountStatus: number
@@ -141,6 +144,7 @@ export type MailboxHealthSnapshotMinAggregateInputType = {
   landedSpam?: true
   replied?: true
   isDegraded?: true
+  degradationReason?: true
   warmupScore?: true
   dailyLimit?: true
   accountStatus?: true
@@ -159,6 +163,7 @@ export type MailboxHealthSnapshotMaxAggregateInputType = {
   landedSpam?: true
   replied?: true
   isDegraded?: true
+  degradationReason?: true
   warmupScore?: true
   dailyLimit?: true
   accountStatus?: true
@@ -177,6 +182,7 @@ export type MailboxHealthSnapshotCountAggregateInputType = {
   landedSpam?: true
   replied?: true
   isDegraded?: true
+  degradationReason?: true
   warmupScore?: true
   dailyLimit?: true
   accountStatus?: true
@@ -282,6 +288,7 @@ export type MailboxHealthSnapshotGroupByOutputType = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason: string | null
   warmupScore: number | null
   dailyLimit: number | null
   accountStatus: string | null
@@ -323,6 +330,7 @@ export type MailboxHealthSnapshotWhereInput = {
   landedSpam?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   replied?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   isDegraded?: Prisma.BoolFilter<"MailboxHealthSnapshot"> | boolean
+  degradationReason?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
   warmupScore?: Prisma.FloatNullableFilter<"MailboxHealthSnapshot"> | number | null
   dailyLimit?: Prisma.IntNullableFilter<"MailboxHealthSnapshot"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
@@ -342,6 +350,7 @@ export type MailboxHealthSnapshotOrderByWithRelationInput = {
   landedSpam?: Prisma.SortOrder
   replied?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupScore?: Prisma.SortOrderInput | Prisma.SortOrder
   dailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -364,6 +373,7 @@ export type MailboxHealthSnapshotWhereUniqueInput = Prisma.AtLeast<{
   landedSpam?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   replied?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   isDegraded?: Prisma.BoolFilter<"MailboxHealthSnapshot"> | boolean
+  degradationReason?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
   warmupScore?: Prisma.FloatNullableFilter<"MailboxHealthSnapshot"> | number | null
   dailyLimit?: Prisma.IntNullableFilter<"MailboxHealthSnapshot"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
@@ -383,6 +393,7 @@ export type MailboxHealthSnapshotOrderByWithAggregationInput = {
   landedSpam?: Prisma.SortOrder
   replied?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   warmupScore?: Prisma.SortOrderInput | Prisma.SortOrder
   dailyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   accountStatus?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -409,6 +420,7 @@ export type MailboxHealthSnapshotScalarWhereWithAggregatesInput = {
   landedSpam?: Prisma.IntWithAggregatesFilter<"MailboxHealthSnapshot"> | number
   replied?: Prisma.IntWithAggregatesFilter<"MailboxHealthSnapshot"> | number
   isDegraded?: Prisma.BoolWithAggregatesFilter<"MailboxHealthSnapshot"> | boolean
+  degradationReason?: Prisma.StringNullableWithAggregatesFilter<"MailboxHealthSnapshot"> | string | null
   warmupScore?: Prisma.FloatNullableWithAggregatesFilter<"MailboxHealthSnapshot"> | number | null
   dailyLimit?: Prisma.IntNullableWithAggregatesFilter<"MailboxHealthSnapshot"> | number | null
   accountStatus?: Prisma.StringNullableWithAggregatesFilter<"MailboxHealthSnapshot"> | string | null
@@ -426,6 +438,7 @@ export type MailboxHealthSnapshotCreateInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -445,6 +458,7 @@ export type MailboxHealthSnapshotUncheckedCreateInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -462,6 +476,7 @@ export type MailboxHealthSnapshotUpdateInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -481,6 +496,7 @@ export type MailboxHealthSnapshotUncheckedUpdateInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -499,6 +515,7 @@ export type MailboxHealthSnapshotCreateManyInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -516,6 +533,7 @@ export type MailboxHealthSnapshotUpdateManyMutationInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -534,6 +552,7 @@ export type MailboxHealthSnapshotUncheckedUpdateManyInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -562,6 +581,7 @@ export type MailboxHealthSnapshotCountOrderByAggregateInput = {
   landedSpam?: Prisma.SortOrder
   replied?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   warmupScore?: Prisma.SortOrder
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
@@ -592,6 +612,7 @@ export type MailboxHealthSnapshotMaxOrderByAggregateInput = {
   landedSpam?: Prisma.SortOrder
   replied?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   warmupScore?: Prisma.SortOrder
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
@@ -610,6 +631,7 @@ export type MailboxHealthSnapshotMinOrderByAggregateInput = {
   landedSpam?: Prisma.SortOrder
   replied?: Prisma.SortOrder
   isDegraded?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   warmupScore?: Prisma.SortOrder
   dailyLimit?: Prisma.SortOrder
   accountStatus?: Prisma.SortOrder
@@ -689,6 +711,7 @@ export type MailboxHealthSnapshotCreateWithoutMailboxInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -706,6 +729,7 @@ export type MailboxHealthSnapshotUncheckedCreateWithoutMailboxInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -753,6 +777,7 @@ export type MailboxHealthSnapshotScalarWhereInput = {
   landedSpam?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   replied?: Prisma.IntFilter<"MailboxHealthSnapshot"> | number
   isDegraded?: Prisma.BoolFilter<"MailboxHealthSnapshot"> | boolean
+  degradationReason?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
   warmupScore?: Prisma.FloatNullableFilter<"MailboxHealthSnapshot"> | number | null
   dailyLimit?: Prisma.IntNullableFilter<"MailboxHealthSnapshot"> | number | null
   accountStatus?: Prisma.StringNullableFilter<"MailboxHealthSnapshot"> | string | null
@@ -770,6 +795,7 @@ export type MailboxHealthSnapshotCreateManyMailboxInput = {
   landedSpam: number
   replied: number
   isDegraded: boolean
+  degradationReason?: string | null
   warmupScore?: number | null
   dailyLimit?: number | null
   accountStatus?: string | null
@@ -787,6 +813,7 @@ export type MailboxHealthSnapshotUpdateWithoutMailboxInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -804,6 +831,7 @@ export type MailboxHealthSnapshotUncheckedUpdateWithoutMailboxInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -821,6 +849,7 @@ export type MailboxHealthSnapshotUncheckedUpdateManyWithoutMailboxInput = {
   landedSpam?: Prisma.IntFieldUpdateOperationsInput | number
   replied?: Prisma.IntFieldUpdateOperationsInput | number
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   warmupScore?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   dailyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   accountStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -841,6 +870,7 @@ export type MailboxHealthSnapshotSelect<ExtArgs extends runtime.Types.Extensions
   landedSpam?: boolean
   replied?: boolean
   isDegraded?: boolean
+  degradationReason?: boolean
   warmupScore?: boolean
   dailyLimit?: boolean
   accountStatus?: boolean
@@ -860,6 +890,7 @@ export type MailboxHealthSnapshotSelectCreateManyAndReturn<ExtArgs extends runti
   landedSpam?: boolean
   replied?: boolean
   isDegraded?: boolean
+  degradationReason?: boolean
   warmupScore?: boolean
   dailyLimit?: boolean
   accountStatus?: boolean
@@ -879,6 +910,7 @@ export type MailboxHealthSnapshotSelectUpdateManyAndReturn<ExtArgs extends runti
   landedSpam?: boolean
   replied?: boolean
   isDegraded?: boolean
+  degradationReason?: boolean
   warmupScore?: boolean
   dailyLimit?: boolean
   accountStatus?: boolean
@@ -898,6 +930,7 @@ export type MailboxHealthSnapshotSelectScalar = {
   landedSpam?: boolean
   replied?: boolean
   isDegraded?: boolean
+  degradationReason?: boolean
   warmupScore?: boolean
   dailyLimit?: boolean
   accountStatus?: boolean
@@ -905,7 +938,7 @@ export type MailboxHealthSnapshotSelectScalar = {
   createdAt?: boolean
 }
 
-export type MailboxHealthSnapshotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "mailboxId" | "healthScore" | "inboxRate" | "spamRate" | "sent" | "landedInbox" | "landedSpam" | "replied" | "isDegraded" | "warmupScore" | "dailyLimit" | "accountStatus" | "checkedAt" | "createdAt", ExtArgs["result"]["mailboxHealthSnapshot"]>
+export type MailboxHealthSnapshotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "mailboxId" | "healthScore" | "inboxRate" | "spamRate" | "sent" | "landedInbox" | "landedSpam" | "replied" | "isDegraded" | "degradationReason" | "warmupScore" | "dailyLimit" | "accountStatus" | "checkedAt" | "createdAt", ExtArgs["result"]["mailboxHealthSnapshot"]>
 export type MailboxHealthSnapshotInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   mailbox?: boolean | Prisma.MailboxDefaultArgs<ExtArgs>
 }
@@ -932,6 +965,7 @@ export type $MailboxHealthSnapshotPayload<ExtArgs extends runtime.Types.Extensio
     landedSpam: number
     replied: number
     isDegraded: boolean
+    degradationReason: string | null
     warmupScore: number | null
     dailyLimit: number | null
     accountStatus: string | null
@@ -1371,6 +1405,7 @@ export interface MailboxHealthSnapshotFieldRefs {
   readonly landedSpam: Prisma.FieldRef<"MailboxHealthSnapshot", 'Int'>
   readonly replied: Prisma.FieldRef<"MailboxHealthSnapshot", 'Int'>
   readonly isDegraded: Prisma.FieldRef<"MailboxHealthSnapshot", 'Boolean'>
+  readonly degradationReason: Prisma.FieldRef<"MailboxHealthSnapshot", 'String'>
   readonly warmupScore: Prisma.FieldRef<"MailboxHealthSnapshot", 'Float'>
   readonly dailyLimit: Prisma.FieldRef<"MailboxHealthSnapshot", 'Int'>
   readonly accountStatus: Prisma.FieldRef<"MailboxHealthSnapshot", 'String'>

@@ -242,7 +242,6 @@ export async function reevaluateDegradationAfterSpamTests(
   }> = [];
 
   const now = new Date();
-  const threshold = HEALTH_CONSTANTS.INBOX_RATE_THRESHOLD;
 
   for (const mb of mailboxes) {
     const spamData = spamTestRates.get(mb.id);

@@ -43,7 +43,7 @@ export function MailboxProviderTrendChart({ data }: MailboxProviderTrendChartPro
 
   // Pivot data: from flat rows to { date, GSUITE, MICROSOFT365, SMTP }
   const providers = [...new Set(data.map((d) => d.provider))];
-  const dateMap = new Map<string, Record<string, number>>();
+  const dateMap = new Map<string, Record<string, string | number>>();
 
   for (const row of data) {
     const entry = dateMap.get(row.date) ?? { date: row.date };
@@ -52,7 +52,7 @@ export function MailboxProviderTrendChart({ data }: MailboxProviderTrendChartPro
   }
 
   const chartData = [...dateMap.values()].sort((a, b) =>
-    (a.date as string).localeCompare(b.date as string),
+    String(a.date).localeCompare(String(b.date)),
   );
 
   const chartConfig = Object.fromEntries(

@@ -77,6 +77,7 @@ const makeComputedHealth = (
   isDegraded: false,
   wasDegraded: false,
   degradedAt: null,
+  degradationReason: null,
   warmupScore: 70,
   dailyLimit: 50,
   accountStatus: "active",

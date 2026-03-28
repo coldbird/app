@@ -91,6 +91,7 @@ export type MailboxMinAggregateOutputType = {
   isDegraded: boolean | null
   lastHealthCheck: Date | null
   degradedAt: Date | null
+  degradationReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -137,6 +138,7 @@ export type MailboxMaxAggregateOutputType = {
   isDegraded: boolean | null
   lastHealthCheck: Date | null
   degradedAt: Date | null
+  degradationReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
   deletedAt: Date | null
@@ -183,6 +185,7 @@ export type MailboxCountAggregateOutputType = {
   isDegraded: number
   lastHealthCheck: number
   degradedAt: number
+  degradationReason: number
   createdAt: number
   updatedAt: number
   deletedAt: number
@@ -255,6 +258,7 @@ export type MailboxMinAggregateInputType = {
   isDegraded?: true
   lastHealthCheck?: true
   degradedAt?: true
+  degradationReason?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -301,6 +305,7 @@ export type MailboxMaxAggregateInputType = {
   isDegraded?: true
   lastHealthCheck?: true
   degradedAt?: true
+  degradationReason?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -347,6 +352,7 @@ export type MailboxCountAggregateInputType = {
   isDegraded?: true
   lastHealthCheck?: true
   degradedAt?: true
+  degradationReason?: true
   createdAt?: true
   updatedAt?: true
   deletedAt?: true
@@ -480,6 +486,7 @@ export type MailboxGroupByOutputType = {
   isDegraded: boolean
   lastHealthCheck: Date | null
   degradedAt: Date | null
+  degradationReason: string | null
   createdAt: Date
   updatedAt: Date
   deletedAt: Date | null
@@ -549,6 +556,7 @@ export type MailboxWhereInput = {
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   degradedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  degradationReason?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -603,6 +611,7 @@ export type MailboxOrderByWithRelationInput = {
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
   degradedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  degradationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -660,6 +669,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   degradedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  degradationReason?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -714,6 +724,7 @@ export type MailboxOrderByWithAggregationInput = {
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrderInput | Prisma.SortOrder
   degradedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  degradationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -768,6 +779,7 @@ export type MailboxScalarWhereWithAggregatesInput = {
   isDegraded?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
   degradedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
+  degradationReason?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Mailbox"> | Date | string
   deletedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Mailbox"> | Date | string | null
@@ -811,6 +823,7 @@ export type MailboxCreateInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -865,6 +878,7 @@ export type MailboxUncheckedCreateInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -913,6 +927,7 @@ export type MailboxUpdateInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -967,6 +982,7 @@ export type MailboxUncheckedUpdateInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1018,6 +1034,7 @@ export type MailboxCreateManyInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1061,6 +1078,7 @@ export type MailboxUpdateManyMutationInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1107,6 +1125,7 @@ export type MailboxUncheckedUpdateManyInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1163,6 +1182,7 @@ export type MailboxCountOrderByAggregateInput = {
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
   degradedAt?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -1221,6 +1241,7 @@ export type MailboxMaxOrderByAggregateInput = {
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
   degradedAt?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -1267,6 +1288,7 @@ export type MailboxMinOrderByAggregateInput = {
   isDegraded?: Prisma.SortOrder
   lastHealthCheck?: Prisma.SortOrder
   degradedAt?: Prisma.SortOrder
+  degradationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrder
@@ -1543,6 +1565,7 @@ export type MailboxCreateWithoutDomainInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1595,6 +1618,7 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1675,6 +1699,7 @@ export type MailboxScalarWhereInput = {
   isDegraded?: Prisma.BoolFilter<"Mailbox"> | boolean
   lastHealthCheck?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
   degradedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
+  degradationReason?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Mailbox"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Mailbox"> | Date | string | null
@@ -1718,6 +1743,7 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1770,6 +1796,7 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1844,6 +1871,7 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1897,6 +1925,7 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -1960,6 +1989,7 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2013,6 +2043,7 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2060,6 +2091,7 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2112,6 +2144,7 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2186,6 +2219,7 @@ export type MailboxCreateWithoutHealthSnapshotsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2239,6 +2273,7 @@ export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2302,6 +2337,7 @@ export type MailboxUpdateWithoutHealthSnapshotsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2355,6 +2391,7 @@ export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2402,6 +2439,7 @@ export type MailboxCreateWithoutDailySummariesInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2455,6 +2493,7 @@ export type MailboxUncheckedCreateWithoutDailySummariesInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2518,6 +2557,7 @@ export type MailboxUpdateWithoutDailySummariesInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2571,6 +2611,7 @@ export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2618,6 +2659,7 @@ export type MailboxCreateWithoutBookingsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2671,6 +2713,7 @@ export type MailboxUncheckedCreateWithoutBookingsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2734,6 +2777,7 @@ export type MailboxUpdateWithoutBookingsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2787,6 +2831,7 @@ export type MailboxUncheckedUpdateWithoutBookingsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -2834,6 +2879,7 @@ export type MailboxCreateWithoutSpamTestsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2887,6 +2933,7 @@ export type MailboxUncheckedCreateWithoutSpamTestsInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -2950,6 +2997,7 @@ export type MailboxUpdateWithoutSpamTestsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3003,6 +3051,7 @@ export type MailboxUncheckedUpdateWithoutSpamTestsInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3052,6 +3101,7 @@ export type MailboxCreateManyDomainInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -3095,6 +3145,7 @@ export type MailboxUpdateWithoutDomainInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3147,6 +3198,7 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3197,6 +3249,7 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3242,6 +3295,7 @@ export type MailboxCreateManyVirtualProfileInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -3285,6 +3339,7 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3337,6 +3392,7 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3387,6 +3443,7 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3432,6 +3489,7 @@ export type MailboxCreateManyWarmupStrategyInput = {
   isDegraded?: boolean
   lastHealthCheck?: Date | string | null
   degradedAt?: Date | string | null
+  degradationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
@@ -3475,6 +3533,7 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3527,6 +3586,7 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3577,6 +3637,7 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastHealthCheck?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   degradedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  degradationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -3690,6 +3751,7 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   isDegraded?: boolean
   lastHealthCheck?: boolean
   degradedAt?: boolean
+  degradationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -3745,6 +3807,7 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   isDegraded?: boolean
   lastHealthCheck?: boolean
   degradedAt?: boolean
+  degradationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -3794,6 +3857,7 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   isDegraded?: boolean
   lastHealthCheck?: boolean
   degradedAt?: boolean
+  degradationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
@@ -3843,12 +3907,13 @@ export type MailboxSelectScalar = {
   isDegraded?: boolean
   lastHealthCheck?: boolean
   degradedAt?: boolean
+  degradationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   deletedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "oauthAccessToken" | "oauthRefreshToken" | "oauthTokenExpiresAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "oauthAccessToken" | "oauthRefreshToken" | "oauthTokenExpiresAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "degradationReason" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -3924,6 +3989,7 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     isDegraded: boolean
     lastHealthCheck: Date | null
     degradedAt: Date | null
+    degradationReason: string | null
     createdAt: Date
     updatedAt: Date
     deletedAt: Date | null
@@ -4398,6 +4464,7 @@ export interface MailboxFieldRefs {
   readonly isDegraded: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly lastHealthCheck: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly degradedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
+  readonly degradationReason: Prisma.FieldRef<"Mailbox", 'String'>
   readonly createdAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>
   readonly deletedAt: Prisma.FieldRef<"Mailbox", 'DateTime'>

@@ -84,7 +84,7 @@ beforeEach(() => {
 
 describe("listFolders", () => {
   it("uses accessToken auth when config has accessToken (OAuth2 branch)", async () => {
-    const oauthConfig = { ...config, pass: undefined, accessToken: "oauth-token" };
+    const oauthConfig = { ...config, pass: "", accessToken: "oauth-token" };
     const client = mockImapClient({
       list: jest.fn<any>().mockResolvedValue([
         { name: "INBOX", path: "INBOX", specialUse: "\\Inbox", flags: new Set() },

@@ -2217,6 +2217,8 @@ describe("HealthAnalyticsChart — tickFormatter", () => {
 describe("AllMailboxesPageClient — pagination callback", () => {
   const basePropsForPagination = {
     initialData: { items: [buildAllMailboxItem()], total: 50, page: 1, pageSize: 25, hasMore: true },
+    customerOptions: [],
+    profileOptions: [],
     domainOptions: [{ id: "d1", name: "example.com" }],
     initialStatus: "all" as const,
   };

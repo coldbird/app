@@ -32,8 +32,8 @@ describe("getEspDeliverabilityAction", () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.placementMatrix).toHaveLength(1);
-      expect(result.data.receivingBreakdown).toHaveLength(1);
+      expect(result.data!.placementMatrix).toHaveLength(1);
+      expect(result.data!.receivingBreakdown).toHaveLength(1);
     }
   });
 
@@ -46,7 +46,7 @@ describe("getEspDeliverabilityAction", () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data.placementMatrix).toEqual([]);
+      expect(result.data!.placementMatrix).toEqual([]);
     }
   });
 

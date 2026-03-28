@@ -2624,6 +2624,7 @@ export const MailboxScalarFieldEnum = {
   isDegraded: 'isDegraded',
   lastHealthCheck: 'lastHealthCheck',
   degradedAt: 'degradedAt',
+  degradationReason: 'degradationReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'
@@ -2732,6 +2733,7 @@ export const MailboxHealthSnapshotScalarFieldEnum = {
   landedSpam: 'landedSpam',
   replied: 'replied',
   isDegraded: 'isDegraded',
+  degradationReason: 'degradationReason',
   warmupScore: 'warmupScore',
   dailyLimit: 'dailyLimit',
   accountStatus: 'accountStatus',

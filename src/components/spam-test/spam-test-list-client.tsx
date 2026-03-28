@@ -70,7 +70,7 @@ export function SpamTestListClient({ items, domainOptions, mailboxOptions, seedC
   const PAGE_SIZE = 20;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
+  const [_isPending, startTransition] = useTransition();
 
   // Derive filter state from URL search params (SSR-safe via initialFilters fallback)
   const search = searchParams.get("search") ?? initialFilters.search;

@@ -1,7 +1,6 @@
 "use client";
 
 import type { EspPlacementCell } from "@/types/health.types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,

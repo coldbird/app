@@ -41,15 +41,17 @@ export function SpamTestRunButton({ mailboxId, seedCount }: SpamTestRunButtonPro
   const router = useRouter();
   // Keep seedCount stable in the polling effect via ref
   const seedCountRef = useRef(seedCount);
-  seedCountRef.current = seedCount;
+  useEffect(() => { seedCountRef.current = seedCount; }, [seedCount]);
 
   // Polling effect — re-runs whenever pollState changes
   useEffect(() => {
     if (!pollState) return;
 
     if (pollState.count > MAX_POLLS) {
-      setPhase({ phase: "error", message: "Timed out waiting for results." });
-      setPollState(null);
+      queueMicrotask(() => {
+        setPhase({ phase: "error", message: "Timed out waiting for results." });
+        setPollState(null);
+      });
       return;
     }
 

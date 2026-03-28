@@ -1252,7 +1252,7 @@ describe("AdminService", () => {
 
       jest.resetModules();
       jest.doMock("@/lib/m365-oauth", () => ({
-        refreshM365AccessToken: jest.fn().mockResolvedValue({
+        refreshM365AccessToken: jest.fn<any>().mockResolvedValue({
           accessToken: "new-access-token",
           refreshToken: "new-refresh-token",
           expiresAt: new Date(Date.now() + 3_600_000),
@@ -1276,7 +1276,7 @@ describe("AdminService", () => {
 
       jest.resetModules();
       jest.doMock("@/lib/m365-oauth", () => ({
-        refreshM365AccessToken: jest.fn().mockRejectedValue(new Error("Refresh failed")),
+        refreshM365AccessToken: jest.fn<any>().mockRejectedValue(new Error("Refresh failed")),
       }));
 
       const token = await getValidM365AccessToken("mb1");

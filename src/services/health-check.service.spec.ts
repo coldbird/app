@@ -41,6 +41,7 @@ const healthComputation = require("@/services/health-computation.service") as {
     CHECK_INTERVAL_HOURS: number;
     ANALYTICS_LOOKBACK_DAYS: number;
     MIN_SENT_FOR_EVALUATION: number;
+    MIN_SPAM_TESTS_FOR_EVALUATION: number;
   };
 };
 

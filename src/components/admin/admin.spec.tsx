@@ -447,6 +447,8 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     isAdmin: false,
     appPassword: "app-pw",
     totpSecret: "JBSWY3DPEHPK3PXP",
+    oauthAccessToken: null,
+    oauthTokenExpiresAt: null,
     smtpHost: "smtp.example.com",
     smtpPort: 587,
     smtpUsername: "alice",
@@ -502,6 +504,7 @@ function makeHealthMailbox(overrides: Partial<HealthMailboxItem> = {}): HealthMa
     degradedAt: "2026-02-14T00:00:00Z",
     warmupStartedAt: "2026-01-01T00:00:00Z",
     accountStatus: "ACTIVE",
+    degradationReason: null,
     domain: { id: "dom-1", name: "example.com" },
     virtualProfile: { id: "vp-1", firstName: "Alice", lastName: "Smith" },
     ...overrides,
@@ -2077,6 +2080,7 @@ describe("AdminConnectionTestCard (actual)", () => {
     readonly mailboxId: string;
     readonly provider: string;
     readonly emailAddress: string;
+    readonly oauthConnected?: boolean;
     readonly onTestComplete?: (r: { imap: boolean; smtp: boolean }) => void;
   }> };
 

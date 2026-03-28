@@ -31,7 +31,6 @@ import {
   IconCheck,
   IconAlertTriangle,
   IconSelector,
-  IconInfoCircle,
 } from "@tabler/icons-react";
 import { cn, generateSecurePassword } from "@/lib/utils";
 import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";

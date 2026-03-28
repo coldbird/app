@@ -413,7 +413,7 @@ describe("health.types interface shapes", () => {
   it("HealthMailboxItem — all fields present", () => {
     const item: HealthMailboxItem = {
       id: "m1", emailAddress: "a@b.com", healthScore: 90, isDegraded: false,
-      lastHealthCheck: null, degradedAt: null, warmupStartedAt: null, accountStatus: null,
+      lastHealthCheck: null, degradedAt: null, degradationReason: null, warmupStartedAt: null, accountStatus: null,
       domain: { id: "d1", name: "b.com" },
       virtualProfile: { id: "v1", firstName: "A", lastName: "B" },
     };
