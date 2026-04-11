@@ -20,6 +20,7 @@ interface SettingsCardProps {
   readonly title: string;
   readonly description: string;
   readonly defaultOpen?: boolean;
+  readonly collapsible?: boolean;
   readonly children: ReactNode;
 }
 
@@ -28,8 +29,24 @@ export function SettingsCard({
   title,
   description,
   defaultOpen = false,
+  collapsible = true,
   children,
 }: SettingsCardProps) {
+  if (!collapsible) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            {icon}
+            {title}
+          </CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">{children}</CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <Card>

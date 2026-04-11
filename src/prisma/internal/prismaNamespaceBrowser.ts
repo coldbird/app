@@ -76,7 +76,8 @@ export const ModelName = {
   SpamTestConfig: 'SpamTestConfig',
   SpamTest: 'SpamTest',
   SpamTestResult: 'SpamTestResult',
-  SeedEmailMxLookup: 'SeedEmailMxLookup'
+  SeedEmailMxLookup: 'SeedEmailMxLookup',
+  BillingProfile: 'BillingProfile'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -584,6 +585,40 @@ export const SeedEmailMxLookupScalarFieldEnum = {
 } as const
 
 export type SeedEmailMxLookupScalarFieldEnum = (typeof SeedEmailMxLookupScalarFieldEnum)[keyof typeof SeedEmailMxLookupScalarFieldEnum]
+
+
+export const BillingProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyName: 'companyName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  applyGst: 'applyGst',
+  gstNumber: 'gstNumber',
+  gstStateCode: 'gstStateCode',
+  currency: 'currency',
+  billingStartDate: 'billingStartDate',
+  gsuiteListedPrice: 'gsuiteListedPrice',
+  gsuiteBilledPrice: 'gsuiteBilledPrice',
+  outlookListedPrice: 'outlookListedPrice',
+  outlookBilledPrice: 'outlookBilledPrice',
+  smtpListedPrice: 'smtpListedPrice',
+  smtpBilledPrice: 'smtpBilledPrice',
+  vaEnabled: 'vaEnabled',
+  vaCount: 'vaCount',
+  vaRateType: 'vaRateType',
+  vaRate: 'vaRate',
+  placementTestingEnabled: 'placementTestingEnabled',
+  placementTestingRatePerMailbox: 'placementTestingRatePerMailbox',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
 
 
 export const SortOrder = {

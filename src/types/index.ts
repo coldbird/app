@@ -95,3 +95,13 @@ export type {
 } from "./spam-test.types";
 
 export { SpamTestStatus, SpamPlacement } from "./spam-test.types";
+
+export type {
+  VaRateType,
+  MailboxCounts,
+  BillBreakdown,
+  SerializedBillingProfile,
+  UserBillingRow,
+  BillingProfileData,
+} from "./billing.types";
+export { VA_RATE_TYPES, CURRENCIES } from "./billing.types";

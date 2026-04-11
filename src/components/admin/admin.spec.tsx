@@ -1887,6 +1887,7 @@ describe("AdminSidebar", () => {
     expect(screen.getByText("Overview")).toBeDefined();
     expect(screen.getByText("Mailboxes")).toBeDefined();
     expect(screen.getByText("Users")).toBeDefined();
+    expect(screen.getByText("Billing")).toBeDefined();
     expect(screen.getByText("Trash")).toBeDefined();
     expect(screen.getByText("Health Monitor")).toBeDefined();
   });
@@ -3146,6 +3147,7 @@ describe("AdminSidebar (additional)", () => {
     expect(screen.getByText("Overview")).toBeDefined();
     expect(screen.getByText("Mailboxes")).toBeDefined();
     expect(screen.getByText("Users")).toBeDefined();
+    expect(screen.getByText("Billing")).toBeDefined();
     expect(screen.getByText("Trash")).toBeDefined();
     expect(screen.getByText("Health Monitor")).toBeDefined();
     expect(screen.getByText("Logout")).toBeDefined();

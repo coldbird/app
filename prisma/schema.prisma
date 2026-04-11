@@ -208,6 +208,7 @@ model User {
   bookings          Booking[]
   tags              Tag[]
   spamTestConfig    SpamTestConfig?
+  billingProfile    BillingProfile?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -885,3 +886,55 @@ model SeedEmailMxLookup {
   @@index([email])
 }
 
+// ─── Billing ─────────────────────────────────────────────────────────────────
+
+model BillingProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  // Company & address
+  companyName  String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String?
+  country      String
+  postalCode   String?
+
+  // Tax
+  applyGst     Boolean @default(false)
+  gstNumber    String?
+  gstStateCode String?
+
+  // Currency (ISO 4217: USD | INR | EUR)
+  currency String @default("USD")
+
+  // Billing cycle — day-of-month reused each month
+  billingStartDate DateTime @default(now())
+
+  // Provider pricing (pre-tax, per mailbox per month, USD)
+  // vaRateType: "MONTHLY" | "DAILY" | "HOURLY"
+  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
+  outlookListedPrice Decimal @db.Decimal(10, 2)
+  outlookBilledPrice Decimal @db.Decimal(10, 2)
+  smtpListedPrice    Decimal @db.Decimal(10, 2)
+  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+
+  // Virtual assistant
+  vaEnabled  Boolean @default(false)
+  vaCount    Int     @default(1)
+  vaRateType String  @default("MONTHLY")
+  vaRate     Decimal @db.Decimal(10, 2) @default(750.00)
+
+  // Placement testing
+  placementTestingEnabled          Boolean @default(false)
+  placementTestingRatePerMailbox   Decimal @db.Decimal(10, 2) @default(0.50)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}

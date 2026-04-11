@@ -147,3 +147,8 @@ export type SpamTestResult = Prisma.SpamTestResultModel
  * 
  */
 export type SeedEmailMxLookup = Prisma.SeedEmailMxLookupModel
+/**
+ * Model BillingProfile
+ * 
+ */
+export type BillingProfile = Prisma.BillingProfileModel

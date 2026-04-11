@@ -8,6 +8,7 @@ import {
   IconLogout,
   IconTrash,
   IconHeartRateMonitor,
+  IconCreditCard,
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { Logo } from "@/components/shared";
@@ -44,6 +45,11 @@ const navItems = [
     title: "Users",
     url: "/admin/users",
     icon: IconUsers,
+  },
+  {
+    title: "Billing",
+    url: "/admin/billing",
+    icon: IconCreditCard,
   },
   {
     title: "Trash",
