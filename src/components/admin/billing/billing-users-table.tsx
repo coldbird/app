@@ -110,11 +110,18 @@ export function BillingUsersTable({ users }: BillingUsersTableProps) {
                 )}
               </TableCell>
               <TableCell>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href={`/admin/billing/${row.userId}/profile`}>
-                    {row.hasProfile ? "Edit Profile" : "Create Profile"}
-                  </Link>
-                </Button>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`/admin/billing/${row.userId}/profile`}>
+                      {row.hasProfile ? "Edit Profile" : "Create Profile"}
+                    </Link>
+                  </Button>
+                  {row.hasProfile && (
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/admin/billing/${row.userId}/bills`}>Bills</Link>
+                    </Button>
+                  )}
+                </div>
               </TableCell>
             </TableRow>
           ))}

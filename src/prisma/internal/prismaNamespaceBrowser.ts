@@ -77,7 +77,8 @@ export const ModelName = {
   SpamTest: 'SpamTest',
   SpamTestResult: 'SpamTestResult',
   SeedEmailMxLookup: 'SeedEmailMxLookup',
-  BillingProfile: 'BillingProfile'
+  BillingProfile: 'BillingProfile',
+  MonthlyBill: 'MonthlyBill'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -619,6 +620,41 @@ export const BillingProfileScalarFieldEnum = {
 } as const
 
 export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
+
+
+export const MonthlyBillScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  periodDays: 'periodDays',
+  currency: 'currency',
+  applyGst: 'applyGst',
+  gstRate: 'gstRate',
+  gsuiteListedPrice: 'gsuiteListedPrice',
+  gsuiteBilledPrice: 'gsuiteBilledPrice',
+  outlookListedPrice: 'outlookListedPrice',
+  outlookBilledPrice: 'outlookBilledPrice',
+  smtpListedPrice: 'smtpListedPrice',
+  smtpBilledPrice: 'smtpBilledPrice',
+  vaEnabled: 'vaEnabled',
+  vaCount: 'vaCount',
+  vaRateType: 'vaRateType',
+  vaRate: 'vaRate',
+  placementEnabled: 'placementEnabled',
+  placementRatePerMailbox: 'placementRatePerMailbox',
+  mailboxCount: 'mailboxCount',
+  lineItems: 'lineItems',
+  mailboxSubtotal: 'mailboxSubtotal',
+  vaSubtotal: 'vaSubtotal',
+  placementSubtotal: 'placementSubtotal',
+  subtotal: 'subtotal',
+  gstAmount: 'gstAmount',
+  total: 'total',
+  generatedAt: 'generatedAt'
+} as const
+
+export type MonthlyBillScalarFieldEnum = (typeof MonthlyBillScalarFieldEnum)[keyof typeof MonthlyBillScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,7 +1,13 @@
 "use server";
 
 import type { ActionResult } from "@/types";
-import type { UserBillingRow, BillingProfileData } from "@/types/billing.types";
+import type {
+  UserBillingRow,
+  BillingProfileData,
+  MonthlyBillSummary,
+  MonthlyBillDetail,
+  BackfillBillsResult,
+} from "@/types/billing.types";
 import { billingProfileSchema } from "@/lib/validators/billing";
 import { withValidation } from "@/actions/helpers";
 import {
@@ -9,6 +15,12 @@ import {
   getBillingProfileData,
   saveBillingProfile,
 } from "@/services/billing.service";
+import {
+  listBillsForUser,
+  getBillDetail,
+  generateBillForUser,
+  backfillMissingBills,
+} from "@/services/billing-run.service";
 
 export async function listUsersForBillingAction(): Promise<ActionResult<UserBillingRow[]>> {
   return listUsersForBilling();
@@ -28,4 +40,30 @@ export async function upsertBillingProfileAction(
   return withValidation(billingProfileSchema, raw, (data) =>
     saveBillingProfile(data.userId, data),
   );
+}
+
+export async function listBillsForUserAction(
+  userId: string,
+): Promise<ActionResult<MonthlyBillSummary[]>> {
+  return listBillsForUser(userId);
+}
+
+export async function getBillDetailAction(
+  billId: string,
+): Promise<ActionResult<MonthlyBillDetail>> {
+  return getBillDetail(billId);
+}
+
+export async function triggerBillGenerationAction(
+  userId: string,
+): Promise<ActionResult<MonthlyBillSummary>> {
+  return generateBillForUser(userId);
+}
+
+export async function backfillMissingBillsAction(
+  userId: string,
+  fromDateIso?: string,
+): Promise<ActionResult<BackfillBillsResult>> {
+  const fromDate = fromDateIso ? new Date(fromDateIso) : undefined;
+  return backfillMissingBills(userId, fromDate);
 }

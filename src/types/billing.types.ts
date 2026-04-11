@@ -67,3 +67,66 @@ export interface BillingProfileData {
   readonly userName: string | null;
   readonly userEmail: string;
 }
+
+// ── Monthly Bill Types ────────────────────────────────────────────────────────
+
+/**
+ * One mailbox's contribution to a bill period.
+ * Stored as JSON in MonthlyBill.lineItems — immutable after creation.
+ */
+export interface BillLineItem {
+  readonly mailboxId: string;
+  readonly emailAddress: string;
+  /** 'GSUITE' | 'MICROSOFT365' | 'SMTP' */
+  readonly provider: string;
+  readonly customerId: string;
+  readonly customerName: string;
+  readonly customerPrimaryDomain: string | null;
+  readonly domainName: string;
+  readonly mailboxCreatedAt: string;  // ISO date string — raw mailbox createdAt
+  readonly mailboxActiveFrom: string; // ISO date string (clamped to period start)
+  readonly mailboxActiveTo: string;   // ISO date string (clamped to period end)
+  readonly activeDays: number;
+  readonly listedPricePerMonth: number;
+  readonly billedPricePerMonth: number;
+  readonly listedAmount: number;
+  readonly billedAmount: number;
+  readonly placementRatePerMonth: number;
+  readonly placementAmount: number;
+}
+
+/** Summary row for the bills list table — lineItems JSON is excluded. */
+export interface MonthlyBillSummary {
+  readonly id: string;
+  readonly userId: string;
+  readonly periodStart: string;   // ISO date string
+  readonly periodEnd: string;     // ISO date string
+  readonly periodDays: number;
+  readonly currency: string;
+  readonly mailboxCount: number;
+  readonly mailboxSubtotal: number;
+  readonly vaSubtotal: number;
+  readonly placementSubtotal: number;
+  readonly subtotal: number;
+  readonly gstAmount: number;
+  readonly total: number;
+  readonly generatedAt: string;   // ISO date string
+}
+
+/** Full bill with line items for drill-down view. */
+export interface MonthlyBillDetail extends MonthlyBillSummary {
+  readonly applyGst: boolean;
+  readonly vaEnabled: boolean;
+  readonly vaCount: number;
+  readonly vaRateType: string;
+  readonly vaRate: number;
+  readonly placementEnabled: boolean;
+  readonly placementRatePerMailbox: number;
+  readonly lineItems: BillLineItem[];
+}
+
+/** Result of a backfill operation. */
+export interface BackfillBillsResult {
+  readonly generated: number;
+  readonly errors: string[];
+}

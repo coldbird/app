@@ -410,7 +410,8 @@ export const ModelName = {
   SpamTest: 'SpamTest',
   SpamTestResult: 'SpamTestResult',
   SeedEmailMxLookup: 'SeedEmailMxLookup',
-  BillingProfile: 'BillingProfile'
+  BillingProfile: 'BillingProfile',
+  MonthlyBill: 'MonthlyBill'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2428,6 +2429,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MonthlyBill: {
+      payload: Prisma.$MonthlyBillPayload<ExtArgs>
+      fields: Prisma.MonthlyBillFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MonthlyBillFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MonthlyBillFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        findFirst: {
+          args: Prisma.MonthlyBillFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MonthlyBillFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        findMany: {
+          args: Prisma.MonthlyBillFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>[]
+        }
+        create: {
+          args: Prisma.MonthlyBillCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        createMany: {
+          args: Prisma.MonthlyBillCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MonthlyBillCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>[]
+        }
+        delete: {
+          args: Prisma.MonthlyBillDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        update: {
+          args: Prisma.MonthlyBillUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        deleteMany: {
+          args: Prisma.MonthlyBillDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MonthlyBillUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MonthlyBillUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>[]
+        }
+        upsert: {
+          args: Prisma.MonthlyBillUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MonthlyBillPayload>
+        }
+        aggregate: {
+          args: Prisma.MonthlyBillAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMonthlyBill>
+        }
+        groupBy: {
+          args: Prisma.MonthlyBillGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyBillGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MonthlyBillCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MonthlyBillCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2990,6 +3065,41 @@ export const BillingProfileScalarFieldEnum = {
 } as const
 
 export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
+
+
+export const MonthlyBillScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  periodDays: 'periodDays',
+  currency: 'currency',
+  applyGst: 'applyGst',
+  gstRate: 'gstRate',
+  gsuiteListedPrice: 'gsuiteListedPrice',
+  gsuiteBilledPrice: 'gsuiteBilledPrice',
+  outlookListedPrice: 'outlookListedPrice',
+  outlookBilledPrice: 'outlookBilledPrice',
+  smtpListedPrice: 'smtpListedPrice',
+  smtpBilledPrice: 'smtpBilledPrice',
+  vaEnabled: 'vaEnabled',
+  vaCount: 'vaCount',
+  vaRateType: 'vaRateType',
+  vaRate: 'vaRate',
+  placementEnabled: 'placementEnabled',
+  placementRatePerMailbox: 'placementRatePerMailbox',
+  mailboxCount: 'mailboxCount',
+  lineItems: 'lineItems',
+  mailboxSubtotal: 'mailboxSubtotal',
+  vaSubtotal: 'vaSubtotal',
+  placementSubtotal: 'placementSubtotal',
+  subtotal: 'subtotal',
+  gstAmount: 'gstAmount',
+  total: 'total',
+  generatedAt: 'generatedAt'
+} as const
+
+export type MonthlyBillScalarFieldEnum = (typeof MonthlyBillScalarFieldEnum)[keyof typeof MonthlyBillScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -3572,6 +3682,7 @@ export type GlobalOmitConfig = {
   spamTestResult?: Prisma.SpamTestResultOmit
   seedEmailMxLookup?: Prisma.SeedEmailMxLookupOmit
   billingProfile?: Prisma.BillingProfileOmit
+  monthlyBill?: Prisma.MonthlyBillOmit
 }
 
 /* Types for Logging */

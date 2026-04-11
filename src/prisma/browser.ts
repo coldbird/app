@@ -152,3 +152,8 @@ export type SeedEmailMxLookup = Prisma.SeedEmailMxLookupModel
  * 
  */
 export type BillingProfile = Prisma.BillingProfileModel
+/**
+ * Model MonthlyBill
+ * 
+ */
+export type MonthlyBill = Prisma.MonthlyBillModel

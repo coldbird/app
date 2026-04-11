@@ -107,3 +107,13 @@ export async function upsertBillingProfile(userId: string, data: BillingProfileD
     update: payload,
   });
 }
+
+/** Returns all billing profiles — used by billing cycle cron to find today's users. */
+export async function findAllBillingProfiles() {
+  return prisma.billingProfile.findMany({
+    select: {
+      userId: true,
+      billingStartDate: true,
+    },
+  });
+}

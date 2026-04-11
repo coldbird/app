@@ -86,6 +86,16 @@ export default $config({
       },
     });
 
+    // Billing Run — daily at midnight UTC (generates monthly bills on each user's cycle day)
+    new sst.aws.Cron("BillingRunCron", {
+      schedule: "cron(0 0 * * ? *)",
+      job: {
+        handler: "src/cron/billing-run.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
     return {
       url: app.url,
     };

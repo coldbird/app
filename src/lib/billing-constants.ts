@@ -25,3 +25,9 @@ export const VA_MONTHLY_MULTIPLIER = {
   DAILY: 30,
   HOURLY: 240, // 8 hrs/day × 30 days
 } as const;
+
+/**
+ * Working hours per day used for HOURLY VA billing in actual monthly bills.
+ * Distinct from VA_MONTHLY_MULTIPLIER which is only for preview estimates.
+ */
+export const HOURS_PER_WORK_DAY = 8;

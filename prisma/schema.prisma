@@ -209,6 +209,7 @@ model User {
   tags              Tag[]
   spamTestConfig    SpamTestConfig?
   billingProfile    BillingProfile?
+  monthlyBills      MonthlyBill[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -936,5 +937,56 @@ model BillingProfile {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([userId])
+}
+
+// ─── Monthly Bill ────────────────────────────────────────────────────────────
+
+model MonthlyBill {
+  id         String   @id @default(cuid())
+  userId     String
+
+  // Period (immutable once created)
+  periodStart DateTime
+  periodEnd   DateTime
+  periodDays  Int
+
+  // Rate snapshot — frozen at generation time
+  currency String
+  applyGst Boolean
+  gstRate  Decimal @db.Decimal(5, 4) @default(0.18)
+
+  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
+  outlookListedPrice Decimal @db.Decimal(10, 2)
+  outlookBilledPrice Decimal @db.Decimal(10, 2)
+  smtpListedPrice    Decimal @db.Decimal(10, 2)
+  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+
+  vaEnabled  Boolean
+  vaCount    Int     @default(0)
+  vaRateType String  @default("MONTHLY")
+  vaRate     Decimal @db.Decimal(10, 2) @default(0)
+
+  placementEnabled         Boolean
+  placementRatePerMailbox  Decimal @db.Decimal(10, 2) @default(0)
+
+  // Mailbox line items — stored as JSON, immutable after creation
+  mailboxCount Int
+  lineItems    Json
+
+  // Pre-computed totals
+  mailboxSubtotal   Decimal @db.Decimal(10, 2)
+  vaSubtotal        Decimal @db.Decimal(10, 2)
+  placementSubtotal Decimal @db.Decimal(10, 2)
+  subtotal          Decimal @db.Decimal(10, 2)
+  gstAmount         Decimal @db.Decimal(10, 2)
+  total             Decimal @db.Decimal(10, 2)
+
+  generatedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodStart])
   @@index([userId])
 }
