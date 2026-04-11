@@ -157,3 +157,8 @@ export type BillingProfile = Prisma.BillingProfileModel
  * 
  */
 export type MonthlyBill = Prisma.MonthlyBillModel
+/**
+ * Model InvoiceSequence
+ * 
+ */
+export type InvoiceSequence = Prisma.InvoiceSequenceModel

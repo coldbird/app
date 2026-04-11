@@ -168,6 +168,9 @@ export async function findBillsByUser(userId: string) {
       gstAmount: true,
       total: true,
       generatedAt: true,
+      invoiceNumber: true,
+      invoicePath: true,
+      invoiceGeneratedAt: true,
     },
     orderBy: { periodStart: "desc" },
   });

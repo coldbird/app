@@ -107,6 +107,9 @@ export type MonthlyBillMinAggregateOutputType = {
   gstAmount: runtime.Decimal | null
   total: runtime.Decimal | null
   generatedAt: Date | null
+  invoiceNumber: string | null
+  invoicePath: string | null
+  invoiceGeneratedAt: Date | null
 }
 
 export type MonthlyBillMaxAggregateOutputType = {
@@ -142,6 +145,9 @@ export type MonthlyBillMaxAggregateOutputType = {
   gstAmount: runtime.Decimal | null
   total: runtime.Decimal | null
   generatedAt: Date | null
+  invoiceNumber: string | null
+  invoicePath: string | null
+  invoiceGeneratedAt: Date | null
 }
 
 export type MonthlyBillCountAggregateOutputType = {
@@ -178,6 +184,9 @@ export type MonthlyBillCountAggregateOutputType = {
   gstAmount: number
   total: number
   generatedAt: number
+  invoiceNumber: number
+  invoicePath: number
+  invoiceGeneratedAt: number
   _all: number
 }
 
@@ -263,6 +272,9 @@ export type MonthlyBillMinAggregateInputType = {
   gstAmount?: true
   total?: true
   generatedAt?: true
+  invoiceNumber?: true
+  invoicePath?: true
+  invoiceGeneratedAt?: true
 }
 
 export type MonthlyBillMaxAggregateInputType = {
@@ -298,6 +310,9 @@ export type MonthlyBillMaxAggregateInputType = {
   gstAmount?: true
   total?: true
   generatedAt?: true
+  invoiceNumber?: true
+  invoicePath?: true
+  invoiceGeneratedAt?: true
 }
 
 export type MonthlyBillCountAggregateInputType = {
@@ -334,6 +349,9 @@ export type MonthlyBillCountAggregateInputType = {
   gstAmount?: true
   total?: true
   generatedAt?: true
+  invoiceNumber?: true
+  invoicePath?: true
+  invoiceGeneratedAt?: true
   _all?: true
 }
 
@@ -457,6 +475,9 @@ export type MonthlyBillGroupByOutputType = {
   gstAmount: runtime.Decimal
   total: runtime.Decimal
   generatedAt: Date
+  invoiceNumber: string | null
+  invoicePath: string | null
+  invoiceGeneratedAt: Date | null
   _count: MonthlyBillCountAggregateOutputType | null
   _avg: MonthlyBillAvgAggregateOutputType | null
   _sum: MonthlyBillSumAggregateOutputType | null
@@ -516,6 +537,9 @@ export type MonthlyBillWhereInput = {
   gstAmount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFilter<"MonthlyBill"> | Date | string
+  invoiceNumber?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
+  invoicePath?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
+  invoiceGeneratedAt?: Prisma.DateTimeNullableFilter<"MonthlyBill"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -553,11 +577,15 @@ export type MonthlyBillOrderByWithRelationInput = {
   gstAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoicePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoiceGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type MonthlyBillWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  invoiceNumber?: string
   userId_periodStart?: Prisma.MonthlyBillUserIdPeriodStartCompoundUniqueInput
   AND?: Prisma.MonthlyBillWhereInput | Prisma.MonthlyBillWhereInput[]
   OR?: Prisma.MonthlyBillWhereInput[]
@@ -594,8 +622,10 @@ export type MonthlyBillWhereUniqueInput = Prisma.AtLeast<{
   gstAmount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFilter<"MonthlyBill"> | Date | string
+  invoicePath?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
+  invoiceGeneratedAt?: Prisma.DateTimeNullableFilter<"MonthlyBill"> | Date | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-}, "id" | "userId_periodStart">
+}, "id" | "invoiceNumber" | "userId_periodStart">
 
 export type MonthlyBillOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -631,6 +661,9 @@ export type MonthlyBillOrderByWithAggregationInput = {
   gstAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoicePath?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoiceGeneratedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.MonthlyBillCountOrderByAggregateInput
   _avg?: Prisma.MonthlyBillAvgOrderByAggregateInput
   _max?: Prisma.MonthlyBillMaxOrderByAggregateInput
@@ -675,6 +708,9 @@ export type MonthlyBillScalarWhereWithAggregatesInput = {
   gstAmount?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeWithAggregatesFilter<"MonthlyBill"> | Date | string
+  invoiceNumber?: Prisma.StringNullableWithAggregatesFilter<"MonthlyBill"> | string | null
+  invoicePath?: Prisma.StringNullableWithAggregatesFilter<"MonthlyBill"> | string | null
+  invoiceGeneratedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"MonthlyBill"> | Date | string | null
 }
 
 export type MonthlyBillCreateInput = {
@@ -710,6 +746,9 @@ export type MonthlyBillCreateInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
   user: Prisma.UserCreateNestedOneWithoutMonthlyBillsInput
 }
 
@@ -747,6 +786,9 @@ export type MonthlyBillUncheckedCreateInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
 }
 
 export type MonthlyBillUpdateInput = {
@@ -782,6 +824,9 @@ export type MonthlyBillUpdateInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutMonthlyBillsNestedInput
 }
 
@@ -819,6 +864,9 @@ export type MonthlyBillUncheckedUpdateInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MonthlyBillCreateManyInput = {
@@ -855,6 +903,9 @@ export type MonthlyBillCreateManyInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
 }
 
 export type MonthlyBillUpdateManyMutationInput = {
@@ -890,6 +941,9 @@ export type MonthlyBillUpdateManyMutationInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MonthlyBillUncheckedUpdateManyInput = {
@@ -926,6 +980,9 @@ export type MonthlyBillUncheckedUpdateManyInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MonthlyBillListRelationFilter = {
@@ -977,6 +1034,9 @@ export type MonthlyBillCountOrderByAggregateInput = {
   gstAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
+  invoicePath?: Prisma.SortOrder
+  invoiceGeneratedAt?: Prisma.SortOrder
 }
 
 export type MonthlyBillAvgOrderByAggregateInput = {
@@ -1036,6 +1096,9 @@ export type MonthlyBillMaxOrderByAggregateInput = {
   gstAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
+  invoicePath?: Prisma.SortOrder
+  invoiceGeneratedAt?: Prisma.SortOrder
 }
 
 export type MonthlyBillMinOrderByAggregateInput = {
@@ -1071,6 +1134,9 @@ export type MonthlyBillMinOrderByAggregateInput = {
   gstAmount?: Prisma.SortOrder
   total?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
+  invoiceNumber?: Prisma.SortOrder
+  invoicePath?: Prisma.SortOrder
+  invoiceGeneratedAt?: Prisma.SortOrder
 }
 
 export type MonthlyBillSumOrderByAggregateInput = {
@@ -1172,6 +1238,9 @@ export type MonthlyBillCreateWithoutUserInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
 }
 
 export type MonthlyBillUncheckedCreateWithoutUserInput = {
@@ -1207,6 +1276,9 @@ export type MonthlyBillUncheckedCreateWithoutUserInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
 }
 
 export type MonthlyBillCreateOrConnectWithoutUserInput = {
@@ -1272,6 +1344,9 @@ export type MonthlyBillScalarWhereInput = {
   gstAmount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFilter<"MonthlyBill"> | Date | string
+  invoiceNumber?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
+  invoicePath?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
+  invoiceGeneratedAt?: Prisma.DateTimeNullableFilter<"MonthlyBill"> | Date | string | null
 }
 
 export type MonthlyBillCreateManyUserInput = {
@@ -1307,6 +1382,9 @@ export type MonthlyBillCreateManyUserInput = {
   gstAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
   total: runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Date | string
+  invoiceNumber?: string | null
+  invoicePath?: string | null
+  invoiceGeneratedAt?: Date | string | null
 }
 
 export type MonthlyBillUpdateWithoutUserInput = {
@@ -1342,6 +1420,9 @@ export type MonthlyBillUpdateWithoutUserInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MonthlyBillUncheckedUpdateWithoutUserInput = {
@@ -1377,6 +1458,9 @@ export type MonthlyBillUncheckedUpdateWithoutUserInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type MonthlyBillUncheckedUpdateManyWithoutUserInput = {
@@ -1412,6 +1496,9 @@ export type MonthlyBillUncheckedUpdateManyWithoutUserInput = {
   gstAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   total?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoiceNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicePath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceGeneratedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -1450,6 +1537,9 @@ export type MonthlyBillSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   gstAmount?: boolean
   total?: boolean
   generatedAt?: boolean
+  invoiceNumber?: boolean
+  invoicePath?: boolean
+  invoiceGeneratedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["monthlyBill"]>
 
@@ -1487,6 +1577,9 @@ export type MonthlyBillSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   gstAmount?: boolean
   total?: boolean
   generatedAt?: boolean
+  invoiceNumber?: boolean
+  invoicePath?: boolean
+  invoiceGeneratedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["monthlyBill"]>
 
@@ -1524,6 +1617,9 @@ export type MonthlyBillSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   gstAmount?: boolean
   total?: boolean
   generatedAt?: boolean
+  invoiceNumber?: boolean
+  invoicePath?: boolean
+  invoiceGeneratedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["monthlyBill"]>
 
@@ -1561,9 +1657,12 @@ export type MonthlyBillSelectScalar = {
   gstAmount?: boolean
   total?: boolean
   generatedAt?: boolean
+  invoiceNumber?: boolean
+  invoicePath?: boolean
+  invoiceGeneratedAt?: boolean
 }
 
-export type MonthlyBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "periodStart" | "periodEnd" | "periodDays" | "currency" | "applyGst" | "gstRate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementEnabled" | "placementRatePerMailbox" | "mailboxDiscount" | "vaDiscount" | "placementDiscount" | "discountNote" | "mailboxCount" | "lineItems" | "mailboxSubtotal" | "vaSubtotal" | "placementSubtotal" | "subtotal" | "gstAmount" | "total" | "generatedAt", ExtArgs["result"]["monthlyBill"]>
+export type MonthlyBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "periodStart" | "periodEnd" | "periodDays" | "currency" | "applyGst" | "gstRate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementEnabled" | "placementRatePerMailbox" | "mailboxDiscount" | "vaDiscount" | "placementDiscount" | "discountNote" | "mailboxCount" | "lineItems" | "mailboxSubtotal" | "vaSubtotal" | "placementSubtotal" | "subtotal" | "gstAmount" | "total" | "generatedAt" | "invoiceNumber" | "invoicePath" | "invoiceGeneratedAt", ExtArgs["result"]["monthlyBill"]>
 export type MonthlyBillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1613,6 +1712,9 @@ export type $MonthlyBillPayload<ExtArgs extends runtime.Types.Extensions.Interna
     gstAmount: runtime.Decimal
     total: runtime.Decimal
     generatedAt: Date
+    invoiceNumber: string | null
+    invoicePath: string | null
+    invoiceGeneratedAt: Date | null
   }, ExtArgs["result"]["monthlyBill"]>
   composites: {}
 }
@@ -2070,6 +2172,9 @@ export interface MonthlyBillFieldRefs {
   readonly gstAmount: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
   readonly total: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
   readonly generatedAt: Prisma.FieldRef<"MonthlyBill", 'DateTime'>
+  readonly invoiceNumber: Prisma.FieldRef<"MonthlyBill", 'String'>
+  readonly invoicePath: Prisma.FieldRef<"MonthlyBill", 'String'>
+  readonly invoiceGeneratedAt: Prisma.FieldRef<"MonthlyBill", 'DateTime'>
 }
     
 

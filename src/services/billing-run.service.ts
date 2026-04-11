@@ -328,6 +328,9 @@ export async function generateBillForUser(
     gstAmount: toNum(bill.gstAmount),
     total: toNum(bill.total),
     generatedAt: bill.generatedAt.toISOString(),
+    invoiceNumber: bill.invoiceNumber ?? null,
+    invoicePath: bill.invoicePath ?? null,
+    invoiceGeneratedAt: bill.invoiceGeneratedAt ? bill.invoiceGeneratedAt.toISOString() : null,
   };
 
   return { success: true, data: summary };
@@ -386,6 +389,9 @@ export async function listBillsForUser(
     gstAmount: toNum(b.gstAmount),
     total: toNum(b.total),
     generatedAt: b.generatedAt.toISOString(),
+    invoiceNumber: b.invoiceNumber ?? null,
+    invoicePath: b.invoicePath ?? null,
+    invoiceGeneratedAt: b.invoiceGeneratedAt ? b.invoiceGeneratedAt.toISOString() : null,
   }));
   return { success: true, data };
 }
@@ -414,6 +420,9 @@ export async function getBillDetail(
     gstAmount: toNum(bill.gstAmount),
     total: toNum(bill.total),
     generatedAt: bill.generatedAt.toISOString(),
+    invoiceNumber: bill.invoiceNumber ?? null,
+    invoicePath: bill.invoicePath ?? null,
+    invoiceGeneratedAt: bill.invoiceGeneratedAt ? bill.invoiceGeneratedAt.toISOString() : null,
     applyGst: bill.applyGst,
     vaEnabled: bill.vaEnabled,
     vaCount: bill.vaCount,

@@ -9,7 +9,15 @@ const mockService = {
   saveBillingProfile: jest.fn<any>(),
 };
 
+const mockInvoiceService = {
+  generateInvoice: jest.fn<any>(),
+  getInvoiceDownloadUrl: jest.fn<any>(),
+};
+
 jest.mock("@/services/billing.service", () => mockService);
+jest.mock("@/services/invoice.service", () => mockInvoiceService);
+jest.mock("@react-pdf/renderer", () => ({ renderToBuffer: jest.fn() }));
+jest.mock("@/lib/invoice-pdf", () => ({ InvoicePdf: () => null }));
 
 import {
   listUsersForBillingAction,

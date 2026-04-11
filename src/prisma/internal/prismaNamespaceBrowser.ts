@@ -78,7 +78,8 @@ export const ModelName = {
   SpamTestResult: 'SpamTestResult',
   SeedEmailMxLookup: 'SeedEmailMxLookup',
   BillingProfile: 'BillingProfile',
-  MonthlyBill: 'MonthlyBill'
+  MonthlyBill: 'MonthlyBill',
+  InvoiceSequence: 'InvoiceSequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -655,10 +656,21 @@ export const MonthlyBillScalarFieldEnum = {
   subtotal: 'subtotal',
   gstAmount: 'gstAmount',
   total: 'total',
-  generatedAt: 'generatedAt'
+  generatedAt: 'generatedAt',
+  invoiceNumber: 'invoiceNumber',
+  invoicePath: 'invoicePath',
+  invoiceGeneratedAt: 'invoiceGeneratedAt'
 } as const
 
 export type MonthlyBillScalarFieldEnum = (typeof MonthlyBillScalarFieldEnum)[keyof typeof MonthlyBillScalarFieldEnum]
+
+
+export const InvoiceSequenceScalarFieldEnum = {
+  month: 'month',
+  lastSeq: 'lastSeq'
+} as const
+
+export type InvoiceSequenceScalarFieldEnum = (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum]
 
 
 export const SortOrder = {

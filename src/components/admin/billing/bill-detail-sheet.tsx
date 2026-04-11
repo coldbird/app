@@ -21,9 +21,9 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { IconDownload, IconLoader2 } from "@tabler/icons-react";
+import { IconDownload, IconLoader2, IconFileInvoice, IconRefresh } from "@tabler/icons-react";
 import type { MonthlyBillDetail, BillLineItem } from "@/types/billing.types";
-import { applyBillDiscountsAction } from "@/actions/billing.actions";
+import { applyBillDiscountsAction, generateInvoiceAction, getInvoiceDownloadUrlAction } from "@/actions/billing.actions";
 import { GST_RATE } from "@/lib/constants";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -135,6 +135,9 @@ export function BillDetailSheet({ bill, open, onOpenChange }: BillDetailSheetPro
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [invoiceError, setInvoiceError] = useState<string | null>(null);
+  const [isGenerating, startGenerating] = useTransition();
+  const [isDownloading, startDownloading] = useTransition();
 
   const [mailboxDiscount, setMailboxDiscount] = useState(bill.mailboxDiscount);
   const [vaDiscount, setVaDiscount] = useState(bill.vaDiscount);
@@ -167,6 +170,34 @@ export function BillDetailSheet({ bill, open, onOpenChange }: BillDetailSheetPro
     });
   }
 
+  function handleGenerateInvoice() {
+    setInvoiceError(null);
+    startGenerating(async () => {
+      const result = await generateInvoiceAction(bill.id);
+      if (!result.success) {
+        setInvoiceError(result.error ?? "Failed to generate invoice.");
+      } else {
+        router.refresh();
+      }
+    });
+  }
+
+  function handleDownloadInvoice() {
+    setInvoiceError(null);
+    startDownloading(async () => {
+      const result = await getInvoiceDownloadUrlAction(bill.id);
+      if (!result.success) {
+        setInvoiceError(result.error ?? "Failed to get download URL.");
+      } else if (result.data) {
+        const a = document.createElement("a");
+        a.href = result.data;
+        a.target = "_blank";
+        a.download = `${bill.invoiceNumber ?? "invoice"}.pdf`;
+        a.click();
+      }
+    });
+  }
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="w-full max-w-3xl overflow-y-auto sm:max-w-3xl">
@@ -175,15 +206,46 @@ export function BillDetailSheet({ bill, open, onOpenChange }: BillDetailSheetPro
           <SheetDescription>
             {formatDateRange(bill.periodStart, bill.periodEnd)} · {bill.periodDays} days ·{" "}
             {bill.currency}
+            {bill.invoiceNumber && (
+              <span className="ml-2 text-xs text-muted-foreground">· Invoice #{bill.invoiceNumber}</span>
+            )}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="mt-4 flex justify-end">
+        <div className="mt-4 flex items-center justify-end gap-2">
+          {bill.invoicePath && (
+            <Button size="sm" variant="outline" onClick={handleDownloadInvoice} disabled={isDownloading}>
+              {isDownloading ? (
+                <IconLoader2 size={14} className="mr-1.5 animate-spin" />
+              ) : (
+                <IconDownload size={14} className="mr-1.5" />
+              )}
+              Download Invoice
+            </Button>
+          )}
+          <Button
+            size="sm"
+            variant={bill.invoiceNumber ? "outline" : "default"}
+            onClick={handleGenerateInvoice}
+            disabled={isGenerating}
+          >
+            {isGenerating ? (
+              <IconLoader2 size={14} className="mr-1.5 animate-spin" />
+            ) : bill.invoiceNumber ? (
+              <IconRefresh size={14} className="mr-1.5" />
+            ) : (
+              <IconFileInvoice size={14} className="mr-1.5" />
+            )}
+            {bill.invoiceNumber ? "Regenerate Invoice" : "Generate Invoice"}
+          </Button>
           <Button size="sm" variant="outline" onClick={() => exportToCsv(bill)}>
             <IconDownload size={14} className="mr-1.5" />
             Export CSV
           </Button>
         </div>
+        {invoiceError && (
+          <p className="mt-1 text-right text-xs text-destructive">{invoiceError}</p>
+        )}
 
         <div className="mt-6 flex flex-col gap-6">
           {/* Mailbox line items grouped by customer */}

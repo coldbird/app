@@ -83,6 +83,7 @@ export function BillsListTable({ bills }: BillsListTableProps) {
               <TableHead className="text-right">GST</TableHead>
               <TableHead className="text-right">Total</TableHead>
               <TableHead>Generated</TableHead>
+              <TableHead>Invoice #</TableHead>
               <TableHead />
             </TableRow>
           </TableHeader>
@@ -117,6 +118,9 @@ export function BillsListTable({ bills }: BillsListTableProps) {
                     year: "numeric",
                     timeZone: "UTC",
                   })}
+                </TableCell>
+                <TableCell className="font-mono text-xs text-muted-foreground">
+                  {bill.invoiceNumber ?? "—"}
                 </TableCell>
                 <TableCell>
                   <Button

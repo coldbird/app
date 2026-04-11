@@ -22,6 +22,10 @@ import {
   backfillMissingBills,
   applyBillDiscounts,
 } from "@/services/billing-run.service";
+import {
+  generateInvoice,
+  getInvoiceDownloadUrl,
+} from "@/services/invoice.service";
 
 export async function listUsersForBillingAction(): Promise<ActionResult<UserBillingRow[]>> {
   return listUsersForBilling();
@@ -82,4 +86,16 @@ export async function applyBillDiscountsAction(
     placementDiscount,
     discountNote: discountNote ?? null,
   });
+}
+
+export async function generateInvoiceAction(
+  billId: string,
+): Promise<ActionResult<{ invoiceNumber: string; downloadUrl: string }>> {
+  return generateInvoice(billId);
+}
+
+export async function getInvoiceDownloadUrlAction(
+  billId: string,
+): Promise<ActionResult<string>> {
+  return getInvoiceDownloadUrl(billId);
 }

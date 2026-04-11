@@ -111,6 +111,9 @@ export interface MonthlyBillSummary {
   readonly gstAmount: number;
   readonly total: number;
   readonly generatedAt: string;   // ISO date string
+  readonly invoiceNumber: string | null;
+  readonly invoicePath: string | null;
+  readonly invoiceGeneratedAt: string | null;
 }
 
 /** Full bill with line items for drill-down view. */

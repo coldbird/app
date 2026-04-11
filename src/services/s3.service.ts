@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import crypto from "crypto";
 
@@ -110,4 +110,43 @@ export async function generateAttachmentPresignedUploadUrl(
 
   const publicUrl = `https://${BUCKET}.s3.${AWS_REGION}.amazonaws.com/${key}`;
   return { uploadUrl, publicUrl, key };
+}
+
+/**
+ * Uploads a Buffer directly to S3 from the server (no presigned URL).
+ * Use for server-generated files like PDF invoices.
+ */
+export async function uploadBufferToS3(
+  key: string,
+  buffer: Buffer,
+  contentType: string,
+): Promise<void> {
+  /* v8 ignore next -- env var always set at runtime */
+  const BUCKET = process.env.AWS_S3_BUCKET ?? "";
+
+  const command = new PutObjectCommand({
+    Bucket: BUCKET,
+    Key: key,
+    Body: buffer,
+    ContentType: contentType,
+  });
+
+  await s3.send(command);
+}
+
+/**
+ * Returns a presigned GET URL for downloading a private S3 object.
+ *
+ * @param key            S3 object key
+ * @param expirySeconds  URL expiry in seconds (default: 300)
+ */
+export async function getPresignedDownloadUrl(
+  key: string,
+  expirySeconds = PRESIGNED_URL_EXPIRY_SECONDS,
+): Promise<string> {
+  /* v8 ignore next -- env var always set at runtime */
+  const BUCKET = process.env.AWS_S3_BUCKET ?? "";
+
+  const command = new GetObjectCommand({ Bucket: BUCKET, Key: key });
+  return getSignedUrl(s3, command, { expiresIn: expirySeconds });
 }
