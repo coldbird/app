@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import {
   Sheet,
   SheetContent,
@@ -17,8 +19,12 @@ import {
 } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
-import { IconDownload } from "@tabler/icons-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { IconDownload, IconLoader2 } from "@tabler/icons-react";
 import type { MonthlyBillDetail, BillLineItem } from "@/types/billing.types";
+import { applyBillDiscountsAction } from "@/actions/billing.actions";
+import { GST_RATE } from "@/lib/constants";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -126,6 +132,40 @@ interface BillDetailSheetProps {
 
 export function BillDetailSheet({ bill, open, onOpenChange }: BillDetailSheetProps) {
   const groups = groupByCustomer(bill.lineItems);
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const [mailboxDiscount, setMailboxDiscount] = useState(bill.mailboxDiscount);
+  const [vaDiscount, setVaDiscount] = useState(bill.vaDiscount);
+  const [placementDiscount, setPlacementDiscount] = useState(bill.placementDiscount);
+  const [discountNote, setDiscountNote] = useState(bill.discountNote ?? "");
+
+  // Live-compute effective totals from current discount inputs
+  const effectiveMailbox = Math.max(0, bill.mailboxSubtotal - mailboxDiscount);
+  const effectiveVa = Math.max(0, bill.vaSubtotal - vaDiscount);
+  const effectivePlacement = Math.max(0, bill.placementSubtotal - placementDiscount);
+  const effectiveSubtotal = Math.round((effectiveMailbox + effectiveVa + effectivePlacement) * 100) / 100;
+  const effectiveGst = bill.applyGst ? Math.round(effectiveSubtotal * GST_RATE * 100) / 100 : 0;
+  const effectiveTotal = Math.round((effectiveSubtotal + effectiveGst) * 100) / 100;
+
+  function handleSaveDiscounts() {
+    setSaveError(null);
+    startTransition(async () => {
+      const result = await applyBillDiscountsAction(
+        bill.id,
+        mailboxDiscount,
+        vaDiscount,
+        placementDiscount,
+        discountNote || undefined,
+      );
+      if (!result.success) {
+        setSaveError(result.error ?? "Failed to save discounts.");
+      } else {
+        router.refresh();
+      }
+    });
+  }
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -189,47 +229,118 @@ export function BillDetailSheet({ bill, open, onOpenChange }: BillDetailSheetPro
 
           <Separator />
 
-          {/* Totals */}
-          <div className="flex flex-col gap-1 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Mailbox subtotal</span>
-              <span className="font-mono">
-                {formatCurrency(bill.mailboxSubtotal, bill.currency)}
+          {/* Totals with discount inputs */}
+          <div className="flex flex-col gap-2 text-sm">
+            {/* Mailbox row */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground shrink-0">Mailbox subtotal</span>
+              <div className="flex items-center gap-2 ml-auto">
+                <span className="text-muted-foreground text-xs">Discount</span>
+                <Input
+                  type="number"
+                  min={0}
+                  max={bill.mailboxSubtotal}
+                  step="0.01"
+                  value={mailboxDiscount}
+                  onChange={(e) => setMailboxDiscount(Number(e.target.value))}
+                  className="w-24 h-7 text-xs text-right"
+                />
+              </div>
+              <span className="font-mono w-24 text-right">
+                {formatCurrency(effectiveMailbox, bill.currency)}
               </span>
             </div>
+
+            {/* VA row */}
             {bill.vaEnabled && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground shrink-0">
                   VA ({bill.vaCount} × {bill.vaRateType.toLowerCase()})
                 </span>
-                <span className="font-mono">
-                  {formatCurrency(bill.vaSubtotal, bill.currency)}
+                <div className="flex items-center gap-2 ml-auto">
+                  <span className="text-muted-foreground text-xs">Discount</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={bill.vaSubtotal}
+                    step="0.01"
+                    value={vaDiscount}
+                    onChange={(e) => setVaDiscount(Number(e.target.value))}
+                    className="w-24 h-7 text-xs text-right"
+                  />
+                </div>
+                <span className="font-mono w-24 text-right">
+                  {formatCurrency(effectiveVa, bill.currency)}
                 </span>
               </div>
             )}
+
+            {/* Placement row */}
             {bill.placementEnabled && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Placement testing</span>
-                <span className="font-mono">
-                  {formatCurrency(bill.placementSubtotal, bill.currency)}
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground shrink-0">Placement testing</span>
+                <div className="flex items-center gap-2 ml-auto">
+                  <span className="text-muted-foreground text-xs">Discount</span>
+                  <Input
+                    type="number"
+                    min={0}
+                    max={bill.placementSubtotal}
+                    step="0.01"
+                    value={placementDiscount}
+                    onChange={(e) => setPlacementDiscount(Number(e.target.value))}
+                    className="w-24 h-7 text-xs text-right"
+                  />
+                </div>
+                <span className="font-mono w-24 text-right">
+                  {formatCurrency(effectivePlacement, bill.currency)}
                 </span>
               </div>
             )}
+
+            {/* Discount note */}
+            <div className="mt-1">
+              <Textarea
+                placeholder="Discount note (optional)"
+                value={discountNote}
+                onChange={(e) => setDiscountNote(e.target.value)}
+                className="text-xs resize-none"
+                rows={2}
+              />
+            </div>
+
+            {/* Save button + error */}
+            <div className="flex items-center justify-between">
+              {saveError && (
+                <span className="text-xs text-destructive">{saveError}</span>
+              )}
+              <Button
+                size="sm"
+                className="ml-auto"
+                onClick={handleSaveDiscounts}
+                disabled={isPending}
+              >
+                {isPending && <IconLoader2 size={14} className="mr-1.5 animate-spin" />}
+                Save Discounts
+              </Button>
+            </div>
+
+            <Separator />
+
             <div className="flex justify-between border-t pt-1 font-medium">
               <span>Subtotal</span>
-              <span className="font-mono">{formatCurrency(bill.subtotal, bill.currency)}</span>
+              <span className="font-mono">{formatCurrency(effectiveSubtotal, bill.currency)}</span>
             </div>
             {bill.applyGst && (
               <div className="flex justify-between text-muted-foreground">
-                <span>GST (18%)</span>
+                <span>GST ({GST_RATE * 100}%)</span>
                 <span className="font-mono">
-                  {formatCurrency(bill.gstAmount, bill.currency)}
+                  {formatCurrency(effectiveGst, bill.currency)}
                 </span>
               </div>
             )}
             <div className="flex justify-between border-t pt-1 text-base font-semibold">
               <span>Total</span>
-              <span className="font-mono">{formatCurrency(bill.total, bill.currency)}</span>
+              <span className="font-mono">{formatCurrency(effectiveTotal, bill.currency)}</span>
             </div>
           </div>
         </div>

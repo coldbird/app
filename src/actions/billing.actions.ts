@@ -20,6 +20,7 @@ import {
   getBillDetail,
   generateBillForUser,
   backfillMissingBills,
+  applyBillDiscounts,
 } from "@/services/billing-run.service";
 
 export async function listUsersForBillingAction(): Promise<ActionResult<UserBillingRow[]>> {
@@ -66,4 +67,19 @@ export async function backfillMissingBillsAction(
 ): Promise<ActionResult<BackfillBillsResult>> {
   const fromDate = fromDateIso ? new Date(fromDateIso) : undefined;
   return backfillMissingBills(userId, fromDate);
+}
+
+export async function applyBillDiscountsAction(
+  billId: string,
+  mailboxDiscount: number,
+  vaDiscount: number,
+  placementDiscount: number,
+  discountNote?: string,
+): Promise<ActionResult<MonthlyBillDetail>> {
+  return applyBillDiscounts(billId, {
+    mailboxDiscount,
+    vaDiscount,
+    placementDiscount,
+    discountNote: discountNote ?? null,
+  });
 }

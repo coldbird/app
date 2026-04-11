@@ -185,3 +185,30 @@ export async function billExistsForPeriod(userId: string, periodStart: Date): Pr
   });
   return count > 0;
 }
+
+/** Updates discount fields and recomputed effective totals on an existing bill. */
+export async function updateBillDiscounts(
+  billId: string,
+  data: {
+    readonly mailboxDiscount: number;
+    readonly vaDiscount: number;
+    readonly placementDiscount: number;
+    readonly discountNote: string | null;
+    readonly subtotal: number;
+    readonly gstAmount: number;
+    readonly total: number;
+  },
+) {
+  return prisma.monthlyBill.update({
+    where: { id: billId },
+    data: {
+      mailboxDiscount: data.mailboxDiscount,
+      vaDiscount: data.vaDiscount,
+      placementDiscount: data.placementDiscount,
+      discountNote: data.discountNote,
+      subtotal: data.subtotal,
+      gstAmount: data.gstAmount,
+      total: data.total,
+    },
+  });
+}

@@ -6,6 +6,7 @@ import type {
   VaRateType,
 } from "@/types/billing.types";
 import { HOURS_PER_WORK_DAY } from "@/lib/billing-constants";
+import { GST_RATE } from "@/lib/constants";
 import {
   findBillingProfile,
   findAllBillingProfiles,
@@ -16,6 +17,7 @@ import {
   findBillsByUser,
   findBillDetail,
   billExistsForPeriod,
+  updateBillDiscounts,
 } from "@/repositories/billing-run.repository";
 
 // ── Local types ───────────────────────────────────────────────────────────────
@@ -419,13 +421,70 @@ export async function getBillDetail(
     vaRate: toNum(bill.vaRate),
     placementEnabled: bill.placementEnabled,
     placementRatePerMailbox: toNum(bill.placementRatePerMailbox),
+    mailboxDiscount: toNum(bill.mailboxDiscount),
+    vaDiscount: toNum(bill.vaDiscount),
+    placementDiscount: toNum(bill.placementDiscount),
+    discountNote: bill.discountNote,
     lineItems: bill.lineItems as unknown as BillLineItem[],
   };
   return { success: true, data };
 }
 
-// ── Backfill ──────────────────────────────────────────────────────────────────
+// ── Discounts ─────────────────────────────────────────────────────────────────
 
+/**
+ * Applies per-component discounts to an existing bill and recomputes
+ * subtotal, GST, and total. Validates that no discount exceeds its component.
+ */
+export async function applyBillDiscounts(
+  billId: string,
+  input: {
+    readonly mailboxDiscount: number;
+    readonly vaDiscount: number;
+    readonly placementDiscount: number;
+    readonly discountNote: string | null;
+  },
+): Promise<ActionResult<MonthlyBillDetail>> {
+  const bill = await findBillDetail(billId);
+  if (!bill) return { success: false, error: "Bill not found" };
+
+  const mailboxSubtotal = toNum(bill.mailboxSubtotal);
+  const vaSubtotal = toNum(bill.vaSubtotal);
+  const placementSubtotal = toNum(bill.placementSubtotal);
+
+  if (input.mailboxDiscount > mailboxSubtotal) {
+    return { success: false, error: "Mailbox discount cannot exceed mailbox subtotal" };
+  }
+  if (input.vaDiscount > vaSubtotal) {
+    return { success: false, error: "VA discount cannot exceed VA subtotal" };
+  }
+  if (input.placementDiscount > placementSubtotal) {
+    return { success: false, error: "Placement discount cannot exceed placement subtotal" };
+  }
+
+  const gstRate = bill.applyGst ? GST_RATE : 0;
+  const subtotal = roundCents(
+    (mailboxSubtotal - input.mailboxDiscount) +
+    (vaSubtotal - input.vaDiscount) +
+    (placementSubtotal - input.placementDiscount),
+  );
+  const gstAmount = roundCents(subtotal * gstRate);
+  const total = roundCents(subtotal + gstAmount);
+
+  await updateBillDiscounts(billId, {
+    mailboxDiscount: input.mailboxDiscount,
+    vaDiscount: input.vaDiscount,
+    placementDiscount: input.placementDiscount,
+    discountNote: input.discountNote,
+    subtotal,
+    gstAmount,
+    total,
+  });
+
+  return getBillDetail(billId);
+}
+
+// ── Backfill ──────────────────────────────────────────────────────────────────
 /**
  * Returns every UTC date on which the billing cron should have fired
  * from the first cycle date after `billingStartDate` up to `asOfDate`.

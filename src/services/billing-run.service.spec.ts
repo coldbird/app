@@ -14,6 +14,7 @@ const mockBillingRunRepo = {
   findBillsByUser: jest.fn<any>(),
   findBillDetail: jest.fn<any>(),
   billExistsForPeriod: jest.fn<any>(),
+  updateBillDiscounts: jest.fn<any>(),
 };
 
 jest.mock("@/repositories/billing.repository", () => mockBillingRepo);
@@ -28,6 +29,7 @@ import {
   runBillingCycle,
   computePastCycleDates,
   backfillMissingBills,
+  applyBillDiscounts,
 } from "./billing-run.service";
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -568,4 +570,188 @@ describe("backfillMissingBills", () => {
     expect(result.data?.errors).toHaveLength(0);
   });
 
+});
+
+// ── applyBillDiscounts ────────────────────────────────────────────────────────
+
+/** Full raw DB record for applyBillDiscounts / getBillDetail tests. */
+const makeDetailRecord = (
+  overrides: Record<string, unknown> = {},
+) => ({
+  id: "bill_1",
+  userId: "user_1",
+  periodStart: new Date("2024-02-13T00:00:00.000Z"),
+  periodEnd: new Date("2024-03-12T23:59:59.999Z"),
+  periodDays: 29,
+  currency: "USD",
+  mailboxCount: 2,
+  mailboxSubtotal: 100,
+  vaSubtotal: 10,
+  placementSubtotal: 20,
+  subtotal: 130,
+  gstAmount: 0,
+  total: 130,
+  generatedAt: new Date("2024-03-13T00:00:00.000Z"),
+  applyGst: false,
+  vaEnabled: true,
+  vaCount: 1,
+  vaRateType: "MONTHLY",
+  vaRate: 10,
+  placementEnabled: true,
+  placementRatePerMailbox: 10,
+  mailboxDiscount: 0,
+  vaDiscount: 0,
+  placementDiscount: 0,
+  discountNote: null,
+  lineItems: [],
+  ...overrides,
+});
+
+describe("applyBillDiscounts", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("returns error when bill not found", async () => {
+    mockBillingRunRepo.findBillDetail.mockResolvedValue(null);
+
+    const result = await applyBillDiscounts("bill_x", {
+      mailboxDiscount: 0,
+      vaDiscount: 0,
+      placementDiscount: 0,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/bill not found/i);
+  });
+
+  it("recomputes subtotal/gst/total with discounts applied (no GST)", async () => {
+    const record = makeDetailRecord();
+    // findBillDetail called twice: once to validate, once inside getBillDetail
+    mockBillingRunRepo.findBillDetail
+      .mockResolvedValueOnce(record)
+      .mockResolvedValueOnce({ ...record, mailboxDiscount: 10, vaDiscount: 10, placementDiscount: 10, discountNote: "Test discount", subtotal: 100, gstAmount: 0, total: 100 });
+    mockBillingRunRepo.updateBillDiscounts.mockResolvedValue(undefined);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 10,
+      vaDiscount: 10,
+      placementDiscount: 10,
+      discountNote: "Test discount",
+    });
+
+    expect(result.success).toBe(true);
+    // (100-10) + (10-10) + (20-10) = 90 + 0 + 10 = 100
+    expect(result.data?.subtotal).toBe(100);
+    expect(result.data?.gstAmount).toBe(0);
+    expect(result.data?.total).toBe(100);
+    expect(mockBillingRunRepo.updateBillDiscounts).toHaveBeenCalledWith("bill_1", {
+      mailboxDiscount: 10,
+      vaDiscount: 10,
+      placementDiscount: 10,
+      discountNote: "Test discount",
+      subtotal: 100,
+      gstAmount: 0,
+      total: 100,
+    });
+  });
+
+  it("recomputes GST on discounted subtotal when applyGst=true", async () => {
+    // mailboxSubtotal=100, vaSubtotal=0, placementSubtotal=0, applyGst=true
+    const record = makeDetailRecord({
+      applyGst: true,
+      vaEnabled: false,
+      vaSubtotal: 0,
+      placementEnabled: false,
+      placementSubtotal: 0,
+      subtotal: 100,
+      gstAmount: 18,
+      total: 118,
+    });
+    const updatedRecord = { ...record, mailboxDiscount: 10, subtotal: 90, gstAmount: 16.2, total: 106.2 };
+    mockBillingRunRepo.findBillDetail
+      .mockResolvedValueOnce(record)
+      .mockResolvedValueOnce(updatedRecord);
+    mockBillingRunRepo.updateBillDiscounts.mockResolvedValue(undefined);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 10,
+      vaDiscount: 0,
+      placementDiscount: 0,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(true);
+    // subtotal = 100 - 10 = 90; GST = 90 * 0.18 = 16.2; total = 106.2
+    expect(result.data?.subtotal).toBe(90);
+    expect(result.data?.gstAmount).toBe(16.2);
+    expect(result.data?.total).toBe(106.2);
+  });
+
+  it("rejects mailbox discount exceeding mailbox subtotal", async () => {
+    const record = makeDetailRecord(); // mailboxSubtotal=100
+    mockBillingRunRepo.findBillDetail.mockResolvedValue(record);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 101,
+      vaDiscount: 0,
+      placementDiscount: 0,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/mailbox discount/i);
+    expect(mockBillingRunRepo.updateBillDiscounts).not.toHaveBeenCalled();
+  });
+
+  it("rejects VA discount exceeding VA subtotal", async () => {
+    const record = makeDetailRecord(); // vaSubtotal=10
+    mockBillingRunRepo.findBillDetail.mockResolvedValue(record);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 0,
+      vaDiscount: 11,
+      placementDiscount: 0,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/va discount/i);
+    expect(mockBillingRunRepo.updateBillDiscounts).not.toHaveBeenCalled();
+  });
+
+  it("rejects placement discount exceeding placement subtotal", async () => {
+    const record = makeDetailRecord(); // placementSubtotal=20
+    mockBillingRunRepo.findBillDetail.mockResolvedValue(record);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 0,
+      vaDiscount: 0,
+      placementDiscount: 21,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toMatch(/placement discount/i);
+    expect(mockBillingRunRepo.updateBillDiscounts).not.toHaveBeenCalled();
+  });
+
+  it("discount of 0 across all components leaves totals unchanged", async () => {
+    const record = makeDetailRecord({ applyGst: false });
+    mockBillingRunRepo.findBillDetail.mockResolvedValue(record);
+    mockBillingRunRepo.updateBillDiscounts.mockResolvedValue(undefined);
+
+    const result = await applyBillDiscounts("bill_1", {
+      mailboxDiscount: 0,
+      vaDiscount: 0,
+      placementDiscount: 0,
+      discountNote: null,
+    });
+
+    expect(result.success).toBe(true);
+    // 100 + 10 + 20 = 130, no GST
+    expect(result.data?.subtotal).toBe(130);
+    expect(result.data?.total).toBe(130);
+  });
 });

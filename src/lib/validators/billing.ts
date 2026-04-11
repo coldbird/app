@@ -47,3 +47,13 @@ export const billingProfileSchema = z.object({
 });
 
 export type BillingProfileInput = z.infer<typeof billingProfileSchema>;
+
+export const applyDiscountsSchema = z.object({
+  billId: idSchema,
+  mailboxDiscount: z.coerce.number().nonnegative("Must be 0 or more.").default(0),
+  vaDiscount: z.coerce.number().nonnegative("Must be 0 or more.").default(0),
+  placementDiscount: z.coerce.number().nonnegative("Must be 0 or more.").default(0),
+  discountNote: optionalString(500),
+});
+
+export type ApplyDiscountsInput = z.infer<typeof applyDiscountsSchema>;

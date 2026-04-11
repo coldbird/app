@@ -122,6 +122,10 @@ export interface MonthlyBillDetail extends MonthlyBillSummary {
   readonly vaRate: number;
   readonly placementEnabled: boolean;
   readonly placementRatePerMailbox: number;
+  readonly mailboxDiscount: number;
+  readonly vaDiscount: number;
+  readonly placementDiscount: number;
+  readonly discountNote: string | null;
   readonly lineItems: BillLineItem[];
 }
 

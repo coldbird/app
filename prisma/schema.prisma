@@ -971,6 +971,12 @@ model MonthlyBill {
   placementEnabled         Boolean
   placementRatePerMailbox  Decimal @db.Decimal(10, 2) @default(0)
 
+  // Admin discounts (applied post-generation, recalculates subtotal/gst/total)
+  mailboxDiscount   Decimal @db.Decimal(10, 2) @default(0)
+  vaDiscount        Decimal @db.Decimal(10, 2) @default(0)
+  placementDiscount Decimal @db.Decimal(10, 2) @default(0)
+  discountNote      String? @db.Text
+
   // Mailbox line items — stored as JSON, immutable after creation
   mailboxCount Int
   lineItems    Json

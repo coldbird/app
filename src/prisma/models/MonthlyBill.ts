@@ -38,6 +38,9 @@ export type MonthlyBillAvgAggregateOutputType = {
   vaCount: number | null
   vaRate: runtime.Decimal | null
   placementRatePerMailbox: runtime.Decimal | null
+  mailboxDiscount: runtime.Decimal | null
+  vaDiscount: runtime.Decimal | null
+  placementDiscount: runtime.Decimal | null
   mailboxCount: number | null
   mailboxSubtotal: runtime.Decimal | null
   vaSubtotal: runtime.Decimal | null
@@ -59,6 +62,9 @@ export type MonthlyBillSumAggregateOutputType = {
   vaCount: number | null
   vaRate: runtime.Decimal | null
   placementRatePerMailbox: runtime.Decimal | null
+  mailboxDiscount: runtime.Decimal | null
+  vaDiscount: runtime.Decimal | null
+  placementDiscount: runtime.Decimal | null
   mailboxCount: number | null
   mailboxSubtotal: runtime.Decimal | null
   vaSubtotal: runtime.Decimal | null
@@ -89,6 +95,10 @@ export type MonthlyBillMinAggregateOutputType = {
   vaRate: runtime.Decimal | null
   placementEnabled: boolean | null
   placementRatePerMailbox: runtime.Decimal | null
+  mailboxDiscount: runtime.Decimal | null
+  vaDiscount: runtime.Decimal | null
+  placementDiscount: runtime.Decimal | null
+  discountNote: string | null
   mailboxCount: number | null
   mailboxSubtotal: runtime.Decimal | null
   vaSubtotal: runtime.Decimal | null
@@ -120,6 +130,10 @@ export type MonthlyBillMaxAggregateOutputType = {
   vaRate: runtime.Decimal | null
   placementEnabled: boolean | null
   placementRatePerMailbox: runtime.Decimal | null
+  mailboxDiscount: runtime.Decimal | null
+  vaDiscount: runtime.Decimal | null
+  placementDiscount: runtime.Decimal | null
+  discountNote: string | null
   mailboxCount: number | null
   mailboxSubtotal: runtime.Decimal | null
   vaSubtotal: runtime.Decimal | null
@@ -151,6 +165,10 @@ export type MonthlyBillCountAggregateOutputType = {
   vaRate: number
   placementEnabled: number
   placementRatePerMailbox: number
+  mailboxDiscount: number
+  vaDiscount: number
+  placementDiscount: number
+  discountNote: number
   mailboxCount: number
   lineItems: number
   mailboxSubtotal: number
@@ -176,6 +194,9 @@ export type MonthlyBillAvgAggregateInputType = {
   vaCount?: true
   vaRate?: true
   placementRatePerMailbox?: true
+  mailboxDiscount?: true
+  vaDiscount?: true
+  placementDiscount?: true
   mailboxCount?: true
   mailboxSubtotal?: true
   vaSubtotal?: true
@@ -197,6 +218,9 @@ export type MonthlyBillSumAggregateInputType = {
   vaCount?: true
   vaRate?: true
   placementRatePerMailbox?: true
+  mailboxDiscount?: true
+  vaDiscount?: true
+  placementDiscount?: true
   mailboxCount?: true
   mailboxSubtotal?: true
   vaSubtotal?: true
@@ -227,6 +251,10 @@ export type MonthlyBillMinAggregateInputType = {
   vaRate?: true
   placementEnabled?: true
   placementRatePerMailbox?: true
+  mailboxDiscount?: true
+  vaDiscount?: true
+  placementDiscount?: true
+  discountNote?: true
   mailboxCount?: true
   mailboxSubtotal?: true
   vaSubtotal?: true
@@ -258,6 +286,10 @@ export type MonthlyBillMaxAggregateInputType = {
   vaRate?: true
   placementEnabled?: true
   placementRatePerMailbox?: true
+  mailboxDiscount?: true
+  vaDiscount?: true
+  placementDiscount?: true
+  discountNote?: true
   mailboxCount?: true
   mailboxSubtotal?: true
   vaSubtotal?: true
@@ -289,6 +321,10 @@ export type MonthlyBillCountAggregateInputType = {
   vaRate?: true
   placementEnabled?: true
   placementRatePerMailbox?: true
+  mailboxDiscount?: true
+  vaDiscount?: true
+  placementDiscount?: true
+  discountNote?: true
   mailboxCount?: true
   lineItems?: true
   mailboxSubtotal?: true
@@ -408,6 +444,10 @@ export type MonthlyBillGroupByOutputType = {
   vaRate: runtime.Decimal
   placementEnabled: boolean
   placementRatePerMailbox: runtime.Decimal
+  mailboxDiscount: runtime.Decimal
+  vaDiscount: runtime.Decimal
+  placementDiscount: runtime.Decimal
+  discountNote: string | null
   mailboxCount: number
   lineItems: runtime.JsonValue
   mailboxSubtotal: runtime.Decimal
@@ -463,6 +503,10 @@ export type MonthlyBillWhereInput = {
   vaRate?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFilter<"MonthlyBill"> | boolean
   placementRatePerMailbox?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
   mailboxCount?: Prisma.IntFilter<"MonthlyBill"> | number
   lineItems?: Prisma.JsonFilter<"MonthlyBill">
   mailboxSubtotal?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -496,6 +540,10 @@ export type MonthlyBillOrderByWithRelationInput = {
   vaRate?: Prisma.SortOrder
   placementEnabled?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
+  discountNote?: Prisma.SortOrderInput | Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   lineItems?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
@@ -533,6 +581,10 @@ export type MonthlyBillWhereUniqueInput = Prisma.AtLeast<{
   vaRate?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFilter<"MonthlyBill"> | boolean
   placementRatePerMailbox?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
   mailboxCount?: Prisma.IntFilter<"MonthlyBill"> | number
   lineItems?: Prisma.JsonFilter<"MonthlyBill">
   mailboxSubtotal?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -566,6 +618,10 @@ export type MonthlyBillOrderByWithAggregationInput = {
   vaRate?: Prisma.SortOrder
   placementEnabled?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
+  discountNote?: Prisma.SortOrderInput | Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   lineItems?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
@@ -606,6 +662,10 @@ export type MonthlyBillScalarWhereWithAggregatesInput = {
   vaRate?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolWithAggregatesFilter<"MonthlyBill"> | boolean
   placementRatePerMailbox?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.StringNullableWithAggregatesFilter<"MonthlyBill"> | string | null
   mailboxCount?: Prisma.IntWithAggregatesFilter<"MonthlyBill"> | number
   lineItems?: Prisma.JsonWithAggregatesFilter<"MonthlyBill">
   mailboxSubtotal?: Prisma.DecimalWithAggregatesFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -637,6 +697,10 @@ export type MonthlyBillCreateInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -670,6 +734,10 @@ export type MonthlyBillUncheckedCreateInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -701,6 +769,10 @@ export type MonthlyBillUpdateInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -734,6 +806,10 @@ export type MonthlyBillUncheckedUpdateInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -766,6 +842,10 @@ export type MonthlyBillCreateManyInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -797,6 +877,10 @@ export type MonthlyBillUpdateManyMutationInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -829,6 +913,10 @@ export type MonthlyBillUncheckedUpdateManyInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -876,6 +964,10 @@ export type MonthlyBillCountOrderByAggregateInput = {
   vaRate?: Prisma.SortOrder
   placementEnabled?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
+  discountNote?: Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   lineItems?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
@@ -899,6 +991,9 @@ export type MonthlyBillAvgOrderByAggregateInput = {
   vaCount?: Prisma.SortOrder
   vaRate?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
   vaSubtotal?: Prisma.SortOrder
@@ -929,6 +1024,10 @@ export type MonthlyBillMaxOrderByAggregateInput = {
   vaRate?: Prisma.SortOrder
   placementEnabled?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
+  discountNote?: Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
   vaSubtotal?: Prisma.SortOrder
@@ -960,6 +1059,10 @@ export type MonthlyBillMinOrderByAggregateInput = {
   vaRate?: Prisma.SortOrder
   placementEnabled?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
+  discountNote?: Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
   vaSubtotal?: Prisma.SortOrder
@@ -982,6 +1085,9 @@ export type MonthlyBillSumOrderByAggregateInput = {
   vaCount?: Prisma.SortOrder
   vaRate?: Prisma.SortOrder
   placementRatePerMailbox?: Prisma.SortOrder
+  mailboxDiscount?: Prisma.SortOrder
+  vaDiscount?: Prisma.SortOrder
+  placementDiscount?: Prisma.SortOrder
   mailboxCount?: Prisma.SortOrder
   mailboxSubtotal?: Prisma.SortOrder
   vaSubtotal?: Prisma.SortOrder
@@ -1053,6 +1159,10 @@ export type MonthlyBillCreateWithoutUserInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1084,6 +1194,10 @@ export type MonthlyBillUncheckedCreateWithoutUserInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1145,6 +1259,10 @@ export type MonthlyBillScalarWhereInput = {
   vaRate?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFilter<"MonthlyBill"> | boolean
   placementRatePerMailbox?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.StringNullableFilter<"MonthlyBill"> | string | null
   mailboxCount?: Prisma.IntFilter<"MonthlyBill"> | number
   lineItems?: Prisma.JsonFilter<"MonthlyBill">
   mailboxSubtotal?: Prisma.DecimalFilter<"MonthlyBill"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1176,6 +1294,10 @@ export type MonthlyBillCreateManyUserInput = {
   vaRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled: boolean
   placementRatePerMailbox?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: string | null
   mailboxCount: number
   lineItems: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1207,6 +1329,10 @@ export type MonthlyBillUpdateWithoutUserInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1238,6 +1364,10 @@ export type MonthlyBillUncheckedUpdateWithoutUserInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1269,6 +1399,10 @@ export type MonthlyBillUncheckedUpdateManyWithoutUserInput = {
   vaRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   placementEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   placementRatePerMailbox?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  mailboxDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  vaDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  placementDiscount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  discountNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   mailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
   lineItems?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   mailboxSubtotal?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1303,6 +1437,10 @@ export type MonthlyBillSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   vaRate?: boolean
   placementEnabled?: boolean
   placementRatePerMailbox?: boolean
+  mailboxDiscount?: boolean
+  vaDiscount?: boolean
+  placementDiscount?: boolean
+  discountNote?: boolean
   mailboxCount?: boolean
   lineItems?: boolean
   mailboxSubtotal?: boolean
@@ -1336,6 +1474,10 @@ export type MonthlyBillSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   vaRate?: boolean
   placementEnabled?: boolean
   placementRatePerMailbox?: boolean
+  mailboxDiscount?: boolean
+  vaDiscount?: boolean
+  placementDiscount?: boolean
+  discountNote?: boolean
   mailboxCount?: boolean
   lineItems?: boolean
   mailboxSubtotal?: boolean
@@ -1369,6 +1511,10 @@ export type MonthlyBillSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   vaRate?: boolean
   placementEnabled?: boolean
   placementRatePerMailbox?: boolean
+  mailboxDiscount?: boolean
+  vaDiscount?: boolean
+  placementDiscount?: boolean
+  discountNote?: boolean
   mailboxCount?: boolean
   lineItems?: boolean
   mailboxSubtotal?: boolean
@@ -1402,6 +1548,10 @@ export type MonthlyBillSelectScalar = {
   vaRate?: boolean
   placementEnabled?: boolean
   placementRatePerMailbox?: boolean
+  mailboxDiscount?: boolean
+  vaDiscount?: boolean
+  placementDiscount?: boolean
+  discountNote?: boolean
   mailboxCount?: boolean
   lineItems?: boolean
   mailboxSubtotal?: boolean
@@ -1413,7 +1563,7 @@ export type MonthlyBillSelectScalar = {
   generatedAt?: boolean
 }
 
-export type MonthlyBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "periodStart" | "periodEnd" | "periodDays" | "currency" | "applyGst" | "gstRate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementEnabled" | "placementRatePerMailbox" | "mailboxCount" | "lineItems" | "mailboxSubtotal" | "vaSubtotal" | "placementSubtotal" | "subtotal" | "gstAmount" | "total" | "generatedAt", ExtArgs["result"]["monthlyBill"]>
+export type MonthlyBillOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "periodStart" | "periodEnd" | "periodDays" | "currency" | "applyGst" | "gstRate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementEnabled" | "placementRatePerMailbox" | "mailboxDiscount" | "vaDiscount" | "placementDiscount" | "discountNote" | "mailboxCount" | "lineItems" | "mailboxSubtotal" | "vaSubtotal" | "placementSubtotal" | "subtotal" | "gstAmount" | "total" | "generatedAt", ExtArgs["result"]["monthlyBill"]>
 export type MonthlyBillInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1450,6 +1600,10 @@ export type $MonthlyBillPayload<ExtArgs extends runtime.Types.Extensions.Interna
     vaRate: runtime.Decimal
     placementEnabled: boolean
     placementRatePerMailbox: runtime.Decimal
+    mailboxDiscount: runtime.Decimal
+    vaDiscount: runtime.Decimal
+    placementDiscount: runtime.Decimal
+    discountNote: string | null
     mailboxCount: number
     lineItems: runtime.JsonValue
     mailboxSubtotal: runtime.Decimal
@@ -1903,6 +2057,10 @@ export interface MonthlyBillFieldRefs {
   readonly vaRate: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
   readonly placementEnabled: Prisma.FieldRef<"MonthlyBill", 'Boolean'>
   readonly placementRatePerMailbox: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
+  readonly mailboxDiscount: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
+  readonly vaDiscount: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
+  readonly placementDiscount: Prisma.FieldRef<"MonthlyBill", 'Decimal'>
+  readonly discountNote: Prisma.FieldRef<"MonthlyBill", 'String'>
   readonly mailboxCount: Prisma.FieldRef<"MonthlyBill", 'Int'>
   readonly lineItems: Prisma.FieldRef<"MonthlyBill", 'Json'>
   readonly mailboxSubtotal: Prisma.FieldRef<"MonthlyBill", 'Decimal'>

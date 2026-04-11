@@ -25,6 +25,10 @@ export const PUBLIC_ROUTES = [
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 
+// ─── Tax ────────────────────────────────────────────────────────────────────
+
+export const GST_RATE = 0.18;
+
 // ─── Health / Analytics ─────────────────────────────────────────────────
 
 /** Mailbox statuses considered "active" across all health queries. */
