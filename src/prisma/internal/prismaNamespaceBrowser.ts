@@ -76,7 +76,10 @@ export const ModelName = {
   SpamTestConfig: 'SpamTestConfig',
   SpamTest: 'SpamTest',
   SpamTestResult: 'SpamTestResult',
-  SeedEmailMxLookup: 'SeedEmailMxLookup'
+  SeedEmailMxLookup: 'SeedEmailMxLookup',
+  BillingProfile: 'BillingProfile',
+  MonthlyBill: 'MonthlyBill',
+  InvoiceSequence: 'InvoiceSequence'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -584,6 +587,90 @@ export const SeedEmailMxLookupScalarFieldEnum = {
 } as const
 
 export type SeedEmailMxLookupScalarFieldEnum = (typeof SeedEmailMxLookupScalarFieldEnum)[keyof typeof SeedEmailMxLookupScalarFieldEnum]
+
+
+export const BillingProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  companyName: 'companyName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  applyGst: 'applyGst',
+  gstNumber: 'gstNumber',
+  gstStateCode: 'gstStateCode',
+  currency: 'currency',
+  billingStartDate: 'billingStartDate',
+  gsuiteListedPrice: 'gsuiteListedPrice',
+  gsuiteBilledPrice: 'gsuiteBilledPrice',
+  outlookListedPrice: 'outlookListedPrice',
+  outlookBilledPrice: 'outlookBilledPrice',
+  smtpListedPrice: 'smtpListedPrice',
+  smtpBilledPrice: 'smtpBilledPrice',
+  vaEnabled: 'vaEnabled',
+  vaCount: 'vaCount',
+  vaRateType: 'vaRateType',
+  vaRate: 'vaRate',
+  placementTestingEnabled: 'placementTestingEnabled',
+  placementTestingRatePerMailbox: 'placementTestingRatePerMailbox',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BillingProfileScalarFieldEnum = (typeof BillingProfileScalarFieldEnum)[keyof typeof BillingProfileScalarFieldEnum]
+
+
+export const MonthlyBillScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  periodDays: 'periodDays',
+  currency: 'currency',
+  applyGst: 'applyGst',
+  gstRate: 'gstRate',
+  gsuiteListedPrice: 'gsuiteListedPrice',
+  gsuiteBilledPrice: 'gsuiteBilledPrice',
+  outlookListedPrice: 'outlookListedPrice',
+  outlookBilledPrice: 'outlookBilledPrice',
+  smtpListedPrice: 'smtpListedPrice',
+  smtpBilledPrice: 'smtpBilledPrice',
+  vaEnabled: 'vaEnabled',
+  vaCount: 'vaCount',
+  vaRateType: 'vaRateType',
+  vaRate: 'vaRate',
+  placementEnabled: 'placementEnabled',
+  placementRatePerMailbox: 'placementRatePerMailbox',
+  mailboxDiscount: 'mailboxDiscount',
+  vaDiscount: 'vaDiscount',
+  placementDiscount: 'placementDiscount',
+  discountNote: 'discountNote',
+  mailboxCount: 'mailboxCount',
+  lineItems: 'lineItems',
+  mailboxSubtotal: 'mailboxSubtotal',
+  vaSubtotal: 'vaSubtotal',
+  placementSubtotal: 'placementSubtotal',
+  subtotal: 'subtotal',
+  gstAmount: 'gstAmount',
+  total: 'total',
+  generatedAt: 'generatedAt',
+  invoiceNumber: 'invoiceNumber',
+  invoicePath: 'invoicePath',
+  invoiceGeneratedAt: 'invoiceGeneratedAt'
+} as const
+
+export type MonthlyBillScalarFieldEnum = (typeof MonthlyBillScalarFieldEnum)[keyof typeof MonthlyBillScalarFieldEnum]
+
+
+export const InvoiceSequenceScalarFieldEnum = {
+  month: 'month',
+  lastSeq: 'lastSeq'
+} as const
+
+export type InvoiceSequenceScalarFieldEnum = (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum]
 
 
 export const SortOrder = {

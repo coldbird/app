@@ -25,6 +25,40 @@ export const PUBLIC_ROUTES = [
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";
 
+// ─── Company Information ─────────────────────────────────────────────────────
+
+export const COMPANY = {
+  name: "ELITALE SOFTWARE PRIVATE LIMITED",
+  address: "D-2-121, BALLABH GARDEN, Bikaner, Rajasthan, 334001",
+  state: "Rajasthan",
+  stateCode: "08",
+  phone: "7597365803",
+  email: "support@elitale.com",
+  gstin: "08AAHCE7316H1ZK",
+  authorisedSignatory: "Dharmendra Soni",
+} as const;
+
+// ─── Tax ────────────────────────────────────────────────────────────────────
+
+export const GST_RATE = 0.18;
+
+/** GST half-rate — used for CGST and SGST (each 9% for intra-state supply). */
+export const GST_HALF_RATE = GST_RATE / 2;
+
+/** SAC code for "Other Professional, Technical and Business Services" (IT/software services). */
+export const HSN_SAC_CODE = "9983";
+
+// ─── Bank Details ────────────────────────────────────────────────────────────
+
+export const BANK_DETAILS = {
+  accountName: "ELITALE SOFTWARE PRIVATE LIMITED",
+  accountNumber: "42217591541",
+  ifscCode: "SBIN0031597",
+  bankName: "STATE BANK OF INDIA",
+  branchName: "BIKANER HOUSING BOARD",
+  swiftCode: "SBININBBJ60",
+} as const;
+
 // ─── Health / Analytics ─────────────────────────────────────────────────
 
 /** Mailbox statuses considered "active" across all health queries. */

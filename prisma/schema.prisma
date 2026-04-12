@@ -208,6 +208,8 @@ model User {
   bookings          Booking[]
   tags              Tag[]
   spamTestConfig    SpamTestConfig?
+  billingProfile    BillingProfile?
+  monthlyBills      MonthlyBill[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -885,3 +887,122 @@ model SeedEmailMxLookup {
   @@index([email])
 }
 
+// ─── Billing ─────────────────────────────────────────────────────────────────
+
+model BillingProfile {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  // Company & address
+  companyName  String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String?
+  country      String
+  postalCode   String?
+
+  // Tax
+  applyGst     Boolean @default(false)
+  gstNumber    String?
+  gstStateCode String?
+
+  // Currency (ISO 4217: USD | INR | EUR)
+  currency String @default("USD")
+
+  // Billing cycle — day-of-month reused each month
+  billingStartDate DateTime @default(now())
+
+  // Provider pricing (pre-tax, per mailbox per month, USD)
+  // vaRateType: "MONTHLY" | "DAILY" | "HOURLY"
+  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
+  outlookListedPrice Decimal @db.Decimal(10, 2)
+  outlookBilledPrice Decimal @db.Decimal(10, 2)
+  smtpListedPrice    Decimal @db.Decimal(10, 2)
+  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+
+  // Virtual assistant
+  vaEnabled  Boolean @default(false)
+  vaCount    Int     @default(1)
+  vaRateType String  @default("MONTHLY")
+  vaRate     Decimal @db.Decimal(10, 2) @default(750.00)
+
+  // Placement testing
+  placementTestingEnabled          Boolean @default(false)
+  placementTestingRatePerMailbox   Decimal @db.Decimal(10, 2) @default(0.50)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+// ─── Monthly Bill ────────────────────────────────────────────────────────────
+
+model MonthlyBill {
+  id         String   @id @default(cuid())
+  userId     String
+
+  // Period (immutable once created)
+  periodStart DateTime
+  periodEnd   DateTime
+  periodDays  Int
+
+  // Rate snapshot — frozen at generation time
+  currency String
+  applyGst Boolean
+  gstRate  Decimal @db.Decimal(5, 4) @default(0.18)
+
+  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
+  outlookListedPrice Decimal @db.Decimal(10, 2)
+  outlookBilledPrice Decimal @db.Decimal(10, 2)
+  smtpListedPrice    Decimal @db.Decimal(10, 2)
+  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+
+  vaEnabled  Boolean
+  vaCount    Int     @default(0)
+  vaRateType String  @default("MONTHLY")
+  vaRate     Decimal @db.Decimal(10, 2) @default(0)
+
+  placementEnabled         Boolean
+  placementRatePerMailbox  Decimal @db.Decimal(10, 2) @default(0)
+
+  // Admin discounts (applied post-generation, recalculates subtotal/gst/total)
+  mailboxDiscount   Decimal @db.Decimal(10, 2) @default(0)
+  vaDiscount        Decimal @db.Decimal(10, 2) @default(0)
+  placementDiscount Decimal @db.Decimal(10, 2) @default(0)
+  discountNote      String? @db.Text
+
+  // Mailbox line items — stored as JSON, immutable after creation
+  mailboxCount Int
+  lineItems    Json
+
+  // Pre-computed totals
+  mailboxSubtotal   Decimal @db.Decimal(10, 2)
+  vaSubtotal        Decimal @db.Decimal(10, 2)
+  placementSubtotal Decimal @db.Decimal(10, 2)
+  subtotal          Decimal @db.Decimal(10, 2)
+  gstAmount         Decimal @db.Decimal(10, 2)
+  total             Decimal @db.Decimal(10, 2)
+
+  generatedAt DateTime @default(now())
+
+  // Invoice fields — populated on first generation, kept on regeneration
+  invoiceNumber      String?   @unique
+  invoicePath        String?
+  invoiceGeneratedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodStart])
+  @@index([userId])
+}
+
+model InvoiceSequence {
+  month   String @id // "YYYYMM" e.g. "202603"
+  lastSeq Int    @default(0)
+}
