@@ -254,6 +254,29 @@ export async function updateMailboxPasswordAdmin(id: string, password: string) {
 }
 
 /**
+ * Update the provider for a mailbox (admin-level, no user scope).
+ */
+export async function updateMailboxProviderAdmin(
+  id: string,
+  provider: string,
+  serverConfig: {
+    smtpHost: string;
+    smtpPort: number;
+    smtpUsername: string;
+    smtpPassword: string | null;
+    imapHost: string;
+    imapPort: number;
+    imapUsername: string;
+    imapPassword: string | null;
+  },
+) {
+  return prisma.mailbox.update({
+    where: { id },
+    data: { provider: provider as MailboxProvider, ...serverConfig },
+  });
+}
+
+/**
  * Save Microsoft 365 OAuth tokens for a mailbox.
  */
 export async function saveMailboxOAuthTokens(

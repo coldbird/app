@@ -38,6 +38,7 @@ import {
   IconPlayerPlay,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,10 +62,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { updateMailboxPasswordAction, updateMailboxStatusAction, verifyMailboxConnectionAction } from "@/actions/mailbox.actions";
+import { updateMailboxPasswordAction, updateMailboxStatusAction, verifyMailboxConnectionAction, updateMailboxProviderAction } from "@/actions/mailbox.actions";
 import { useServerAction } from "@/hooks/use-server-action";
 import { MailboxWarmupPanel } from "./mailbox-warmup-panel";
-import { MAILBOX_PROVIDER_CONFIG } from "@/lib/ui-constants";
+import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
 import { generateTotpCode } from "@/lib/totp";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -309,6 +310,8 @@ export function MailboxDetailClient({
 
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
+  const [providerDialogOpen, setProviderDialogOpen] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState(mailbox.provider);
   const [connVerifying, setConnVerifying] = useState(false);
   const [imapResult, setImapResult] = useState<{ success: boolean; error?: string } | null>(null);
   const [smtpResult, setSmtpResult] = useState<{ success: boolean; error?: string } | null>(null);
@@ -322,6 +325,11 @@ export function MailboxDetailClient({
       setPasswordDialogOpen(false);
       setNewPassword("");
     },
+  });
+
+  const { execute: executeProviderUpdate, isPending: isUpdatingProvider } = useServerAction({
+    successMessage: "Provider updated.",
+    onSuccess: () => setProviderDialogOpen(false),
   });
 
   async function handleTestConnection() {
@@ -464,7 +472,59 @@ export function MailboxDetailClient({
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-0 divide-y">
-            <DetailRow label="Provider">{providerLabel}</DetailRow>
+            <DetailRow label="Provider">
+              <div className="flex items-center gap-1.5">
+                {providerLabel}
+                {isPending && (
+                  <Dialog open={providerDialogOpen} onOpenChange={setProviderDialogOpen}>
+                    <DialogTrigger asChild>
+                      <button className="text-muted-foreground hover:text-foreground transition-colors" title="Change provider">
+                        <IconPencil className="size-4" />
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-sm">
+                      <DialogHeader>
+                        <DialogTitle>Change Provider</DialogTitle>
+                        <DialogDescription>Select the email provider for {mailbox.emailAddress}.</DialogDescription>
+                      </DialogHeader>
+                      <div className="flex flex-col gap-2 py-2">
+                        {MAILBOX_PROVIDER_OPTIONS.map((p) => (
+                          <label
+                            key={p}
+                            className={cn(
+                              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors",
+                              selectedProvider === p ? "border-primary bg-primary/5" : "border-input hover:bg-accent",
+                            )}
+                          >
+                            <input
+                              type="radio"
+                              name="provider"
+                              value={p}
+                              checked={selectedProvider === p}
+                              onChange={() => setSelectedProvider(p)}
+                              className="sr-only"
+                            />
+                            <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
+                              {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
+                            </span>
+                            <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}</span>
+                          </label>
+                        ))}
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setProviderDialogOpen(false)}>Cancel</Button>
+                        <Button
+                          disabled={selectedProvider === mailbox.provider || isUpdatingProvider}
+                          onClick={() => executeProviderUpdate(() => updateMailboxProviderAction(mailbox.id, selectedProvider))}
+                        >
+                          {isUpdatingProvider ? "Saving..." : "Update Provider"}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </div>
+            </DetailRow>
             <DetailRow label="Domain">
               <Link href={`/dashboard/domains/${mailbox.domain.id}`} className="text-primary hover:underline">
                 {mailbox.domain.name}

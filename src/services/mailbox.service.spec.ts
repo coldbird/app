@@ -14,12 +14,21 @@ jest.mock("@/repositories/mailbox.repository");
 jest.mock("@/repositories/domain.repository");
 jest.mock("@/repositories/virtual-profile.repository");
 jest.mock("@/services/sequencer.service");
+jest.mock("@/lib/mail-server-config", () => ({
+  PROVIDER_MAIL_CONFIG: {
+    GSUITE: { smtpHost: "smtp.gmail.com", smtpPort: 587, imapHost: "imap.gmail.com", imapPort: 993 },
+    MICROSOFT365: { smtpHost: "smtp.office365.com", smtpPort: 587, imapHost: "outlook.office365.com", imapPort: 993 },
+    SMTP: { smtpHost: "smtp.coldbirds.com", smtpPort: 587, imapHost: "imap.coldbirds.com", imapPort: 993 },
+  },
+  getMailPassword: jest.fn((_p: string, pass: string | null, appPass: string | null) => appPass ?? pass),
+}));
 
 import {
   listMailboxes,
   getMailbox,
   addMailbox,
   changeMailboxPassword,
+  changeMailboxProvider,
   changeMailboxStatus,
   removeMailbox,
   bulkChangeMailboxStatus,
@@ -34,6 +43,7 @@ const mailboxRepo = require("@/repositories/mailbox.repository") as {
   createMailbox: jest.Mock<any>;
   updateMailboxStatus: jest.Mock<any>;
   updateMailboxPassword: jest.Mock<any>;
+  updateMailboxProvider: jest.Mock<any>;
   deleteMailbox: jest.Mock<any>;
   bulkUpdateMailboxStatus: jest.Mock<any>;
 };
@@ -216,6 +226,51 @@ describe("MailboxService", () => {
       mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ status: "ACTIVE" }));
 
       const result = await changeMailboxPassword("mb_1", USER_ID, "NewPass1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("PENDING");
+    });
+  });
+
+  // ─── Change Provider ───────────────────────────────────────────────────────
+
+  describe("changeMailboxProvider", () => {
+    it("should update provider and server config for PENDING mailbox", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", status: "PENDING", emailAddress: "test@example.com", password: "pass123", appPassword: null } as never),
+      );
+      mailboxRepo.updateMailboxProvider.mockResolvedValue(undefined);
+
+      const result = await changeMailboxProvider("mb_1", USER_ID, "GSUITE" as never);
+
+      expect(result.success).toBe(true);
+      expect(mailboxRepo.updateMailboxProvider).toHaveBeenCalledWith(
+        "mb_1",
+        "GSUITE",
+        expect.objectContaining({
+          smtpHost: "smtp.gmail.com",
+          smtpPort: 587,
+          imapHost: "imap.gmail.com",
+          imapPort: 993,
+          smtpUsername: "test@example.com",
+          imapUsername: "test@example.com",
+        }),
+      );
+    });
+
+    it("should fail if mailbox not found", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(null);
+
+      const result = await changeMailboxProvider("nonexistent", USER_ID, "GSUITE" as never);
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Mailbox not found.");
+    });
+
+    it("should fail if mailbox is not PENDING", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ status: "ACTIVE" }));
+
+      const result = await changeMailboxProvider("mb_1", USER_ID, "GSUITE" as never);
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("PENDING");

@@ -198,6 +198,26 @@ export async function updateMailboxPassword(id: string, password: string) {
   return prisma.mailbox.update({ where: { id }, data: { password } });
 }
 
+export async function updateMailboxProvider(
+  id: string,
+  provider: MailboxProvider,
+  serverConfig: {
+    smtpHost: string;
+    smtpPort: number;
+    smtpUsername: string;
+    smtpPassword: string | null;
+    imapHost: string;
+    imapPort: number;
+    imapUsername: string;
+    imapPassword: string | null;
+  },
+) {
+  return prisma.mailbox.update({
+    where: { id },
+    data: { provider, ...serverConfig },
+  });
+}
+
 export async function deleteMailbox(id: string) {
   return prisma.mailbox.update({ where: { id }, data: { deletedAt: new Date() } });
 }

@@ -280,7 +280,9 @@ jest.mock("@/lib/ui-constants", () => ({
   MAILBOX_PROVIDER_CONFIG: {
     GSUITE: { icon: "G", label: "Google" },
     MICROSOFT365: { icon: "M", label: "Microsoft" },
+    SMTP: { icon: "S", label: "SMTP" },
   },
+  MAILBOX_PROVIDER_OPTIONS: ["GSUITE", "MICROSOFT365", "SMTP"],
   WARMUP_STATUS_CONFIG: {
     ACTIVE: { color: "green", bg: "bg-green", label: "Active" },
     PAUSED: { color: "yellow", bg: "bg-yellow", label: "Paused" },
@@ -314,6 +316,7 @@ const mockUpdateAdminMailboxAction = jest.fn<any>();
 const mockSaveAppPasswordAction = jest.fn<any>();
 const mockSaveTotpSecretAction = jest.fn<any>();
 const mockUpdateMailboxPasswordAdminAction = jest.fn<any>();
+const mockAdminUpdateMailboxProviderAction = jest.fn<any>();
 const mockAdminUpdateMailboxStatusAction = jest.fn<any>();
 const mockAdminEnableMailboxWarmupAction = jest.fn<any>();
 const mockAdminDisableMailboxWarmupAction = jest.fn<any>();
@@ -340,6 +343,7 @@ jest.mock("@/actions/admin.actions", () => ({
   saveAppPasswordAction: (...a: unknown[]) => mockSaveAppPasswordAction(...a),
   saveTotpSecretAction: (...a: unknown[]) => mockSaveTotpSecretAction(...a),
   updateMailboxPasswordAdminAction: (...a: unknown[]) => mockUpdateMailboxPasswordAdminAction(...a),
+  adminUpdateMailboxProviderAction: (...a: unknown[]) => mockAdminUpdateMailboxProviderAction(...a),
   adminUpdateMailboxStatusAction: (...a: unknown[]) => mockAdminUpdateMailboxStatusAction(...a),
   adminEnableMailboxWarmupAction: (...a: unknown[]) => mockAdminEnableMailboxWarmupAction(...a),
   adminDisableMailboxWarmupAction: (...a: unknown[]) => mockAdminDisableMailboxWarmupAction(...a),
@@ -548,6 +552,7 @@ beforeEach(() => {
   mockSaveAppPasswordAction.mockResolvedValue({ success: true });
   mockSaveTotpSecretAction.mockResolvedValue({ success: true });
   mockUpdateMailboxPasswordAdminAction.mockResolvedValue({ success: true });
+  mockAdminUpdateMailboxProviderAction.mockResolvedValue({ success: true });
   mockAdminUpdateMailboxStatusAction.mockResolvedValue({ success: true });
   mockAdminEnableMailboxWarmupAction.mockResolvedValue({ success: true });
   mockAdminDisableMailboxWarmupAction.mockResolvedValue({ success: true });
@@ -4673,6 +4678,42 @@ describe("AdminMailboxDetail (extended coverage)", () => {
       />,
     );
     expect(screen.getByText("Reactivate")).toBeDefined();
+  });
+
+  it("renders provider change pencil for pending mailbox", () => {
+    render(
+      <AdminMailboxDetail
+        mailbox={makeMailbox({ status: "PENDING" })}
+        sequencers={defaultSequencers}
+      />,
+    );
+    expect(screen.getByTitle("Change provider")).toBeDefined();
+  });
+
+  it("does not render provider change pencil for non-pending mailbox", () => {
+    render(
+      <AdminMailboxDetail
+        mailbox={makeMailbox({ status: "ACTIVE", adminConfirmed: true })}
+        sequencers={defaultSequencers}
+      />,
+    );
+    expect(screen.queryByTitle("Change provider")).toBeNull();
+  });
+
+  it("opens provider dialog when pencil is clicked", async () => {
+    render(
+      <AdminMailboxDetail
+        mailbox={makeMailbox({ status: "PENDING", provider: "GSUITE" })}
+        sequencers={defaultSequencers}
+      />,
+    );
+    await act(async () => { fireEvent.click(screen.getByTitle("Change provider")); });
+    expect(screen.getByText("Change Provider")).toBeDefined();
+    expect(screen.getByText("Update Provider")).toBeDefined();
+    // All three provider options are rendered as radio buttons
+    expect(screen.getByDisplayValue("GSUITE")).toBeDefined();
+    expect(screen.getByDisplayValue("MICROSOFT365")).toBeDefined();
+    expect(screen.getByDisplayValue("SMTP")).toBeDefined();
   });
 });
 

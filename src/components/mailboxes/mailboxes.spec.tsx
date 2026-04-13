@@ -339,6 +339,7 @@ jest.mock("@/actions/mailbox.actions", () => ({
   updateMailboxStatusAction: jest.fn<any>().mockResolvedValue({ success: true }),
   bulkUpdateMailboxStatusAction: jest.fn<any>().mockResolvedValue({ success: true }),
   updateMailboxPasswordAction: jest.fn<any>().mockResolvedValue({ success: true }),
+  updateMailboxProviderAction: jest.fn<any>().mockResolvedValue({ success: true }),
   checkMailboxUsernameAction: jest.fn<any>().mockResolvedValue({ success: true, data: { exists: false } }),
   verifyMailboxConnectionAction: jest.fn<any>().mockResolvedValue({ success: true, data: { imap: { success: true }, smtp: { success: true } } }),
 }));
@@ -2155,6 +2156,38 @@ describe("MailboxDetailClient — additional", () => {
     // Click update
     await act(async () => {
       fireEvent.click(screen.getByText("Update Password"));
+    });
+    expect(mockExecute).toHaveBeenCalled();
+  });
+
+  it("renders provider change pencil for pending mailbox", () => {
+    render(<RealMailboxDetailClient mailbox={makeMailboxDetail({ status: "PENDING" })} />);
+    const pencilIcons = screen.getAllByTestId("IconPencil");
+    // At minimum 2 pencil icons: one for password, one for provider
+    expect(pencilIcons.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("does not render provider change pencil for non-pending mailbox", () => {
+    render(<RealMailboxDetailClient mailbox={makeMailboxDetail({ status: "ACTIVE" })} />);
+    const pencilIcons = screen.queryAllByTestId("IconPencil");
+    expect(pencilIcons.length).toBe(0);
+  });
+
+  it("calls updateMailboxProviderAction from provider dialog", async () => {
+    render(<RealMailboxDetailClient mailbox={makeMailboxDetail({ status: "PENDING", provider: "GSUITE" })} />);
+    const pencilIcons = screen.getAllByTestId("IconPencil");
+    // Click the provider pencil (second one — first is password)
+    const providerPencil = pencilIcons[1];
+    await act(async () => {
+      fireEvent.click(providerPencil.closest("button")!);
+    });
+    // Select a different provider
+    const microsoft = screen.getByText("Microsoft 365");
+    await act(async () => {
+      fireEvent.click(microsoft);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText("Update Provider"));
     });
     expect(mockExecute).toHaveBeenCalled();
   });

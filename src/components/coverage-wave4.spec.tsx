@@ -456,6 +456,7 @@ jest.mock("@/lib/ui-constants", () => ({
     GSUITE: { icon: "G", label: "Google Workspace" },
     MICROSOFT365: { icon: "M", label: "Microsoft 365" },
   },
+  MAILBOX_PROVIDER_OPTIONS: ["GSUITE", "MICROSOFT365", "SMTP"],
   WARMUP_STATUS_CONFIG: {},
   SEQUENCER_TYPE_CONFIG: {
     INSTANTLY: { icon: "⚡", label: "Instantly" },

@@ -16,6 +16,7 @@ import {
   IconLoader2,
   IconBan,
   IconPlayerPlay,
+  IconPencil,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { StatusBadge, ProviderBadge } from "@/components/shared";
@@ -30,8 +31,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { getInitials } from "@/lib/utils";
-import { adminUpdateMailboxStatusAction } from "@/actions/admin.actions";
+import { cn, getInitials } from "@/lib/utils";
+import { adminUpdateMailboxStatusAction, adminUpdateMailboxProviderAction } from "@/actions/admin.actions";
+import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useServerAction } from "@/hooks/use-server-action";
 import { AdminMailboxWizard } from "./admin-mailbox-wizard";
 import { AdminNotesCard } from "./admin-notes-card";
@@ -62,10 +73,21 @@ export function AdminMailboxDetail({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [wizardComplete, setWizardComplete] = useState(false);
   const isSuspended = mailbox.status === "SUSPENDED";
+  const isPending = mailbox.status === "PENDING";
+  const [providerDialogOpen, setProviderDialogOpen] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState(mailbox.provider);
 
   const { execute: executeSuspendAction, isPending: isSuspending } = useServerAction({
     successMessage: isSuspended ? "Mailbox reactivated." : "Mailbox suspended.",
     onSuccess: () => router.refresh(),
+  });
+
+  const { execute: executeProviderUpdate, isPending: isUpdatingProvider } = useServerAction({
+    successMessage: "Provider updated.",
+    onSuccess: () => {
+      setProviderDialogOpen(false);
+      router.refresh();
+    },
   });
 
   function handleDownloadPhoto() {
@@ -110,6 +132,54 @@ export function AdminMailboxDetail({
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
                   <ProviderBadge provider={mailbox.provider} />
+                  {isPending && (
+                    <Dialog open={providerDialogOpen} onOpenChange={setProviderDialogOpen}>
+                      <DialogTrigger asChild>
+                        <button className="text-muted-foreground hover:text-foreground transition-colors" title="Change provider">
+                          <IconPencil className="size-3.5" />
+                        </button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-sm">
+                        <DialogHeader>
+                          <DialogTitle>Change Provider</DialogTitle>
+                          <DialogDescription>Select the email provider for {mailbox.emailAddress}.</DialogDescription>
+                        </DialogHeader>
+                        <div className="flex flex-col gap-2 py-2">
+                          {MAILBOX_PROVIDER_OPTIONS.map((p) => (
+                            <label
+                              key={p}
+                              className={cn(
+                                "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors",
+                                selectedProvider === p ? "border-primary bg-primary/5" : "border-input hover:bg-accent",
+                              )}
+                            >
+                              <input
+                                type="radio"
+                                name="admin-provider"
+                                value={p}
+                                checked={selectedProvider === p}
+                                onChange={() => setSelectedProvider(p)}
+                                className="sr-only"
+                              />
+                              <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
+                                {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
+                              </span>
+                              <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}</span>
+                            </label>
+                          ))}
+                        </div>
+                        <DialogFooter>
+                          <Button variant="outline" onClick={() => setProviderDialogOpen(false)}>Cancel</Button>
+                          <Button
+                            disabled={selectedProvider === mailbox.provider || isUpdatingProvider}
+                            onClick={() => executeProviderUpdate(() => adminUpdateMailboxProviderAction(mailbox.id, selectedProvider))}
+                          >
+                            {isUpdatingProvider ? "Saving..." : "Update Provider"}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  )}
                   <StatusBadge status={mailbox.status} />
                   {mailbox.adminConfirmed && (
                     <Badge

@@ -20,6 +20,7 @@ import {
   saveAppPassword,
   verifyCredentials,
   updateMailboxPasswordAsAdmin,
+  updateMailboxProviderAsAdmin,
   adminGetMailboxProviderAccount,
   adminDisconnectMailboxFromSequencer,
   adminConnectMailboxToSequencer,
@@ -138,6 +139,19 @@ export async function updateMailboxPasswordAdminAction(
     return { success: false, error: "Mailbox ID and password are required." };
   }
   return updateMailboxPasswordAsAdmin(mailboxId, password);
+}
+
+// ─── Update Mailbox Provider (admin) ───────────────────────────────────────
+
+export async function adminUpdateMailboxProviderAction(
+  mailboxId: string,
+  provider: string,
+): Promise<ActionResult> {
+  const validProviders = ["GSUITE", "MICROSOFT365", "SMTP"] as const;
+  if (!mailboxId || !validProviders.includes(provider as (typeof validProviders)[number])) {
+    return { success: false, error: "Mailbox ID and a valid provider are required." };
+  }
+  return updateMailboxProviderAsAdmin(mailboxId, provider);
 }
 
 // ─── Verify Credentials ────────────────────────────────────────────────────

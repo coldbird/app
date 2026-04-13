@@ -22,6 +22,12 @@ export const updateMailboxPasswordSchema = z.object({
   password: z.string().min(1, "Password is required.").max(100),
 });
 
+export const updateMailboxProviderSchema = z.object({
+  id: idSchema,
+  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
+});
+
 export type CreateMailboxInput = z.infer<typeof createMailboxSchema>;
 export type UpdateMailboxStatusInput = z.infer<typeof updateMailboxStatusSchema>;
 export type UpdateMailboxPasswordInput = z.infer<typeof updateMailboxPasswordSchema>;
+export type UpdateMailboxProviderInput = z.infer<typeof updateMailboxProviderSchema>;

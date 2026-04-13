@@ -6,12 +6,14 @@ import {
   createMailboxSchema,
   updateMailboxStatusSchema,
   updateMailboxPasswordSchema,
+  updateMailboxProviderSchema,
 } from "@/lib/validators/mailbox";
 import {
   listMailboxes,
   getMailbox,
   addMailbox,
   changeMailboxPassword,
+  changeMailboxProvider,
   changeMailboxStatus,
   removeMailbox,
   bulkChangeMailboxStatus,
@@ -59,6 +61,15 @@ export async function updateMailboxPasswordAction(
 ): Promise<ActionResult> {
   return withAuthValidation(updateMailboxPasswordSchema, { id, password }, (data, userId) =>
     changeMailboxPassword(data.id, userId, data.password),
+  );
+}
+
+export async function updateMailboxProviderAction(
+  id: string,
+  provider: string,
+): Promise<ActionResult> {
+  return withAuthValidation(updateMailboxProviderSchema, { id, provider }, (data, userId) =>
+    changeMailboxProvider(data.id, userId, data.provider),
   );
 }
 

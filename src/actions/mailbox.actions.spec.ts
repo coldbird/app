@@ -14,6 +14,7 @@ import {
   getMailboxAction,
   createMailboxAction,
   updateMailboxPasswordAction,
+  updateMailboxProviderAction,
   updateMailboxStatusAction,
   deleteMailboxAction,
   bulkUpdateMailboxStatusAction,
@@ -30,6 +31,7 @@ const mailboxService = require("@/services/mailbox.service") as {
   getMailbox: jest.Mock<any>;
   addMailbox: jest.Mock<any>;
   changeMailboxPassword: jest.Mock<any>;
+  changeMailboxProvider: jest.Mock<any>;
   changeMailboxStatus: jest.Mock<any>;
   removeMailbox: jest.Mock<any>;
   bulkChangeMailboxStatus: jest.Mock<any>;
@@ -110,6 +112,22 @@ describe("MailboxActions", () => {
       const result = await updateMailboxPasswordAction("mb_1", "NewPass123!");
 
       expect(result.success).toBe(true);
+    });
+  });
+
+  describe("updateMailboxProviderAction", () => {
+    it("should update mailbox provider", async () => {
+      mailboxService.changeMailboxProvider.mockResolvedValue({ success: true });
+
+      const result = await updateMailboxProviderAction("mb_1", "GSUITE");
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should return validation error for invalid provider", async () => {
+      const result = await updateMailboxProviderAction("mb_1", "INVALID");
+
+      expect(result.success).toBe(false);
     });
   });
 

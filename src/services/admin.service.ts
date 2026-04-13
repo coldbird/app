@@ -8,6 +8,7 @@ import {
   saveMailboxTotpSecret,
   saveMailboxAppPassword,
   updateMailboxPasswordAdmin,
+  updateMailboxProviderAdmin,
   findUserIdByCustomerId,
   findMailboxOAuthFields,
   saveMailboxOAuthTokens,
@@ -114,6 +115,31 @@ export async function updateMailboxPasswordAsAdmin(
     return { success: false, error: "Password can only be updated for mailboxes with PENDING status." };
   }
   await updateMailboxPasswordAdmin(mailboxId, password);
+  return { success: true };
+}
+
+export async function updateMailboxProviderAsAdmin(
+  mailboxId: string,
+  provider: string,
+): Promise<ActionResult> {
+  const mailbox = await findAdminMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+  if (mailbox.status !== "PENDING") {
+    return { success: false, error: "Provider can only be changed for mailboxes with PENDING status." };
+  }
+  const config = PROVIDER_MAIL_CONFIG[provider];
+  const smtpPassword = getMailPassword(provider, mailbox.password ?? null, mailbox.appPassword ?? null);
+  const serverConfig = {
+    smtpHost: config.smtpHost,
+    smtpPort: config.smtpPort,
+    smtpUsername: mailbox.emailAddress,
+    smtpPassword,
+    imapHost: config.imapHost,
+    imapPort: config.imapPort,
+    imapUsername: mailbox.emailAddress,
+    imapPassword: smtpPassword,
+  };
+  await updateMailboxProviderAdmin(mailboxId, provider, serverConfig);
   return { success: true };
 }
 

@@ -43,6 +43,7 @@ import {
   adminEnableMailboxWarmup,
   adminDisableMailboxWarmup,
   updateMailboxPasswordAsAdmin,
+  updateMailboxProviderAsAdmin,
   adminGetMailboxProviderAccount,
   adminDisconnectMailboxFromSequencer,
   adminConnectMailboxToSequencer,
@@ -66,6 +67,7 @@ const adminRepo = require("@/repositories/admin.repository") as {
   findMailboxOAuthFields: jest.Mock<any>;
   saveMailboxOAuthTokens: jest.Mock<any>;
   clearMailboxOAuthTokens: jest.Mock<any>;
+  updateMailboxProviderAdmin: jest.Mock<any>;
 };
 
 const mailVerify = require("@/services/mail-verify.service") as {
@@ -561,6 +563,53 @@ describe("AdminService", () => {
       const result = await updateMailboxPasswordAsAdmin("mb_1", "newpass");
 
       expect(result.success).toBe(true);
+    });
+  });
+
+  // ─── updateMailboxProviderAsAdmin – branch coverage ────────────────────────
+
+  describe("updateMailboxProviderAsAdmin – branch coverage", () => {
+    it("should fail if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await updateMailboxProviderAsAdmin("nonexistent", "GSUITE");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("should fail if mailbox is not PENDING", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", status: "ACTIVE" }),
+      );
+
+      const result = await updateMailboxProviderAsAdmin("mb_1", "GSUITE");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("PENDING");
+    });
+
+    it("should update provider and server config for PENDING mailbox", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", status: "PENDING", emailAddress: "test@example.com", password: "pass123", appPassword: null } as never),
+      );
+      adminRepo.updateMailboxProviderAdmin.mockResolvedValue(undefined);
+
+      const result = await updateMailboxProviderAsAdmin("mb_1", "GSUITE");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.updateMailboxProviderAdmin).toHaveBeenCalledWith(
+        "mb_1",
+        "GSUITE",
+        expect.objectContaining({
+          smtpHost: "smtp.gmail.com",
+          smtpPort: 587,
+          imapHost: "imap.gmail.com",
+          imapPort: 993,
+          smtpUsername: "test@example.com",
+          imapUsername: "test@example.com",
+        }),
+      );
     });
   });
 

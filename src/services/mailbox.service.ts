@@ -8,12 +8,14 @@ import {
   purgeDeletedMailboxByEmail,
   updateMailboxStatus,
   updateMailboxPassword,
+  updateMailboxProvider,
   deleteMailbox,
   bulkUpdateMailboxStatus,
 } from "@/repositories/mailbox.repository";
 import { findDomainById } from "@/repositories/domain.repository";
 import { findVirtualProfileById } from "@/repositories/virtual-profile.repository";
 import { autoConnectMailbox } from "@/services/sequencer.service";
+import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
 
 export async function listMailboxes(userId: string): Promise<
   ActionResult<Awaited<ReturnType<typeof findAllMailboxes>>>
@@ -98,6 +100,34 @@ export async function changeMailboxPassword(
     return { success: false, error: "Password can only be updated for mailboxes with PENDING status." };
   }
   await updateMailboxPassword(id, password);
+  return { success: true };
+}
+
+export async function changeMailboxProvider(
+  id: string,
+  userId: string,
+  provider: MailboxProvider,
+): Promise<ActionResult> {
+  const existing = await findMailboxById(id, userId);
+  if (!existing) {
+    return { success: false, error: "Mailbox not found." };
+  }
+  if (existing.status !== "PENDING") {
+    return { success: false, error: "Provider can only be changed for mailboxes with PENDING status." };
+  }
+  const config = PROVIDER_MAIL_CONFIG[provider];
+  const smtpPassword = getMailPassword(provider, existing.password ?? null, (existing as { appPassword?: string | null }).appPassword ?? null);
+  const serverConfig = {
+    smtpHost: config.smtpHost,
+    smtpPort: config.smtpPort,
+    smtpUsername: existing.emailAddress,
+    smtpPassword,
+    imapHost: config.imapHost,
+    imapPort: config.imapPort,
+    imapUsername: existing.emailAddress,
+    imapPassword: smtpPassword,
+  };
+  await updateMailboxProvider(id, provider, serverConfig);
   return { success: true };
 }
 
