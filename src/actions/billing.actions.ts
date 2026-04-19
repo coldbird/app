@@ -14,6 +14,7 @@ import {
   listUsersForBilling,
   getBillingProfileData,
   saveBillingProfile,
+  sendBillingPaymentDetails,
 } from "@/services/billing.service";
 import {
   listBillsForUser,
@@ -98,4 +99,10 @@ export async function getInvoiceDownloadUrlAction(
   billId: string,
 ): Promise<ActionResult<string>> {
   return getInvoiceDownloadUrl(billId);
+}
+
+export async function sendBillingPaymentDetailsAction(
+  userId: string,
+): Promise<ActionResult> {
+  return sendBillingPaymentDetails(userId);
 }

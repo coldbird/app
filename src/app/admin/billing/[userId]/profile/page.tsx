@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared";
 import { getBillingProfileData } from "@/services/billing.service";
 import { serializeForClient } from "@/lib/utils";
 import { BillingProfileForm } from "@/components/admin/billing/billing-profile-form";
+import { SendPaymentDetailsButton } from "@/components/admin/billing/send-payment-details-button";
 import type { BillingProfileData } from "@/types/billing.types";
 
 interface ProfilePageProps {
@@ -35,7 +36,9 @@ export default async function AdminBillingProfilePage({ params }: ProfilePagePro
       <PageHeader
         title={`Billing Profile — ${data.userName ?? data.userEmail}`}
         description={`Configure billing settings and pricing for ${data.userEmail}.`}
-      />
+      >
+        <SendPaymentDetailsButton userId={userId} />
+      </PageHeader>
       <BillingProfileForm userId={userId} data={data} />
     </div>
   );
