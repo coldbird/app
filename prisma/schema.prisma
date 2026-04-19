@@ -210,6 +210,7 @@ model User {
   spamTestConfig    SpamTestConfig?
   billingProfile    BillingProfile?
   monthlyBills      MonthlyBill[]
+  impersonationTokens ImpersonationToken[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -298,6 +299,22 @@ model EmailChangeToken {
   createdAt DateTime @default(now())
 
   @@unique([userId, code])
+  @@index([userId])
+}
+
+// ─── Impersonation Token (admin login-as-user, single-use, 60-second TTL) ───
+
+model ImpersonationToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique @default(cuid())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([token])
   @@index([userId])
 }
 

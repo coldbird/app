@@ -26,6 +26,11 @@ const mockPrisma = {
     findMany: jest.fn<any>(),
   },
   $queryRaw: jest.fn<any>(),
+  impersonationToken: {
+    create: jest.fn<any>(),
+    findUnique: jest.fn<any>(),
+    delete: jest.fn<any>(),
+  },
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -54,6 +59,8 @@ import {
   clearMailboxOAuthTokens,
   findMailboxOAuthFields,
   findAdminUsersPaginated,
+  createImpersonationToken,
+  consumeImpersonationToken,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -562,6 +569,78 @@ describe("AdminRepository", () => {
 
       expect(result.items).toHaveLength(0);
       expect(result.total).toBe(0);
+    });
+  });
+
+  describe("createImpersonationToken", () => {
+    it("should persist token and return hex string", async () => {
+      mockPrisma.impersonationToken.create.mockResolvedValue({});
+
+      const token = await createImpersonationToken("user_1");
+
+      expect(typeof token).toBe("string");
+      expect(token).toHaveLength(64); // 32 bytes → 64 hex chars
+      expect(mockPrisma.impersonationToken.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            userId: "user_1",
+            token,
+          }),
+        }),
+      );
+    });
+
+    it("should set expiresAt approximately 60 seconds in the future", async () => {
+      mockPrisma.impersonationToken.create.mockResolvedValue({});
+      const before = Date.now();
+
+      await createImpersonationToken("user_1");
+
+      const call = mockPrisma.impersonationToken.create.mock.calls[0][0] as any;
+      const expiresAt: Date = call.data.expiresAt;
+      const diff = expiresAt.getTime() - before;
+      expect(diff).toBeGreaterThan(55_000);
+      expect(diff).toBeLessThan(65_000);
+    });
+  });
+
+  describe("consumeImpersonationToken", () => {
+    const validRecord = {
+      token: "abc123",
+      expiresAt: new Date(Date.now() + 30_000),
+      user: { id: "user_1", email: "alice@x.com", name: "Alice" },
+    };
+
+    it("should return user and delete token when valid", async () => {
+      mockPrisma.impersonationToken.findUnique.mockResolvedValue(validRecord);
+      mockPrisma.impersonationToken.delete.mockResolvedValue({});
+
+      const result = await consumeImpersonationToken("abc123");
+
+      expect(result).toEqual({ id: "user_1", email: "alice@x.com", name: "Alice" });
+      expect(mockPrisma.impersonationToken.delete).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { token: "abc123" } }),
+      );
+    });
+
+    it("should return null and delete token when expired", async () => {
+      const expired = { ...validRecord, expiresAt: new Date(Date.now() - 1000) };
+      mockPrisma.impersonationToken.findUnique.mockResolvedValue(expired);
+      mockPrisma.impersonationToken.delete.mockResolvedValue({});
+
+      const result = await consumeImpersonationToken("abc123");
+
+      expect(result).toBeNull();
+      expect(mockPrisma.impersonationToken.delete).toHaveBeenCalled();
+    });
+
+    it("should return null when token does not exist", async () => {
+      mockPrisma.impersonationToken.findUnique.mockResolvedValue(null);
+
+      const result = await consumeImpersonationToken("notfound");
+
+      expect(result).toBeNull();
+      expect(mockPrisma.impersonationToken.delete).not.toHaveBeenCalled();
     });
   });
 });

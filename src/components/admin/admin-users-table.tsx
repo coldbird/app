@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { IconSearch, IconX, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { ImpersonateButton } from "@/components/admin/impersonate-button";
 
 export interface SerializedAdminUserRow {
   readonly id: string;
@@ -134,12 +135,13 @@ export function AdminUsersTable({
               <TableHead>Onboarding</TableHead>
               <TableHead>Resources</TableHead>
               <TableHead>Joined</TableHead>
+              <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={8} className="py-12 text-center text-sm text-muted-foreground">
                   {search ? `No users matching "${search}".` : "No users found."}
                 </TableCell>
               </TableRow>
@@ -228,6 +230,9 @@ export function AdminUsersTable({
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground whitespace-nowrap">
                     {formatDate(user.createdAt)}
+                  </TableCell>
+                  <TableCell>
+                    <ImpersonateButton userId={user.id} />
                   </TableCell>
                 </TableRow>
               ))

@@ -477,3 +477,44 @@ export async function findAdminUsersPaginated(
 
   return { items: rows, total: countResult.total, page, pageSize: ADMIN_PAGE_SIZE };
 }
+
+// ─── Impersonation tokens ────────────────────────────────────────────────────
+
+const IMPERSONATION_TTL_MS = 60 * 1000; // 60 seconds
+
+/**
+ * Create a one-time impersonation token for a user (60-second TTL).
+ */
+export async function createImpersonationToken(userId: string): Promise<string> {
+  const { randomBytes } = await import("crypto");
+  const token = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + IMPERSONATION_TTL_MS);
+
+  await prisma.impersonationToken.create({ data: { userId, token, expiresAt } });
+
+  return token;
+}
+
+/**
+ * Consume an impersonation token — validates, deletes, and returns the user.
+ * Returns null if the token is unknown or expired.
+ */
+export async function consumeImpersonationToken(
+  token: string,
+): Promise<{ id: string; email: string; name: string | null } | null> {
+  const record = await prisma.impersonationToken.findUnique({
+    where: { token },
+    include: { user: { select: { id: true, email: true, name: true } } },
+  });
+
+  // Always delete so tokens can't be replayed even if expired
+  if (record) {
+    await prisma.impersonationToken.delete({ where: { token } });
+  }
+
+  if (!record || record.expiresAt < new Date()) {
+    return null;
+  }
+
+  return record.user;
+}

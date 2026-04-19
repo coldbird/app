@@ -390,6 +390,7 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   EmailChangeToken: 'EmailChangeToken',
+  ImpersonationToken: 'ImpersonationToken',
   DnsEditToken: 'DnsEditToken',
   UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
@@ -428,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -873,6 +874,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmailChangeTokenCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmailChangeTokenCountAggregateOutputType> | number
+        }
+      }
+    }
+    ImpersonationToken: {
+      payload: Prisma.$ImpersonationTokenPayload<ExtArgs>
+      fields: Prisma.ImpersonationTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ImpersonationTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ImpersonationTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.ImpersonationTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ImpersonationTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        findMany: {
+          args: Prisma.ImpersonationTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>[]
+        }
+        create: {
+          args: Prisma.ImpersonationTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        createMany: {
+          args: Prisma.ImpersonationTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ImpersonationTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.ImpersonationTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        update: {
+          args: Prisma.ImpersonationTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.ImpersonationTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ImpersonationTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ImpersonationTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.ImpersonationTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ImpersonationTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.ImpersonationTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateImpersonationToken>
+        }
+        groupBy: {
+          args: Prisma.ImpersonationTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImpersonationTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ImpersonationTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ImpersonationTokenCountAggregateOutputType> | number
         }
       }
     }
@@ -2697,6 +2772,17 @@ export const EmailChangeTokenScalarFieldEnum = {
 export type EmailChangeTokenScalarFieldEnum = (typeof EmailChangeTokenScalarFieldEnum)[keyof typeof EmailChangeTokenScalarFieldEnum]
 
 
+export const ImpersonationTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ImpersonationTokenScalarFieldEnum = (typeof ImpersonationTokenScalarFieldEnum)[keyof typeof ImpersonationTokenScalarFieldEnum]
+
+
 export const DnsEditTokenScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3751,6 +3837,7 @@ export type GlobalOmitConfig = {
   verificationToken?: Prisma.VerificationTokenOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   emailChangeToken?: Prisma.EmailChangeTokenOmit
+  impersonationToken?: Prisma.ImpersonationTokenOmit
   dnsEditToken?: Prisma.DnsEditTokenOmit
   userOnboarding?: Prisma.UserOnboardingOmit
   customer?: Prisma.CustomerOmit

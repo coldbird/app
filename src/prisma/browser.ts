@@ -48,6 +48,11 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type EmailChangeToken = Prisma.EmailChangeTokenModel
 /**
+ * Model ImpersonationToken
+ * 
+ */
+export type ImpersonationToken = Prisma.ImpersonationTokenModel
+/**
  * Model DnsEditToken
  * 
  */

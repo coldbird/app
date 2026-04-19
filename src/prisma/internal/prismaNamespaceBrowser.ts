@@ -57,6 +57,7 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   EmailChangeToken: 'EmailChangeToken',
+  ImpersonationToken: 'ImpersonationToken',
   DnsEditToken: 'DnsEditToken',
   UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
@@ -176,6 +177,17 @@ export const EmailChangeTokenScalarFieldEnum = {
 } as const
 
 export type EmailChangeTokenScalarFieldEnum = (typeof EmailChangeTokenScalarFieldEnum)[keyof typeof EmailChangeTokenScalarFieldEnum]
+
+
+export const ImpersonationTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ImpersonationTokenScalarFieldEnum = (typeof ImpersonationTokenScalarFieldEnum)[keyof typeof ImpersonationTokenScalarFieldEnum]
 
 
 export const DnsEditTokenScalarFieldEnum = {

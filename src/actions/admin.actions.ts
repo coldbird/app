@@ -39,6 +39,7 @@ import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
 import { checkDomainDnsRecords } from "@/services/cloudflare.service";
 import { cookies } from "next/headers";
+import { createImpersonationToken } from "@/repositories/admin.repository";
 
 const ADMIN_COOKIE_NAME = "admin_session";
 const ADMIN_COOKIE_VALUE = "authenticated";
@@ -380,4 +381,21 @@ export async function disconnectM365OAuthAction(
     revalidatePath(`/admin/mailboxes/${mailboxId}`);
   }
   return result;
+}
+
+// ─── Impersonation ───────────────────────────────────────────────────────────
+
+/**
+ * Generate a one-time impersonation token for the given user.
+ * Requires active admin session. Token expires in 60 seconds.
+ */
+export async function generateImpersonationTokenAction(
+  userId: string,
+): Promise<ActionResult<{ token: string }>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+
+  const token = await createImpersonationToken(userId);
+  return { success: true, data: { token } };
 }

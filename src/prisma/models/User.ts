@@ -221,6 +221,7 @@ export type UserWhereInput = {
   spamTestConfig?: Prisma.XOR<Prisma.SpamTestConfigNullableScalarRelationFilter, Prisma.SpamTestConfigWhereInput> | null
   billingProfile?: Prisma.XOR<Prisma.BillingProfileNullableScalarRelationFilter, Prisma.BillingProfileWhereInput> | null
   monthlyBills?: Prisma.MonthlyBillListRelationFilter
+  impersonationTokens?: Prisma.ImpersonationTokenListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -247,6 +248,7 @@ export type UserOrderByWithRelationInput = {
   spamTestConfig?: Prisma.SpamTestConfigOrderByWithRelationInput
   billingProfile?: Prisma.BillingProfileOrderByWithRelationInput
   monthlyBills?: Prisma.MonthlyBillOrderByRelationAggregateInput
+  impersonationTokens?: Prisma.ImpersonationTokenOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -276,6 +278,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   spamTestConfig?: Prisma.XOR<Prisma.SpamTestConfigNullableScalarRelationFilter, Prisma.SpamTestConfigWhereInput> | null
   billingProfile?: Prisma.XOR<Prisma.BillingProfileNullableScalarRelationFilter, Prisma.BillingProfileWhereInput> | null
   monthlyBills?: Prisma.MonthlyBillListRelationFilter
+  impersonationTokens?: Prisma.ImpersonationTokenListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -330,6 +333,7 @@ export type UserCreateInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -356,6 +360,7 @@ export type UserUncheckedCreateInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -382,6 +387,7 @@ export type UserUpdateInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -408,6 +414,7 @@ export type UserUncheckedUpdateInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -537,6 +544,20 @@ export type UserUpdateOneRequiredWithoutEmailChangeTokensNestedInput = {
   upsert?: Prisma.UserUpsertWithoutEmailChangeTokensInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutEmailChangeTokensInput, Prisma.UserUpdateWithoutEmailChangeTokensInput>, Prisma.UserUncheckedUpdateWithoutEmailChangeTokensInput>
+}
+
+export type UserCreateNestedOneWithoutImpersonationTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutImpersonationTokensInput, Prisma.UserUncheckedCreateWithoutImpersonationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutImpersonationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutImpersonationTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutImpersonationTokensInput, Prisma.UserUncheckedCreateWithoutImpersonationTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutImpersonationTokensInput
+  upsert?: Prisma.UserUpsertWithoutImpersonationTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutImpersonationTokensInput, Prisma.UserUpdateWithoutImpersonationTokensInput>, Prisma.UserUncheckedUpdateWithoutImpersonationTokensInput>
 }
 
 export type UserCreateNestedOneWithoutDnsEditTokensInput = {
@@ -730,6 +751,7 @@ export type UserCreateWithoutAccountsInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -755,6 +777,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -796,6 +819,7 @@ export type UserUpdateWithoutAccountsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -821,6 +845,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -846,6 +871,7 @@ export type UserCreateWithoutSessionsInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -871,6 +897,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -912,6 +939,7 @@ export type UserUpdateWithoutSessionsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -937,6 +965,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmailChangeTokensInput = {
@@ -962,6 +991,7 @@ export type UserCreateWithoutEmailChangeTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
@@ -987,6 +1017,7 @@ export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailChangeTokensInput = {
@@ -1028,6 +1059,7 @@ export type UserUpdateWithoutEmailChangeTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
@@ -1046,6 +1078,127 @@ export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
   domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutUserNestedInput
+  spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
+  billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
+  monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutImpersonationTokensInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  tags?: Prisma.TagCreateNestedManyWithoutUserInput
+  spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
+  billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
+  monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutImpersonationTokensInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutUserInput
+  spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
+  billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
+  monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutImpersonationTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutImpersonationTokensInput, Prisma.UserUncheckedCreateWithoutImpersonationTokensInput>
+}
+
+export type UserUpsertWithoutImpersonationTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutImpersonationTokensInput, Prisma.UserUncheckedUpdateWithoutImpersonationTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutImpersonationTokensInput, Prisma.UserUncheckedCreateWithoutImpersonationTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutImpersonationTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutImpersonationTokensInput, Prisma.UserUncheckedUpdateWithoutImpersonationTokensInput>
+}
+
+export type UserUpdateWithoutImpersonationTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  tags?: Prisma.TagUpdateManyWithoutUserNestedInput
+  spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
+  billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
+  monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutImpersonationTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
   onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
   healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
   bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
@@ -1078,6 +1231,7 @@ export type UserCreateWithoutDnsEditTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDnsEditTokensInput = {
@@ -1103,6 +1257,7 @@ export type UserUncheckedCreateWithoutDnsEditTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDnsEditTokensInput = {
@@ -1144,6 +1299,7 @@ export type UserUpdateWithoutDnsEditTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
@@ -1169,6 +1325,7 @@ export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOnboardingInput = {
@@ -1194,6 +1351,7 @@ export type UserCreateWithoutOnboardingInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -1219,6 +1377,7 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -1260,6 +1419,7 @@ export type UserUpdateWithoutOnboardingInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -1285,6 +1445,7 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCustomersInput = {
@@ -1310,6 +1471,7 @@ export type UserCreateWithoutCustomersInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCustomersInput = {
@@ -1335,6 +1497,7 @@ export type UserUncheckedCreateWithoutCustomersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCustomersInput = {
@@ -1376,6 +1539,7 @@ export type UserUpdateWithoutCustomersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCustomersInput = {
@@ -1401,6 +1565,7 @@ export type UserUncheckedUpdateWithoutCustomersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSequencersInput = {
@@ -1426,6 +1591,7 @@ export type UserCreateWithoutSequencersInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSequencersInput = {
@@ -1451,6 +1617,7 @@ export type UserUncheckedCreateWithoutSequencersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSequencersInput = {
@@ -1492,6 +1659,7 @@ export type UserUpdateWithoutSequencersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSequencersInput = {
@@ -1517,6 +1685,7 @@ export type UserUncheckedUpdateWithoutSequencersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWarmupStrategiesInput = {
@@ -1542,6 +1711,7 @@ export type UserCreateWithoutWarmupStrategiesInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
@@ -1567,6 +1737,7 @@ export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWarmupStrategiesInput = {
@@ -1608,6 +1779,7 @@ export type UserUpdateWithoutWarmupStrategiesInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
@@ -1633,6 +1805,7 @@ export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTagsInput = {
@@ -1658,6 +1831,7 @@ export type UserCreateWithoutTagsInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTagsInput = {
@@ -1683,6 +1857,7 @@ export type UserUncheckedCreateWithoutTagsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTagsInput = {
@@ -1724,6 +1899,7 @@ export type UserUpdateWithoutTagsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTagsInput = {
@@ -1749,6 +1925,7 @@ export type UserUncheckedUpdateWithoutTagsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDomainProvidersInput = {
@@ -1774,6 +1951,7 @@ export type UserCreateWithoutDomainProvidersInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDomainProvidersInput = {
@@ -1799,6 +1977,7 @@ export type UserUncheckedCreateWithoutDomainProvidersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDomainProvidersInput = {
@@ -1840,6 +2019,7 @@ export type UserUpdateWithoutDomainProvidersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomainProvidersInput = {
@@ -1865,6 +2045,7 @@ export type UserUncheckedUpdateWithoutDomainProvidersInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHealthSettingsInput = {
@@ -1890,6 +2071,7 @@ export type UserCreateWithoutHealthSettingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHealthSettingsInput = {
@@ -1915,6 +2097,7 @@ export type UserUncheckedCreateWithoutHealthSettingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHealthSettingsInput = {
@@ -1956,6 +2139,7 @@ export type UserUpdateWithoutHealthSettingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHealthSettingsInput = {
@@ -1981,6 +2165,7 @@ export type UserUncheckedUpdateWithoutHealthSettingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -2006,6 +2191,7 @@ export type UserCreateWithoutBookingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -2031,6 +2217,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -2072,6 +2259,7 @@ export type UserUpdateWithoutBookingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -2097,6 +2285,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSpamTestConfigInput = {
@@ -2122,6 +2311,7 @@ export type UserCreateWithoutSpamTestConfigInput = {
   tags?: Prisma.TagCreateNestedManyWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSpamTestConfigInput = {
@@ -2147,6 +2337,7 @@ export type UserUncheckedCreateWithoutSpamTestConfigInput = {
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSpamTestConfigInput = {
@@ -2188,6 +2379,7 @@ export type UserUpdateWithoutSpamTestConfigInput = {
   tags?: Prisma.TagUpdateManyWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpamTestConfigInput = {
@@ -2213,6 +2405,7 @@ export type UserUncheckedUpdateWithoutSpamTestConfigInput = {
   tags?: Prisma.TagUncheckedUpdateManyWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBillingProfileInput = {
@@ -2238,6 +2431,7 @@ export type UserCreateWithoutBillingProfileInput = {
   tags?: Prisma.TagCreateNestedManyWithoutUserInput
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBillingProfileInput = {
@@ -2263,6 +2457,7 @@ export type UserUncheckedCreateWithoutBillingProfileInput = {
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutUserInput
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBillingProfileInput = {
@@ -2304,6 +2499,7 @@ export type UserUpdateWithoutBillingProfileInput = {
   tags?: Prisma.TagUpdateManyWithoutUserNestedInput
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBillingProfileInput = {
@@ -2329,6 +2525,7 @@ export type UserUncheckedUpdateWithoutBillingProfileInput = {
   tags?: Prisma.TagUncheckedUpdateManyWithoutUserNestedInput
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMonthlyBillsInput = {
@@ -2354,6 +2551,7 @@ export type UserCreateWithoutMonthlyBillsInput = {
   tags?: Prisma.TagCreateNestedManyWithoutUserInput
   spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMonthlyBillsInput = {
@@ -2379,6 +2577,7 @@ export type UserUncheckedCreateWithoutMonthlyBillsInput = {
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutUserInput
   spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
   billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMonthlyBillsInput = {
@@ -2420,6 +2619,7 @@ export type UserUpdateWithoutMonthlyBillsInput = {
   tags?: Prisma.TagUpdateManyWithoutUserNestedInput
   spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonthlyBillsInput = {
@@ -2445,6 +2645,7 @@ export type UserUncheckedUpdateWithoutMonthlyBillsInput = {
   tags?: Prisma.TagUncheckedUpdateManyWithoutUserNestedInput
   spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
   billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2464,6 +2665,7 @@ export type UserCountOutputType = {
   bookings: number
   tags: number
   monthlyBills: number
+  impersonationTokens: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2478,6 +2680,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   bookings?: boolean | UserCountOutputTypeCountBookingsArgs
   tags?: boolean | UserCountOutputTypeCountTagsArgs
   monthlyBills?: boolean | UserCountOutputTypeCountMonthlyBillsArgs
+  impersonationTokens?: boolean | UserCountOutputTypeCountImpersonationTokensArgs
 }
 
 /**
@@ -2567,6 +2770,13 @@ export type UserCountOutputTypeCountMonthlyBillsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.MonthlyBillWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountImpersonationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ImpersonationTokenWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2592,6 +2802,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   spamTestConfig?: boolean | Prisma.User$spamTestConfigArgs<ExtArgs>
   billingProfile?: boolean | Prisma.User$billingProfileArgs<ExtArgs>
   monthlyBills?: boolean | Prisma.User$monthlyBillsArgs<ExtArgs>
+  impersonationTokens?: boolean | Prisma.User$impersonationTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2645,6 +2856,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   spamTestConfig?: boolean | Prisma.User$spamTestConfigArgs<ExtArgs>
   billingProfile?: boolean | Prisma.User$billingProfileArgs<ExtArgs>
   monthlyBills?: boolean | Prisma.User$monthlyBillsArgs<ExtArgs>
+  impersonationTokens?: boolean | Prisma.User$impersonationTokensArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2668,6 +2880,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     spamTestConfig: Prisma.$SpamTestConfigPayload<ExtArgs> | null
     billingProfile: Prisma.$BillingProfilePayload<ExtArgs> | null
     monthlyBills: Prisma.$MonthlyBillPayload<ExtArgs>[]
+    impersonationTokens: Prisma.$ImpersonationTokenPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3087,6 +3300,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   spamTestConfig<T extends Prisma.User$spamTestConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$spamTestConfigArgs<ExtArgs>>): Prisma.Prisma__SpamTestConfigClient<runtime.Types.Result.GetResult<Prisma.$SpamTestConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   billingProfile<T extends Prisma.User$billingProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$billingProfileArgs<ExtArgs>>): Prisma.Prisma__BillingProfileClient<runtime.Types.Result.GetResult<Prisma.$BillingProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   monthlyBills<T extends Prisma.User$monthlyBillsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$monthlyBillsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MonthlyBillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  impersonationTokens<T extends Prisma.User$impersonationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$impersonationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpersonationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3854,6 +4068,30 @@ export type User$monthlyBillsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.MonthlyBillScalarFieldEnum | Prisma.MonthlyBillScalarFieldEnum[]
+}
+
+/**
+ * User.impersonationTokens
+ */
+export type User$impersonationTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ImpersonationToken
+   */
+  select?: Prisma.ImpersonationTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ImpersonationToken
+   */
+  omit?: Prisma.ImpersonationTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ImpersonationTokenInclude<ExtArgs> | null
+  where?: Prisma.ImpersonationTokenWhereInput
+  orderBy?: Prisma.ImpersonationTokenOrderByWithRelationInput | Prisma.ImpersonationTokenOrderByWithRelationInput[]
+  cursor?: Prisma.ImpersonationTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ImpersonationTokenScalarFieldEnum | Prisma.ImpersonationTokenScalarFieldEnum[]
 }
 
 /**
