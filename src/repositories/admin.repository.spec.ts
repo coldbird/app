@@ -25,6 +25,7 @@ const mockPrisma = {
   sequencer: {
     findMany: jest.fn<any>(),
   },
+  $queryRaw: jest.fn<any>(),
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -52,6 +53,7 @@ import {
   saveMailboxOAuthTokens,
   clearMailboxOAuthTokens,
   findMailboxOAuthFields,
+  findAdminUsersPaginated,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -481,6 +483,85 @@ describe("AdminRepository", () => {
       mockPrisma.mailbox.findFirst.mockResolvedValue(null);
       const result = await findMailboxOAuthFields("unknown");
       expect(result).toBeNull();
+    });
+  });
+
+  describe("findAdminUsersPaginated", () => {
+    const mockUserRow = {
+      id: "user_1",
+      name: "Alice",
+      email: "alice@example.com",
+      emailVerified: new Date("2026-01-01"),
+      createdAt: new Date("2026-01-01"),
+      onboardingCompletedAt: new Date("2026-01-02"),
+      phone: "+919876543210",
+      phoneVerified: true,
+      whatsappConsent: true,
+      customerCount: 2,
+      domainCount: 4,
+      mailboxCount: 8,
+    };
+
+    it("should return paginated users with stats", async () => {
+      mockPrisma.$queryRaw
+        .mockResolvedValueOnce([mockUserRow])
+        .mockResolvedValueOnce([{ total: 1 }]);
+
+      const result = await findAdminUsersPaginated();
+
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].email).toBe("alice@example.com");
+      expect(result.items[0].customerCount).toBe(2);
+      expect(result.items[0].domainCount).toBe(4);
+      expect(result.items[0].mailboxCount).toBe(8);
+      expect(result.items[0].phone).toBe("+919876543210");
+      expect(result.items[0].phoneVerified).toBe(true);
+      expect(result.items[0].whatsappConsent).toBe(true);
+      expect(result.total).toBe(1);
+      expect(result.page).toBe(1);
+    });
+
+    it("should default to page 1 when no page given", async () => {
+      mockPrisma.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ total: 0 }]);
+
+      const result = await findAdminUsersPaginated({});
+
+      expect(result.page).toBe(1);
+      expect(result.items).toHaveLength(0);
+    });
+
+    it("should clamp page to minimum of 1 for invalid values", async () => {
+      mockPrisma.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ total: 0 }]);
+
+      const result = await findAdminUsersPaginated({ page: -5 });
+
+      expect(result.page).toBe(1);
+    });
+
+    it("should pass through search term to query", async () => {
+      mockPrisma.$queryRaw
+        .mockResolvedValueOnce([mockUserRow])
+        .mockResolvedValueOnce([{ total: 1 }]);
+
+      const result = await findAdminUsersPaginated({ search: "alice" });
+
+      expect(result.items[0].name).toBe("Alice");
+      expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(2);
+    });
+
+    it("should return empty results when no users match search", async () => {
+      mockPrisma.$queryRaw
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([{ total: 0 }]);
+
+      const result = await findAdminUsersPaginated({ search: "nobody" });
+
+      expect(result.items).toHaveLength(0);
+      expect(result.total).toBe(0);
     });
   });
 });

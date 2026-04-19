@@ -415,3 +415,65 @@ export async function restoreDomain(id: string) {
 export async function restoreMailbox(id: string) {
   return prisma.mailbox.update({ where: { id }, data: { deletedAt: null } });
 }
+
+// ─── User management queries ────────────────────────────────────────────────
+
+export interface AdminUserRow {
+  readonly id: string;
+  readonly name: string | null;
+  readonly email: string;
+  readonly emailVerified: Date | null;
+  readonly createdAt: Date;
+  readonly onboardingCompletedAt: Date | null;
+  readonly phone: string | null;
+  readonly phoneVerified: boolean;
+  readonly whatsappConsent: boolean;
+  readonly customerCount: number;
+  readonly domainCount: number;
+  readonly mailboxCount: number;
+}
+
+/**
+ * Paginated list of all platform users with resource counts.
+ * Supports optional search by name or email.
+ */
+export async function findAdminUsersPaginated(
+  filters: { readonly search?: string; readonly page?: number } = {},
+) {
+  const page = Math.max(1, filters.page ?? 1);
+  const term = filters.search?.trim() ? `%${filters.search.trim()}%` : "%";
+  const offset = (page - 1) * ADMIN_PAGE_SIZE;
+
+  const rows = await prisma.$queryRaw<AdminUserRow[]>`
+    SELECT
+      u.id,
+      u.name,
+      u.email,
+      u."emailVerified",
+      u."createdAt",
+      uo."completedAt" AS "onboardingCompletedAt",
+      uo.phone,
+      COALESCE(uo."phoneVerified", false) AS "phoneVerified",
+      COALESCE(uo."whatsappConsent", false) AS "whatsappConsent",
+      COUNT(DISTINCT c.id)::int AS "customerCount",
+      COUNT(DISTINCT d.id)::int AS "domainCount",
+      COUNT(DISTINCT m.id)::int AS "mailboxCount"
+    FROM "User" u
+    LEFT JOIN "UserOnboarding" uo ON uo."userId" = u.id
+    LEFT JOIN "Customer" c ON c."userId" = u.id
+    LEFT JOIN "Domain" d ON d."customerId" = c.id AND d."deletedAt" IS NULL
+    LEFT JOIN "Mailbox" m ON m."domainId" = d.id AND m."deletedAt" IS NULL
+    WHERE (u.email ILIKE ${term} OR COALESCE(u.name, '') ILIKE ${term})
+    GROUP BY u.id, uo."completedAt", uo.phone, uo."phoneVerified", uo."whatsappConsent"
+    ORDER BY u."createdAt" DESC
+    LIMIT ${ADMIN_PAGE_SIZE} OFFSET ${offset}
+  `;
+
+  const [countResult] = await prisma.$queryRaw<[{ total: number }]>`
+    SELECT COUNT(*)::int AS total
+    FROM "User" u
+    WHERE (u.email ILIKE ${term} OR COALESCE(u.name, '') ILIKE ${term})
+  `;
+
+  return { items: rows, total: countResult.total, page, pageSize: ADMIN_PAGE_SIZE };
+}

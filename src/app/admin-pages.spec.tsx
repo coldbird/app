@@ -22,6 +22,7 @@ jest.mock("@/repositories/admin.repository", () => ({
   findAdminMailboxById: jest.fn<any>(),
   findDeletedDomains: jest.fn<any>(),
   findDeletedMailboxes: jest.fn<any>(),
+  findAdminUsersPaginated: jest.fn<any>(),
 }));
 
 /* ── Service mocks ─────────────────────────────────────────────────────── */
@@ -80,8 +81,18 @@ jest.mock("@/components/admin/admin-health-dashboard", () => ({
 }));
 jest.mock("@/components/shared", () => ({
   ComingSoonGrid: ({ title }: any) => <div data-testid="coming-soon-grid">{title}</div>,
+  PageHeader: ({ title, description }: any) => (
+    <div data-testid="page-header">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </div>
+  ),
 }));
-
+jest.mock("@/components/admin/admin-users-table", () => ({
+  AdminUsersTable: ({ users, total }: any) => (
+    <div data-testid="admin-users-table">Users:{users.length}|Total:{total}</div>
+  ),
+}));
 /* ── Imports ───────────────────────────────────────────────────────────── */
 import {
   findMailboxesWithActiveNs,
@@ -92,6 +103,7 @@ import {
   findAdminMailboxById,
   findDeletedDomains,
   findDeletedMailboxes,
+  findAdminUsersPaginated,
 } from "@/repositories/admin.repository";
 import { getHealthDashboard } from "@/services/health-dashboard.service";
 
@@ -295,11 +307,33 @@ describe("AdminMailboxDetailPage", () => {
 // ─── 4. AdminUsersPage ────────────────────────────────────────────────────
 
 describe("AdminUsersPage", () => {
-  it("renders ComingSoonGrid for user management", async () => {
+  it("renders users table with data from repository", async () => {
+    (findAdminUsersPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [
+        { id: "u1", name: "Alice", email: "alice@x.com", emailVerified: null, createdAt: new Date(), onboardingCompletedAt: null, phone: null, phoneVerified: false, whatsappConsent: false, customerCount: 1, domainCount: 2, mailboxCount: 4 },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 20,
+    });
     const Page = (await import("./admin/users/page")).default;
-    const jsx = Page();
+    const jsx = await Page({ searchParams: Promise.resolve({}) });
     render(jsx);
-    expect(screen.getByTestId("coming-soon-grid")).toHaveTextContent("User Management");
+    expect(screen.getByTestId("admin-users-table")).toHaveTextContent("Total:1");
+  });
+
+  it("passes search param to repository", async () => {
+    (findAdminUsersPaginated as jest.Mock<any>).mockResolvedValue({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: 20,
+    });
+    const Page = (await import("./admin/users/page")).default;
+    await Page({ searchParams: Promise.resolve({ search: "alice", page: "2" }) });
+    expect(findAdminUsersPaginated).toHaveBeenCalledWith(
+      expect.objectContaining({ search: "alice", page: 2 }),
+    );
   });
 });
 
