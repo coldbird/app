@@ -21,6 +21,7 @@ export const PUBLIC_ROUTES = [
   "/api/webhooks",
   "/api/cron",
   "/api/admin/oauth",
+  "/api/admin/impersonate",
 ] as const;
 
 export const DEFAULT_LOGIN_REDIRECT = "/dashboard";

@@ -57,6 +57,7 @@ export const ModelName = {
   VerificationToken: 'VerificationToken',
   PasswordResetToken: 'PasswordResetToken',
   EmailChangeToken: 'EmailChangeToken',
+  ImpersonationToken: 'ImpersonationToken',
   DnsEditToken: 'DnsEditToken',
   UserOnboarding: 'UserOnboarding',
   Customer: 'Customer',
@@ -79,7 +80,10 @@ export const ModelName = {
   SeedEmailMxLookup: 'SeedEmailMxLookup',
   BillingProfile: 'BillingProfile',
   MonthlyBill: 'MonthlyBill',
-  InvoiceSequence: 'InvoiceSequence'
+  InvoiceSequence: 'InvoiceSequence',
+  Label: 'Label',
+  UserLabel: 'UserLabel',
+  AdminNote: 'AdminNote'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -176,6 +180,17 @@ export const EmailChangeTokenScalarFieldEnum = {
 } as const
 
 export type EmailChangeTokenScalarFieldEnum = (typeof EmailChangeTokenScalarFieldEnum)[keyof typeof EmailChangeTokenScalarFieldEnum]
+
+
+export const ImpersonationTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  token: 'token',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ImpersonationTokenScalarFieldEnum = (typeof ImpersonationTokenScalarFieldEnum)[keyof typeof ImpersonationTokenScalarFieldEnum]
 
 
 export const DnsEditTokenScalarFieldEnum = {
@@ -671,6 +686,35 @@ export const InvoiceSequenceScalarFieldEnum = {
 } as const
 
 export type InvoiceSequenceScalarFieldEnum = (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum]
+
+
+export const LabelScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type LabelScalarFieldEnum = (typeof LabelScalarFieldEnum)[keyof typeof LabelScalarFieldEnum]
+
+
+export const UserLabelScalarFieldEnum = {
+  userId: 'userId',
+  labelId: 'labelId',
+  assignedAt: 'assignedAt'
+} as const
+
+export type UserLabelScalarFieldEnum = (typeof UserLabelScalarFieldEnum)[keyof typeof UserLabelScalarFieldEnum]
+
+
+export const AdminNoteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminNoteScalarFieldEnum = (typeof AdminNoteScalarFieldEnum)[keyof typeof AdminNoteScalarFieldEnum]
 
 
 export const SortOrder = {

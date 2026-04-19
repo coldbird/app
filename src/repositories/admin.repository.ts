@@ -415,3 +415,208 @@ export async function restoreDomain(id: string) {
 export async function restoreMailbox(id: string) {
   return prisma.mailbox.update({ where: { id }, data: { deletedAt: null } });
 }
+
+// ─── User management queries ────────────────────────────────────────────────
+
+export interface AdminUserRow {
+  readonly id: string;
+  readonly name: string | null;
+  readonly email: string;
+  readonly emailVerified: Date | null;
+  readonly createdAt: Date;
+  readonly onboardingCompletedAt: Date | null;
+  readonly phone: string | null;
+  readonly phoneVerified: boolean;
+  readonly whatsappConsent: boolean;
+  readonly customerCount: number;
+  readonly domainCount: number;
+  readonly mailboxCount: number;
+  readonly labels: LabelItem[];
+}
+
+/**
+ * Paginated list of all platform users with resource counts.
+ * Supports optional search by name or email.
+ */
+export async function findAdminUsersPaginated(
+  filters: { readonly search?: string; readonly page?: number } = {},
+) {
+  const page = Math.max(1, filters.page ?? 1);
+  const term = filters.search?.trim() ? `%${filters.search.trim()}%` : "%";
+  const offset = (page - 1) * ADMIN_PAGE_SIZE;
+
+  const rows = await prisma.$queryRaw<AdminUserRow[]>`
+    SELECT
+      u.id,
+      u.name,
+      u.email,
+      u."emailVerified",
+      u."createdAt",
+      uo."completedAt" AS "onboardingCompletedAt",
+      uo.phone,
+      COALESCE(uo."phoneVerified", false) AS "phoneVerified",
+      COALESCE(uo."whatsappConsent", false) AS "whatsappConsent",
+      COUNT(DISTINCT c.id)::int AS "customerCount",
+      COUNT(DISTINCT d.id)::int AS "domainCount",
+      COUNT(DISTINCT m.id)::int AS "mailboxCount",
+      COALESCE(
+        json_agg(DISTINCT jsonb_build_object('id', l.id, 'name', l.name, 'color', l.color))
+        FILTER (WHERE l.id IS NOT NULL),
+        '[]'::json
+      ) AS labels
+    FROM "User" u
+    LEFT JOIN "UserOnboarding" uo ON uo."userId" = u.id
+    LEFT JOIN "Customer" c ON c."userId" = u.id
+    LEFT JOIN "Domain" d ON d."customerId" = c.id AND d."deletedAt" IS NULL
+    LEFT JOIN "Mailbox" m ON m."domainId" = d.id AND m."deletedAt" IS NULL
+    LEFT JOIN "UserLabel" ul ON ul."userId" = u.id
+    LEFT JOIN "Label" l ON l.id = ul."labelId"
+    WHERE (u.email ILIKE ${term} OR COALESCE(u.name, '') ILIKE ${term})
+    GROUP BY u.id, uo."completedAt", uo.phone, uo."phoneVerified", uo."whatsappConsent"
+    ORDER BY u."createdAt" DESC
+    LIMIT ${ADMIN_PAGE_SIZE} OFFSET ${offset}
+  `;
+
+  const [countResult] = await prisma.$queryRaw<[{ total: number }]>`
+    SELECT COUNT(*)::int AS total
+    FROM "User" u
+    WHERE (u.email ILIKE ${term} OR COALESCE(u.name, '') ILIKE ${term})
+  `;
+
+  return { items: rows, total: countResult.total, page, pageSize: ADMIN_PAGE_SIZE };
+}
+
+// ─── Impersonation tokens ────────────────────────────────────────────────────
+
+const IMPERSONATION_TTL_MS = 60 * 1000; // 60 seconds
+
+/**
+ * Create a one-time impersonation token for a user (60-second TTL).
+ */
+export async function createImpersonationToken(userId: string): Promise<string> {
+  const { randomBytes } = await import("crypto");
+  const token = randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + IMPERSONATION_TTL_MS);
+
+  await prisma.impersonationToken.create({ data: { userId, token, expiresAt } });
+
+  return token;
+}
+
+/**
+ * Consume an impersonation token — validates, deletes, and returns the user.
+ * Returns null if the token is unknown or expired.
+ */
+export async function consumeImpersonationToken(
+  token: string,
+): Promise<{ id: string; email: string; name: string | null } | null> {
+  const record = await prisma.impersonationToken.findUnique({
+    where: { token },
+    include: { user: { select: { id: true, email: true, name: true } } },
+  });
+
+  // Always delete so tokens can't be replayed even if expired
+  if (record) {
+    await prisma.impersonationToken.delete({ where: { token } });
+  }
+
+  if (!record || record.expiresAt < new Date()) {
+    return null;
+  }
+
+  return record.user;
+}
+
+// ─── Labels ──────────────────────────────────────────────────────────────────
+
+export interface LabelItem {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+}
+
+export async function findAllLabels(): Promise<LabelItem[]> {
+  return prisma.label.findMany({
+    select: { id: true, name: true, color: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function findUserLabels(userId: string): Promise<LabelItem[]> {
+  const rows = await prisma.userLabel.findMany({
+    where: { userId },
+    select: { label: { select: { id: true, name: true, color: true } } },
+    orderBy: { label: { name: "asc" } },
+  });
+  return rows.map((r) => r.label);
+}
+
+export async function createLabel(name: string, color: string): Promise<LabelItem> {
+  return prisma.label.create({
+    data: { name: name.trim(), color },
+    select: { id: true, name: true, color: true },
+  });
+}
+
+export async function assignLabelToUser(userId: string, labelId: string): Promise<void> {
+  await prisma.userLabel.upsert({
+    where: { userId_labelId: { userId, labelId } },
+    create: { userId, labelId },
+    update: {},
+  });
+}
+
+export async function removeLabelFromUser(userId: string, labelId: string): Promise<void> {
+  await prisma.userLabel.deleteMany({ where: { userId, labelId } });
+}
+
+// ─── Admin Notes ─────────────────────────────────────────────────────────────
+
+export interface AdminNoteItem {
+  readonly id: string;
+  readonly content: string;
+  readonly createdAt: Date;
+}
+
+export async function findUserAdminNotes(userId: string): Promise<AdminNoteItem[]> {
+  return prisma.adminNote.findMany({
+    where: { userId },
+    select: { id: true, content: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function createAdminNote(userId: string, content: string): Promise<AdminNoteItem> {
+  return prisma.adminNote.create({
+    data: { userId, content: content.trim() },
+    select: { id: true, content: true, createdAt: true },
+  });
+}
+
+export async function deleteAdminNote(noteId: string): Promise<void> {
+  await prisma.adminNote.delete({ where: { id: noteId } });
+}
+
+// ─── Admin overrides on UserOnboarding ──────────────────────────────────────
+
+export async function adminSetPhoneVerified(
+  userId: string,
+  value: boolean,
+): Promise<void> {
+  await prisma.userOnboarding.upsert({
+    where: { userId },
+    update: { phoneVerified: value },
+    create: { userId, phoneVerified: value },
+  });
+}
+
+export async function adminSetWhatsappConsent(
+  userId: string,
+  value: boolean,
+): Promise<void> {
+  await prisma.userOnboarding.upsert({
+    where: { userId },
+    update: { whatsappConsent: value },
+    create: { userId, whatsappConsent: value },
+  });
+}

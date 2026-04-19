@@ -72,6 +72,11 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type EmailChangeToken = Prisma.EmailChangeTokenModel
 /**
+ * Model ImpersonationToken
+ * 
+ */
+export type ImpersonationToken = Prisma.ImpersonationTokenModel
+/**
  * Model DnsEditToken
  * 
  */
@@ -186,3 +191,18 @@ export type MonthlyBill = Prisma.MonthlyBillModel
  * 
  */
 export type InvoiceSequence = Prisma.InvoiceSequenceModel
+/**
+ * Model Label
+ * 
+ */
+export type Label = Prisma.LabelModel
+/**
+ * Model UserLabel
+ * 
+ */
+export type UserLabel = Prisma.UserLabelModel
+/**
+ * Model AdminNote
+ * 
+ */
+export type AdminNote = Prisma.AdminNoteModel
