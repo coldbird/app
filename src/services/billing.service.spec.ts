@@ -9,13 +9,19 @@ const mockRepo = {
   upsertBillingProfile: jest.fn<any>(),
 };
 
+const mockEmailService = {
+  sendBillingPaymentDetailsEmail: jest.fn<any>(),
+};
+
 jest.mock("@/repositories/billing.repository", () => mockRepo);
+jest.mock("@/services/email.service", () => mockEmailService);
 
 import {
   listUsersForBilling,
   getBillingProfileData,
   saveBillingProfile,
   computeMonthlyBill,
+  sendBillingPaymentDetails,
 } from "./billing.service";
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -214,6 +220,78 @@ describe("BillingService", () => {
       const result = await saveBillingProfile("user_1", data);
       expect(result.success).toBe(true);
       expect(mockRepo.upsertBillingProfile).toHaveBeenCalledWith("user_1", data);
+    });
+  });
+
+  describe("sendBillingPaymentDetails", () => {
+    it("should return error when user is not found", async () => {
+      mockRepo.findUserForBillingProfile.mockResolvedValue(null);
+
+      const result = await sendBillingPaymentDetails("missing_user");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("User not found.");
+      expect(mockEmailService.sendBillingPaymentDetailsEmail).not.toHaveBeenCalled();
+    });
+
+    it("should return error when billing profile is missing", async () => {
+      mockRepo.findUserForBillingProfile.mockResolvedValue(buildUser(null));
+
+      const result = await sendBillingPaymentDetails("user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/billing profile/i);
+      expect(mockEmailService.sendBillingPaymentDetailsEmail).not.toHaveBeenCalled();
+    });
+
+    it("should return error when customer billing details are incomplete", async () => {
+      mockRepo.findUserForBillingProfile.mockResolvedValue(
+        buildUser({ ...baseProfile, companyName: "", addressLine1: "", city: "" }),
+      );
+
+      const result = await sendBillingPaymentDetails("user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/customer billing details/i);
+      expect(mockEmailService.sendBillingPaymentDetailsEmail).not.toHaveBeenCalled();
+    });
+
+    it("should send payment details email to the customer", async () => {
+      mockRepo.findUserForBillingProfile.mockResolvedValue(buildUser());
+      mockEmailService.sendBillingPaymentDetailsEmail.mockResolvedValue({ success: true });
+
+      const result = await sendBillingPaymentDetails("user_1");
+
+      expect(result.success).toBe(true);
+      expect(mockEmailService.sendBillingPaymentDetailsEmail).toHaveBeenCalledWith(
+        "alice@example.com",
+        expect.objectContaining({
+          customerName: "Acme",
+          customerEmail: "alice@example.com",
+          billingCycleDay: 15,
+          tax: expect.objectContaining({ shouldApply: true, country: "India" }),
+          providers: expect.arrayContaining([
+            expect.objectContaining({ provider: "Google Workspace", listedPrice: 5, discountedPrice: 2.45 }),
+            expect.objectContaining({ provider: "Microsoft 365", listedPrice: 5, discountedPrice: 3 }),
+            expect.objectContaining({ provider: "SMTP", listedPrice: 5, discountedPrice: null }),
+          ]),
+          virtualAssistant: expect.objectContaining({ enabled: true, count: 1, monthlyCost: 750 }),
+          placementTesting: expect.objectContaining({ enabled: true, ratePerMailbox: 0.5, mailboxCount: 2 }),
+        }),
+      );
+    });
+
+    it("should return error when the email send fails", async () => {
+      mockRepo.findUserForBillingProfile.mockResolvedValue(buildUser());
+      mockEmailService.sendBillingPaymentDetailsEmail.mockResolvedValue({
+        success: false,
+        error: "Email provider down",
+      });
+
+      const result = await sendBillingPaymentDetails("user_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Email provider down");
     });
   });
 });

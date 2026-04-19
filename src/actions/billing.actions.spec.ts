@@ -7,6 +7,7 @@ const mockService = {
   listUsersForBilling: jest.fn<any>(),
   getBillingProfileData: jest.fn<any>(),
   saveBillingProfile: jest.fn<any>(),
+  sendBillingPaymentDetails: jest.fn<any>(),
 };
 
 const mockInvoiceService = {
@@ -23,6 +24,7 @@ import {
   listUsersForBillingAction,
   getBillingProfileAction,
   upsertBillingProfileAction,
+  sendBillingPaymentDetailsAction,
 } from "./billing.actions";
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
@@ -87,6 +89,17 @@ describe("BillingActions", () => {
         "user_1",
         expect.objectContaining({ companyName: "Acme Corp" }),
       );
+    });
+  });
+
+  describe("sendBillingPaymentDetailsAction", () => {
+    it("should delegate to billing service with userId", async () => {
+      mockService.sendBillingPaymentDetails.mockResolvedValue({ success: true });
+
+      const result = await sendBillingPaymentDetailsAction("user_1");
+
+      expect(result.success).toBe(true);
+      expect(mockService.sendBillingPaymentDetails).toHaveBeenCalledWith("user_1");
     });
   });
 });

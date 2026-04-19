@@ -68,6 +68,45 @@ export interface BillingProfileData {
   readonly userEmail: string;
 }
 
+export interface BillingPaymentProviderPricing {
+  readonly provider: string;
+  readonly listedPrice: number;
+  readonly discountedPrice: number | null;
+}
+
+export interface BillingPaymentTaxDetails {
+  readonly shouldApply: boolean;
+  readonly country: string;
+  readonly label: string | null;
+}
+
+export interface BillingPaymentVirtualAssistantDetails {
+  readonly enabled: boolean;
+  readonly count: number;
+  readonly rate: number;
+  readonly rateType: VaRateType;
+  readonly monthlyCost: number;
+}
+
+export interface BillingPaymentPlacementTestingDetails {
+  readonly enabled: boolean;
+  readonly ratePerMailbox: number;
+  readonly mailboxCount: number;
+  readonly monthlyCost: number;
+}
+
+export interface BillingPaymentDetailsEmailData {
+  readonly customerName: string;
+  readonly customerEmail: string;
+  readonly customerAddress: string;
+  readonly billingCycleDay: number;
+  readonly currency: CurrencyCode;
+  readonly tax: BillingPaymentTaxDetails;
+  readonly providers: BillingPaymentProviderPricing[];
+  readonly virtualAssistant: BillingPaymentVirtualAssistantDetails;
+  readonly placementTesting: BillingPaymentPlacementTestingDetails;
+}
+
 // ── Monthly Bill Types ────────────────────────────────────────────────────────
 
 /**

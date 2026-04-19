@@ -5,10 +5,12 @@ import type {
   BillBreakdown,
   UserBillingRow,
   BillingProfileData,
+  BillingPaymentDetailsEmailData,
   SerializedBillingProfile,
   VaRateType,
 } from "@/types/billing.types";
 import { VA_MONTHLY_MULTIPLIER } from "@/lib/billing-constants";
+import { sendBillingPaymentDetailsEmail } from "@/services/email.service";
 import {
   findAllUsersForBilling,
   findUserForBillingProfile,
@@ -114,6 +116,85 @@ function serializeProfile(
   };
 }
 
+function isIndiaCountry(country: string): boolean {
+  return country.trim().toLowerCase() === "india";
+}
+
+function getDiscountedPrice(listedPrice: number, billedPrice: number): number | null {
+  return billedPrice < listedPrice ? billedPrice : null;
+}
+
+function buildBillingAddress(profile: SerializedBillingProfile): string {
+  return [
+    profile.addressLine1,
+    profile.addressLine2,
+    profile.city,
+    profile.state,
+    profile.country,
+    profile.postalCode,
+  ]
+    .filter((value): value is string => Boolean(value?.trim()))
+    .join(", ");
+}
+
+function buildPaymentDetailsEmailData(
+  profile: SerializedBillingProfile,
+  counts: MailboxCounts,
+  userEmail: string,
+): BillingPaymentDetailsEmailData {
+  const billingStartDate = new Date(profile.billingStartDate);
+  const billingCycleDay = billingStartDate.getUTCDate();
+  const virtualAssistantMonthlyCost = profile.vaEnabled
+    ? profile.vaCount * profile.vaRate * VA_MONTHLY_MULTIPLIER[profile.vaRateType]
+    : 0;
+  const placementTestingMonthlyCost = profile.placementTestingEnabled
+    ? counts.total * profile.placementTestingRatePerMailbox
+    : 0;
+
+  return {
+    customerName: profile.companyName,
+    customerEmail: userEmail,
+    customerAddress: buildBillingAddress(profile),
+    billingCycleDay,
+    currency: profile.currency,
+    tax: {
+      shouldApply: isIndiaCountry(profile.country) && profile.applyGst,
+      country: profile.country,
+      label: isIndiaCountry(profile.country) && profile.applyGst ? "GST (18%)" : null,
+    },
+    providers: [
+      {
+        provider: "Google Workspace",
+        listedPrice: profile.gsuiteListedPrice,
+        discountedPrice: getDiscountedPrice(profile.gsuiteListedPrice, profile.gsuiteBilledPrice),
+      },
+      {
+        provider: "Microsoft 365",
+        listedPrice: profile.outlookListedPrice,
+        discountedPrice: getDiscountedPrice(profile.outlookListedPrice, profile.outlookBilledPrice),
+      },
+      {
+        provider: "SMTP",
+        listedPrice: profile.smtpListedPrice,
+        discountedPrice: getDiscountedPrice(profile.smtpListedPrice, profile.smtpBilledPrice),
+      },
+    ],
+    virtualAssistant: {
+      enabled: profile.vaEnabled,
+      count: profile.vaCount,
+      rate: profile.vaRate,
+      rateType: profile.vaRateType,
+      monthlyCost: virtualAssistantMonthlyCost,
+    },
+    placementTesting: {
+      enabled: profile.placementTestingEnabled,
+      ratePerMailbox: profile.placementTestingRatePerMailbox,
+      mailboxCount: counts.total,
+      monthlyCost: placementTestingMonthlyCost,
+    },
+  };
+}
+
 // ── Pure computation ───────────────────────────────────────────────────────────
 
 export function computeMonthlyBill(
@@ -193,5 +274,40 @@ export async function saveBillingProfile(
   data: Omit<BillingProfileInput, "userId">,
 ): Promise<ActionResult> {
   await upsertBillingProfile(userId, data);
+  return { success: true };
+}
+
+export async function sendBillingPaymentDetails(
+  userId: string,
+): Promise<ActionResult> {
+  const result = await getBillingProfileData(userId);
+  if (!result.success || !result.data) {
+    return { success: false, error: result.error ?? "User not found." };
+  }
+
+  const { profile, counts, userEmail } = result.data;
+  if (!profile) {
+    return { success: false, error: "Billing profile is missing for this user." };
+  }
+
+  if (!profile.companyName.trim() || !profile.addressLine1.trim() || !profile.city.trim()) {
+    return {
+      success: false,
+      error: "Customer billing details are incomplete. Add company name, address line 1, and city before sending.",
+    };
+  }
+
+  const emailResult = await sendBillingPaymentDetailsEmail(
+    userEmail,
+    buildPaymentDetailsEmailData(profile, counts, userEmail),
+  );
+
+  if (!emailResult.success) {
+    return {
+      success: false,
+      error: emailResult.error ?? "Failed to send payment details email.",
+    };
+  }
+
   return { success: true };
 }
