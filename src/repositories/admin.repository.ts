@@ -431,6 +431,7 @@ export interface AdminUserRow {
   readonly customerCount: number;
   readonly domainCount: number;
   readonly mailboxCount: number;
+  readonly labels: LabelItem[];
 }
 
 /**
@@ -457,12 +458,19 @@ export async function findAdminUsersPaginated(
       COALESCE(uo."whatsappConsent", false) AS "whatsappConsent",
       COUNT(DISTINCT c.id)::int AS "customerCount",
       COUNT(DISTINCT d.id)::int AS "domainCount",
-      COUNT(DISTINCT m.id)::int AS "mailboxCount"
+      COUNT(DISTINCT m.id)::int AS "mailboxCount",
+      COALESCE(
+        json_agg(DISTINCT jsonb_build_object('id', l.id, 'name', l.name, 'color', l.color))
+        FILTER (WHERE l.id IS NOT NULL),
+        '[]'::json
+      ) AS labels
     FROM "User" u
     LEFT JOIN "UserOnboarding" uo ON uo."userId" = u.id
     LEFT JOIN "Customer" c ON c."userId" = u.id
     LEFT JOIN "Domain" d ON d."customerId" = c.id AND d."deletedAt" IS NULL
     LEFT JOIN "Mailbox" m ON m."domainId" = d.id AND m."deletedAt" IS NULL
+    LEFT JOIN "UserLabel" ul ON ul."userId" = u.id
+    LEFT JOIN "Label" l ON l.id = ul."labelId"
     WHERE (u.email ILIKE ${term} OR COALESCE(u.name, '') ILIKE ${term})
     GROUP BY u.id, uo."completedAt", uo.phone, uo."phoneVerified", uo."whatsappConsent"
     ORDER BY u."createdAt" DESC
@@ -517,4 +525,98 @@ export async function consumeImpersonationToken(
   }
 
   return record.user;
+}
+
+// ─── Labels ──────────────────────────────────────────────────────────────────
+
+export interface LabelItem {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+}
+
+export async function findAllLabels(): Promise<LabelItem[]> {
+  return prisma.label.findMany({
+    select: { id: true, name: true, color: true },
+    orderBy: { name: "asc" },
+  });
+}
+
+export async function findUserLabels(userId: string): Promise<LabelItem[]> {
+  const rows = await prisma.userLabel.findMany({
+    where: { userId },
+    select: { label: { select: { id: true, name: true, color: true } } },
+    orderBy: { label: { name: "asc" } },
+  });
+  return rows.map((r) => r.label);
+}
+
+export async function createLabel(name: string, color: string): Promise<LabelItem> {
+  return prisma.label.create({
+    data: { name: name.trim(), color },
+    select: { id: true, name: true, color: true },
+  });
+}
+
+export async function assignLabelToUser(userId: string, labelId: string): Promise<void> {
+  await prisma.userLabel.upsert({
+    where: { userId_labelId: { userId, labelId } },
+    create: { userId, labelId },
+    update: {},
+  });
+}
+
+export async function removeLabelFromUser(userId: string, labelId: string): Promise<void> {
+  await prisma.userLabel.deleteMany({ where: { userId, labelId } });
+}
+
+// ─── Admin Notes ─────────────────────────────────────────────────────────────
+
+export interface AdminNoteItem {
+  readonly id: string;
+  readonly content: string;
+  readonly createdAt: Date;
+}
+
+export async function findUserAdminNotes(userId: string): Promise<AdminNoteItem[]> {
+  return prisma.adminNote.findMany({
+    where: { userId },
+    select: { id: true, content: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function createAdminNote(userId: string, content: string): Promise<AdminNoteItem> {
+  return prisma.adminNote.create({
+    data: { userId, content: content.trim() },
+    select: { id: true, content: true, createdAt: true },
+  });
+}
+
+export async function deleteAdminNote(noteId: string): Promise<void> {
+  await prisma.adminNote.delete({ where: { id: noteId } });
+}
+
+// ─── Admin overrides on UserOnboarding ──────────────────────────────────────
+
+export async function adminSetPhoneVerified(
+  userId: string,
+  value: boolean,
+): Promise<void> {
+  await prisma.userOnboarding.upsert({
+    where: { userId },
+    update: { phoneVerified: value },
+    create: { userId, phoneVerified: value },
+  });
+}
+
+export async function adminSetWhatsappConsent(
+  userId: string,
+  value: boolean,
+): Promise<void> {
+  await prisma.userOnboarding.upsert({
+    where: { userId },
+    update: { whatsappConsent: value },
+    create: { userId, whatsappConsent: value },
+  });
 }

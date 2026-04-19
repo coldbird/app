@@ -211,6 +211,8 @@ model User {
   billingProfile    BillingProfile?
   monthlyBills      MonthlyBill[]
   impersonationTokens ImpersonationToken[]
+  labels              UserLabel[]
+  adminNotes          AdminNote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1022,4 +1024,43 @@ model MonthlyBill {
 model InvoiceSequence {
   month   String @id // "YYYYMM" e.g. "202603"
   lastSeq Int    @default(0)
+}
+
+// ─── Admin Labels (user tagging) ─────────────────────────────────────────────
+
+model Label {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#6366f1")
+  createdAt DateTime @default(now())
+
+  users UserLabel[]
+
+  @@index([name])
+}
+
+model UserLabel {
+  userId     String
+  labelId    String
+  assignedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([userId, labelId])
+  @@index([userId])
+  @@index([labelId])
+}
+
+// ─── Admin Notes ──────────────────────────────────────────────────────────────
+
+model AdminNote {
+  id        String   @id @default(cuid())
+  userId    String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

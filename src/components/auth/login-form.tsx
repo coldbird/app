@@ -48,6 +48,7 @@ export function LoginForm() {
         </CardContent>
 
         <CardFooter className="flex flex-col space-y-4">
+          <br/>
           <SubmitButton isPending={isPending} fullWidth>Sign in</SubmitButton>
           <p className="text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{" "}

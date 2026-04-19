@@ -39,7 +39,21 @@ import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
 import { checkDomainDnsRecords } from "@/services/cloudflare.service";
 import { cookies } from "next/headers";
-import { createImpersonationToken } from "@/repositories/admin.repository";
+import {
+  createImpersonationToken,
+  findAllLabels,
+  findUserLabels,
+  createLabel,
+  assignLabelToUser,
+  removeLabelFromUser,
+  findUserAdminNotes,
+  createAdminNote,
+  deleteAdminNote,
+  adminSetPhoneVerified,
+  adminSetWhatsappConsent,
+  type LabelItem,
+  type AdminNoteItem,
+} from "@/repositories/admin.repository";
 
 const ADMIN_COOKIE_NAME = "admin_session";
 const ADMIN_COOKIE_VALUE = "authenticated";
@@ -398,4 +412,114 @@ export async function generateImpersonationTokenAction(
 
   const token = await createImpersonationToken(userId);
   return { success: true, data: { token } };
+}
+
+// ─── Labels ──────────────────────────────────────────────────────────────────
+
+export async function fetchAllLabelsAction(): Promise<ActionResult<LabelItem[]>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  const labels = await findAllLabels();
+  return { success: true, data: labels };
+}
+
+export async function fetchUserLabelsAction(
+  userId: string,
+): Promise<ActionResult<LabelItem[]>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+  const labels = await findUserLabels(userId);
+  return { success: true, data: labels };
+}
+
+export async function createLabelAction(
+  name: string,
+  color: string,
+): Promise<ActionResult<LabelItem>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!name.trim()) return { success: false, error: "Label name is required." };
+  const label = await createLabel(name, color);
+  return { success: true, data: label };
+}
+
+export async function assignLabelAction(
+  userId: string,
+  labelId: string,
+): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId || !labelId) return { success: false, error: "userId and labelId are required." };
+  await assignLabelToUser(userId, labelId);
+  return { success: true };
+}
+
+export async function removeLabelAction(
+  userId: string,
+  labelId: string,
+): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId || !labelId) return { success: false, error: "userId and labelId are required." };
+  await removeLabelFromUser(userId, labelId);
+  return { success: true };
+}
+
+// ─── Admin Notes ─────────────────────────────────────────────────────────────
+
+export async function fetchUserNotesAction(
+  userId: string,
+): Promise<ActionResult<AdminNoteItem[]>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+  const notes = await findUserAdminNotes(userId);
+  return { success: true, data: notes };
+}
+
+export async function addAdminNoteAction(
+  userId: string,
+  content: string,
+): Promise<ActionResult<AdminNoteItem>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+  if (!content.trim()) return { success: false, error: "Note content is required." };
+  const note = await createAdminNote(userId, content);
+  return { success: true, data: note };
+}
+
+export async function deleteAdminNoteAction(noteId: string): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!noteId) return { success: false, error: "Note ID is required." };
+  await deleteAdminNote(noteId);
+  return { success: true };
+}
+
+// ─── Admin field overrides ───────────────────────────────────────────────────
+
+export async function adminSetPhoneVerifiedAction(
+  userId: string,
+  value: boolean,
+): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+  await adminSetPhoneVerified(userId, value);
+  revalidatePath("/admin/users");
+  return { success: true };
+}
+
+export async function adminSetWhatsappConsentAction(
+  userId: string,
+  value: boolean,
+): Promise<ActionResult> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!userId) return { success: false, error: "User ID is required." };
+  await adminSetWhatsappConsent(userId, value);
+  revalidatePath("/admin/users");
+  return { success: true };
 }

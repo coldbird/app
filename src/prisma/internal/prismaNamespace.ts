@@ -413,7 +413,10 @@ export const ModelName = {
   SeedEmailMxLookup: 'SeedEmailMxLookup',
   BillingProfile: 'BillingProfile',
   MonthlyBill: 'MonthlyBill',
-  InvoiceSequence: 'InvoiceSequence'
+  InvoiceSequence: 'InvoiceSequence',
+  Label: 'Label',
+  UserLabel: 'UserLabel',
+  AdminNote: 'AdminNote'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -429,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence" | "label" | "userLabel" | "adminNote"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2653,6 +2656,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Label: {
+      payload: Prisma.$LabelPayload<ExtArgs>
+      fields: Prisma.LabelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LabelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LabelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        findFirst: {
+          args: Prisma.LabelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LabelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        findMany: {
+          args: Prisma.LabelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>[]
+        }
+        create: {
+          args: Prisma.LabelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        createMany: {
+          args: Prisma.LabelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LabelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>[]
+        }
+        delete: {
+          args: Prisma.LabelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        update: {
+          args: Prisma.LabelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        deleteMany: {
+          args: Prisma.LabelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LabelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LabelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>[]
+        }
+        upsert: {
+          args: Prisma.LabelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LabelPayload>
+        }
+        aggregate: {
+          args: Prisma.LabelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLabel>
+        }
+        groupBy: {
+          args: Prisma.LabelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LabelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LabelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LabelCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserLabel: {
+      payload: Prisma.$UserLabelPayload<ExtArgs>
+      fields: Prisma.UserLabelFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserLabelFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserLabelFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        findFirst: {
+          args: Prisma.UserLabelFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserLabelFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        findMany: {
+          args: Prisma.UserLabelFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>[]
+        }
+        create: {
+          args: Prisma.UserLabelCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        createMany: {
+          args: Prisma.UserLabelCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserLabelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>[]
+        }
+        delete: {
+          args: Prisma.UserLabelDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        update: {
+          args: Prisma.UserLabelUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        deleteMany: {
+          args: Prisma.UserLabelDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserLabelUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserLabelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>[]
+        }
+        upsert: {
+          args: Prisma.UserLabelUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserLabelPayload>
+        }
+        aggregate: {
+          args: Prisma.UserLabelAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserLabel>
+        }
+        groupBy: {
+          args: Prisma.UserLabelGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserLabelGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserLabelCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserLabelCountAggregateOutputType> | number
+        }
+      }
+    }
+    AdminNote: {
+      payload: Prisma.$AdminNotePayload<ExtArgs>
+      fields: Prisma.AdminNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        findFirst: {
+          args: Prisma.AdminNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        findMany: {
+          args: Prisma.AdminNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>[]
+        }
+        create: {
+          args: Prisma.AdminNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        createMany: {
+          args: Prisma.AdminNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>[]
+        }
+        delete: {
+          args: Prisma.AdminNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        update: {
+          args: Prisma.AdminNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminNotePayload>
+        }
+        aggregate: {
+          args: Prisma.AdminNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminNote>
+        }
+        groupBy: {
+          args: Prisma.AdminNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminNoteCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3278,6 +3503,35 @@ export const InvoiceSequenceScalarFieldEnum = {
 export type InvoiceSequenceScalarFieldEnum = (typeof InvoiceSequenceScalarFieldEnum)[keyof typeof InvoiceSequenceScalarFieldEnum]
 
 
+export const LabelScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  color: 'color',
+  createdAt: 'createdAt'
+} as const
+
+export type LabelScalarFieldEnum = (typeof LabelScalarFieldEnum)[keyof typeof LabelScalarFieldEnum]
+
+
+export const UserLabelScalarFieldEnum = {
+  userId: 'userId',
+  labelId: 'labelId',
+  assignedAt: 'assignedAt'
+} as const
+
+export type UserLabelScalarFieldEnum = (typeof UserLabelScalarFieldEnum)[keyof typeof UserLabelScalarFieldEnum]
+
+
+export const AdminNoteScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminNoteScalarFieldEnum = (typeof AdminNoteScalarFieldEnum)[keyof typeof AdminNoteScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3861,6 +4115,9 @@ export type GlobalOmitConfig = {
   billingProfile?: Prisma.BillingProfileOmit
   monthlyBill?: Prisma.MonthlyBillOmit
   invoiceSequence?: Prisma.InvoiceSequenceOmit
+  label?: Prisma.LabelOmit
+  userLabel?: Prisma.UserLabelOmit
+  adminNote?: Prisma.AdminNoteOmit
 }
 
 /* Types for Logging */

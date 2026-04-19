@@ -13,8 +13,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { IconSearch, IconX, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
+import { IconSearch, IconX, IconChevronLeft, IconChevronRight, IconSettings } from "@tabler/icons-react";
 import { ImpersonateButton } from "@/components/admin/impersonate-button";
+import { UserManageSheet } from "@/components/admin/user-manage-sheet";
+import { adminSetPhoneVerifiedAction, adminSetWhatsappConsentAction } from "@/actions/admin.actions";
 
 export interface SerializedAdminUserRow {
   readonly id: string;
@@ -29,6 +31,7 @@ export interface SerializedAdminUserRow {
   readonly customerCount: number;
   readonly domainCount: number;
   readonly mailboxCount: number;
+  readonly labels: ReadonlyArray<{ readonly id: string; readonly name: string; readonly color: string }>;
 }
 
 interface AdminUsersTableProps {
@@ -69,6 +72,7 @@ export function AdminUsersTable({
   const searchParams = useSearchParams();
   const [searchValue, setSearchValue] = useState(search);
   const [isPending, startTransition] = useTransition();
+  const [managingUser, setManagingUser] = useState<SerializedAdminUserRow | null>(null);
 
   const totalPages = Math.ceil(total / pageSize);
 
@@ -98,6 +102,20 @@ export function AdminUsersTable({
 
   return (
     <div className="space-y-4">
+      {managingUser && (
+        <UserManageSheet
+          userId={managingUser.id}
+          userName={managingUser.name}
+          userEmail={managingUser.email}
+          open={managingUser !== null}
+          onOpenChange={(open) => {
+            if (!open) {
+              setManagingUser(null);
+              router.refresh();
+            }
+          }}
+        />
+      )}
       {/* Search bar */}
       <form onSubmit={handleSearch} className="flex items-center gap-2">
         <div className="relative flex-1 max-w-sm">
@@ -151,6 +169,19 @@ export function AdminUsersTable({
                   <TableCell>
                     <div className="font-medium">{user.name ?? "—"}</div>
                     <div className="text-xs text-muted-foreground">{user.email}</div>
+                    {user.labels.length > 0 && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {user.labels.map((label) => (
+                          <span
+                            key={label.id}
+                            className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium text-white"
+                            style={{ backgroundColor: label.color }}
+                          >
+                            {label.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </TableCell>
                   <TableCell>
                     {user.emailVerified ? (
@@ -167,15 +198,24 @@ export function AdminUsersTable({
                     {user.phone ? (
                       <div className="space-y-1">
                         <div className="text-sm font-mono">{user.phone}</div>
-                        {user.phoneVerified ? (
-                          <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-700 text-xs">
-                            Verified
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-amber-600 border-amber-400 text-xs">
-                            Unverified
-                          </Badge>
-                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminSetPhoneVerifiedAction(user.id, !user.phoneVerified);
+                            router.refresh();
+                          }}
+                          className="cursor-pointer"
+                        >
+                          {user.phoneVerified ? (
+                            <Badge variant="default" className="bg-emerald-600 hover:bg-emerald-700 text-xs">
+                              Verified
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-amber-600 border-amber-400 text-xs hover:bg-amber-50">
+                              Unverified
+                            </Badge>
+                          )}
+                        </button>
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">—</span>
@@ -184,15 +224,24 @@ export function AdminUsersTable({
                   <TableCell>
                     {user.phone ? (
                       <div className="space-y-1">
-                        {user.whatsappConsent ? (
-                          <Badge variant="default" className="bg-green-600 hover:bg-green-700 text-xs">
-                            Opted in
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-muted-foreground text-xs">
-                            Not opted in
-                          </Badge>
-                        )}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await adminSetWhatsappConsentAction(user.id, !user.whatsappConsent);
+                            router.refresh();
+                          }}
+                          className="cursor-pointer"
+                        >
+                          {user.whatsappConsent ? (
+                            <Badge variant="default" className="bg-green-600 hover:bg-green-700 text-xs">
+                              Opted in
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-muted-foreground text-xs hover:bg-muted">
+                              Not opted in
+                            </Badge>
+                          )}
+                        </button>
                         <div>
                           <a
                             href={`https://wa.me/${user.phone.replace(/\D/g, "")}`}
@@ -205,9 +254,24 @@ export function AdminUsersTable({
                         </div>
                       </div>
                     ) : (
-                      <Badge variant="outline" className="text-muted-foreground text-xs">
-                        Not opted in
-                      </Badge>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await adminSetWhatsappConsentAction(user.id, !user.whatsappConsent);
+                          router.refresh();
+                        }}
+                        className="cursor-pointer"
+                      >
+                        {user.whatsappConsent ? (
+                          <Badge variant="default" className="bg-green-600 hover:bg-green-700 text-xs">
+                            Opted in
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-muted-foreground text-xs hover:bg-muted">
+                            Not opted in
+                          </Badge>
+                        )}
+                      </button>
                     )}
                   </TableCell>
                   <TableCell>
@@ -232,7 +296,19 @@ export function AdminUsersTable({
                     {formatDate(user.createdAt)}
                   </TableCell>
                   <TableCell>
-                    <ImpersonateButton userId={user.id} />
+                    <div className="flex items-center gap-2">
+                      <ImpersonateButton userId={user.id} />
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        aria-label="Manage user"
+                        onClick={() => setManagingUser(user)}
+                      >
+                        <IconSettings className="h-3.5 w-3.5" />
+                        Manage
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))

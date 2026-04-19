@@ -31,6 +31,20 @@ const mockPrisma = {
     findUnique: jest.fn<any>(),
     delete: jest.fn<any>(),
   },
+  label: {
+    findMany: jest.fn<any>(),
+    create: jest.fn<any>(),
+  },
+  userLabel: {
+    findMany: jest.fn<any>(),
+    upsert: jest.fn<any>(),
+    deleteMany: jest.fn<any>(),
+  },
+  adminNote: {
+    findMany: jest.fn<any>(),
+    create: jest.fn<any>(),
+    delete: jest.fn<any>(),
+  },
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -61,6 +75,14 @@ import {
   findAdminUsersPaginated,
   createImpersonationToken,
   consumeImpersonationToken,
+  findAllLabels,
+  findUserLabels,
+  createLabel,
+  assignLabelToUser,
+  removeLabelFromUser,
+  findUserAdminNotes,
+  createAdminNote,
+  deleteAdminNote,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -641,6 +663,139 @@ describe("AdminRepository", () => {
 
       expect(result).toBeNull();
       expect(mockPrisma.impersonationToken.delete).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── Labels ───────────────────────────────────────────────────────────────
+
+  describe("findAllLabels", () => {
+    it("should return all labels ordered by name", async () => {
+      mockPrisma.label.findMany.mockResolvedValue([
+        { id: "lbl_1", name: "Hot", color: "#ef4444" },
+        { id: "lbl_2", name: "VIP", color: "#6366f1" },
+      ]);
+
+      const result = await findAllLabels();
+
+      expect(result).toHaveLength(2);
+      expect(mockPrisma.label.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ orderBy: { name: "asc" } }),
+      );
+    });
+  });
+
+  describe("findUserLabels", () => {
+    it("should return labels assigned to a user", async () => {
+      mockPrisma.userLabel.findMany.mockResolvedValue([
+        { label: { id: "lbl_1", name: "Hot", color: "#ef4444" } },
+      ]);
+
+      const result = await findUserLabels("user_1");
+
+      expect(result).toEqual([{ id: "lbl_1", name: "Hot", color: "#ef4444" }]);
+      expect(mockPrisma.userLabel.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user_1" } }),
+      );
+    });
+  });
+
+  describe("createLabel", () => {
+    it("should create label and return it", async () => {
+      mockPrisma.label.create.mockResolvedValue({ id: "lbl_new", name: "Test", color: "#000" });
+
+      const result = await createLabel("Test", "#000");
+
+      expect(result.id).toBe("lbl_new");
+      expect(mockPrisma.label.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ name: "Test", color: "#000" }) }),
+      );
+    });
+
+    it("should trim whitespace from name", async () => {
+      mockPrisma.label.create.mockResolvedValue({ id: "lbl_x", name: "Trimmed", color: "#000" });
+
+      await createLabel("  Trimmed  ", "#000");
+
+      const call = mockPrisma.label.create.mock.calls[0][0] as any;
+      expect(call.data.name).toBe("Trimmed");
+    });
+  });
+
+  describe("assignLabelToUser", () => {
+    it("should upsert the user-label relation", async () => {
+      mockPrisma.userLabel.upsert.mockResolvedValue({});
+
+      await assignLabelToUser("user_1", "lbl_1");
+
+      expect(mockPrisma.userLabel.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId_labelId: { userId: "user_1", labelId: "lbl_1" } },
+        }),
+      );
+    });
+  });
+
+  describe("removeLabelFromUser", () => {
+    it("should delete the user-label relation", async () => {
+      mockPrisma.userLabel.deleteMany.mockResolvedValue({ count: 1 });
+
+      await removeLabelFromUser("user_1", "lbl_1");
+
+      expect(mockPrisma.userLabel.deleteMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { userId: "user_1", labelId: "lbl_1" } }),
+      );
+    });
+  });
+
+  // ─── Admin Notes ──────────────────────────────────────────────────────────
+
+  describe("findUserAdminNotes", () => {
+    it("should return notes for a user ordered newest first", async () => {
+      mockPrisma.adminNote.findMany.mockResolvedValue([
+        { id: "note_1", content: "Hello", createdAt: new Date("2026-01-02") },
+        { id: "note_2", content: "World", createdAt: new Date("2026-01-01") },
+      ]);
+
+      const result = await findUserAdminNotes("user_1");
+
+      expect(result).toHaveLength(2);
+      expect(mockPrisma.adminNote.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId: "user_1" },
+          orderBy: { createdAt: "desc" },
+        }),
+      );
+    });
+  });
+
+  describe("createAdminNote", () => {
+    it("should create and return a note", async () => {
+      const now = new Date();
+      mockPrisma.adminNote.create.mockResolvedValue({ id: "note_new", content: "A note", createdAt: now });
+
+      const result = await createAdminNote("user_1", "A note");
+
+      expect(result.id).toBe("note_new");
+      expect(result.content).toBe("A note");
+    });
+
+    it("should trim whitespace from content", async () => {
+      mockPrisma.adminNote.create.mockResolvedValue({ id: "note_x", content: "Trimmed", createdAt: new Date() });
+
+      await createAdminNote("user_1", "  Trimmed  ");
+
+      const call = mockPrisma.adminNote.create.mock.calls[0][0] as any;
+      expect(call.data.content).toBe("Trimmed");
+    });
+  });
+
+  describe("deleteAdminNote", () => {
+    it("should delete a note by id", async () => {
+      mockPrisma.adminNote.delete.mockResolvedValue({});
+
+      await deleteAdminNote("note_1");
+
+      expect(mockPrisma.adminNote.delete).toHaveBeenCalledWith({ where: { id: "note_1" } });
     });
   });
 });

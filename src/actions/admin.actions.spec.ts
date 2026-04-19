@@ -57,6 +57,14 @@ import {
   adminUpdateMailboxStatusAction,
   initiateM365OAuthAction,
   disconnectM365OAuthAction,
+  fetchAllLabelsAction,
+  fetchUserLabelsAction,
+  createLabelAction,
+  assignLabelAction,
+  removeLabelAction,
+  fetchUserNotesAction,
+  addAdminNoteAction,
+  deleteAdminNoteAction,
 } from "./admin.actions";
 
 const adminService = require("@/services/admin.service") as {
@@ -101,6 +109,14 @@ const adminRepo = require("@/repositories/admin.repository") as {
   hardDeleteMailbox: jest.Mock<any>;
   restoreDomain: jest.Mock<any>;
   restoreMailbox: jest.Mock<any>;
+  findAllLabels: jest.Mock<any>;
+  findUserLabels: jest.Mock<any>;
+  createLabel: jest.Mock<any>;
+  assignLabelToUser: jest.Mock<any>;
+  removeLabelFromUser: jest.Mock<any>;
+  findUserAdminNotes: jest.Mock<any>;
+  createAdminNote: jest.Mock<any>;
+  deleteAdminNote: jest.Mock<any>;
 };
 
 const { revalidatePath } = require("next/cache") as {
@@ -720,6 +736,129 @@ describe("AdminActions", () => {
       const result = await disconnectM365OAuthAction("");
       expect(result.success).toBe(false);
       expect(result.error).toContain("required");
+    });
+  });
+
+  // ─── Labels ───────────────────────────────────────────────────────────────
+
+  const labels = [
+    { id: "lbl_1", name: "Hot", color: "#ef4444" },
+    { id: "lbl_2", name: "VIP", color: "#6366f1" },
+  ];
+
+  describe("fetchAllLabelsAction", () => {
+    it("should return all labels", async () => {
+      adminRepo.findAllLabels.mockResolvedValue(labels);
+      const result = await fetchAllLabelsAction();
+      expect(result.success).toBe(true);
+      expect(result.data).toEqual(labels);
+    });
+
+    it("should return unauthorized when not admin", async () => {
+      mockCookies.get.mockReturnValueOnce(undefined);
+      const result = await fetchAllLabelsAction();
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Unauthorized");
+    });
+  });
+
+  describe("fetchUserLabelsAction", () => {
+    it("should return labels for a user", async () => {
+      adminRepo.findUserLabels.mockResolvedValue([labels[0]]);
+      const result = await fetchUserLabelsAction("user_1");
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(1);
+    });
+
+    it("should return error for empty userId", async () => {
+      const result = await fetchUserLabelsAction("");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("required");
+    });
+  });
+
+  describe("createLabelAction", () => {
+    it("should create a label", async () => {
+      adminRepo.createLabel.mockResolvedValue({ id: "lbl_new", name: "New", color: "#000" });
+      const result = await createLabelAction("New", "#000");
+      expect(result.success).toBe(true);
+      expect(result.data?.name).toBe("New");
+    });
+
+    it("should reject blank name", async () => {
+      const result = await createLabelAction("  ", "#000");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("required");
+    });
+  });
+
+  describe("assignLabelAction", () => {
+    it("should assign label to user", async () => {
+      adminRepo.assignLabelToUser.mockResolvedValue(undefined);
+      const result = await assignLabelAction("user_1", "lbl_1");
+      expect(result.success).toBe(true);
+      expect(adminRepo.assignLabelToUser).toHaveBeenCalledWith("user_1", "lbl_1");
+    });
+
+    it("should return error for missing ids", async () => {
+      const result = await assignLabelAction("", "lbl_1");
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("removeLabelAction", () => {
+    it("should remove label from user", async () => {
+      adminRepo.removeLabelFromUser.mockResolvedValue(undefined);
+      const result = await removeLabelAction("user_1", "lbl_1");
+      expect(result.success).toBe(true);
+      expect(adminRepo.removeLabelFromUser).toHaveBeenCalledWith("user_1", "lbl_1");
+    });
+  });
+
+  // ─── Admin Notes ──────────────────────────────────────────────────────────
+
+  describe("fetchUserNotesAction", () => {
+    it("should return notes for a user", async () => {
+      adminRepo.findUserAdminNotes.mockResolvedValue([
+        { id: "n1", content: "Note", createdAt: new Date() },
+      ]);
+      const result = await fetchUserNotesAction("user_1");
+      expect(result.success).toBe(true);
+      expect(result.data).toHaveLength(1);
+    });
+
+    it("should return error for missing userId", async () => {
+      const result = await fetchUserNotesAction("");
+      expect(result.success).toBe(false);
+    });
+  });
+
+  describe("addAdminNoteAction", () => {
+    it("should add a note", async () => {
+      adminRepo.createAdminNote.mockResolvedValue({ id: "n_new", content: "Hello", createdAt: new Date() });
+      const result = await addAdminNoteAction("user_1", "Hello");
+      expect(result.success).toBe(true);
+      expect(result.data?.content).toBe("Hello");
+    });
+
+    it("should reject blank content", async () => {
+      const result = await addAdminNoteAction("user_1", "   ");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("required");
+    });
+  });
+
+  describe("deleteAdminNoteAction", () => {
+    it("should delete a note", async () => {
+      adminRepo.deleteAdminNote.mockResolvedValue(undefined);
+      const result = await deleteAdminNoteAction("n_1");
+      expect(result.success).toBe(true);
+      expect(adminRepo.deleteAdminNote).toHaveBeenCalledWith("n_1");
+    });
+
+    it("should return error for missing noteId", async () => {
+      const result = await deleteAdminNoteAction("");
+      expect(result.success).toBe(false);
     });
   });
 });
