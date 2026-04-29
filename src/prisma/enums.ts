@@ -62,7 +62,8 @@ export const MailboxStatus = {
   WARMING: 'WARMING',
   PAUSED: 'PAUSED',
   SUSPENDED: 'SUSPENDED',
-  DISABLED: 'DISABLED'
+  DISABLED: 'DISABLED',
+  DISCONNECTED: 'DISCONNECTED'
 } as const
 
 export type MailboxStatus = (typeof MailboxStatus)[keyof typeof MailboxStatus]

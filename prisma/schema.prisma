@@ -51,6 +51,7 @@ enum MailboxStatus {
   PAUSED
   SUSPENDED
   DISABLED
+  DISCONNECTED
 }
 
 enum SequencerType {
@@ -551,6 +552,10 @@ model Mailbox {
   lastHealthCheck    DateTime?         // Timestamp of last health check
   degradedAt         DateTime?         // When mailbox first became degraded
   degradationReason  String?           // Human-readable reason for degradation
+
+  // Connection check fields
+  connectionError       String?           // Last SMTP/IMAP error from connection check
+  lastConnectionCheck   DateTime?         // Timestamp of last connection check run
 
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
