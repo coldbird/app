@@ -44,6 +44,7 @@ function getStatusVariant(
     case "PAUSED":
     case "SUSPENDED":
     case "DISABLED":
+    case "DISCONNECTED":
       return "destructive";
     default:
       return "secondary";

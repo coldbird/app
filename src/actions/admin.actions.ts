@@ -348,7 +348,7 @@ export async function adminUpdateMailboxStatusAction(
   id: string,
   status: string,
 ): Promise<ActionResult> {
-  const validStatuses: readonly string[] = ["ACTIVE", "SUSPENDED", "PENDING", "CREATED", "WARMING", "PAUSED", "DISABLED"];
+  const validStatuses: readonly string[] = ["ACTIVE", "SUSPENDED", "PENDING", "CREATED", "WARMING", "PAUSED", "DISABLED", "DISCONNECTED"];
   if (!id || !validStatuses.includes(status)) {
     return { success: false, error: "Invalid mailbox ID or status." };
   }

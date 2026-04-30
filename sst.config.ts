@@ -18,6 +18,9 @@ export default $config({
     const mailboxConnectDlq = new sst.aws.Queue("MailboxConnectCheckDlq");
 
     const mailboxConnectQueue = new sst.aws.Queue("MailboxConnectCheckQueue", {
+      // Must be >= consumer Lambda timeout (2 min). AWS recommends 6x for safety
+      // so retries don't fire while the Lambda is still working on the message.
+      visibilityTimeout: "12 minutes",
       dlq: {
         queue: mailboxConnectDlq.arn,
         retry: 3,
@@ -29,9 +32,6 @@ export default $config({
         name: "app.coldbirds.com",
         dns: false,
         cert: "arn:aws:acm:us-east-1:178795222962:certificate/6f0194bf-4a4f-46de-b07d-4ceb6644e55b",
-      },
-      environment: {
-        MAILBOX_CHECK_QUEUE_URL: mailboxConnectQueue.url,
       },
     });
 
