@@ -23,10 +23,11 @@ export const MAILBOX_STATUS_CONFIG: Record<string, { color: string; bg: string; 
   PAUSED: { color: "text-gray-500", bg: "bg-gray-500/15 text-gray-600 dark:text-gray-400 border-gray-500/20", label: "Paused" },
   SUSPENDED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Suspended" },
   DISABLED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Disabled" },
+  DISCONNECTED: { color: "text-red-600", bg: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", label: "Disconnected" },
 } satisfies Record<MailboxStatus, { color: string; bg: string; label: string }>;
 
 /** Mailbox status values as an array for iteration */
-export const MAILBOX_STATUS_OPTIONS = ["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "SUSPENDED", "DISABLED"] as const;
+export const MAILBOX_STATUS_OPTIONS = ["PENDING", "CREATED", "ACTIVE", "WARMING", "PAUSED", "SUSPENDED", "DISABLED", "DISCONNECTED"] as const;
 
 /** Mailbox provider visual configuration */
 export const MAILBOX_PROVIDER_CONFIG: Record<string, { icon: string; label: string }> = {

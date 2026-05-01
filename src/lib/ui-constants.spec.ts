@@ -50,7 +50,8 @@ describe("Config map completeness", () => {
     expect(keys).toContain("PAUSED");
     expect(keys).toContain("SUSPENDED");
     expect(keys).toContain("DISABLED");
-    expect(keys).toHaveLength(7);
+    expect(keys).toContain("DISCONNECTED");
+    expect(keys).toHaveLength(8);
   });
 
   it("MAILBOX_STATUS_OPTIONS should match config keys", () => {

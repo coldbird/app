@@ -51,6 +51,7 @@ enum MailboxStatus {
   PAUSED
   SUSPENDED
   DISABLED
+  DISCONNECTED
 }
 
 enum SequencerType {
@@ -552,6 +553,10 @@ model Mailbox {
   degradedAt         DateTime?         // When mailbox first became degraded
   degradationReason  String?           // Human-readable reason for degradation
 
+  // Connection check fields
+  connectionError       String?           // Last SMTP/IMAP error from connection check
+  lastConnectionCheck   DateTime?         // Timestamp of last connection check run
+
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)
@@ -573,6 +578,8 @@ model Mailbox {
   @@index([deletedAt])
   @@index([status, deletedAt])           // health check queries: active + not-deleted
   @@index([isDegraded, status, deletedAt]) // degraded mailbox lookups
+  @@index([provider, oauthRefreshToken])   // OAuth connection-check fan-out
+  @@index([lastConnectionCheck])           // cooldown / staleness queries
 }
 
 // ─── Sequencer Models ───────────────────────────────────────────────────────

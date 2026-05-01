@@ -6,6 +6,14 @@
 
 declare module "sst" {
   export interface Resource {
+    "MailboxConnectCheckDlq": {
+      "type": "sst.aws.Queue"
+      "url": string
+    }
+    "MailboxConnectCheckQueue": {
+      "type": "sst.aws.Queue"
+      "url": string
+    }
     "coldbirds-app": {
       "type": "sst.aws.Nextjs"
       "url": string

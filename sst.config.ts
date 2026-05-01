@@ -13,6 +13,20 @@ export default $config({
   async run() {
     const APP_URL = process.env.AUTH_URL ?? "https://app.coldbirds.com";
 
+    // ── Mailbox Connection Check Queue ──────────────────────────────────────
+    // Created first so its URL can be passed to the Next.js server environment.
+    const mailboxConnectDlq = new sst.aws.Queue("MailboxConnectCheckDlq");
+
+    const mailboxConnectQueue = new sst.aws.Queue("MailboxConnectCheckQueue", {
+      // Must be >= consumer Lambda timeout (2 min). AWS recommends 6x for safety
+      // so retries don't fire while the Lambda is still working on the message.
+      visibilityTimeout: "12 minutes",
+      dlq: {
+        queue: mailboxConnectDlq.arn,
+        retry: 3,
+      },
+    });
+
     const app = new sst.aws.Nextjs("coldbirds-app", {
       domain: {
         name: "app.coldbirds.com",
@@ -34,6 +48,23 @@ export default $config({
             },
           ],
         }),
+      });
+
+      // Grant the Next.js server permission to send messages to the queue
+      new aws.iam.RolePolicy("SQSMailboxConnectSendPolicy", {
+        role: app.nodes.server.nodes.role.name,
+        policy: mailboxConnectQueue.arn.apply((arn) =>
+          JSON.stringify({
+            Version: "2012-10-17",
+            Statement: [
+              {
+                Effect: "Allow",
+                Action: ["sqs:SendMessage"],
+                Resource: arn,
+              },
+            ],
+          }),
+        ),
       });
     }
 
@@ -96,8 +127,42 @@ export default $config({
       },
     });
 
+    // ── Mailbox Connection Check (SQS fan-out) ──────────────────────────────
+    // Twice-daily dispatch (6 AM and 6 PM UTC):
+    //   dispatch Lambda → Next.js API → SQS (batched, 10 msg/batch) → consumer Lambda
+    //   → Next.js result API → DB. Partial batch failures are reported so SQS only
+    //   redelivers the specific failed messages, not the whole batch.
+
+    mailboxConnectQueue.subscribe(
+      {
+        handler: "src/cron/mailbox-connect-check.handler",
+        timeout: "2 minutes",
+        environment: {
+          APP_URL,
+          CRON_SECRET: process.env.CRON_SECRET ?? "",
+        },
+      },
+      {
+        batch: {
+          size: 10,
+          partialResponses: true,
+        },
+      },
+    );
+
+    // Twice-daily dispatch cron (6 AM and 6 PM UTC)
+    new sst.aws.Cron("MailboxConnectCheckCron", {
+      schedule: "cron(0 6,18 * * ? *)",
+      job: {
+        handler: "src/cron/mailbox-connect-check-dispatch.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
     return {
       url: app.url,
+      mailboxConnectQueueUrl: mailboxConnectQueue.url,
     };
   },
 });

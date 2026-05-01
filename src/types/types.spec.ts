@@ -112,10 +112,11 @@ describe("MAILBOX_STATUS", () => {
     expect(MAILBOX_STATUS.PAUSED).toBe("PAUSED");
     expect(MAILBOX_STATUS.SUSPENDED).toBe("SUSPENDED");
     expect(MAILBOX_STATUS.DISABLED).toBe("DISABLED");
+    expect(MAILBOX_STATUS.DISCONNECTED).toBe("DISCONNECTED");
   });
 
-  it("should have exactly 7 values", () => {
-    expect(Object.keys(MAILBOX_STATUS)).toHaveLength(7);
+  it("should have exactly 8 values", () => {
+    expect(Object.keys(MAILBOX_STATUS)).toHaveLength(8);
   });
 });
 

@@ -346,6 +346,8 @@ export const MailboxScalarFieldEnum = {
   lastHealthCheck: 'lastHealthCheck',
   degradedAt: 'degradedAt',
   degradationReason: 'degradationReason',
+  connectionError: 'connectionError',
+  lastConnectionCheck: 'lastConnectionCheck',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   deletedAt: 'deletedAt'

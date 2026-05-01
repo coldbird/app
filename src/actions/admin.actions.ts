@@ -348,7 +348,7 @@ export async function adminUpdateMailboxStatusAction(
   id: string,
   status: string,
 ): Promise<ActionResult> {
-  const validStatuses: readonly string[] = ["ACTIVE", "SUSPENDED", "PENDING", "CREATED", "WARMING", "PAUSED", "DISABLED"];
+  const validStatuses: readonly string[] = ["ACTIVE", "SUSPENDED", "PENDING", "CREATED", "WARMING", "PAUSED", "DISABLED", "DISCONNECTED"];
   if (!id || !validStatuses.includes(status)) {
     return { success: false, error: "Invalid mailbox ID or status." };
   }
@@ -522,4 +522,69 @@ export async function adminSetWhatsappConsentAction(
   await adminSetWhatsappConsent(userId, value);
   revalidatePath("/admin/users");
   return { success: true };
+}
+
+// ─── Connection Status (admin re-check) ──────────────────────────────────────
+
+// Cooldown between admin re-check requests for the same mailbox. Without this,
+// repeatedly clicking the button enqueues N concurrent SMTP/IMAP login attempts
+// against the upstream provider, which can trigger rate limits or IP blocks.
+const RECHECK_COOLDOWN_MS = 30_000;
+
+/**
+ * Admin-triggered re-check: enqueues a single connection check for the given
+ * mailbox. The result is processed by the same SQS consumer Lambda used by
+ * the scheduled cron, so the UI just needs to refresh shortly after to see
+ * the updated status / connectionError / lastConnectionCheck.
+ */
+export async function triggerMailboxConnectionCheckAction(
+  mailboxId: string,
+): Promise<ActionResult<{ enqueued: boolean }>> {
+  const isAdmin = await isAdminAuthenticated();
+  if (!isAdmin) return { success: false, error: "Unauthorized." };
+  if (!mailboxId) return { success: false, error: "Mailbox ID is required." };
+
+  const queueUrl = process.env.MAILBOX_CHECK_QUEUE_URL;
+  if (!queueUrl) {
+    return {
+      success: false,
+      error: "Connection check queue is not configured.",
+    };
+  }
+
+  // Server-side cooldown — defends against rapid-fire button clicks even if
+  // the client-side disabled state is bypassed.
+  const { findMailboxLastConnectionCheck } = await import(
+    "@/repositories/mailbox-connect.repository"
+  );
+  const lastCheck = await findMailboxLastConnectionCheck(mailboxId);
+  if (lastCheck) {
+    const elapsed = Date.now() - lastCheck.getTime();
+    if (elapsed < RECHECK_COOLDOWN_MS) {
+      const wait = Math.ceil((RECHECK_COOLDOWN_MS - elapsed) / 1000);
+      return {
+        success: false,
+        error: `Please wait ${wait}s before re-checking this mailbox.`,
+      };
+    }
+  }
+
+  try {
+    const { dispatchSingleConnectionCheck } = await import(
+      "@/services/mailbox-connect.service"
+    );
+    const result = await dispatchSingleConnectionCheck(queueUrl, mailboxId);
+    if (!result.dispatched) {
+      return {
+        success: false,
+        error: result.reason ?? "Could not enqueue connection check.",
+      };
+    }
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true, data: { enqueued: true } };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to enqueue connection check.";
+    return { success: false, error: message };
+  }
 }

@@ -50,6 +50,7 @@ import { AdminConfirmDialog } from "./admin-confirm-dialog";
 import { AdminSequencerPanel } from "./admin-sequencer-panel";
 import { AdminCredentialsCard } from "./admin-credentials-card";
 import { AdminConnectionTestCard } from "./admin-connection-test-card";
+import { AdminConnectionStatusCard } from "./admin-connection-status-card";
 import { AdminServerInfoCard } from "./admin-server-info-card";
 import { AdminQuickActivate } from "./admin-quick-activate";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
@@ -280,7 +281,11 @@ export function AdminMailboxDetail({
         oauthConnected={mailbox.oauthAccessToken !== null}
         oauthTokenExpiresAt={mailbox.oauthTokenExpiresAt}
       />
-
+      {/* ── Automated Connection Status (cron-driven) ─────────────── */}
+      <AdminConnectionStatusCard        mailboxId={mailbox.id}        status={mailbox.status}
+        connectionError={mailbox.connectionError}
+        lastConnectionCheck={mailbox.lastConnectionCheck}
+      />
       {/* ── Admin Notes ────────────────────────────────────────────────── */}
       <AdminNotesCard mailboxId={mailbox.id} savedNotes={mailbox.adminNotes} />
 

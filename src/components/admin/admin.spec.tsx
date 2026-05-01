@@ -453,6 +453,8 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     totpSecret: "JBSWY3DPEHPK3PXP",
     oauthAccessToken: null,
     oauthTokenExpiresAt: null,
+    connectionError: null,
+    lastConnectionCheck: null,
     smtpHost: "smtp.example.com",
     smtpPort: 587,
     smtpUsername: "alice",
