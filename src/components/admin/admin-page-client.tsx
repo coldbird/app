@@ -81,8 +81,14 @@ export function AdminPageClient({
           params.set(key, val);
         }
       }
+      const qs = params.toString();
+      const href = qs ? `/admin/mailboxes?${qs}` : "/admin/mailboxes";
+      // Update the URL bar synchronously, then mark the server-component
+      // re-fetch as a transition so the page can keep showing stale content
+      // (with the opacity fade) while the new data loads.
+      router.push(href);
       startTransition(() => {
-        router.push(`/admin/mailboxes?${params.toString()}`);
+        router.refresh();
       });
     },
     [router, searchParams, startTransition],

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -103,10 +102,22 @@ export function AdminMailboxDetail({
     <div className="space-y-6 px-4 lg:px-6">
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" size="icon" className="size-8" asChild>
-          <Link href="/admin/mailboxes">
-            <IconArrowLeft className="size-4" />
-          </Link>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={() => {
+            // Prefer browser back so any filters/page in the URL on the
+            // mailbox list are restored. Fall back to the bare list page if
+            // there's no history (deep-link / fresh tab).
+            if (window.history.length > 1) {
+              router.back();
+            } else {
+              router.push("/admin/mailboxes");
+            }
+          }}
+        >
+          <IconArrowLeft className="size-4" />
         </Button>
         <div>
           <h2 className="text-lg font-semibold">Mailbox Details</h2>
