@@ -8,6 +8,9 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/lib/admin-auth");
 jest.mock("@/services/mailbox-connect.service");
+jest.mock("@/repositories/mailbox-connect.repository", () => ({
+  findMailboxLastConnectionCheck: jest.fn(),
+}));
 
 const mockCookies = {
   get: jest.fn<any>((name: string) =>
@@ -31,6 +34,9 @@ import { revalidatePath } from "next/cache";
 const connectService = require("@/services/mailbox-connect.service") as {
   dispatchSingleConnectionCheck: jest.Mock<any>;
 };
+const connectRepo = require("@/repositories/mailbox-connect.repository") as {
+  findMailboxLastConnectionCheck: jest.Mock<any>;
+};
 
 const ORIGINAL_ENV = process.env;
 
@@ -41,6 +47,8 @@ describe("triggerMailboxConnectionCheckAction", () => {
     mockCookies.get.mockImplementation((name: string) =>
       name === "admin_session" ? { value: "authenticated" } : undefined,
     );
+    // Default: no recent check → cooldown does not block.
+    connectRepo.findMailboxLastConnectionCheck.mockResolvedValue(null);
   });
 
   afterAll(() => {
@@ -107,5 +115,31 @@ describe("triggerMailboxConnectionCheckAction", () => {
 
     expect(result.success).toBe(false);
     if (!result.success) expect(result.error).toBe("SQS down");
+  });
+
+  it("blocks re-check when last check was within the 30s cooldown window", async () => {
+    connectRepo.findMailboxLastConnectionCheck.mockResolvedValue(
+      new Date(Date.now() - 5_000), // 5 seconds ago
+    );
+
+    const result = await triggerMailboxConnectionCheckAction("mbx1");
+
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error).toMatch(/wait \d+s/i);
+    expect(connectService.dispatchSingleConnectionCheck).not.toHaveBeenCalled();
+  });
+
+  it("allows re-check once the cooldown window has elapsed", async () => {
+    connectRepo.findMailboxLastConnectionCheck.mockResolvedValue(
+      new Date(Date.now() - 60_000), // 60 seconds ago
+    );
+    connectService.dispatchSingleConnectionCheck.mockResolvedValue({
+      dispatched: true,
+    });
+
+    const result = await triggerMailboxConnectionCheckAction("mbx1");
+
+    expect(result.success).toBe(true);
+    expect(connectService.dispatchSingleConnectionCheck).toHaveBeenCalled();
   });
 });

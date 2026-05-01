@@ -1,4 +1,5 @@
 import { SQSClient, SendMessageBatchCommand, SendMessageCommand } from "@aws-sdk/client-sqs";
+import * as Sentry from "@sentry/nextjs";
 import {
   findMailboxesForConnectionCheck,
   findMailboxForConnectionCheckById,
@@ -98,7 +99,9 @@ async function buildOAuthMessages(
 
 /**
  * Fetch all eligible mailboxes (plain auth + Microsoft 365 OAuth) and enqueue
- * them via SQS in batches of 10. Returns the number of messages dispatched.
+ * them via SQS in batches of 10. Returns the number of messages successfully
+ * dispatched plus the count of partial-batch failures (which are reported to
+ * Sentry so silent drops are caught).
  *
  * Batching reduces API call count by 10× (1k mailboxes → 100 calls instead of
  * 1k) which avoids throttling and lowers cost. The SQS client is created
@@ -106,7 +109,7 @@ async function buildOAuthMessages(
  */
 export async function dispatchConnectionChecks(
   queueUrl: string,
-): Promise<{ dispatched: number }> {
+): Promise<{ dispatched: number; failed: number }> {
   const sqsClient = new SQSClient({});
 
   const [plain, oauthRows] = await Promise.all([
@@ -122,9 +125,9 @@ export async function dispatchConnectionChecks(
     batches.push(messages.slice(i, i + SQS_BATCH_SIZE));
   }
 
-  await Promise.all(
-    batches.map((batch) =>
-      sqsClient.send(
+  const responses = await Promise.all(
+    batches.map(async (batch) => {
+      const response = await sqsClient.send(
         new SendMessageBatchCommand({
           QueueUrl: queueUrl,
           Entries: batch.map((msg, idx) => ({
@@ -133,11 +136,35 @@ export async function dispatchConnectionChecks(
             MessageBody: JSON.stringify(msg satisfies MailboxConnectCheckMessage),
           })),
         }),
-      ),
-    ),
+      );
+      return { batch, response };
+    }),
   );
 
-  return { dispatched: messages.length };
+  let dispatched = 0;
+  let failed = 0;
+
+  for (const { batch, response } of responses) {
+    const failedEntries = response.Failed ?? [];
+    failed += failedEntries.length;
+    dispatched += batch.length - failedEntries.length;
+
+    if (failedEntries.length > 0) {
+      // Partial batch failure — the batch RPC succeeded but SQS rejected
+      // individual entries (typically throttling or malformed body). Without
+      // this, those mailboxes would be silently dropped until the next cron tick.
+      Sentry.captureMessage(
+        `SQS partial batch failure: ${failedEntries.length}/${batch.length} entries failed`,
+        {
+          level: "warning",
+          tags: { component: "mailbox-connect.dispatch" },
+          extra: { failed: failedEntries },
+        },
+      );
+    }
+  }
+
+  return { dispatched, failed };
 }
 
 /**

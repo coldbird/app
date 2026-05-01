@@ -260,3 +260,18 @@ export async function findOAuthMailboxForConnectionCheckById(
     oauthTokenExpiresAt: row.oauthTokenExpiresAt,
   };
 }
+
+/**
+ * Fetch the most recent connection check timestamp for a mailbox.
+ * Used to enforce a server-side cooldown on the admin re-check button.
+ * Returns null if the mailbox doesn't exist or has never been checked.
+ */
+export async function findMailboxLastConnectionCheck(
+  id: string,
+): Promise<Date | null> {
+  const row = await prisma.mailbox.findUnique({
+    where: { id },
+    select: { lastConnectionCheck: true },
+  });
+  return row?.lastConnectionCheck ?? null;
+}

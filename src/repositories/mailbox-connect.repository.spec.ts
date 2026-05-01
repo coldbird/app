@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import {
   findMailboxesForConnectionCheck,
   findMailboxForConnectionCheckById,
+  findMailboxLastConnectionCheck,
   updateMailboxConnectionResult,
 } from "./mailbox-connect.repository";
 
@@ -10,6 +11,7 @@ jest.mock("@/lib/db", () => ({
     mailbox: {
       findMany: jest.fn(),
       findFirst: jest.fn(),
+      findUnique: jest.fn(),
       updateMany: jest.fn(),
       update: jest.fn(),
     },
@@ -199,6 +201,43 @@ describe("mailbox-connect.repository", () => {
           connectionError: "Connection check failed.",
         }),
       });
+    });
+  });
+
+  // ── findMailboxLastConnectionCheck ────────────────────────────────────────
+
+  describe("findMailboxLastConnectionCheck", () => {
+    it("returns the lastConnectionCheck date for an existing mailbox", async () => {
+      const date = new Date("2026-04-30T12:00:00Z");
+      (mockPrisma.mailbox.findUnique as jest.Mock).mockResolvedValue({
+        lastConnectionCheck: date,
+      });
+
+      const result = await findMailboxLastConnectionCheck("mbx1");
+
+      expect(result).toEqual(date);
+      expect(mockPrisma.mailbox.findUnique).toHaveBeenCalledWith({
+        where: { id: "mbx1" },
+        select: { lastConnectionCheck: true },
+      });
+    });
+
+    it("returns null when the mailbox is missing", async () => {
+      (mockPrisma.mailbox.findUnique as jest.Mock).mockResolvedValue(null);
+
+      const result = await findMailboxLastConnectionCheck("missing");
+
+      expect(result).toBeNull();
+    });
+
+    it("returns null when the mailbox has never been checked", async () => {
+      (mockPrisma.mailbox.findUnique as jest.Mock).mockResolvedValue({
+        lastConnectionCheck: null,
+      });
+
+      const result = await findMailboxLastConnectionCheck("mbx1");
+
+      expect(result).toBeNull();
     });
   });
 });

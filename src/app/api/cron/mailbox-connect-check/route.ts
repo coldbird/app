@@ -43,7 +43,11 @@ export async function GET(request: Request): Promise<NextResponse> {
       { checkInId, monitorSlug: MONITOR_SLUG, status: "ok" },
       MONITOR_CONFIG,
     );
-    return NextResponse.json({ success: true, dispatched: result.dispatched });
+    return NextResponse.json({
+      success: true,
+      dispatched: result.dispatched,
+      failed: result.failed,
+    });
   } catch (err) {
     Sentry.captureException(err);
     Sentry.captureCheckIn(

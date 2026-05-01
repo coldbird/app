@@ -526,6 +526,11 @@ export async function adminSetWhatsappConsentAction(
 
 // ─── Connection Status (admin re-check) ──────────────────────────────────────
 
+// Cooldown between admin re-check requests for the same mailbox. Without this,
+// repeatedly clicking the button enqueues N concurrent SMTP/IMAP login attempts
+// against the upstream provider, which can trigger rate limits or IP blocks.
+const RECHECK_COOLDOWN_MS = 30_000;
+
 /**
  * Admin-triggered re-check: enqueues a single connection check for the given
  * mailbox. The result is processed by the same SQS consumer Lambda used by
@@ -545,6 +550,23 @@ export async function triggerMailboxConnectionCheckAction(
       success: false,
       error: "Connection check queue is not configured.",
     };
+  }
+
+  // Server-side cooldown — defends against rapid-fire button clicks even if
+  // the client-side disabled state is bypassed.
+  const { findMailboxLastConnectionCheck } = await import(
+    "@/repositories/mailbox-connect.repository"
+  );
+  const lastCheck = await findMailboxLastConnectionCheck(mailboxId);
+  if (lastCheck) {
+    const elapsed = Date.now() - lastCheck.getTime();
+    if (elapsed < RECHECK_COOLDOWN_MS) {
+      const wait = Math.ceil((RECHECK_COOLDOWN_MS - elapsed) / 1000);
+      return {
+        success: false,
+        error: `Please wait ${wait}s before re-checking this mailbox.`,
+      };
+    }
   }
 
   try {

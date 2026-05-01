@@ -14,6 +14,15 @@ jest.mock("@/repositories/admin.repository", () => ({
 jest.mock("@/lib/m365-oauth", () => ({
   refreshM365AccessToken: jest.fn(),
 }));
+jest.mock("@sentry/nextjs", () => ({
+  captureException: jest.fn(),
+  captureMessage: jest.fn(),
+}));
+
+const sentry = require("@sentry/nextjs") as {
+  captureException: jest.Mock;
+  captureMessage: jest.Mock;
+};
 
 const mockSend = jest.fn();
 (SQSClient as jest.Mock).mockImplementation(() => ({ send: mockSend }));
@@ -65,7 +74,7 @@ describe("mailbox-connect.service", () => {
 
       const result = await dispatchConnectionChecks(QUEUE_URL);
 
-      expect(result).toEqual({ dispatched: 2 });
+      expect(result).toEqual({ dispatched: 2, failed: 0 });
     });
 
     it("sends one SQS batch per chunk of 10 with the correct queue URL", async () => {
@@ -118,8 +127,24 @@ describe("mailbox-connect.service", () => {
 
       const result = await dispatchConnectionChecks(QUEUE_URL);
 
-      expect(result).toEqual({ dispatched: 0 });
+      expect(result).toEqual({ dispatched: 0, failed: 0 });
       expect(mockSend).not.toHaveBeenCalled();
+    });
+
+    it("counts SQS partial-batch failures and reports them to Sentry", async () => {
+      mockFind.mockResolvedValue([makeMailbox("m1"), makeMailbox("m2"), makeMailbox("m3")]);
+      mockSend.mockResolvedValue({
+        Successful: [{ Id: "0-m1" }, { Id: "2-m3" }],
+        Failed: [{ Id: "1-m2", Code: "InternalError", Message: "boom", SenderFault: false }],
+      });
+
+      const result = await dispatchConnectionChecks(QUEUE_URL);
+
+      expect(result).toEqual({ dispatched: 2, failed: 1 });
+      expect(sentry.captureMessage).toHaveBeenCalledWith(
+        expect.stringMatching(/partial batch failure/i),
+        expect.objectContaining({ level: "warning" }),
+      );
     });
 
     it("propagates SQS errors upward", async () => {
@@ -147,7 +172,7 @@ describe("mailbox-connect.service", () => {
 
       const result = await dispatchConnectionChecks(QUEUE_URL);
 
-      expect(result).toEqual({ dispatched: 2 });
+      expect(result).toEqual({ dispatched: 2, failed: 0 });
       expect(m365.refreshM365AccessToken).not.toHaveBeenCalled();
       const bodies = mockSend.mock.calls.flatMap(
         (call) => (call[0] as { input: { Entries: { MessageBody: string }[] } }).input.Entries,
@@ -175,7 +200,7 @@ describe("mailbox-connect.service", () => {
 
       const result = await dispatchConnectionChecks(QUEUE_URL);
 
-      expect(result).toEqual({ dispatched: 0 });
+      expect(result).toEqual({ dispatched: 0, failed: 0 });
       expect(mockUpdate).toHaveBeenCalledWith(
         "oauth1",
         false,
