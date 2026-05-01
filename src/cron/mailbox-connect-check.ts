@@ -15,16 +15,32 @@ import type { SQSBatchResponse, SQSEvent, SQSRecord } from "aws-lambda";
 import {
   verifySmtpCredentials,
   verifyImapCredentials,
+  verifySmtpWithOAuth,
+  verifyImapWithOAuth,
 } from "@/services/mail-verify.service";
-import type { MailboxConnectCheckMessage, MailboxConnectResultPayload } from "@/types/mailbox-connect.types";
+import {
+  parseConnectCheckMessage,
+  type MailboxConnectCheckMessage,
+  type MailboxConnectResultPayload,
+} from "@/types/mailbox-connect.types";
 
-async function processRecord(record: SQSRecord): Promise<void> {
-  const msg = JSON.parse(record.body) as MailboxConnectCheckMessage;
-
-  const [smtpResult, imapResult] = await Promise.all([
+async function verifyMessage(msg: MailboxConnectCheckMessage) {
+  if (msg.kind === "oauth") {
+    return Promise.all([
+      verifySmtpWithOAuth(msg.smtpHost, msg.smtpPort, msg.username, msg.accessToken),
+      verifyImapWithOAuth(msg.imapHost, msg.imapPort, msg.username, msg.accessToken),
+    ]);
+  }
+  return Promise.all([
     verifySmtpCredentials(msg.smtpHost, msg.smtpPort, msg.smtpUsername, msg.smtpPassword),
     verifyImapCredentials(msg.imapHost, msg.imapPort, msg.imapUsername, msg.imapPassword),
   ]);
+}
+
+async function processRecord(record: SQSRecord): Promise<void> {
+  const msg = parseConnectCheckMessage(record.body);
+
+  const [smtpResult, imapResult] = await verifyMessage(msg);
 
   // Build a combined error string if one or both checks failed
   const errors: string[] = [];

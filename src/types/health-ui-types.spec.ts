@@ -791,6 +791,8 @@ describe("admin/admin-types shape assertions", () => {
       adminConfirmedAt: "2026-02-20",
       oauthAccessToken: null,
       oauthTokenExpiresAt: null,
+      connectionError: null,
+      lastConnectionCheck: null,
       createdAt: "2026-02-20",
       domain: { id: "dom_1", name: "example.com", nameserverStatus: "ACTIVE", cloudflareZoneId: "zone_1" },
       virtualProfile: { id: "vp_1", firstName: "Admin", lastName: "User", photoUrl: null },

@@ -186,6 +186,8 @@ export async function findAdminMailboxById(id: string) {
       oauthAccessToken: true,
       oauthRefreshToken: true,
       oauthTokenExpiresAt: true,
+      connectionError: true,
+      lastConnectionCheck: true,
       createdAt: true,
       updatedAt: true,
       domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true, cloudflareZoneId: true } },

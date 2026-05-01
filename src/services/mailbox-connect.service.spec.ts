@@ -1,20 +1,42 @@
-import { SQSClient, SendMessageBatchCommand } from "@aws-sdk/client-sqs";
+import { SQSClient, SendMessageBatchCommand, SendMessageCommand } from "@aws-sdk/client-sqs";
 import * as repo from "@/repositories/mailbox-connect.repository";
-import { dispatchConnectionChecks, processConnectionResult } from "./mailbox-connect.service";
+import {
+  dispatchConnectionChecks,
+  dispatchSingleConnectionCheck,
+  processConnectionResult,
+} from "./mailbox-connect.service";
 
 jest.mock("@aws-sdk/client-sqs");
 jest.mock("@/repositories/mailbox-connect.repository");
+jest.mock("@/repositories/admin.repository", () => ({
+  saveMailboxOAuthTokens: jest.fn(),
+}));
+jest.mock("@/lib/m365-oauth", () => ({
+  refreshM365AccessToken: jest.fn(),
+}));
 
 const mockSend = jest.fn();
 (SQSClient as jest.Mock).mockImplementation(() => ({ send: mockSend }));
 (SendMessageBatchCommand as unknown as jest.Mock).mockImplementation((input: unknown) => ({ input }));
+(SendMessageCommand as unknown as jest.Mock).mockImplementation((input: unknown) => ({ input }));
 
 const mockFind = repo.findMailboxesForConnectionCheck as jest.Mock;
+const mockFindById = repo.findMailboxForConnectionCheckById as jest.Mock;
+const mockFindOAuth = repo.findOAuthMailboxesForConnectionCheck as jest.Mock;
+const mockFindOAuthById = repo.findOAuthMailboxForConnectionCheckById as jest.Mock;
 const mockUpdate = repo.updateMailboxConnectionResult as jest.Mock;
+
+const adminRepo = require("@/repositories/admin.repository") as {
+  saveMailboxOAuthTokens: jest.Mock;
+};
+const m365 = require("@/lib/m365-oauth") as {
+  refreshM365AccessToken: jest.Mock;
+};
 
 const QUEUE_URL = "https://sqs.us-east-1.amazonaws.com/123456789/MailboxConnectCheckQueue";
 
 const makeMailbox = (id: string) => ({
+  kind: "plain" as const,
   mailboxId: id,
   smtpHost: "smtp.example.com",
   smtpPort: 587,
@@ -30,6 +52,9 @@ describe("mailbox-connect.service", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockSend.mockResolvedValue({});
+    // Default: no OAuth mailboxes (existing tests assume plain-only).
+    mockFindOAuth.mockResolvedValue([]);
+    mockFindOAuthById.mockResolvedValue(null);
   });
 
   // ── dispatchConnectionChecks ──────────────────────────────────────────────
@@ -102,6 +127,175 @@ describe("mailbox-connect.service", () => {
       mockSend.mockRejectedValue(new Error("SQS unavailable"));
 
       await expect(dispatchConnectionChecks(QUEUE_URL)).rejects.toThrow("SQS unavailable");
+    });
+
+    it("includes OAuth mailboxes alongside plain-auth ones, refreshing tokens as needed", async () => {
+      mockFind.mockResolvedValue([makeMailbox("plain1")]);
+      mockFindOAuth.mockResolvedValue([
+        {
+          id: "oauth1",
+          emailAddress: "o1@example.com",
+          smtpHost: "smtp.office365.com",
+          smtpPort: 587,
+          imapHost: "outlook.office365.com",
+          imapPort: 993,
+          oauthAccessToken: "valid",
+          oauthRefreshToken: "r",
+          oauthTokenExpiresAt: new Date(Date.now() + 3600_000),
+        },
+      ]);
+
+      const result = await dispatchConnectionChecks(QUEUE_URL);
+
+      expect(result).toEqual({ dispatched: 2 });
+      expect(m365.refreshM365AccessToken).not.toHaveBeenCalled();
+      const bodies = mockSend.mock.calls.flatMap(
+        (call) => (call[0] as { input: { Entries: { MessageBody: string }[] } }).input.Entries,
+      );
+      const kinds = bodies.map((e) => JSON.parse(e.MessageBody).kind);
+      expect(kinds).toEqual(expect.arrayContaining(["plain", "oauth"]));
+    });
+
+    it("skips OAuth mailboxes whose token refresh fails (and records DISCONNECTED)", async () => {
+      mockFind.mockResolvedValue([]);
+      mockFindOAuth.mockResolvedValue([
+        {
+          id: "oauth1",
+          emailAddress: "o1@example.com",
+          smtpHost: "smtp.office365.com",
+          smtpPort: 587,
+          imapHost: "outlook.office365.com",
+          imapPort: 993,
+          oauthAccessToken: null,
+          oauthRefreshToken: "r",
+          oauthTokenExpiresAt: null,
+        },
+      ]);
+      m365.refreshM365AccessToken.mockRejectedValue(new Error("invalid_grant"));
+
+      const result = await dispatchConnectionChecks(QUEUE_URL);
+
+      expect(result).toEqual({ dispatched: 0 });
+      expect(mockUpdate).toHaveBeenCalledWith(
+        "oauth1",
+        false,
+        expect.stringMatching(/OAuth token refresh failed/),
+      );
+      expect(mockSend).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── dispatchSingleConnectionCheck ──────────────────────────────
+
+  describe("dispatchSingleConnectionCheck", () => {
+    it("sends one SQS message and returns dispatched: true when mailbox is eligible", async () => {
+      mockFindById.mockResolvedValue(makeMailbox("m1"));
+
+      const result = await dispatchSingleConnectionCheck(QUEUE_URL, "m1");
+
+      expect(result).toEqual({ dispatched: true });
+      expect(mockSend).toHaveBeenCalledTimes(1);
+      const sent = mockSend.mock.calls[0][0] as { input: { QueueUrl: string; MessageBody: string } };
+      expect(sent.input.QueueUrl).toBe(QUEUE_URL);
+      expect(JSON.parse(sent.input.MessageBody)).toMatchObject({ mailboxId: "m1" });
+    });
+
+    it("returns dispatched: false with reason when mailbox is not eligible", async () => {
+      mockFindById.mockResolvedValue(null);
+
+      const result = await dispatchSingleConnectionCheck(QUEUE_URL, "missing");
+
+      expect(result.dispatched).toBe(false);
+      expect(result.reason).toMatch(/missing SMTP\/IMAP credentials|not found/i);
+      expect(mockSend).not.toHaveBeenCalled();
+    });
+
+    it("propagates SQS errors upward", async () => {
+      mockFindById.mockResolvedValue(makeMailbox("m1"));
+      mockSend.mockRejectedValue(new Error("SQS unavailable"));
+
+      await expect(dispatchSingleConnectionCheck(QUEUE_URL, "m1")).rejects.toThrow("SQS unavailable");
+    });
+
+    it("falls back to OAuth dispatch when no plain-auth credentials exist", async () => {
+      mockFindById.mockResolvedValue(null);
+      mockFindOAuthById.mockResolvedValue({
+        id: "m1",
+        emailAddress: "u@example.com",
+        smtpHost: "smtp.office365.com",
+        smtpPort: 587,
+        imapHost: "outlook.office365.com",
+        imapPort: 993,
+        oauthAccessToken: "valid-token",
+        oauthRefreshToken: "refresh",
+        oauthTokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      });
+
+      const result = await dispatchSingleConnectionCheck(QUEUE_URL, "m1");
+
+      expect(result).toEqual({ dispatched: true });
+      const sent = mockSend.mock.calls[0][0] as { input: { MessageBody: string } };
+      const body = JSON.parse(sent.input.MessageBody);
+      expect(body).toMatchObject({
+        kind: "oauth",
+        mailboxId: "m1",
+        username: "u@example.com",
+        accessToken: "valid-token",
+      });
+    });
+
+    it("refreshes an expired OAuth token before dispatching", async () => {
+      mockFindById.mockResolvedValue(null);
+      mockFindOAuthById.mockResolvedValue({
+        id: "m1",
+        emailAddress: "u@example.com",
+        smtpHost: "smtp.office365.com",
+        smtpPort: 587,
+        imapHost: "outlook.office365.com",
+        imapPort: 993,
+        oauthAccessToken: "expired",
+        oauthRefreshToken: "refresh",
+        oauthTokenExpiresAt: new Date(Date.now() - 60_000),
+      });
+      m365.refreshM365AccessToken.mockResolvedValue({
+        accessToken: "fresh-token",
+        refreshToken: "refresh",
+        expiresAt: new Date(Date.now() + 3600_000),
+      });
+
+      const result = await dispatchSingleConnectionCheck(QUEUE_URL, "m1");
+
+      expect(result).toEqual({ dispatched: true });
+      expect(m365.refreshM365AccessToken).toHaveBeenCalledWith("refresh");
+      expect(adminRepo.saveMailboxOAuthTokens).toHaveBeenCalled();
+      const sent = mockSend.mock.calls[0][0] as { input: { MessageBody: string } };
+      expect(JSON.parse(sent.input.MessageBody).accessToken).toBe("fresh-token");
+    });
+
+    it("marks mailbox DISCONNECTED and does NOT enqueue when OAuth refresh fails", async () => {
+      mockFindById.mockResolvedValue(null);
+      mockFindOAuthById.mockResolvedValue({
+        id: "m1",
+        emailAddress: "u@example.com",
+        smtpHost: "smtp.office365.com",
+        smtpPort: 587,
+        imapHost: "outlook.office365.com",
+        imapPort: 993,
+        oauthAccessToken: null,
+        oauthRefreshToken: "refresh",
+        oauthTokenExpiresAt: null,
+      });
+      m365.refreshM365AccessToken.mockRejectedValue(new Error("invalid_grant"));
+
+      const result = await dispatchSingleConnectionCheck(QUEUE_URL, "m1");
+
+      expect(result.dispatched).toBe(false);
+      expect(mockUpdate).toHaveBeenCalledWith(
+        "m1",
+        false,
+        expect.stringMatching(/OAuth token refresh failed.*invalid_grant/),
+      );
+      expect(mockSend).not.toHaveBeenCalled();
     });
   });
 

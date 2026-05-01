@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import {
   findMailboxesForConnectionCheck,
+  findMailboxForConnectionCheckById,
   updateMailboxConnectionResult,
 } from "./mailbox-connect.repository";
 
@@ -8,6 +9,7 @@ jest.mock("@/lib/db", () => ({
   prisma: {
     mailbox: {
       findMany: jest.fn(),
+      findFirst: jest.fn(),
       updateMany: jest.fn(),
       update: jest.fn(),
     },
@@ -64,6 +66,7 @@ describe("mailbox-connect.repository", () => {
 
       expect(result).toEqual([
         {
+          kind: "plain",
           mailboxId: "mbx1",
           smtpHost: "smtp.example.com",
           smtpPort: 587,
@@ -83,6 +86,58 @@ describe("mailbox-connect.repository", () => {
       const result = await findMailboxesForConnectionCheck();
 
       expect(result).toEqual([]);
+    });
+  });
+
+  // ── findMailboxForConnectionCheckById ─────────────────────────────
+
+  describe("findMailboxForConnectionCheckById", () => {
+    it("returns the mapped MailboxConnectCheckMessage when mailbox is eligible", async () => {
+      const row = {
+        id: "mbx1",
+        smtpHost: "smtp.example.com",
+        smtpPort: 587,
+        smtpUsername: "user@example.com",
+        smtpPassword: "pass",
+        imapHost: "imap.example.com",
+        imapPort: 993,
+        imapUsername: "user@example.com",
+        imapPassword: "pass",
+      };
+      (mockPrisma.mailbox.findFirst as jest.Mock).mockResolvedValue(row);
+
+      const result = await findMailboxForConnectionCheckById("mbx1");
+
+      expect(mockPrisma.mailbox.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            id: "mbx1",
+            deletedAt: null,
+            smtpHost: { not: null },
+            imapHost: { not: null },
+          }),
+        }),
+      );
+      expect(result).toEqual({
+        kind: "plain",
+        mailboxId: "mbx1",
+        smtpHost: "smtp.example.com",
+        smtpPort: 587,
+        smtpUsername: "user@example.com",
+        smtpPassword: "pass",
+        imapHost: "imap.example.com",
+        imapPort: 993,
+        imapUsername: "user@example.com",
+        imapPassword: "pass",
+      });
+    });
+
+    it("returns null when mailbox is not found or missing credentials", async () => {
+      (mockPrisma.mailbox.findFirst as jest.Mock).mockResolvedValue(null);
+
+      const result = await findMailboxForConnectionCheckById("missing");
+
+      expect(result).toBeNull();
     });
   });
 
