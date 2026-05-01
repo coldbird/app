@@ -16,6 +16,7 @@ import {
   IconPower,
   IconServer,
   IconAlertTriangle,
+  IconPlugConnectedX,
 } from "@tabler/icons-react";
 import Link from "next/link";
 
@@ -37,6 +38,7 @@ export default async function DashboardPage() {
     suspendedMailboxes,
     disabledMailboxes,
     pendingMailboxes,
+    disconnectedMailboxes,
     gsuiteCount,
     microsoft365Count,
     smtpCount,
@@ -51,6 +53,7 @@ export default async function DashboardPage() {
     countMailboxesByStatus(userId, "SUSPENDED"),
     countMailboxesByStatus(userId, "DISABLED"),
     countMailboxesByStatus(userId, "PENDING"),
+    countMailboxesByStatus(userId, "DISCONNECTED"),
     countMailboxesByProvider(userId, "GSUITE"),
     countMailboxesByProvider(userId, "MICROSOFT365"),
     countMailboxesByProvider(userId, "SMTP"),
@@ -127,6 +130,7 @@ export default async function DashboardPage() {
                 <StatusRow icon={IconFlame} label="Warming" count={warmingMailboxes} color="text-orange-500" />
                 <StatusRow icon={IconPlayerPause} label="Paused" count={pausedMailboxes} color="text-yellow-600" />
                 <StatusRow icon={IconServer} label="Pending Setup" count={pendingMailboxes} color="text-blue-500" />
+                <StatusRow icon={IconPlugConnectedX} label="Disconnected" count={disconnectedMailboxes} color="text-red-600" />
                 <StatusRow icon={IconBan} label="Suspended" count={suspendedMailboxes} color="text-red-600" />
                 <StatusRow icon={IconPower} label="Disabled" count={disabledMailboxes} color="text-red-600" />
               </div>
