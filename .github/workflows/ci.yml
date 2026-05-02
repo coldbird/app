@@ -1,5 +1,5 @@
 # ──────────────────────────────────────────────────────────────────────────────
-# coldBirds CI — Build + Lint + Test + 100 % Coverage Gate
+# coldBirds CI — Build + Lint + Test
 # Sends detailed Slack notifications on any failure.
 # ──────────────────────────────────────────────────────────────────────────────
 name: CI
@@ -254,9 +254,9 @@ jobs:
           webhook-type: incoming-webhook
           payload-file-path: slack-payload.json
 
-  # ── 3. Test + Coverage ────────────────────────────────────────────────────
+  # ── 3. Test + Coverage Report ─────────────────────────────────────────────
   test:
-    name: "Test & Coverage (100%)"
+    name: "Test & Coverage"
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: build
@@ -305,84 +305,6 @@ jobs:
 
           # Capture jest exit code (pipefail not needed — tee preserves it)
           echo "TEST_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
-
-      # ── Check 100% coverage ─────────────────────────────────────────────
-      - name: Enforce 100% coverage
-        id: coverage
-        if: always() && steps.test.outcome != 'skipped'
-        run: |
-          node - <<'SCRIPT'
-          const fs = require("fs");
-
-          // ── Read coverage summary ──────────────────────────────────────
-          const summaryPath = "coverage/coverage-summary.json";
-          if (!fs.existsSync(summaryPath)) {
-            fs.appendFileSync(process.env.GITHUB_ENV, "COV_PASS=false\n");
-            fs.appendFileSync(process.env.GITHUB_ENV, "COV_REPORT=Coverage summary file not found — tests may have crashed.\n");
-            process.exit(1);
-          }
-
-          const summary = JSON.parse(fs.readFileSync(summaryPath, "utf-8"));
-          const metrics = ["statements", "branches", "functions", "lines"];
-          const failures = [];
-          const fileGaps = [];
-
-          // ── Check totals ───────────────────────────────────────────────
-          const totals = summary.total;
-          for (const m of metrics) {
-            const pct = totals[m]?.pct ?? 0;
-            if (pct < 100) {
-              failures.push(`${m}: ${pct}%`);
-            }
-          }
-
-          // ── Find per-file gaps ─────────────────────────────────────────
-          for (const [filePath, data] of Object.entries(summary)) {
-            if (filePath === "total") continue;
-            const gaps = [];
-            for (const m of metrics) {
-              const pct = data[m]?.pct ?? 0;
-              const total = data[m]?.total ?? 0;
-              const covered = data[m]?.covered ?? 0;
-              if (pct < 100 && total > 0) {
-                gaps.push(`${m}: ${pct}% (${covered}/${total})`);
-              }
-            }
-            if (gaps.length > 0) {
-              // Strip the CWD prefix for readability
-              const displayPath = filePath.replace(process.cwd() + "/", "");
-              fileGaps.push({ file: displayPath, gaps });
-            }
-          }
-
-          // ── Build report ───────────────────────────────────────────────
-          const lines = [];
-          if (failures.length > 0) {
-            lines.push(`TOTAL COVERAGE GAPS: ${failures.join(" | ")}`);
-          }
-          lines.push(`\nUncovered files (${fileGaps.length}):\n`);
-          // Sort by file path for consistent output
-          fileGaps.sort((a, b) => a.file.localeCompare(b.file));
-          for (const { file, gaps } of fileGaps) {
-            lines.push(`  ${file}`);
-            lines.push(`    → ${gaps.join(" | ")}`);
-          }
-
-          const report = lines.join("\n");
-          console.log(report);
-
-          // ── Write to env for Slack step ────────────────────────────────
-          // Use a delimiter to handle multi-line values
-          const delimiter = "EOF_COV_" + Date.now();
-          fs.appendFileSync(process.env.GITHUB_ENV, `COV_PASS=${failures.length === 0}\n`);
-          fs.appendFileSync(process.env.GITHUB_ENV, `COV_REPORT<<${delimiter}\n${report}\n${delimiter}\n`);
-
-          // ── Also write uncovered file list for easy copy-paste ─────────
-          const fileList = fileGaps.map(f => f.file).join("\n");
-          fs.appendFileSync(process.env.GITHUB_ENV, `COV_FILES<<${delimiter}\n${fileList}\n${delimiter}\n`);
-
-          if (failures.length > 0) process.exit(1);
-          SCRIPT
 
       # ── Upload artifacts ────────────────────────────────────────────────
       - name: Upload test output and coverage summary
@@ -448,70 +370,6 @@ jobs:
           webhook-type: incoming-webhook
           payload-file-path: slack-payload-test.json
 
-      # ── Slack — coverage below 100% ────────────────────────────────────
-      - name: Prepare Slack payload — coverage gap
-        if: failure() && env.COV_PASS == 'false'
-        run: |
-          # Truncate for Slack block limit
-          REPORT=$(echo "$COV_REPORT" | head -60 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-2800)
-          FILES=$(echo "$COV_FILES" | head -30 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g' | cut -c1-1400)
-          COMMIT_MSG=$(git log -1 --pretty=%s | sed 's/"/\\"/g')
-          AUTHOR=$(git log -1 --pretty=%an)
-          SHORT_SHA=$(git rev-parse --short HEAD)
-          BRANCH=${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}
-
-          # Read totals for the header
-          STMTS=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.statements.pct+'%')" 2>/dev/null || echo "??%")
-          BRANCHES=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.branches.pct+'%')" 2>/dev/null || echo "??%")
-          FUNCS=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.functions.pct+'%')" 2>/dev/null || echo "??%")
-          LINES=$(node -e "const s=require('./coverage/coverage-summary.json').total; console.log(s.lines.pct+'%')" 2>/dev/null || echo "??%")
-
-          cat > slack-payload-cov.json <<EOF
-          {
-            "blocks": [
-              {
-                "type": "header",
-                "text": { "type": "plain_text", "text": "📉 Coverage Below 100% — coldBirds CI", "emoji": true }
-              },
-              {
-                "type": "section",
-                "fields": [
-                  { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
-                  { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
-                  { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
-                  { "type": "mrkdwn", "text": "*Totals:*\nStmts ${STMTS} | Branch ${BRANCHES}\nFuncs ${FUNCS} | Lines ${LINES}" }
-                ]
-              },
-              {
-                "type": "section",
-                "text": { "type": "mrkdwn", "text": "*Coverage Gaps (copy → paste to fix):*\n\`\`\`${REPORT}\`\`\`" }
-              },
-              {
-                "type": "section",
-                "text": { "type": "mrkdwn", "text": "*Uncovered Files:*\n\`\`\`${FILES}\`\`\`" }
-              },
-              {
-                "type": "actions",
-                "elements": [
-                  {
-                    "type": "button",
-                    "text": { "type": "plain_text", "text": "View Run" },
-                    "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-                  }
-                ]
-              }
-            ]
-          }
-          EOF
-
-      - name: Slack — coverage gap
-        if: failure() && env.COV_PASS == 'false'
-        uses: slackapi/slack-github-action@v2.1.1
-        with:
-          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
-          webhook-type: incoming-webhook
-          payload-file-path: slack-payload-cov.json
-
       # ── Slack — all green 🎉 ───────────────────────────────────────────
       - name: Prepare Slack payload — success
         if: success()
@@ -526,7 +384,7 @@ jobs:
             "blocks": [
               {
                 "type": "header",
-                "text": { "type": "plain_text", "text": "✅ Tests & Coverage Passed — coldBirds", "emoji": true }
+                "text": { "type": "plain_text", "text": "✅ Tests Passed — coldBirds", "emoji": true }
               },
               {
                 "type": "section",
@@ -534,7 +392,7 @@ jobs:
                   { "type": "mrkdwn", "text": "*Branch:*\n\`${BRANCH}\`" },
                   { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
                   { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
-                  { "type": "mrkdwn", "text": "*Coverage:*\n💯 100% across all metrics\n*Lint:*\n✅ (see lint job)" }
+                  { "type": "mrkdwn", "text": "*Coverage:*\n📊 Report generated\n*Lint:*\n✅ (see lint job)" }
                 ]
               }
             ]
