@@ -101,10 +101,10 @@ export function CreateMailboxForm({
     setProfileId("");
   }, [customerId]);
 
-  // Auto-generate password when switching to M365 (OAuth is used; password stored for fallback)
+  // Auto-generate password when switching to M365 or COLD_INFRA (credentials managed by provider)
   useEffect(() => {
-    if (provider === "MICROSOFT365") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: auto-populate for M365
+    if (provider === "MICROSOFT365" || provider === "COLD_INFRA") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: auto-populate for M365/COLD_INFRA
       setPassword(generateSecurePassword());
     }
   }, [provider]);
@@ -141,7 +141,7 @@ export function CreateMailboxForm({
     });
   }
 
-  const canSubmit = customerId && domainId && profileId && username && (provider === "MICROSOFT365" || !!password) && !usernameExists && !checkingUsername;
+  const canSubmit = customerId && domainId && profileId && username && (provider === "MICROSOFT365" || provider === "COLD_INFRA" || !!password) && !usernameExists && !checkingUsername;
 
   return (
     <form action={handleSubmit} className="space-y-5">

@@ -46,6 +46,7 @@ const PROVIDER_LABELS: Record<string, string> = {
   GSUITE: "Google Workspace Mailboxes",
   MICROSOFT365: "Microsoft 365 Mailboxes",
   SMTP: "SMTP Mailboxes",
+  COLD_INFRA: "coldInfra Mailboxes",
 };
 
 /** Per-provider configured billed price, used as rate when qty = 0. */
@@ -53,10 +54,11 @@ const PROVIDER_RATE_FIELD: Record<string, keyof BillInputForLines> = {
   GSUITE: "gsuiteBilledPrice",
   MICROSOFT365: "outlookBilledPrice",
   SMTP: "smtpBilledPrice",
+  COLD_INFRA: "coldinfraBilledPrice",
 };
 
 /** All mailbox providers shown on the invoice, in display order. */
-const ALL_PROVIDERS = ["GSUITE", "MICROSOFT365", "SMTP"] as const;
+const ALL_PROVIDERS = ["GSUITE", "MICROSOFT365", "SMTP", "COLD_INFRA"] as const;
 
 // Simple number-to-words (INR, sufficient up to ~99 lakh)
 function amountInWords(amount: number): string {
@@ -107,6 +109,7 @@ interface BillInputForLines {
   readonly gsuiteBilledPrice: number;
   readonly outlookBilledPrice: number;
   readonly smtpBilledPrice: number;
+  readonly coldinfraBilledPrice: number;
   readonly vaEnabled: boolean;
   readonly vaSubtotal: number;
   readonly vaDiscount: number;
@@ -219,6 +222,7 @@ export async function generateInvoice(
       gsuiteBilledPrice: toNum(record.gsuiteBilledPrice),
       outlookBilledPrice: toNum(record.outlookBilledPrice),
       smtpBilledPrice: toNum(record.smtpBilledPrice),
+      coldinfraBilledPrice: toNum(record.coldinfraBilledPrice),
       vaEnabled: record.vaEnabled,
       vaSubtotal: toNum(record.vaSubtotal),
       vaDiscount: toNum(record.vaDiscount),

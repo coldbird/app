@@ -41,6 +41,7 @@ enum MailboxProvider {
   GSUITE
   MICROSOFT365
   SMTP
+  COLD_INFRA
 }
 
 enum MailboxStatus {
@@ -941,12 +942,14 @@ model BillingProfile {
 
   // Provider pricing (pre-tax, per mailbox per month, USD)
   // vaRateType: "MONTHLY" | "DAILY" | "HOURLY"
-  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
-  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
-  outlookListedPrice Decimal @db.Decimal(10, 2)
-  outlookBilledPrice Decimal @db.Decimal(10, 2)
-  smtpListedPrice    Decimal @db.Decimal(10, 2)
-  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+  gsuiteListedPrice      Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice      Decimal @db.Decimal(10, 2)
+  outlookListedPrice     Decimal @db.Decimal(10, 2)
+  outlookBilledPrice     Decimal @db.Decimal(10, 2)
+  smtpListedPrice        Decimal @db.Decimal(10, 2)
+  smtpBilledPrice        Decimal @db.Decimal(10, 2)
+  coldinfraListedPrice   Decimal @db.Decimal(10, 2) @default(1.50)
+  coldinfraBilledPrice   Decimal @db.Decimal(10, 2) @default(1.50)
 
   // Virtual assistant
   vaEnabled  Boolean @default(false)
@@ -982,12 +985,14 @@ model MonthlyBill {
   applyGst Boolean
   gstRate  Decimal @db.Decimal(5, 4) @default(0.18)
 
-  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
-  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
-  outlookListedPrice Decimal @db.Decimal(10, 2)
-  outlookBilledPrice Decimal @db.Decimal(10, 2)
-  smtpListedPrice    Decimal @db.Decimal(10, 2)
-  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+  gsuiteListedPrice      Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice      Decimal @db.Decimal(10, 2)
+  outlookListedPrice     Decimal @db.Decimal(10, 2)
+  outlookBilledPrice     Decimal @db.Decimal(10, 2)
+  smtpListedPrice        Decimal @db.Decimal(10, 2)
+  smtpBilledPrice        Decimal @db.Decimal(10, 2)
+  coldinfraListedPrice   Decimal @db.Decimal(10, 2) @default(1.50)
+  coldinfraBilledPrice   Decimal @db.Decimal(10, 2) @default(1.50)
 
   vaEnabled  Boolean
   vaCount    Int     @default(0)

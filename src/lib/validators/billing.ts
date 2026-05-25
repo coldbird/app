@@ -34,6 +34,8 @@ export const billingProfileSchema = z.object({
   outlookBilledPrice: optionalPrice,
   smtpListedPrice: optionalPrice,
   smtpBilledPrice: optionalPrice,
+  coldinfraListedPrice: optionalPrice,
+  coldinfraBilledPrice: optionalPrice,
 
   // Virtual assistant
   vaEnabled: z.coerce.boolean().optional(),

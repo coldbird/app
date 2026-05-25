@@ -168,9 +168,9 @@ describe("buildInvoiceLineItems", () => {
       makeLineItem("GSUITE", 190),
       makeLineItem("MICROSOFT365", 200),
     ];
-    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
-    // All 3 providers always appear; 2 have mailboxes, SMTP has qty 0
-    expect(result).toHaveLength(3);
+    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
+    // All 4 providers always appear; 2 have mailboxes, SMTP and coldInfra have qty 0
+    expect(result).toHaveLength(4);
     const g = result.find((l) => l.description.includes("Gsuite") || l.description.includes("Google"));
     const o = result.find((l) => l.description.includes("Outlook") || l.description.includes("Microsoft"));
     const smtp = result.find((l) => l.description.includes("SMTP"));
@@ -181,16 +181,18 @@ describe("buildInvoiceLineItems", () => {
     expect(o?.taxableValue).toBe(200);
   });
 
-  it("shows all 3 providers even when some have zero mailboxes", () => {
+  it("shows all 4 providers even when some have zero mailboxes", () => {
     const lineItems: BillLineItem[] = [
       makeLineItem("GSUITE", 190),
     ];
-    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
-    expect(result).toHaveLength(3);
+    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
+    expect(result).toHaveLength(4);
     const smtp = result.find((l) => l.description.includes("SMTP"));
     const m365 = result.find((l) => l.description.includes("Microsoft"));
+    const ci = result.find((l) => l.description.includes("coldInfra"));
     expect(smtp?.qty).toBe(0);
     expect(m365?.qty).toBe(0);
+    expect(ci?.qty).toBe(0);
   });
 
   it("distributes mailboxDiscount proportionally across providers", () => {
@@ -200,7 +202,7 @@ describe("buildInvoiceLineItems", () => {
       makeLineItem("GSUITE", 190),
       makeLineItem("MICROSOFT365", 200),
     ];
-    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 58, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "NONE");
+    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 58, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "NONE");
     const totalTaxable = result.reduce((a, l) => a + l.taxableValue, 0);
     // 580 - 58 = 522
     expect(Math.round(totalTaxable * 100) / 100).toBe(522);
@@ -208,7 +210,7 @@ describe("buildInvoiceLineItems", () => {
 
   it("applies CGST and SGST correctly (9% each)", () => {
     const lineItems: BillLineItem[] = [makeLineItem("GSUITE", 100)];
-    const [item] = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
+    const [item] = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "CGST_SGST");
     expect(item.cgst).toBe(9);
     expect(item.sgst).toBe(9);
     expect(item.igst).toBe(0);
@@ -217,7 +219,7 @@ describe("buildInvoiceLineItems", () => {
 
   it("applies IGST correctly (18%)", () => {
     const lineItems: BillLineItem[] = [makeLineItem("GSUITE", 100)];
-    const [item] = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "IGST");
+    const [item] = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "IGST");
     expect(item.cgst).toBe(0);
     expect(item.sgst).toBe(0);
     expect(item.igst).toBe(18);
@@ -226,7 +228,7 @@ describe("buildInvoiceLineItems", () => {
 
   it("adds VA line item when vaEnabled=true and vaSubtotal>0", () => {
     const lineItems: BillLineItem[] = [makeLineItem("GSUITE", 190)];
-    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: true, vaSubtotal: 750, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "NONE");
+    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: true, vaSubtotal: 750, vaDiscount: 0, placementEnabled: false, placementSubtotal: 0, placementDiscount: 0 }, "NONE");
     const vaLine = result.find((l) => l.description.toLowerCase().includes("virtual assistant") || l.description.toLowerCase().includes("va"));
     expect(vaLine).toBeDefined();
     expect(vaLine?.taxableValue).toBe(750);
@@ -234,7 +236,7 @@ describe("buildInvoiceLineItems", () => {
 
   it("adds Placement line item when placementEnabled=true and placementSubtotal>0", () => {
     const lineItems: BillLineItem[] = [makeLineItem("GSUITE", 190, { placementAmount: 5 })];
-    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: true, placementSubtotal: 5, placementDiscount: 0 }, "NONE");
+    const result = buildInvoiceLineItems({ lineItems, mailboxDiscount: 0, gsuiteBilledPrice: 190, outlookBilledPrice: 0, smtpBilledPrice: 0, coldinfraBilledPrice: 0, vaEnabled: false, vaSubtotal: 0, vaDiscount: 0, placementEnabled: true, placementSubtotal: 5, placementDiscount: 0 }, "NONE");
     const placementLine = result.find((l) => l.description.toLowerCase().includes("placement"));
     expect(placementLine).toBeDefined();
     expect(placementLine?.taxableValue).toBe(5);

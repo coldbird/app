@@ -49,7 +49,8 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 export const MailboxProvider = {
   GSUITE: 'GSUITE',
   MICROSOFT365: 'MICROSOFT365',
-  SMTP: 'SMTP'
+  SMTP: 'SMTP',
+  COLD_INFRA: 'COLD_INFRA'
 } as const
 
 export type MailboxProvider = (typeof MailboxProvider)[keyof typeof MailboxProvider]

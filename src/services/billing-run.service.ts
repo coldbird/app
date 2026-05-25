@@ -35,6 +35,8 @@ interface RateSnapshot {
   readonly outlookBilledPrice: number;
   readonly smtpListedPrice: number;
   readonly smtpBilledPrice: number;
+  readonly coldinfraListedPrice: number;
+  readonly coldinfraBilledPrice: number;
   readonly placementEnabled: boolean;
   readonly placementRatePerMailbox: number;
 }
@@ -61,6 +63,9 @@ function getPrices(
   }
   if (provider === "MICROSOFT365") {
     return { listed: rates.outlookListedPrice, billed: rates.outlookBilledPrice };
+  }
+  if (provider === "COLD_INFRA") {
+    return { listed: rates.coldinfraListedPrice, billed: rates.coldinfraBilledPrice };
   }
   return { listed: rates.smtpListedPrice, billed: rates.smtpBilledPrice };
 }
@@ -256,6 +261,8 @@ export async function generateBillForUser(
     outlookBilledPrice: toNum(profile.outlookBilledPrice),
     smtpListedPrice: toNum(profile.smtpListedPrice),
     smtpBilledPrice: toNum(profile.smtpBilledPrice),
+    coldinfraListedPrice: toNum(profile.coldinfraListedPrice),
+    coldinfraBilledPrice: toNum(profile.coldinfraBilledPrice),
     placementEnabled: profile.placementTestingEnabled,
     placementRatePerMailbox: toNum(profile.placementTestingRatePerMailbox),
   };
@@ -297,6 +304,8 @@ export async function generateBillForUser(
     outlookBilledPrice: toNum(profile.outlookBilledPrice),
     smtpListedPrice: toNum(profile.smtpListedPrice),
     smtpBilledPrice: toNum(profile.smtpBilledPrice),
+    coldinfraListedPrice: toNum(profile.coldinfraListedPrice),
+    coldinfraBilledPrice: toNum(profile.coldinfraBilledPrice),
     vaEnabled: profile.vaEnabled,
     vaCount: profile.vaCount,
     vaRateType: profile.vaRateType,

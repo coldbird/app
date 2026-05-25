@@ -32,6 +32,12 @@ export const PROVIDER_MAIL_CONFIG: Record<string, MailServerConfig> = {
     imapHost: "imap.coldbirds.com",
     imapPort: 993,
   },
+  COLD_INFRA: {
+    smtpHost: "mail.coldbirds.com",
+    smtpPort: 587,
+    imapHost: "mail.coldbirds.com",
+    imapPort: 993,
+  },
 } satisfies Record<MailboxProvider, MailServerConfig>;
 
 /**

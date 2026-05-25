@@ -5,6 +5,8 @@ export const BILLING_DEFAULTS = {
   outlookBilledPrice: 5.0,
   smtpListedPrice: 5.0,
   smtpBilledPrice: 5.0,
+  coldinfraListedPrice: 1.5,
+  coldinfraBilledPrice: 1.5,
   vaRate: 750.0,
   vaRateType: "MONTHLY" as const,
   vaCount: 1,

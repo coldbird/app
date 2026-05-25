@@ -64,6 +64,8 @@ interface BillingProfileData {
   readonly outlookBilledPrice?: number;
   readonly smtpListedPrice?: number;
   readonly smtpBilledPrice?: number;
+  readonly coldinfraListedPrice?: number;
+  readonly coldinfraBilledPrice?: number;
   readonly vaEnabled?: boolean;
   readonly vaCount?: number;
   readonly vaRateType?: VaRateType;
@@ -93,6 +95,8 @@ export async function upsertBillingProfile(userId: string, data: BillingProfileD
     outlookBilledPrice: data.outlookBilledPrice ?? 0,
     smtpListedPrice: data.smtpListedPrice ?? 0,
     smtpBilledPrice: data.smtpBilledPrice ?? 0,
+    coldinfraListedPrice: data.coldinfraListedPrice ?? 1.5,
+    coldinfraBilledPrice: data.coldinfraBilledPrice ?? 1.5,
     vaEnabled: data.vaEnabled ?? false,
     vaCount: data.vaCount ?? 1,
     vaRateType: data.vaRateType ?? "MONTHLY",
