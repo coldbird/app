@@ -588,3 +588,53 @@ export async function triggerMailboxConnectionCheckAction(
     return { success: false, error: message };
   }
 }
+
+// ─── coldInfra Provisioning ──────────────────────────────────────────────────
+
+export async function startColdInfraProvisionAction(
+  domainId: string,
+  domainName: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { createColdInfraProvision } = await import(
+      "@/repositories/cold-infra.repository"
+    );
+    const customerId = await (async () => {
+      const { prisma } = await import("@/lib/db");
+      const domain = await prisma.domain.findUnique({
+        where: { id: domainId },
+        select: { customerId: true },
+      });
+      return domain?.customerId;
+    })();
+    if (!customerId) return { success: false, error: "Domain not found" };
+    await createColdInfraProvision(customerId, domainId, domainName);
+    revalidatePath(`/admin/mailboxes`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to start provision.";
+    return { success: false, error: message };
+  }
+}
+
+export async function provisionColdInfraMailboxAction(
+  mailboxId: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { provisionColdInfraMailbox } = await import(
+      "@/services/cold-infra-provision.service"
+    );
+    await provisionColdInfraMailbox(mailboxId);
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to provision mailbox.";
+    return { success: false, error: message };
+  }
+}

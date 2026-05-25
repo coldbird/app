@@ -416,6 +416,7 @@ export const ModelName = {
   InvoiceSequence: 'InvoiceSequence',
   Label: 'Label',
   UserLabel: 'UserLabel',
+  ColdInfraProvision: 'ColdInfraProvision',
   AdminNote: 'AdminNote'
 } as const
 
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence" | "label" | "userLabel" | "adminNote"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence" | "label" | "userLabel" | "coldInfraProvision" | "adminNote"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2804,6 +2805,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ColdInfraProvision: {
+      payload: Prisma.$ColdInfraProvisionPayload<ExtArgs>
+      fields: Prisma.ColdInfraProvisionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ColdInfraProvisionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ColdInfraProvisionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        findFirst: {
+          args: Prisma.ColdInfraProvisionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ColdInfraProvisionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        findMany: {
+          args: Prisma.ColdInfraProvisionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>[]
+        }
+        create: {
+          args: Prisma.ColdInfraProvisionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        createMany: {
+          args: Prisma.ColdInfraProvisionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ColdInfraProvisionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>[]
+        }
+        delete: {
+          args: Prisma.ColdInfraProvisionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        update: {
+          args: Prisma.ColdInfraProvisionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ColdInfraProvisionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ColdInfraProvisionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ColdInfraProvisionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ColdInfraProvisionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ColdInfraProvisionPayload>
+        }
+        aggregate: {
+          args: Prisma.ColdInfraProvisionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateColdInfraProvision>
+        }
+        groupBy: {
+          args: Prisma.ColdInfraProvisionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ColdInfraProvisionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ColdInfraProvisionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ColdInfraProvisionCountAggregateOutputType> | number
+        }
+      }
+    }
     AdminNote: {
       payload: Prisma.$AdminNotePayload<ExtArgs>
       fields: Prisma.AdminNoteFieldRefs
@@ -3528,6 +3603,31 @@ export const UserLabelScalarFieldEnum = {
 export type UserLabelScalarFieldEnum = (typeof UserLabelScalarFieldEnum)[keyof typeof UserLabelScalarFieldEnum]
 
 
+export const ColdInfraProvisionScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  domainId: 'domainId',
+  status: 'status',
+  resourceGroup: 'resourceGroup',
+  ecsName: 'ecsName',
+  ecsId: 'ecsId',
+  acsName: 'acsName',
+  acsId: 'acsId',
+  azureDomainName: 'azureDomainName',
+  azureDomainId: 'azureDomainId',
+  verificationRecords: 'verificationRecords',
+  stepLog: 'stepLog',
+  errorMessage: 'errorMessage',
+  failedStep: 'failedStep',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ColdInfraProvisionScalarFieldEnum = (typeof ColdInfraProvisionScalarFieldEnum)[keyof typeof ColdInfraProvisionScalarFieldEnum]
+
+
 export const AdminNoteScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -3551,6 +3651,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -3996,6 +4104,20 @@ export type DecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 export type ListDecimalFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Decimal[]'>
     
 
+
+/**
+ * Reference to a field of type 'ColdInfraStatus'
+ */
+export type EnumColdInfraStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ColdInfraStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ColdInfraStatus[]'
+ */
+export type ListEnumColdInfraStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ColdInfraStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4123,6 +4245,7 @@ export type GlobalOmitConfig = {
   invoiceSequence?: Prisma.InvoiceSequenceOmit
   label?: Prisma.LabelOmit
   userLabel?: Prisma.UserLabelOmit
+  coldInfraProvision?: Prisma.ColdInfraProvisionOmit
   adminNote?: Prisma.AdminNoteOmit
 }
 

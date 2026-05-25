@@ -44,6 +44,19 @@ enum MailboxProvider {
   COLD_INFRA
 }
 
+enum ColdInfraStatus {
+  PENDING
+  CREATING_RESOURCE_GROUP
+  CREATING_EMAIL_SERVICE
+  ADDING_DOMAIN
+  VERIFYING_DOMAIN
+  CREATING_ACS
+  LINKING_DOMAIN
+  ASSIGNING_ROLE
+  COMPLETED
+  FAILED
+}
+
 enum MailboxStatus {
   PENDING
   CREATED
@@ -435,11 +448,12 @@ model Customer {
   primaryDomain String?
   status        CustomerStatus @default(ACTIVE)
 
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  domains         Domain[]
-  virtualProfiles VirtualProfile[]
-  sequencers      Sequencer[]
-  warmupStrategies WarmupStrategy[]
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domains             Domain[]
+  virtualProfiles     VirtualProfile[]
+  sequencers          Sequencer[]
+  warmupStrategies    WarmupStrategy[]
+  coldInfraProvisions ColdInfraProvision[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -467,9 +481,10 @@ model Domain {
   degradedMailboxCount   Int     @default(0)        // Count of degraded mailboxes
   totalActiveMailboxCount Int    @default(0)        // Count of active mailboxes
 
-  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  mailboxes     Mailbox[]
-  dnsEditTokens DnsEditToken[]
+  customer           Customer            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes          Mailbox[]
+  dnsEditTokens      DnsEditToken[]
+  coldInfraProvision ColdInfraProvision?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -1062,6 +1077,44 @@ model UserLabel {
   @@id([userId, labelId])
   @@index([userId])
   @@index([labelId])
+}
+
+// ─── coldInfra Provisioning ───────────────────────────────────────────────────
+
+model ColdInfraProvision {
+  id         String          @id @default(cuid())
+  customerId String                                // FK to Customer (non-unique: one per domain, many per customer)
+  domainId   String          @unique               // FK to Domain (one provision per domain)
+  status     ColdInfraStatus @default(PENDING)
+
+  // Azure resource identifiers
+  resourceGroup   String?
+  ecsName         String? // Email Communication Service name
+  ecsId           String? // Email Communication Service resource ID
+  acsName         String? // Azure Communication Services name
+  acsId           String? // Azure Communication Services resource ID
+  azureDomainName String? // custom domain name as registered in ECS
+  azureDomainId   String? // Azure domain resource ID
+
+  // DNS verification records returned by Azure (TXT + DKIM CNAMEs)
+  verificationRecords Json?
+
+  // Step-level audit log: { step: string, status: "ok"|"error"|"pending", at: string, error?: string }[]
+  stepLog      Json?
+  errorMessage String?  @db.Text
+  failedStep   String?
+
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  domain   Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([status])
 }
 
 // ─── Admin Notes ──────────────────────────────────────────────────────────────

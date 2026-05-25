@@ -190,6 +190,7 @@ export async function findAdminMailboxById(id: string) {
       lastConnectionCheck: true,
       createdAt: true,
       updatedAt: true,
+      domainId: true,
       domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true, cloudflareZoneId: true } },
       virtualProfile: {
         select: { id: true, firstName: true, lastName: true, photoUrl: true },
@@ -223,6 +224,13 @@ export async function updateMailboxAdminFields(
   },
 ) {
   return prisma.mailbox.update({ where: { id }, data });
+}
+
+/**
+ * Update the status of a mailbox (admin-level, no user scope).
+ */
+export async function updateMailboxStatusAdmin(id: string, status: string) {
+  return prisma.mailbox.update({ where: { id }, data: { status: status as import("@/prisma/enums").MailboxStatus } });
 }
 
 /**

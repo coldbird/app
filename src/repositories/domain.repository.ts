@@ -263,3 +263,14 @@ export async function findUserDomainNames(userId: string): Promise<string[]> {
   });
   return domains.map((d) => d.name);
 }
+
+/** Return the Cloudflare zone ID for a domain (admin use, no user scope). */
+export async function findDomainCloudflareZoneById(
+  id: string
+): Promise<string | null> {
+  const domain = await prisma.domain.findUnique({
+    where: { id },
+    select: { cloudflareZoneId: true },
+  });
+  return domain?.cloudflareZoneId ?? null;
+}

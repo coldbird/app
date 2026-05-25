@@ -52,6 +52,8 @@ import { AdminConnectionTestCard } from "./admin-connection-test-card";
 import { AdminConnectionStatusCard } from "./admin-connection-status-card";
 import { AdminServerInfoCard } from "./admin-server-info-card";
 import { AdminQuickActivate } from "./admin-quick-activate";
+import { ColdInfraProvisionPanel } from "./cold-infra-provision-panel";
+import type { ColdInfraProvisionStatus } from "./cold-infra-provision-panel";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import { downloadFileATag } from "@/lib/download-file";
 
@@ -60,6 +62,7 @@ import { downloadFileATag } from "@/lib/download-file";
 interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
   readonly sequencers: AdminSequencerOption[];
+  readonly initialColdInfraProvision?: ColdInfraProvisionStatus | null;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -67,6 +70,7 @@ interface AdminMailboxDetailProps {
 export function AdminMailboxDetail({
   mailbox,
   sequencers,
+  initialColdInfraProvision,
 }: AdminMailboxDetailProps) {
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
@@ -267,6 +271,14 @@ export function AdminMailboxDetail({
           </div>
         </div>
       </Card>
+
+      {/* ── coldInfra Azure Infrastructure ────────────────────────────── */}
+      {mailbox.provider === "COLD_INFRA" && (
+        <ColdInfraProvisionPanel
+          mailbox={mailbox}
+          initialProvision={initialColdInfraProvision ?? null}
+        />
+      )}
 
       {/* ── Credentials & TOTP ─────────────────────────────────────────── */}
       <AdminCredentialsCard mailbox={mailbox} />

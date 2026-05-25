@@ -56,6 +56,22 @@ export const MailboxProvider = {
 export type MailboxProvider = (typeof MailboxProvider)[keyof typeof MailboxProvider]
 
 
+export const ColdInfraStatus = {
+  PENDING: 'PENDING',
+  CREATING_RESOURCE_GROUP: 'CREATING_RESOURCE_GROUP',
+  CREATING_EMAIL_SERVICE: 'CREATING_EMAIL_SERVICE',
+  ADDING_DOMAIN: 'ADDING_DOMAIN',
+  VERIFYING_DOMAIN: 'VERIFYING_DOMAIN',
+  CREATING_ACS: 'CREATING_ACS',
+  LINKING_DOMAIN: 'LINKING_DOMAIN',
+  ASSIGNING_ROLE: 'ASSIGNING_ROLE',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type ColdInfraStatus = (typeof ColdInfraStatus)[keyof typeof ColdInfraStatus]
+
+
 export const MailboxStatus = {
   PENDING: 'PENDING',
   CREATED: 'CREATED',

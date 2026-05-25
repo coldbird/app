@@ -64,6 +64,7 @@ import {
   lookupExistingZone,
   checkDomainDnsRecords,
   verifyDomainDns,
+  addAzureVerificationRecords,
 } from "@/services/cloudflare.service";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -1009,5 +1010,68 @@ describe("verifyDomainDns", () => {
     expect(mockUpdateDomainDnsStatus).toHaveBeenCalledWith(
       "dom-1", DNS_STATUS.VERIFIED, true, false, true,
     );
+  });
+});
+
+// ─── addAzureVerificationRecords ────────────────────────────────────────────
+
+describe("addAzureVerificationRecords", () => {
+  const ZONE_ID = "zone-az-1";
+  const DOMAIN = "send.example.com";
+  const records = {
+    domainTxtName: "@",
+    domainTxtValue: "ms-domain-verification=abc123",
+    dkim1Name: "selector1._domainkey.send.example.com",
+    dkim1Value: "selector1._domainkey.acme.onmicrosoft.com",
+    dkim2Name: "selector2._domainkey.send.example.com",
+    dkim2Value: "selector2._domainkey.acme.onmicrosoft.com",
+  };
+
+  it("creates all 5 records when none exist", async () => {
+    mockDnsRecordsList.mockResolvedValue({ result: [] });
+    mockDnsRecordsCreate.mockResolvedValue({});
+
+    const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(result.success).toBe(true);
+    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(5);
+  });
+
+  it("skips records that already exist (idempotent)", async () => {
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        { type: "TXT", name: "@", content: "ms-domain-verification=abc123" },
+        {
+          type: "CNAME",
+          name: "selector1._domainkey.send.example.com",
+          content: "selector1._domainkey.acme.onmicrosoft.com",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+
+    const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(result.success).toBe(true);
+    // Only 3 records created (DKIM2 CNAME + SPF TXT + DMARC TXT)
+    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(3);
+  });
+
+  it("returns error when Cloudflare token not configured", async () => {
+    delete process.env.CLOUDFLARE_API_TOKEN;
+
+    const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("not configured");
+  });
+
+  it("returns error when dns.records.list fails", async () => {
+    mockDnsRecordsList.mockRejectedValue(new Error("Cloudflare API error"));
+
+    const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain("Cloudflare API error");
   });
 });

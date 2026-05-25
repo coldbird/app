@@ -4,6 +4,7 @@ import { DNS_STATUS, type ActionResult } from "@/types";
 import { prisma } from "@/lib/db";
 import { updateDomainDnsStatus } from "@/services/domain.service";
 import { updateDomain } from "@/repositories/domain.repository";
+import type { AzureVerificationRecords } from "@/lib/azure-communication";
 
 // ─── Cloudflare Client (singleton) ──────────────────────────────────────────
 
@@ -387,5 +388,140 @@ export async function verifyDomainDns(domainId: string): Promise<ActionResult> {
   } catch {
     await updateDomainDnsStatus(domainId, DNS_STATUS.FAILED, false, false, false);
     return { success: false, error: "Failed to fetch DNS records from Cloudflare." };
+  }
+}
+
+// ─── Azure Verification Records ─────────────────────────────────────────────
+
+/**
+ * Adds all DNS records required for a coldInfra (Azure) domain:
+ *   – Domain ownership TXT
+ *   – DKIM1 CNAME
+ *   – DKIM2 CNAME
+ *   – SPF TXT
+ *   – DMARC TXT
+ *
+ * All operations are idempotent: each record is only created if a record with
+ * the same type + name does not already exist in the zone.
+ */
+export async function addAzureVerificationRecords(
+  zoneId: string,
+  domainName: string,
+  verificationRecords: AzureVerificationRecords
+): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    const existing = await cf.dns.records.list({ zone_id: zoneId, per_page: 500 });
+    const existingRecords = (existing.result ?? []) as Array<{
+      id: string;
+      type: string;
+      name: string;
+      content: string;
+    }>;
+
+    // Normalize DNS record names: Cloudflare may return FQDNs with/without trailing dot;
+    // "@" is shorthand for the zone apex.
+    const apexNorm = domainName.toLowerCase();
+    const normalizeName = (n: string): string => {
+      const s = n.toLowerCase().replace(/\.$/, "").trim();
+      return s === "@" ? apexNorm : s;
+    };
+
+    // TXT: skip only if the exact same content already exists (multiple TXT records at the same
+    //      name are valid — SPF, ms-domain-verification, google-site-verification can coexist).
+    // CNAME: skip if any A/AAAA/CNAME already exists at that host (Cloudflare rejects conflicts).
+    const wouldConflict = (type: string, name: string, content: string): boolean => {
+      const nameNorm = normalizeName(name);
+      if (type === "TXT") {
+        return existingRecords.some(
+          (r) => r.type === "TXT" && normalizeName(r.name) === nameNorm && r.content === content,
+        );
+      }
+      if (type === "CNAME") {
+        return existingRecords.some(
+          (r) => ["A", "AAAA", "CNAME"].includes(r.type) && normalizeName(r.name) === nameNorm,
+        );
+      }
+      return existingRecords.some((r) => r.type === type && normalizeName(r.name) === nameNorm);
+    };
+
+    const targetSpf = `v=spf1 include:spf.protection.outlook.com -all`;
+
+    const toCreate: Array<{ type: "TXT" | "CNAME"; name: string; content: string }> = [
+      {
+        type: "TXT",
+        name: verificationRecords.domainTxtName,
+        content: verificationRecords.domainTxtValue,
+      },
+      {
+        type: "CNAME",
+        name: verificationRecords.dkim1Name,
+        content: verificationRecords.dkim1Value,
+      },
+      {
+        type: "CNAME",
+        name: verificationRecords.dkim2Name,
+        content: verificationRecords.dkim2Value,
+      },
+      {
+        type: "TXT",
+        name: `_dmarc.${domainName}`,
+        content: `v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@${domainName}; ruf=mailto:dmarc@${domainName}`,
+      },
+    ];
+
+    // SPF: exactly one TXT starting with "v=spf1" is valid per RFC 7208.
+    // Update the first match to the correct value; delete all others.
+    const allSpfRecords = existingRecords.filter(
+      (r) =>
+        r.type === "TXT" &&
+        normalizeName(r.name) === apexNorm &&
+        r.content.startsWith("v=spf1"),
+    );
+
+    if (allSpfRecords.length === 0) {
+      toCreate.push({ type: "TXT", name: domainName, content: targetSpf });
+    } else {
+      const [keep, ...duplicates] = allSpfRecords;
+      // Delete all extras first
+      for (const dup of duplicates) {
+        await cf.dns.records.delete(dup.id, { zone_id: zoneId });
+      }
+      // Update the surviving record if its content differs
+      if (keep.content !== targetSpf) {
+        await cf.dns.records.update(keep.id, {
+          zone_id: zoneId,
+          type: "TXT",
+          name: domainName,
+          content: targetSpf,
+          ttl: 1,
+        });
+      }
+    }
+
+    for (const record of toCreate) {
+      if (wouldConflict(record.type, record.name, record.content)) continue;
+      try {
+        await cf.dns.records.create({
+          zone_id: zoneId,
+          type: record.type,
+          name: record.name,
+          content: record.content,
+          ttl: 1,
+        });
+      } catch (createErr) {
+        // 81053 = "A, AAAA, or CNAME record with that host already exists"
+        // Treat as idempotent — the record is already there.
+        const msg = createErr instanceof Error ? createErr.message : String(createErr);
+        if (!msg.includes("81053")) throw createErr;
+      }
+    }
+
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to add Azure verification records.";
+    return { success: false, error: message };
   }
 }

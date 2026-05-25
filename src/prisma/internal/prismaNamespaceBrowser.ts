@@ -83,6 +83,7 @@ export const ModelName = {
   InvoiceSequence: 'InvoiceSequence',
   Label: 'Label',
   UserLabel: 'UserLabel',
+  ColdInfraProvision: 'ColdInfraProvision',
   AdminNote: 'AdminNote'
 } as const
 
@@ -713,6 +714,31 @@ export const UserLabelScalarFieldEnum = {
 export type UserLabelScalarFieldEnum = (typeof UserLabelScalarFieldEnum)[keyof typeof UserLabelScalarFieldEnum]
 
 
+export const ColdInfraProvisionScalarFieldEnum = {
+  id: 'id',
+  customerId: 'customerId',
+  domainId: 'domainId',
+  status: 'status',
+  resourceGroup: 'resourceGroup',
+  ecsName: 'ecsName',
+  ecsId: 'ecsId',
+  acsName: 'acsName',
+  acsId: 'acsId',
+  azureDomainName: 'azureDomainName',
+  azureDomainId: 'azureDomainId',
+  verificationRecords: 'verificationRecords',
+  stepLog: 'stepLog',
+  errorMessage: 'errorMessage',
+  failedStep: 'failedStep',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ColdInfraProvisionScalarFieldEnum = (typeof ColdInfraProvisionScalarFieldEnum)[keyof typeof ColdInfraProvisionScalarFieldEnum]
+
+
 export const AdminNoteScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -736,6 +762,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

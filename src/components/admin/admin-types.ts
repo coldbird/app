@@ -25,6 +25,7 @@ export interface AdminMailboxRow {
   readonly connectionError: string | null;
   readonly lastConnectionCheck: string | null;
   readonly createdAt: string;
+  readonly domainId: string;
   readonly domain: {
     readonly id: string;
     readonly name: string;

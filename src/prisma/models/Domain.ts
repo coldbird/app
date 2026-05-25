@@ -307,6 +307,7 @@ export type DomainWhereInput = {
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   mailboxes?: Prisma.MailboxListRelationFilter
   dnsEditTokens?: Prisma.DnsEditTokenListRelationFilter
+  coldInfraProvision?: Prisma.XOR<Prisma.ColdInfraProvisionNullableScalarRelationFilter, Prisma.ColdInfraProvisionWhereInput> | null
 }
 
 export type DomainOrderByWithRelationInput = {
@@ -329,6 +330,7 @@ export type DomainOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   mailboxes?: Prisma.MailboxOrderByRelationAggregateInput
   dnsEditTokens?: Prisma.DnsEditTokenOrderByRelationAggregateInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionOrderByWithRelationInput
 }
 
 export type DomainWhereUniqueInput = Prisma.AtLeast<{
@@ -354,6 +356,7 @@ export type DomainWhereUniqueInput = Prisma.AtLeast<{
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   mailboxes?: Prisma.MailboxListRelationFilter
   dnsEditTokens?: Prisma.DnsEditTokenListRelationFilter
+  coldInfraProvision?: Prisma.XOR<Prisma.ColdInfraProvisionNullableScalarRelationFilter, Prisma.ColdInfraProvisionWhereInput> | null
 }, "id" | "name">
 
 export type DomainOrderByWithAggregationInput = {
@@ -421,6 +424,7 @@ export type DomainCreateInput = {
   customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionCreateNestedOneWithoutDomainInput
 }
 
 export type DomainUncheckedCreateInput = {
@@ -442,6 +446,7 @@ export type DomainUncheckedCreateInput = {
   deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedCreateNestedOneWithoutDomainInput
 }
 
 export type DomainUpdateInput = {
@@ -463,6 +468,7 @@ export type DomainUpdateInput = {
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainUncheckedUpdateInput = {
@@ -484,6 +490,7 @@ export type DomainUncheckedUpdateInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainCreateManyInput = {
@@ -717,6 +724,20 @@ export type DomainUpdateOneRequiredWithoutMailboxesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DomainUpdateToOneWithWhereWithoutMailboxesInput, Prisma.DomainUpdateWithoutMailboxesInput>, Prisma.DomainUncheckedUpdateWithoutMailboxesInput>
 }
 
+export type DomainCreateNestedOneWithoutColdInfraProvisionInput = {
+  create?: Prisma.XOR<Prisma.DomainCreateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedCreateWithoutColdInfraProvisionInput>
+  connectOrCreate?: Prisma.DomainCreateOrConnectWithoutColdInfraProvisionInput
+  connect?: Prisma.DomainWhereUniqueInput
+}
+
+export type DomainUpdateOneRequiredWithoutColdInfraProvisionNestedInput = {
+  create?: Prisma.XOR<Prisma.DomainCreateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedCreateWithoutColdInfraProvisionInput>
+  connectOrCreate?: Prisma.DomainCreateOrConnectWithoutColdInfraProvisionInput
+  upsert?: Prisma.DomainUpsertWithoutColdInfraProvisionInput
+  connect?: Prisma.DomainWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DomainUpdateToOneWithWhereWithoutColdInfraProvisionInput, Prisma.DomainUpdateWithoutColdInfraProvisionInput>, Prisma.DomainUncheckedUpdateWithoutColdInfraProvisionInput>
+}
+
 export type DomainCreateWithoutDnsEditTokensInput = {
   id?: string
   name: string
@@ -735,6 +756,7 @@ export type DomainCreateWithoutDnsEditTokensInput = {
   deletedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionCreateNestedOneWithoutDomainInput
 }
 
 export type DomainUncheckedCreateWithoutDnsEditTokensInput = {
@@ -755,6 +777,7 @@ export type DomainUncheckedCreateWithoutDnsEditTokensInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedCreateNestedOneWithoutDomainInput
 }
 
 export type DomainCreateOrConnectWithoutDnsEditTokensInput = {
@@ -791,6 +814,7 @@ export type DomainUpdateWithoutDnsEditTokensInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
   mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainUncheckedUpdateWithoutDnsEditTokensInput = {
@@ -811,6 +835,7 @@ export type DomainUncheckedUpdateWithoutDnsEditTokensInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainCreateWithoutCustomerInput = {
@@ -831,6 +856,7 @@ export type DomainCreateWithoutCustomerInput = {
   deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionCreateNestedOneWithoutDomainInput
 }
 
 export type DomainUncheckedCreateWithoutCustomerInput = {
@@ -851,6 +877,7 @@ export type DomainUncheckedCreateWithoutCustomerInput = {
   deletedAt?: Date | string | null
   mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedCreateNestedOneWithoutDomainInput
 }
 
 export type DomainCreateOrConnectWithoutCustomerInput = {
@@ -919,6 +946,7 @@ export type DomainCreateWithoutMailboxesInput = {
   deletedAt?: Date | string | null
   customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
   dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionCreateNestedOneWithoutDomainInput
 }
 
 export type DomainUncheckedCreateWithoutMailboxesInput = {
@@ -939,6 +967,7 @@ export type DomainUncheckedCreateWithoutMailboxesInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutDomainInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedCreateNestedOneWithoutDomainInput
 }
 
 export type DomainCreateOrConnectWithoutMailboxesInput = {
@@ -975,6 +1004,7 @@ export type DomainUpdateWithoutMailboxesInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainUncheckedUpdateWithoutMailboxesInput = {
@@ -994,6 +1024,107 @@ export type DomainUncheckedUpdateWithoutMailboxesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedUpdateOneWithoutDomainNestedInput
+}
+
+export type DomainCreateWithoutColdInfraProvisionInput = {
+  id?: string
+  name: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
+  spfConfigured?: boolean
+  dkimConfigured?: boolean
+  dmarcConfigured?: boolean
+  cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  customer: Prisma.CustomerCreateNestedOneWithoutDomainsInput
+  mailboxes?: Prisma.MailboxCreateNestedManyWithoutDomainInput
+  dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutDomainInput
+}
+
+export type DomainUncheckedCreateWithoutColdInfraProvisionInput = {
+  id?: string
+  name: string
+  customerId: string
+  dnsStatus?: $Enums.DnsStatus
+  nameserverStatus?: $Enums.NameserverStatus
+  assignedNameservers?: Prisma.DomainCreateassignedNameserversInput | string[]
+  spfConfigured?: boolean
+  dkimConfigured?: boolean
+  dmarcConfigured?: boolean
+  cloudflareZoneId?: string | null
+  isDegraded?: boolean
+  degradedMailboxCount?: number
+  totalActiveMailboxCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  mailboxes?: Prisma.MailboxUncheckedCreateNestedManyWithoutDomainInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutDomainInput
+}
+
+export type DomainCreateOrConnectWithoutColdInfraProvisionInput = {
+  where: Prisma.DomainWhereUniqueInput
+  create: Prisma.XOR<Prisma.DomainCreateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedCreateWithoutColdInfraProvisionInput>
+}
+
+export type DomainUpsertWithoutColdInfraProvisionInput = {
+  update: Prisma.XOR<Prisma.DomainUpdateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedUpdateWithoutColdInfraProvisionInput>
+  create: Prisma.XOR<Prisma.DomainCreateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedCreateWithoutColdInfraProvisionInput>
+  where?: Prisma.DomainWhereInput
+}
+
+export type DomainUpdateToOneWithWhereWithoutColdInfraProvisionInput = {
+  where?: Prisma.DomainWhereInput
+  data: Prisma.XOR<Prisma.DomainUpdateWithoutColdInfraProvisionInput, Prisma.DomainUncheckedUpdateWithoutColdInfraProvisionInput>
+}
+
+export type DomainUpdateWithoutColdInfraProvisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
+  spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutDomainsNestedInput
+  mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutDomainNestedInput
+}
+
+export type DomainUncheckedUpdateWithoutColdInfraProvisionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  dnsStatus?: Prisma.EnumDnsStatusFieldUpdateOperationsInput | $Enums.DnsStatus
+  nameserverStatus?: Prisma.EnumNameserverStatusFieldUpdateOperationsInput | $Enums.NameserverStatus
+  assignedNameservers?: Prisma.DomainUpdateassignedNameserversInput | string[]
+  spfConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dkimConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  dmarcConfigured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  cloudflareZoneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDegraded?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  degradedMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  totalActiveMailboxCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutDomainNestedInput
 }
 
@@ -1033,6 +1164,7 @@ export type DomainUpdateWithoutCustomerInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUpdateManyWithoutDomainNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainUncheckedUpdateWithoutCustomerInput = {
@@ -1053,6 +1185,7 @@ export type DomainUncheckedUpdateWithoutCustomerInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   mailboxes?: Prisma.MailboxUncheckedUpdateManyWithoutDomainNestedInput
   dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutDomainNestedInput
+  coldInfraProvision?: Prisma.ColdInfraProvisionUncheckedUpdateOneWithoutDomainNestedInput
 }
 
 export type DomainUncheckedUpdateManyWithoutCustomerInput = {
@@ -1133,6 +1266,7 @@ export type DomainSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   mailboxes?: boolean | Prisma.Domain$mailboxesArgs<ExtArgs>
   dnsEditTokens?: boolean | Prisma.Domain$dnsEditTokensArgs<ExtArgs>
+  coldInfraProvision?: boolean | Prisma.Domain$coldInfraProvisionArgs<ExtArgs>
   _count?: boolean | Prisma.DomainCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["domain"]>
 
@@ -1200,6 +1334,7 @@ export type DomainInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   mailboxes?: boolean | Prisma.Domain$mailboxesArgs<ExtArgs>
   dnsEditTokens?: boolean | Prisma.Domain$dnsEditTokensArgs<ExtArgs>
+  coldInfraProvision?: boolean | Prisma.Domain$coldInfraProvisionArgs<ExtArgs>
   _count?: boolean | Prisma.DomainCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DomainIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1215,6 +1350,7 @@ export type $DomainPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     customer: Prisma.$CustomerPayload<ExtArgs>
     mailboxes: Prisma.$MailboxPayload<ExtArgs>[]
     dnsEditTokens: Prisma.$DnsEditTokenPayload<ExtArgs>[]
+    coldInfraProvision: Prisma.$ColdInfraProvisionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1630,6 +1766,7 @@ export interface Prisma__DomainClient<T, Null = never, ExtArgs extends runtime.T
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   mailboxes<T extends Prisma.Domain$mailboxesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Domain$mailboxesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   dnsEditTokens<T extends Prisma.Domain$dnsEditTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Domain$dnsEditTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DnsEditTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  coldInfraProvision<T extends Prisma.Domain$coldInfraProvisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Domain$coldInfraProvisionArgs<ExtArgs>>): Prisma.Prisma__ColdInfraProvisionClient<runtime.Types.Result.GetResult<Prisma.$ColdInfraProvisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2121,6 +2258,25 @@ export type Domain$dnsEditTokensArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.DnsEditTokenScalarFieldEnum | Prisma.DnsEditTokenScalarFieldEnum[]
+}
+
+/**
+ * Domain.coldInfraProvision
+ */
+export type Domain$coldInfraProvisionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ColdInfraProvision
+   */
+  select?: Prisma.ColdInfraProvisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ColdInfraProvision
+   */
+  omit?: Prisma.ColdInfraProvisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ColdInfraProvisionInclude<ExtArgs> | null
+  where?: Prisma.ColdInfraProvisionWhereInput
 }
 
 /**
