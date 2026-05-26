@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,9 +14,13 @@ import {
   IconBolt,
   IconMailbox,
   IconAt,
+  IconEye,
+  IconEyeOff,
+  IconCopy,
 } from "@tabler/icons-react";
+import { toast } from "sonner";
 import { useServerAction } from "@/hooks/use-server-action";
-import { startColdInfraProvisionAction, provisionColdInfraMailboxAction, createSenderUsernameForMailboxAction } from "@/actions/admin.actions";
+import { startColdInfraProvisionAction, provisionColdInfraMailboxAction, createSenderUsernameForMailboxAction, rotateMailboxImapPasswordAction, testAcsRelayAction, provisionStalwartForMailboxAction } from "@/actions/admin.actions";
 import type { AdminMailboxRow } from "./admin-types";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -38,6 +43,7 @@ export type ColdInfraProvisionStatus = {
 interface ColdInfraProvisionPanelProps {
   readonly mailbox: AdminMailboxRow;
   readonly initialProvision: ColdInfraProvisionStatus | null;
+  readonly acsSmtpPassword?: string | null;
 }
 
 // ─── Step metadata ────────────────────────────────────────────────────────────
@@ -73,9 +79,169 @@ function getStepState(
 const TERMINAL_STATES = new Set(["COMPLETED"]); // FAILED auto-retries
 const POLL_INTERVAL_MS = 4000;
 
+// ─── RevealableSecret ────────────────────────────────────────────────────────
+
+function RevealableSecret({ value }: { value: string }) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground">
+      <span className="truncate max-w-[180px]">{visible ? value : "•".repeat(Math.min(value.length, 16))}</span>
+      <button
+        type="button"
+        aria-label={visible ? "Hide password" : "Show password"}
+        onClick={() => setVisible((v) => !v)}
+        className="text-muted-foreground hover:text-foreground"
+      >
+        {visible ? <IconEyeOff className="h-3.5 w-3.5" /> : <IconEye className="h-3.5 w-3.5" />}
+      </button>
+      <button
+        type="button"
+        aria-label="Copy password"
+        onClick={() => {
+          void navigator.clipboard.writeText(value);
+          toast.success("Password copied");
+        }}
+        className="text-muted-foreground hover:text-foreground"
+      >
+        <IconCopy className="h-3.5 w-3.5" />
+      </button>
+    </span>
+  );
+}
+
+// ─── RotateImapPasswordButton ────────────────────────────────────────────────
+
+function RotateImapPasswordButton({ mailboxId }: { mailboxId: string }) {
+  const { execute, isPending } = useServerAction({
+    successMessage: "IMAP password rotated",
+  });
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      className="h-6 px-2 text-xs text-muted-foreground"
+      onClick={() => execute(() => rotateMailboxImapPasswordAction(mailboxId))}
+      disabled={isPending}
+    >
+      {isPending ? (
+        <IconLoader2 className="h-3 w-3 animate-spin mr-1" />
+      ) : (
+        <IconBolt className="h-3 w-3 mr-1" />
+      )}
+      Rotate password
+    </Button>
+  );
+}
+
+// ─── ProvisionStalwartButton ──────────────────────────────────────────────────
+
+function ProvisionStalwartButton({
+  mailboxId,
+  alreadyProvisioned,
+}: {
+  mailboxId: string;
+  alreadyProvisioned: boolean;
+}) {
+  const [isPending, setIsPending] = useState<boolean>(false);
+  const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
+  const router = useRouter();
+
+  function run() {
+    setResult(null);
+    setIsPending(true);
+    provisionStalwartForMailboxAction(mailboxId)
+      .then((r) => {
+        setResult({
+          ok: r.success,
+          msg: r.success
+            ? alreadyProvisioned
+              ? "Re-synced to Stalwart"
+              : "Stalwart account created"
+            : (r.error ?? "Failed"),
+        });
+        if (r.success) router.refresh();
+      })
+      .catch((e: unknown) => {
+        setResult({ ok: false, msg: e instanceof Error ? e.message : "Failed" });
+      })
+      .finally(() => setIsPending(false));
+  }
+
+  return (
+    <div className="space-y-1">
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={run}
+        disabled={isPending}
+      >
+        {isPending ? (
+          <IconLoader2 className="h-4 w-4 animate-spin mr-2" />
+        ) : (
+          <IconMailbox className="h-4 w-4 mr-2" />
+        )}
+        {alreadyProvisioned ? "Re-sync to Stalwart" : "Provision Stalwart Account"}
+      </Button>
+      {result !== null && (
+        <p
+          className={`text-xs ${result.ok ? "text-green-600" : "text-destructive"} break-all`}
+          title={result.msg}
+        >
+          {result.msg}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ─── TestAcsRelayButton ───────────────────────────────────────────────────────
+
+function TestAcsRelayButton({ mailboxId }: { mailboxId: string }) {
+  const [isPending, setIsPending] = useState<boolean>(false);
+  const [result, setResult] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  function test() {
+    setResult(null);
+    setIsPending(true);
+    testAcsRelayAction(mailboxId)
+      .then((r) => {
+        setResult({ ok: r.success, msg: r.success ? "SMTP OK" : (r.error ?? "Failed") });
+      })
+      .catch((e: unknown) => {
+        setResult({ ok: false, msg: e instanceof Error ? e.message : "Failed" });
+      })
+      .finally(() => setIsPending(false));
+  }
+
+  return (
+    <div className="space-y-1">
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-6 px-2 text-xs text-muted-foreground"
+        onClick={test}
+        disabled={isPending}
+      >
+        {isPending ? (
+          <IconLoader2 className="h-3 w-3 animate-spin mr-1" />
+        ) : (
+          <IconBolt className="h-3 w-3 mr-1" />
+        )}
+        Test relay
+      </Button>
+      {result !== null && (
+        <p className={`text-xs ${result.ok ? "text-green-600" : "text-destructive"} truncate`} title={result.msg}>
+          {result.msg}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ColdInfraProvisionPanel({
   mailbox,
   initialProvision,
+  acsSmtpPassword,
 }: ColdInfraProvisionPanelProps) {
   const domainId = mailbox.domain.id;
   const domainName = mailbox.domain.name;
@@ -170,18 +336,49 @@ export function ColdInfraProvisionPanel({
     );
   }
 
-  // State 6: Completed + mailbox already CREATED
-  if (provision.status === "COMPLETED" && mailbox.status === "CREATED") {
+  // State 6: Completed + Azure mailbox already provisioned (senderUsernameCreated covers
+  // all post-provisioning statuses: CREATED, ACTIVE, SUSPENDED, etc.)
+  if (provision.status === "COMPLETED" && mailbox.senderUsernameCreated) {
     return (
       <Card className="overflow-hidden p-6 space-y-3">
         <div className="flex items-center gap-2">
           <IconCircleCheck className="h-5 w-5 text-green-500" />
           <h3 className="font-semibold text-sm">coldInfra Infrastructure — Active</h3>
         </div>
-        <div className="text-sm text-muted-foreground space-y-1">
-          <div><span className="font-medium">SMTP Host:</span> {mailbox.smtpHost ?? "smtp.azurecomm.net"}</div>
-          <div><span className="font-medium">Username:</span> {mailbox.smtpUsername ?? "—"}</div>
-          <div><span className="font-medium">Status:</span> <Badge variant="default">CREATED</Badge></div>
+        <div className="grid grid-cols-3 gap-3 text-sm">
+          <div className="space-y-1">
+            <p className="font-medium">SMTP (outbound)</p>
+            <p className="text-muted-foreground">{mailbox.smtpHost ?? "mail.coldbirds.com"}:587</p>
+            <p className="text-muted-foreground">{mailbox.smtpUsername ?? "—"}</p>
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium">IMAP (inbound)</p>
+            <p className="text-muted-foreground">{mailbox.imapHost ?? "mail.coldbirds.com"}:993</p>
+            <p className="text-muted-foreground">{mailbox.imapUsername ?? "—"}</p>
+            {mailbox.imapPassword !== null && mailbox.imapPassword !== undefined ? (
+              <>
+                <RevealableSecret value={mailbox.imapPassword} />
+                <RotateImapPasswordButton mailboxId={mailbox.id} />
+              </>
+            ) : (
+              <p className="text-muted-foreground text-xs">—</p>
+            )}
+          </div>
+          <div className="space-y-1">
+            <p className="font-medium">Azure ACS (relay)</p>
+            <p className="text-muted-foreground">smtp.azurecomm.net:587</p>
+            <p className="text-muted-foreground">{mailbox.smtpUsername ?? "—"}</p>
+            {acsSmtpPassword ? (
+              <RevealableSecret value={acsSmtpPassword} />
+            ) : (
+              <p className="text-muted-foreground text-xs">—</p>
+            )}
+            <TestAcsRelayButton mailboxId={mailbox.id} />
+          </div>
+        </div>
+        <div className="text-sm">
+          <span className="font-medium">Status:</span>{" "}
+          <Badge variant="default">CREATED</Badge>
         </div>
         {mailbox.senderUsernameCreated ? (
           <div className="flex items-center gap-2 text-sm text-green-600">
@@ -202,6 +399,12 @@ export function ColdInfraProvisionPanel({
             )}
             Create FROM Address on Azure
           </Button>
+        )}
+        {!mailbox.imapPassword && (
+          <ProvisionStalwartButton mailboxId={mailbox.id} alreadyProvisioned={false} />
+        )}
+        {mailbox.imapPassword !== null && mailbox.imapPassword !== undefined && (
+          <ProvisionStalwartButton mailboxId={mailbox.id} alreadyProvisioned={true} />
         )}
       </Card>
     );

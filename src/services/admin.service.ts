@@ -27,6 +27,7 @@ import {
   PROVIDER_MAIL_CONFIG,
   getMailPassword,
 } from "@/lib/mail-server-config";
+import { updateMailboxConnectionResult } from "@/repositories/mailbox-connect.repository";
 import type { ProviderAccountInfo, WarmupAnalyticsEntry } from "@/services/sequencer-providers/types";
 import { enforceCtdConfig, extractEmailDomain } from "@/services/sequencer-providers/ctd-guard";
 import { toWarmupConfig, resolveProviderTagIds } from "@/services/warmup-strategy.service";
@@ -196,16 +197,78 @@ export async function verifyCredentials(
       ? await getValidM365AccessToken(mailboxId)
       : undefined;
 
-  return verifyMailboxCredentials(
+  const result = await verifyMailboxCredentials(
     mailbox.provider,
     mailbox.emailAddress,
     mailbox.password,
     mailbox.appPassword,
     oauthAccessToken ?? undefined,
+    mailbox.imapPassword,
   );
+
+  // Persist the test outcome so Connection Status stays in sync.
+  const connected = result.success && !!result.data?.imap.success && !!result.data?.smtp.success;
+  await updateMailboxConnectionResult(
+    mailboxId,
+    connected,
+    connected ? undefined : result.error ?? "Manual verification failed.",
+  );
+
+  return result;
 }
 
 // ─── Confirm & Connect to Sequencer ─────────────────────────────────────────
+
+/**
+ * Confirms the mailbox (marks adminConfirmed, sets server credentials) WITHOUT
+ * connecting to a sequencer or starting warmup.  Used when the admin wants to
+ * confirm the account first and wire up the sequencer separately.
+ */
+export async function confirmMailboxOnly(mailboxId: string): Promise<ActionResult> {
+  const mailbox = await findAdminMailboxById(mailboxId);
+  if (!mailbox) return { success: false, error: "Mailbox not found." };
+
+  if (mailbox.adminConfirmed) {
+    return { success: false, error: "Mailbox is already confirmed." };
+  }
+
+  const config = PROVIDER_MAIL_CONFIG[mailbox.provider];
+  if (!config) {
+    return { success: false, error: `Unknown provider: ${mailbox.provider}` };
+  }
+
+  if (mailbox.provider === "MICROSOFT365" && mailbox.oauthAccessToken) {
+    await confirmMailboxAdmin(mailboxId, {
+      smtpHost: config.smtpHost,
+      smtpPort: config.smtpPort,
+      smtpUsername: mailbox.emailAddress,
+      smtpPassword: "",
+      imapHost: config.imapHost,
+      imapPort: config.imapPort,
+      imapUsername: mailbox.emailAddress,
+      imapPassword: "",
+    });
+    return { success: true };
+  }
+
+  const password = getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword, mailbox.imapPassword ?? undefined);
+  if (!password) {
+    return { success: false, error: "Cannot confirm: mail password is not configured." };
+  }
+
+  await confirmMailboxAdmin(mailboxId, {
+    smtpHost: config.smtpHost,
+    smtpPort: config.smtpPort,
+    smtpUsername: mailbox.emailAddress,
+    smtpPassword: password,
+    imapHost: config.imapHost,
+    imapPort: config.imapPort,
+    imapUsername: mailbox.emailAddress,
+    imapPassword: password,
+  });
+
+  return { success: true };
+}
 
 export async function confirmAndConnectMailbox(
   mailboxId: string,
@@ -266,6 +329,7 @@ export async function confirmAndConnectMailbox(
     mailbox.provider,
     mailbox.password,
     mailbox.appPassword,
+    mailbox.imapPassword ?? undefined,
   );
   if (!password) {
     return {

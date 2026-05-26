@@ -138,3 +138,10 @@ export const AZURE_SMTP_ENTRA_OBJECT_ID =
 export const AZURE_SMTP_ROLE_DEFINITION_ID =
   process.env.AZURE_SMTP_ROLE_DEFINITION_ID ??
   "b24988ac-6180-42a0-ab88-20f7382dd24c"; // Contributor
+
+// ─── Stalwart Mail Server ────────────────────────────────────────────────────
+export const STALWART_BASE_URL = process.env.STALWART_BASE_URL ?? "";
+export const STALWART_API_KEY = process.env.STALWART_API_KEY ?? "";
+export const STALWART_HOST = process.env.STALWART_HOST ?? "mail.coldbirds.com";
+export const STALWART_IMAP_PORT = 993;
+export const STALWART_SMTP_PORT = 587;

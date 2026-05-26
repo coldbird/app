@@ -31,6 +31,8 @@ const mockZonesDelete = jest.fn<any>();
 const mockZonesList = jest.fn<any>();
 const mockDnsRecordsCreate = jest.fn<any>();
 const mockDnsRecordsList = jest.fn<any>();
+const mockDnsRecordsDelete = jest.fn<any>();
+const mockDnsRecordsUpdate = jest.fn<any>();
 const mockRulesetsUpdate = jest.fn<any>();
 
 jest.mock("cloudflare", () => ({
@@ -45,6 +47,8 @@ jest.mock("cloudflare", () => ({
       records: {
         create: mockDnsRecordsCreate,
         list: mockDnsRecordsList,
+        delete: mockDnsRecordsDelete,
+        update: mockDnsRecordsUpdate,
       },
     },
     rulesets: { phases: { update: mockRulesetsUpdate } },
@@ -65,6 +69,7 @@ import {
   checkDomainDnsRecords,
   verifyDomainDns,
   addAzureVerificationRecords,
+  syncStalwartDnsRecords,
 } from "@/services/cloudflare.service";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -1027,14 +1032,14 @@ describe("addAzureVerificationRecords", () => {
     dkim2Value: "selector2._domainkey.acme.onmicrosoft.com",
   };
 
-  it("creates all 5 records when none exist", async () => {
+  it("creates all 6 records when none exist (5 Azure + 1 MX)", async () => {
     mockDnsRecordsList.mockResolvedValue({ result: [] });
     mockDnsRecordsCreate.mockResolvedValue({});
 
     const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
 
     expect(result.success).toBe(true);
-    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(5);
+    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(6);
   });
 
   it("skips records that already exist (idempotent)", async () => {
@@ -1053,8 +1058,8 @@ describe("addAzureVerificationRecords", () => {
     const result = await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
 
     expect(result.success).toBe(true);
-    // Only 3 records created (DKIM2 CNAME + SPF TXT + DMARC TXT)
-    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(3);
+    // 4 records created: DKIM2 CNAME + SPF TXT + DMARC TXT + MX
+    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(4);
   });
 
   it("returns error when Cloudflare token not configured", async () => {
@@ -1073,5 +1078,271 @@ describe("addAzureVerificationRecords", () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toContain("Cloudflare API error");
+  });
+
+  // ─── MX record upsert ───────────────────────────────────────────────────
+
+  it("MX: creates with priority 10 when no MX record exists", async () => {
+    mockDnsRecordsList.mockResolvedValue({ result: [] });
+    mockDnsRecordsCreate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    const mxCall = mockDnsRecordsCreate.mock.calls.find(
+      (call) => (call[0] as { type?: string })?.type === "MX",
+    );
+    expect(mxCall).toBeDefined();
+    const arg = mxCall![0] as { priority: number; content: string };
+    expect(arg.priority).toBe(10);
+    expect(arg.content).toBe("mail.coldbirds.com");
+  });
+
+  it("MX: skips create when correct MX record already exists", async () => {
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "mx-1",
+          type: "MX",
+          name: DOMAIN,
+          content: "mail.coldbirds.com",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    const mxCreate = mockDnsRecordsCreate.mock.calls.filter(
+      (call) => (call[0] as { type?: string })?.type === "MX",
+    );
+    expect(mxCreate).toHaveLength(0);
+    expect(mockDnsRecordsUpdate).not.toHaveBeenCalled();
+  });
+
+  it("MX: updates existing record when pointing to wrong host", async () => {
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "mx-1",
+          type: "MX",
+          name: DOMAIN,
+          content: "mail.other.com",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(mockDnsRecordsUpdate).toHaveBeenCalledWith(
+      "mx-1",
+      expect.objectContaining({
+        type: "MX",
+        content: "mail.coldbirds.com",
+        priority: 10,
+      }),
+    );
+  });
+
+  it("MX: keeps first record, deletes duplicates", async () => {
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        { id: "mx-1", type: "MX", name: DOMAIN, content: "mail.coldbirds.com" },
+        { id: "mx-2", type: "MX", name: DOMAIN, content: "mail.coldbirds.com" },
+        { id: "mx-3", type: "MX", name: DOMAIN, content: "mail.coldbirds.com" },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsDelete.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    // mx-2 and mx-3 deleted; mx-1 kept (correct content → no update)
+    expect(mockDnsRecordsDelete).toHaveBeenCalledWith("mx-2", expect.anything());
+    expect(mockDnsRecordsDelete).toHaveBeenCalledWith("mx-3", expect.anything());
+    expect(mockDnsRecordsDelete).toHaveBeenCalledTimes(2);
+  });
+});
+
+// ─── syncStalwartDnsRecords ─────────────────────────────────────────────────
+
+describe("syncStalwartDnsRecords", () => {
+  const ZONE_ID = "zone-x";
+
+  const desired = [
+    { type: "TXT" as const, name: "coldbird.online", content: "v=spf1 mx -all" },
+    {
+      type: "MX" as const,
+      name: "coldbird.online",
+      content: "mail.coldbirds.com",
+      priority: 10,
+    },
+    {
+      type: "TXT" as const,
+      name: "_dmarc.coldbird.online",
+      content: "v=DMARC1; p=reject",
+    },
+    {
+      type: "TXT" as const,
+      name: "v1-ed25519-20260524._domainkey.coldbird.online",
+      content: "v=DKIM1; k=ed25519; p=KEY",
+    },
+  ];
+
+  it("returns CF-not-configured error when token missing", async () => {
+    delete process.env.CLOUDFLARE_API_TOKEN;
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+    expect(result).toMatchObject({ success: false });
+  });
+
+  it("returns verified:true with empty records", async () => {
+    const result = await syncStalwartDnsRecords(ZONE_ID, []);
+    expect(result).toEqual({ success: true, data: { verified: true, missing: [] } });
+    expect(mockDnsRecordsList).not.toHaveBeenCalled();
+  });
+
+  it("creates all records when the zone is empty, then verifies", async () => {
+    mockDnsRecordsList
+      .mockResolvedValueOnce({ result: [] }) // initial list
+      .mockResolvedValueOnce({
+        result: desired.map((d, i) => ({
+          id: `cf-${i}`,
+          type: d.type,
+          name: d.name,
+          content: d.content,
+          ...("priority" in d ? { priority: d.priority } : {}),
+        })),
+      });
+    mockDnsRecordsCreate.mockResolvedValue({});
+
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+
+    expect(mockDnsRecordsCreate).toHaveBeenCalledTimes(desired.length);
+    expect(mockDnsRecordsUpdate).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      success: true,
+      data: { verified: true, missing: [] },
+    });
+  });
+
+  it("updates an MX whose priority differs (keyed by type+name)", async () => {
+    const existingMx = {
+      id: "cf-mx-old",
+      type: "MX",
+      name: "coldbird.online",
+      content: "mail.coldbirds.com",
+      priority: 5,
+    };
+    mockDnsRecordsList
+      .mockResolvedValueOnce({ result: [existingMx] })
+      .mockResolvedValueOnce({
+        result: [
+          { ...existingMx, priority: 10 },
+          ...desired
+            .filter((d) => d.type !== "MX")
+            .map((d, i) => ({ id: `cf-${i}`, ...d })),
+        ],
+      });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+
+    expect(mockDnsRecordsUpdate).toHaveBeenCalledWith(
+      "cf-mx-old",
+      expect.objectContaining({ type: "MX", priority: 10 }),
+    );
+    expect(result.data?.verified).toBe(true);
+  });
+
+  it("updates DKIM TXT when content rotates (keyed by type+name only)", async () => {
+    const oldDkim = {
+      id: "cf-dkim",
+      type: "TXT",
+      name: "v1-ed25519-20260524._domainkey.coldbird.online",
+      content: "v=DKIM1; k=ed25519; p=OLDKEY",
+    };
+    mockDnsRecordsList
+      .mockResolvedValueOnce({ result: [oldDkim] })
+      .mockResolvedValueOnce({
+        result: [
+          { ...oldDkim, content: "v=DKIM1; k=ed25519; p=KEY" },
+          ...desired
+            .filter(
+              (d) =>
+                !(d.type === "TXT" && d.name.includes("._domainkey.")),
+            )
+            .map((d, i) => ({ id: `cf-${i}`, ...d })),
+        ],
+      });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+
+    expect(mockDnsRecordsUpdate).toHaveBeenCalledWith(
+      "cf-dkim",
+      expect.objectContaining({
+        type: "TXT",
+        content: "v=DKIM1; k=ed25519; p=KEY",
+      }),
+    );
+    expect(result.data?.verified).toBe(true);
+  });
+
+  it("updates SPF in place (does not create a second v=spf1 TXT)", async () => {
+    const oldSpf = {
+      id: "cf-spf",
+      type: "TXT",
+      name: "coldbird.online",
+      content: "v=spf1 include:_spf.google.com ~all",
+    };
+    mockDnsRecordsList
+      .mockResolvedValueOnce({ result: [oldSpf] })
+      .mockResolvedValueOnce({
+        result: [
+          { ...oldSpf, content: "v=spf1 mx -all" },
+          ...desired
+            .filter((d) => !(d.type === "TXT" && d.content.startsWith("v=spf1")))
+            .map((d, i) => ({ id: `cf-${i}`, ...d })),
+        ],
+      });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await syncStalwartDnsRecords(ZONE_ID, desired);
+
+    expect(mockDnsRecordsUpdate).toHaveBeenCalledWith(
+      "cf-spf",
+      expect.objectContaining({ content: "v=spf1 mx -all" }),
+    );
+    expect(mockDnsRecordsCreate).not.toHaveBeenCalledWith(
+      expect.objectContaining({ type: "TXT", name: "coldbird.online", content: "v=spf1 mx -all" }),
+    );
+  });
+
+  it("returns verified:false with missing list when read-back lacks a record", async () => {
+    mockDnsRecordsList
+      .mockResolvedValueOnce({ result: [] })
+      .mockResolvedValueOnce({
+        result: desired
+          .filter((d) => d.type !== "MX")
+          .map((d, i) => ({ id: `cf-${i}`, ...d })),
+      });
+    mockDnsRecordsCreate.mockResolvedValue({});
+
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+
+    expect(result.success).toBe(true);
+    expect(result.data?.verified).toBe(false);
+    expect(result.data?.missing).toEqual(["MX coldbird.online"]);
+  });
+
+  it("propagates Cloudflare errors as success:false", async () => {
+    mockDnsRecordsList.mockRejectedValueOnce(new Error("CF 500"));
+    const result = await syncStalwartDnsRecords(ZONE_ID, desired);
+    expect(result).toMatchObject({ success: false, error: "CF 500" });
   });
 });

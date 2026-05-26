@@ -24,7 +24,7 @@ import {
   IconAlertTriangle,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
-import { confirmMailboxAction } from "@/actions/admin.actions";
+import { confirmMailboxAction, confirmMailboxOnlyAction } from "@/actions/admin.actions";
 import { SEQUENCER_TYPE_CONFIG } from "@/lib/ui-constants";
 import type { AdminSequencerOption } from "./admin-types";
 
@@ -47,17 +47,13 @@ export function AdminConfirmDialog({
   const [confirming, setConfirming] = useState(false);
 
   async function handleConfirm() {
-    /* v8 ignore start -- button disabled when !sequencerId */
-    if (!sequencerId) {
-      toast.error("Please select a sequencer.");
-      return;
-    }
-    /* v8 ignore stop */
     setConfirming(true);
-    const result = await confirmMailboxAction({ mailboxId, sequencerId });
+    const result = sequencerId
+      ? await confirmMailboxAction({ mailboxId, sequencerId })
+      : await confirmMailboxOnlyAction({ mailboxId });
     setConfirming(false);
     if (result.success) {
-      toast.success("Mailbox confirmed and warmup started!");
+      toast.success(sequencerId ? "Mailbox confirmed and warmup started!" : "Mailbox confirmed.");
       onConfirmed();
     } else {
       toast.error(result.error ?? "Failed to confirm.");
@@ -73,8 +69,8 @@ export function AdminConfirmDialog({
           </div>
           <DialogTitle className="text-center">Confirm & Start Warmup</DialogTitle>
           <DialogDescription className="text-center">
-            This will mark the mailbox as confirmed, connect it to the selected
-            sequencer, and start the warmup process.
+            This will mark the mailbox as confirmed. Optionally connect it to a
+            sequencer to start warmup — or leave blank to confirm without warmup.
           </DialogDescription>
         </DialogHeader>
 
@@ -87,7 +83,7 @@ export function AdminConfirmDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Select Sequencer</Label>
+            <Label>Select Sequencer <span className="text-muted-foreground font-normal">(optional)</span></Label>
             <Select value={sequencerId} onValueChange={setSequencerId}>
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Choose a sequencer..." />
@@ -119,7 +115,7 @@ export function AdminConfirmDialog({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={confirming || !sequencerId}
+            disabled={confirming}
             className="shadow-sm"
           >
             {confirming ? (
@@ -127,7 +123,7 @@ export function AdminConfirmDialog({
             ) : (
               <IconRocket className="mr-2 size-4" />
             )}
-            Confirm & Start Warmup
+            {sequencerId ? "Confirm & Start Warmup" : "Confirm Only"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -95,6 +95,17 @@ jest.mock("@/repositories/mailbox.repository", () => ({
 jest.mock("@/lib/constants", () => ({
   AZURE_SMTP_ENTRA_APP_ID: "entra-app-id",
   AZURE_SMTP_ENTRA_CLIENT_SECRET: "entra-smtp-password",
+  STALWART_HOST: "mail.coldbirds.com",
+  STALWART_IMAP_PORT: 993,
+  STALWART_SMTP_PORT: 587,
+}));
+
+// ─── Mock stalwart lib ────────────────────────────────────────────────────
+
+const mockCreateStalwartAccount = jest.fn<any>();
+
+jest.mock("@/lib/stalwart", () => ({
+  createStalwartAccount: mockCreateStalwartAccount,
 }));
 
 // ─── SUT ──────────────────────────────────────────────────────────────────────
@@ -436,6 +447,7 @@ describe("provisionColdInfraMailbox", () => {
     mockFindAdminMailboxById.mockResolvedValue({
       id: "mbx-1",
       emailAddress: "user@send.example.com",
+      imapPassword: null,
       domain: { id: DOMAIN_ID },
       status: "PENDING",
       virtualProfile: { firstName: "Nikunj", lastName: "Soni" },
@@ -443,6 +455,7 @@ describe("provisionColdInfraMailbox", () => {
     mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
     mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
     mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+    mockCreateStalwartAccount.mockResolvedValue({ ok: true });
     mockUpdateMailboxAdminFields.mockResolvedValue({});
     mockUpdateMailboxStatusAdmin.mockResolvedValue({});
 
@@ -463,13 +476,20 @@ describe("provisionColdInfraMailbox", () => {
     expect(mockMarkMailboxSenderUsernameCreated).toHaveBeenCalledWith(
       "mbx-1"
     );
+    expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+      "user@send.example.com",
+      expect.any(String)
+    );
     expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
       "mbx-1",
       expect.objectContaining({
-        smtpHost: "smtp.azurecomm.net",
+        smtpHost: "mail.coldbirds.com",
         smtpPort: 587,
         smtpUsername: "user@send.example.com",
-        smtpPassword: "entra-smtp-password",
+        smtpPassword: expect.any(String),
+        imapHost: "mail.coldbirds.com",
+        imapPort: 993,
+        imapUsername: "user@send.example.com",
       })
     );
     expect(mockUpdateMailboxStatusAdmin).toHaveBeenCalledWith("mbx-1", "CREATED");
@@ -599,6 +619,96 @@ describe("provisionColdInfraMailbox", () => {
       mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
 
       await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow("reduces to empty");
+    });
+  });
+
+  // ─── Stalwart integration ──────────────────────────────────────────────────
+
+  describe("Stalwart account creation", () => {
+    const completedProvision = {
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    };
+
+    function setupHappyPath(imapPassword: string | null = null) {
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "user@send.example.com",
+        imapPassword,
+        domain: { id: DOMAIN_ID },
+        virtualProfile: null,
+      });
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+    }
+
+    it("calls createStalwartAccount with generated password when imapPassword is null", async () => {
+      setupHappyPath(null);
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+        "user@send.example.com",
+        expect.stringMatching(/^[0-9a-f]{32}$/),
+      );
+    });
+
+    it("reuses existing imapPassword on retry (idempotency)", async () => {
+      setupHappyPath("existing-imap-pw");
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+        "user@send.example.com",
+        "existing-imap-pw",
+      );
+    });
+
+    it("sets IMAP fields alongside SMTP fields in updateMailboxAdminFields", async () => {
+      setupHappyPath("existing-imap-pw");
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
+        "mbx-1",
+        expect.objectContaining({
+          imapHost: "mail.coldbirds.com",
+          imapPort: 993,
+          imapUsername: "user@send.example.com",
+          imapPassword: "existing-imap-pw",
+        }),
+      );
+    });
+
+    it("throws when Stalwart account creation fails", async () => {
+      setupHappyPath();
+      mockCreateStalwartAccount.mockResolvedValue({
+        ok: false,
+        error: "Stalwart is down",
+      });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+        "Failed to create Stalwart account: Stalwart is down",
+      );
+    });
+
+    it("does NOT call updateMailboxAdminFields when Stalwart step fails", async () => {
+      setupHappyPath();
+      mockCreateStalwartAccount.mockResolvedValue({ ok: false, error: "oops" });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow();
+      expect(mockUpdateMailboxAdminFields).not.toHaveBeenCalled();
     });
   });
 });

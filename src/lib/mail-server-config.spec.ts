@@ -58,4 +58,14 @@ describe("getMailPassword", () => {
   it("should return mailboxPassword for unknown providers", () => {
     expect(getMailPassword("UNKNOWN", "pass", "app")).toBe("pass");
   });
+
+  it("should return imapPassword for COLD_INFRA when present", () => {
+    expect(
+      getMailPassword("COLD_INFRA", "user-pw", null, "stalwart-imap-pw"),
+    ).toBe("stalwart-imap-pw");
+  });
+
+  it("should fall back to mailboxPassword for COLD_INFRA when imapPassword is missing", () => {
+    expect(getMailPassword("COLD_INFRA", "user-pw", null, null)).toBe("user-pw");
+  });
 });

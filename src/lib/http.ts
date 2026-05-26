@@ -66,6 +66,25 @@ export async function httpPatch<T>(
 }
 
 /**
+ * Typed PUT helper that returns `T | null`.
+ * Logs error context to aid debugging — never silently swallows failures.
+ */
+export async function httpPut<T>(
+  url: string,
+  data?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<T | null> {
+  try {
+    const res = await http.put<T>(url, data, config);
+    return res.data;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error(`[httpPut] ${url} failed:`, message);
+    return null;
+  }
+}
+
+/**
  * Typed DELETE helper that returns `T | null`.
  * Logs error context to aid debugging — never silently swallows failures.
  */

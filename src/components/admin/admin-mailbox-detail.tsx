@@ -62,6 +62,7 @@ interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
   readonly sequencers: AdminSequencerOption[];
   readonly initialColdInfraProvision?: ColdInfraProvisionStatus | null;
+  readonly acsSmtpPassword?: string | null;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -70,6 +71,7 @@ export function AdminMailboxDetail({
   mailbox,
   sequencers,
   initialColdInfraProvision,
+  acsSmtpPassword,
 }: AdminMailboxDetailProps) {
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
@@ -213,6 +215,7 @@ export function AdminMailboxDetail({
                 <IconDownload className="mr-1.5 size-4" />
                 Photo
               </Button>
+              {(mailbox.status === "ACTIVE" || isSuspended) && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
@@ -256,7 +259,8 @@ export function AdminMailboxDetail({
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-              {!mailbox.adminConfirmed && wizardComplete && (
+              )}
+              {!mailbox.adminConfirmed && (
                 <Button
                   size="sm"
                   className="shadow-sm"
@@ -276,6 +280,7 @@ export function AdminMailboxDetail({
         <ColdInfraProvisionPanel
           mailbox={mailbox}
           initialProvision={initialColdInfraProvision ?? null}
+          acsSmtpPassword={acsSmtpPassword}
         />
       )}
 

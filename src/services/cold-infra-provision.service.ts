@@ -34,8 +34,12 @@ import {
   type AzureVerificationRecords,
 } from "@/lib/azure-communication";
 import { addAzureVerificationRecords } from "@/services/cloudflare.service";
+import { randomBytes } from "crypto";
+import { createStalwartAccount } from "@/lib/stalwart";
 import {
-  AZURE_SMTP_ENTRA_CLIENT_SECRET,
+  STALWART_HOST,
+  STALWART_IMAP_PORT,
+  STALWART_SMTP_PORT,
 } from "@/lib/constants";
 import { toArmSafeLocalPart } from "@/lib/utils";
 import type { ColdInfraStatus } from "@/prisma/enums";
@@ -406,11 +410,29 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   }
   await markMailboxSenderUsernameCreated(mailboxId);
 
+  // Reuse existing IMAP password on retry — Stalwart PUT is upsert; regenerating
+  // would overwrite credentials the IMAP client may already be using.
+  const imapPassword =
+    mailbox.imapPassword ?? randomBytes(16).toString("hex");
+  const stalwartResult = await createStalwartAccount(
+    mailbox.emailAddress,
+    imapPassword,
+  );
+  if (!stalwartResult.ok) {
+    throw new Error(
+      `Failed to create Stalwart account: ${stalwartResult.error}`,
+    );
+  }
+
   await updateMailboxAdminFields(mailboxId, {
-    smtpHost: "smtp.azurecomm.net",
-    smtpPort: 587,
+    smtpHost: STALWART_HOST,
+    smtpPort: STALWART_SMTP_PORT,
     smtpUsername: finalEmail,
-    smtpPassword: AZURE_SMTP_ENTRA_CLIENT_SECRET,
+    smtpPassword: imapPassword,
+    imapHost: STALWART_HOST,
+    imapPort: STALWART_IMAP_PORT,
+    imapUsername: finalEmail,
+    imapPassword,
   });
   await updateMailboxStatusAdmin(mailboxId, "CREATED");
 }

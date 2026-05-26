@@ -903,12 +903,13 @@ describe("AdminQuickActivate", () => {
     await waitFor(() => { expect(screen.getByText(/Notes fail/)).toBeDefined(); });
   });
 
-  it("shows no sequencers error when array is empty", async () => {
+  it("skips sequencer and downstream steps gracefully when array is empty", async () => {
     mockUpdateAdminMailboxAction.mockResolvedValue({ success: true });
     const mb = makeMailbox({ totpSecret: "SEC", appPassword: "APP" });
     render(<AdminQuickActivate mailbox={mb} sequencers={[]} />);
     await act(async () => { fireEvent.click(screen.getAllByText("Quick Activate").find((el) => el.tagName === "BUTTON")!); });
-    await waitFor(() => { expect(screen.getByText(/No sequencers available/)).toBeDefined(); });
+    // All steps should reach a terminal state (no stuck spinner)
+    await waitFor(() => { expect(screen.queryByText(/No sequencers available/)).toBeNull(); });
   });
 
   it("pauses for sequencer selection with multiple sequencers", async () => {
@@ -1080,9 +1081,8 @@ describe("AdminMailboxDetail", () => {
     expect(screen.getByText("Confirmed")).toBeDefined();
   });
 
-  it("shows Confirm & Start Warmup button after wizard completes", async () => {
+  it("shows Confirm & Start Warmup button when not yet confirmed", () => {
     render(<AdminMailboxDetail mailbox={makeMailbox()} sequencers={defaultSequencers} />);
-    await act(async () => { fireEvent.click(screen.getByTestId("complete-wizard")); });
     expect(screen.getByText("Confirm & Start Warmup")).toBeDefined();
   });
 
@@ -1128,7 +1128,7 @@ describe("AdminMailboxDetail", () => {
     const orig = hookMod.useServerAction;
     hookMod.useServerAction = jest.fn<any>().mockReturnValue({ execute: jest.fn<any>(), isPending: true });
     try {
-      render(<AdminMailboxDetail mailbox={makeMailbox({ adminConfirmed: true })} sequencers={defaultSequencers} />);
+      render(<AdminMailboxDetail mailbox={makeMailbox({ adminConfirmed: true, status: "ACTIVE" })} sequencers={defaultSequencers} />);
       expect(screen.getAllByTestId("icon-IconLoader2").length).toBeGreaterThanOrEqual(1);
     } finally {
       hookMod.useServerAction = orig;
@@ -2387,7 +2387,8 @@ describe("AdminConfirmDialog (actual)", () => {
     render(
       <ActualConfirmDialog open={true} onOpenChange={jest.fn()} mailboxId="mbx-1" sequencers={defaultSequencers} onConfirmed={jest.fn()} />,
     );
-    expect(screen.getAllByText("Confirm & Start Warmup").length).toBeGreaterThanOrEqual(2);
+    // Title in header + button label (changes to "Confirm Only" when no seq selected)
+    expect(screen.getByText("Confirm & Start Warmup")).toBeDefined(); // title
     expect(screen.getByText(/This will mark the mailbox as confirmed/)).toBeDefined();
   });
 
@@ -2398,14 +2399,13 @@ describe("AdminConfirmDialog (actual)", () => {
     expect(screen.getByText(/This action cannot be undone/)).toBeDefined();
   });
 
-  it("shows error toast when confirming without sequencer selected", async () => {
+  it("shows 'Confirm Only' button when no sequencer selected", () => {
     render(
       <ActualConfirmDialog open={true} onOpenChange={jest.fn()} mailboxId="mbx-1" sequencers={defaultSequencers} onConfirmed={jest.fn()} />,
     );
-    // The button is disabled when no sequencer is selected, so we need to test directly.
-    // Instead, verify the button IS disabled:
-    const btns = screen.getAllByRole("button").filter((b) => b.textContent?.includes("Confirm & Start Warmup"));
-    expect((btns[0] as HTMLButtonElement).disabled).toBe(true);
+    // Button label reflects no sequencer selected — never disabled
+    const btn = screen.getByRole("button", { name: /Confirm Only/ });
+    expect((btn as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("confirms successfully after selecting sequencer", async () => {
@@ -2453,12 +2453,11 @@ describe("AdminConfirmDialog (actual)", () => {
     expect(screen.getByText(/SmartLead #1/)).toBeDefined();
   });
 
-  it("disables confirm button when no sequencer selected", () => {
+  it("shows 'Confirm Only' button when no sequencer selected (footer)", () => {
     render(
       <ActualConfirmDialog open={true} onOpenChange={jest.fn()} mailboxId="mbx-1" sequencers={defaultSequencers} onConfirmed={jest.fn()} />,
     );
-    const btns = screen.getAllByRole("button").filter((b) => b.textContent?.includes("Confirm & Start Warmup"));
-    expect((btns[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /Confirm Only/ })).toBeDefined();
   });
 
   it("cancel button calls onOpenChange(false)", () => {
@@ -4410,15 +4409,16 @@ describe("AdminQuickActivate (step failures & sequencer continue)", () => {
     expect(continueBtn.disabled).toBe(true);
   });
 
-  it("shows no-sequencers error when sequencers list is empty", async () => {
+  it("skips sequencer and downstream steps gracefully when sequencers list is empty", async () => {
     render(
       <AdminQuickActivate mailbox={makeMailbox()} sequencers={[]} />,
     );
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Quick Activate/ })); });
+    // Error message should NOT appear — steps are skipped, not failed
     await waitFor(() =>
       expect(
-        screen.getByText("No sequencers available. Create one first."),
-      ).toBeDefined(),
+        screen.queryByText("No sequencers available. Create one first."),
+      ).toBeNull(),
     );
   });
 

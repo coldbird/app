@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { updateDomainDnsStatus } from "@/services/domain.service";
 import { updateDomain } from "@/repositories/domain.repository";
 import type { AzureVerificationRecords } from "@/lib/azure-communication";
+import type { StalwartDnsRecord } from "@/lib/stalwart-zone-parser";
+import { STALWART_HOST } from "@/lib/constants";
 
 // ─── Cloudflare Client (singleton) ──────────────────────────────────────────
 
@@ -449,7 +451,12 @@ export async function addAzureVerificationRecords(
 
     const targetSpf = `v=spf1 include:spf.protection.outlook.com -all`;
 
-    const toCreate: Array<{ type: "TXT" | "CNAME"; name: string; content: string }> = [
+    const toCreate: Array<{
+      type: "TXT" | "CNAME" | "MX";
+      name: string;
+      content: string;
+      priority?: number;
+    }> = [
       {
         type: "TXT",
         name: verificationRecords.domainTxtName,
@@ -501,6 +508,31 @@ export async function addAzureVerificationRecords(
       }
     }
 
+    // MX: exactly one MX at the apex pointing to Stalwart. Delete extras, update if wrong.
+    const stalwartHostNorm = STALWART_HOST.toLowerCase().replace(/\.$/, "");
+    const allMxRecords = existingRecords.filter(
+      (r) => r.type === "MX" && normalizeName(r.name) === apexNorm,
+    );
+
+    if (allMxRecords.length === 0) {
+      toCreate.push({ type: "MX", name: domainName, content: STALWART_HOST, priority: 10 });
+    } else {
+      const [keepMx, ...dupMx] = allMxRecords;
+      for (const dup of dupMx) {
+        await cf.dns.records.delete(dup.id, { zone_id: zoneId });
+      }
+      if (keepMx.content.toLowerCase().replace(/\.$/, "") !== stalwartHostNorm) {
+        await cf.dns.records.update(keepMx.id, {
+          zone_id: zoneId,
+          type: "MX",
+          name: domainName,
+          content: STALWART_HOST,
+          priority: 10,
+          ttl: 1,
+        });
+      }
+    }
+
     for (const record of toCreate) {
       if (wouldConflict(record.type, record.name, record.content)) continue;
       try {
@@ -510,6 +542,7 @@ export async function addAzureVerificationRecords(
           name: record.name,
           content: record.content,
           ttl: 1,
+          ...(record.priority !== undefined ? { priority: record.priority } : {}),
         });
       } catch (createErr) {
         // 81053 = "A, AAAA, or CNAME record with that host already exists"
@@ -522,6 +555,142 @@ export async function addAzureVerificationRecords(
     return { success: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to add Azure verification records.";
+    return { success: false, error: message };
+  }
+}
+
+// ─── Stalwart-issued DNS sync ──────────────────────────────────────────────
+
+interface CfRecord {
+  id: string;
+  type: string;
+  name: string;
+  content: string;
+  priority?: number;
+}
+
+function normalizeHost(s: string): string {
+  return s.toLowerCase().replace(/\.$/, "").trim();
+}
+
+/**
+ * Returns a stable identity key for a record so we can correlate Stalwart's
+ * desired record with an existing Cloudflare record.
+ *   - DKIM TXT (under `*._domainkey.*`): keyed by (type, name)
+ *   - SPF TXT (apex, starts `v=spf1`):    keyed by (type, name, "v=spf1")
+ *   - DMARC TXT (`_dmarc.*`):             keyed by (type, name, "v=DMARC1")
+ *   - Generic TXT:                        keyed by (type, name, content)
+ *   - MX, CNAME:                          keyed by (type, name)
+ */
+function recordKey(rec: { type: string; name: string; content: string }): string {
+  const name = normalizeHost(rec.name);
+  if (rec.type === "TXT") {
+    if (name.includes("._domainkey.")) return `TXT|${name}|DKIM`;
+    if (rec.content.startsWith("v=spf1")) return `TXT|${name}|SPF`;
+    if (rec.content.startsWith("v=DMARC1")) return `TXT|${name}|DMARC`;
+    return `TXT|${name}|${rec.content}`;
+  }
+  return `${rec.type}|${name}`;
+}
+
+/**
+ * Syncs Stalwart-issued DNS records into a Cloudflare zone (idempotent) and
+ * confirms the records are readable via a follow-up zone list.
+ *
+ * Only the records relevant to mail (TXT, MX, CNAME) are written.  Existing
+ * records that match by `recordKey` are updated in place when content or
+ * priority differs; unmatched records are created.  Cloudflare-side rules
+ * about uniqueness (one CNAME per host, one SPF TXT per apex, etc.) are
+ * respected because the key collapses semantic duplicates.
+ *
+ * Returns `verified: true` only if every desired record is present in the
+ * post-sync read-back with matching content.  Missing or mismatched records
+ * are listed by name in `missing`.
+ */
+export async function syncStalwartDnsRecords(
+  zoneId: string,
+  records: readonly StalwartDnsRecord[],
+): Promise<ActionResult<{ verified: boolean; missing: string[] }>> {
+  const cf = getClient();
+  if (!cf) {
+    return { success: false, error: "Cloudflare API token is not configured." };
+  }
+  if (records.length === 0) {
+    return { success: true, data: { verified: true, missing: [] } };
+  }
+
+  try {
+    const initialList = await cf.dns.records.list({ zone_id: zoneId, per_page: 500 });
+    const existing = (initialList.result ?? []) as unknown as CfRecord[];
+    const existingByKey = new Map<string, CfRecord>();
+    for (const r of existing) {
+      existingByKey.set(recordKey({ ...r, name: normalizeHost(r.name) }), r);
+    }
+
+    for (const desired of records) {
+      const desiredContent =
+        desired.type === "CNAME" || desired.type === "MX"
+          ? normalizeHost(desired.content)
+          : desired.content;
+      const key = recordKey(desired);
+      const existingRec = existingByKey.get(key);
+
+      const payload = {
+        zone_id: zoneId,
+        type: desired.type,
+        name: desired.name,
+        content: desiredContent,
+        ttl: 1,
+        ...(desired.type === "MX" ? { priority: desired.priority } : {}),
+      } as const;
+
+      if (!existingRec) {
+        await cf.dns.records.create(payload);
+        continue;
+      }
+
+      const currentContent =
+        desired.type === "CNAME" || desired.type === "MX"
+          ? normalizeHost(existingRec.content)
+          : existingRec.content;
+      const contentDiffers = currentContent !== desiredContent;
+      const priorityDiffers =
+        desired.type === "MX" && existingRec.priority !== desired.priority;
+
+      if (contentDiffers || priorityDiffers) {
+        await cf.dns.records.update(existingRec.id, payload);
+      }
+    }
+
+    // ── Verify via read-back ─────────────────────────────────────────────
+    const after = await cf.dns.records.list({ zone_id: zoneId, per_page: 500 });
+    const afterList = (after.result ?? []) as unknown as CfRecord[];
+    const afterByKey = new Map<string, CfRecord>();
+    for (const r of afterList) {
+      afterByKey.set(recordKey({ ...r, name: normalizeHost(r.name) }), r);
+    }
+
+    const missing: string[] = [];
+    for (const desired of records) {
+      const got = afterByKey.get(recordKey(desired));
+      const desiredContent =
+        desired.type === "CNAME" || desired.type === "MX"
+          ? normalizeHost(desired.content)
+          : desired.content;
+      const gotContent = got
+        ? desired.type === "CNAME" || desired.type === "MX"
+          ? normalizeHost(got.content)
+          : got.content
+        : null;
+      if (!got || gotContent !== desiredContent) {
+        missing.push(`${desired.type} ${desired.name}`);
+      }
+    }
+
+    return { success: true, data: { verified: missing.length === 0, missing } };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to sync DNS records to Cloudflare.";
     return { success: false, error: message };
   }
 }

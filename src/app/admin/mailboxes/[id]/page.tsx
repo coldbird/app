@@ -44,6 +44,7 @@ export default async function AdminMailboxDetailPage({
             sequencers.map((s) => ({ id: s.id, name: s.name, type: s.type })),
           )}
           initialColdInfraProvision={serializeForClient(coldInfraProvision)}
+          acsSmtpPassword={mailbox.provider === "COLD_INFRA" ? (process.env.AZURE_SMTP_ENTRA_CLIENT_SECRET ?? null) : null}
         />
       </div>
     </div>
