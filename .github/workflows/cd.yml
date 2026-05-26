@@ -86,7 +86,23 @@ jobs:
           REDIS_URL: ${{ secrets.REDIS_URL }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_LOCATION: ${{ vars.AZURE_LOCATION }}
+          AZURE_SMTP_ENTRA_APP_ID: ${{ secrets.AZURE_SMTP_ENTRA_APP_ID }}
+          AZURE_SMTP_ENTRA_CLIENT_SECRET: ${{ secrets.AZURE_SMTP_ENTRA_CLIENT_SECRET }}
+          AZURE_SP_OBJECT_ID: ${{ secrets.AZURE_SP_OBJECT_ID }}
+          AZURE_SMTP_ENTRA_OBJECT_ID: ${{ secrets.AZURE_SMTP_ENTRA_OBJECT_ID }}
+          AZURE_SMTP_ROLE_DEFINITION_ID: ${{ secrets.AZURE_SMTP_ROLE_DEFINITION_ID }}
           NEXT_PUBLIC_AZURE_CLIENT_ID: ${{ vars['NEXT_PUBLIC_AZURE_CLIENT_ID'] }}
+          STALWART_BASE_URL: ${{ secrets.STALWART_BASE_URL }}
+          STALWART_API_KEY: ${{ secrets.STALWART_API_KEY }}
+          STALWART_HOST: ${{ vars.STALWART_HOST }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          IPINFO_TOKEN: ${{ secrets.IPINFO_TOKEN }}
+          NEXT_PUBLIC_IPINFO_TOKEN: ${{ vars.NEXT_PUBLIC_IPINFO_TOKEN }}
+          SPAM_TEST_API_URL: ${{ secrets.SPAM_TEST_API_URL }}
         run: |
           npm run deploy -- --stage production 2>&1 | tee deploy-output.log
           echo "DEPLOY_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"

@@ -33,6 +33,58 @@ export default $config({
         dns: false,
         cert: "arn:aws:acm:us-east-1:178795222962:certificate/6f0194bf-4a4f-46de-b07d-4ceb6644e55b",
       },
+      environment: {
+        // ── Auth ────────────────────────────────────────────────────────────
+        AUTH_SECRET: process.env.AUTH_SECRET ?? "",
+        AUTH_RESEND_KEY: process.env.AUTH_RESEND_KEY ?? "",
+        AUTH_URL: APP_URL,
+        AUTH_TRUST_HOST: "true",
+        // ── Database ────────────────────────────────────────────────────────
+        DATABASE_URL: process.env.DATABASE_URL ?? "",
+        // ── Cloudflare ──────────────────────────────────────────────────────
+        CLOUDFLARE_API_TOKEN: process.env.CLOUDFLARE_API_TOKEN ?? "",
+        CLOUDFLARE_ACCOUNT_ID: process.env.CLOUDFLARE_ACCOUNT_ID ?? "",
+        // ── Azure (provisioning + M365 OAuth) ───────────────────────────────
+        AZURE_CLIENT_ID: process.env.AZURE_CLIENT_ID ?? "",
+        AZURE_CLIENT_SECRET: process.env.AZURE_CLIENT_SECRET ?? "",
+        AZURE_SUBSCRIPTION_ID: process.env.AZURE_SUBSCRIPTION_ID ?? "",
+        AZURE_TENANT_ID: process.env.AZURE_TENANT_ID ?? "",
+        AZURE_LOCATION: process.env.AZURE_LOCATION ?? "eastus",
+        AZURE_SMTP_ENTRA_APP_ID: process.env.AZURE_SMTP_ENTRA_APP_ID ?? "",
+        AZURE_SMTP_ENTRA_CLIENT_SECRET: process.env.AZURE_SMTP_ENTRA_CLIENT_SECRET ?? "",
+        AZURE_SP_OBJECT_ID: process.env.AZURE_SP_OBJECT_ID ?? "",
+        AZURE_SMTP_ENTRA_OBJECT_ID: process.env.AZURE_SMTP_ENTRA_OBJECT_ID ?? "",
+        AZURE_SMTP_ROLE_DEFINITION_ID: process.env.AZURE_SMTP_ROLE_DEFINITION_ID ?? "",
+        // ── Stalwart mail server ─────────────────────────────────────────────
+        STALWART_BASE_URL: process.env.STALWART_BASE_URL ?? "",
+        STALWART_API_KEY: process.env.STALWART_API_KEY ?? "",
+        STALWART_HOST: process.env.STALWART_HOST ?? "mail.coldbirds.com",
+        // ── Resend / email ───────────────────────────────────────────────────
+        RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL ?? "",
+        // ── Twilio ──────────────────────────────────────────────────────────
+        TWILLIO_A_SID: process.env.TWILLIO_A_SID ?? "",
+        TWILLIO_AUTH_SECRET: process.env.TWILLIO_AUTH_SECRET ?? "",
+        TWILLIO_PRIMARY_TOKEN: process.env.TWILLIO_PRIMARY_TOKEN ?? "",
+        TWILLIO_FROM_NUMBER: process.env.TWILLIO_FROM_NUMBER ?? "",
+        // ── Admin ───────────────────────────────────────────────────────────
+        ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? "",
+        ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "",
+        // ── S3 + SQS ────────────────────────────────────────────────────────
+        AWS_S3_BUCKET: process.env.AWS_S3_BUCKET ?? "",
+        MAILBOX_CHECK_QUEUE_URL: mailboxConnectQueue.url,
+        // ── Cron ────────────────────────────────────────────────────────────
+        CRON_SECRET: process.env.CRON_SECRET ?? "",
+        // ── Redis ───────────────────────────────────────────────────────────
+        REDIS_URL: process.env.REDIS_URL ?? "",
+        // ── IPInfo ──────────────────────────────────────────────────────────
+        IPINFO_TOKEN: process.env.IPINFO_TOKEN ?? "",
+        // ── Spam test ───────────────────────────────────────────────────────
+        SPAM_TEST_API_URL: process.env.SPAM_TEST_API_URL ?? "",
+        // ── Public (baked in at build + available at runtime) ───────────────
+        NEXT_PUBLIC_APP_URL: APP_URL,
+        NEXT_PUBLIC_AZURE_CLIENT_ID: process.env.NEXT_PUBLIC_AZURE_CLIENT_ID ?? "",
+        NEXT_PUBLIC_IPINFO_TOKEN: process.env.NEXT_PUBLIC_IPINFO_TOKEN ?? "",
+      },
     });
 
     if (app.nodes.server) {
