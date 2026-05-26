@@ -249,5 +249,28 @@ describe("MailboxActions", () => {
       expect(result.success).toBe(false);
       expect(result.error).toBe("Mailbox not found.");
     });
+
+    it("should pass imapPassword for COLD_INFRA mailboxes", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_cold", provider: "COLD_INFRA" }),
+        appPassword: null,
+        imapPassword: "stalwart-secret",
+      });
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: { imap: { success: true }, smtp: { success: true } },
+      });
+
+      await verifyMailboxConnectionAction("mb_cold");
+
+      expect(mailVerify.verifyMailboxCredentials).toHaveBeenCalledWith(
+        "COLD_INFRA",
+        "mailbox@example.com",
+        "secure-password-123",
+        null,
+        undefined,
+        "stalwart-secret",
+      );
+    });
   });
 });

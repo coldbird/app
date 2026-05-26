@@ -130,6 +130,8 @@ export async function verifyMailboxConnectionAction(
       mailbox.emailAddress,
       mailbox.password,
       mailbox.appPassword,
+      undefined,
+      mailbox.imapPassword,
     );
   });
 }
