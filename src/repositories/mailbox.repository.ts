@@ -185,7 +185,7 @@ export async function createMailbox(data: {
   try{
     return await prisma.mailbox.create({ data });
   }catch(e){
-    console.log(JSON.stringify(e))
+    console.error(JSON.stringify(e))
     throw e
   }
 }

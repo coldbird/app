@@ -152,7 +152,8 @@ export function buildInvoiceLineItems(
     const lineDiscount = roundCents(bill.mailboxDiscount * proportion);
     const taxableValue = roundCents(rawTotal - lineDiscount);
     // Use configured billed price as rate when no mailboxes were purchased
-    const configuredRate = toNum(bill[PROVIDER_RATE_FIELD[provider]!] ?? 0);
+    const rateField = PROVIDER_RATE_FIELD[provider];
+    const configuredRate = rateField !== undefined ? toNum(bill[rateField] ?? 0) : 0;
     const rate = qty > 0 ? roundCents(rawTotal / qty) : configuredRate;
 
     const label = PROVIDER_LABELS[provider] ?? `${provider} Mailboxes`;

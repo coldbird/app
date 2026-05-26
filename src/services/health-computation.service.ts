@@ -104,22 +104,23 @@ export function computeMailboxHealth(
   const threshold = thresholds.inboxRateThreshold;
   const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-  if (hasSpamData) {
-    isDegraded = spamTestData!.inboxRate < threshold;
+  if (hasSpamData && spamTestData) {
+    isDegraded = spamTestData.inboxRate < threshold;
     if (isDegraded) {
-      degradationReason = `Spam test inbox rate ${pct(spamTestData!.inboxRate)} (below ${pct(threshold)} threshold)`;
+      degradationReason = `Spam test inbox rate ${pct(spamTestData.inboxRate)} (below ${pct(threshold)} threshold)`;
     }
   } else {
-    isDegraded = warmupInboxRate! < threshold;
+    const rate = warmupInboxRate ?? 0;
+    isDegraded = rate < threshold;
     if (isDegraded) {
-      degradationReason = `Warmup inbox rate ${pct(warmupInboxRate!)} (below ${pct(threshold)} threshold)`;
+      degradationReason = `Warmup inbox rate ${pct(rate)} (below ${pct(threshold)} threshold)`;
     }
   }
 
   // Health score = worst signal from available data
-  const effectiveInboxRate = hasSpamData
-    ? (warmupInboxRate !== null ? Math.min(warmupInboxRate, spamTestData!.inboxRate) : spamTestData!.inboxRate)
-    : warmupInboxRate!;
+  const effectiveInboxRate = (hasSpamData && spamTestData)
+    ? (warmupInboxRate !== null ? Math.min(warmupInboxRate, spamTestData.inboxRate) : spamTestData.inboxRate)
+    : (warmupInboxRate ?? 0);
   const healthScore = Math.round(effectiveInboxRate * 10000) / 10000;
 
   return {

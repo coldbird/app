@@ -161,7 +161,7 @@ async function stepPending(provision: ProvisionDTO, at: string): Promise<Provisi
 
 async function stepCreatingResourceGroup(provision: ProvisionDTO, at: string): Promise<ProvisionDTO> {
   const result = await createEmailCommunicationService(
-    provision.resourceGroup!,
+    provision.resourceGroup as string,
     provision.customerId
   );
   if (!result.ok) {
@@ -183,12 +183,12 @@ async function stepCreatingResourceGroup(provision: ProvisionDTO, at: string): P
 }
 
 async function stepCreatingEmailService(provision: ProvisionDTO, at: string): Promise<ProvisionDTO> {
-  const domainName = provision.azureDomainName!;
+  const domainName = provision.azureDomainName as string;
 
   // 1. Create Azure domain resource + get verification records
   const domainResult = await addCustomDomain(
-    provision.resourceGroup!,
-    provision.ecsName!,
+    provision.resourceGroup as string,
+    provision.ecsName as string,
     domainName
   );
   if (!domainResult.ok) {
@@ -218,8 +218,8 @@ async function stepCreatingEmailService(provision: ProvisionDTO, at: string): Pr
 
   // 3. Initiate Azure domain verification
   const verifyResult = await initiateDomainVerification(
-    provision.resourceGroup!,
-    provision.ecsName!,
+    provision.resourceGroup as string,
+    provision.ecsName as string,
     domainName
   );
   if (!verifyResult.ok) {
@@ -244,16 +244,16 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
     if (zoneId) {
       await addAzureVerificationRecords(
         zoneId,
-        provision.azureDomainName!,
+        provision.azureDomainName as string,
         provision.verificationRecords as unknown as AzureVerificationRecords
       );
     }
   }
 
   const statusResult = await checkDomainVerificationStatus(
-    provision.resourceGroup!,
-    provision.ecsName!,
-    provision.azureDomainName!
+    provision.resourceGroup as string,
+    provision.ecsName as string,
+    provision.azureDomainName as string
   );
 
   if (!statusResult.ok) {
@@ -270,7 +270,7 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
 
   // Verified — create ACS
   const acsResult = await createCommunicationService(
-    provision.resourceGroup!,
+    provision.resourceGroup as string,
     provision.customerId
   );
   if (!acsResult.ok) {
@@ -293,9 +293,9 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
 
 async function stepCreatingAcs(provision: ProvisionDTO, at: string): Promise<ProvisionDTO> {
   const result = await linkEmailDomainToAcs(
-    provision.resourceGroup!,
-    provision.acsName!,
-    provision.azureDomainId!
+    provision.resourceGroup as string,
+    provision.acsName as string,
+    provision.azureDomainId as string
   );
   if (!result.ok) {
     if (isStillProvisioning(result)) {
@@ -313,7 +313,7 @@ async function stepCreatingAcs(provision: ProvisionDTO, at: string): Promise<Pro
 }
 
 async function stepLinkingDomain(provision: ProvisionDTO, at: string): Promise<ProvisionDTO> {
-  const result = await assignSmtpEntraRole(provision.acsId!);
+  const result = await assignSmtpEntraRole(provision.acsId as string);
   if (!result.ok) {
     if (isStillProvisioning(result)) {
       return provision;
@@ -384,8 +384,8 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   // ─────────────────────────────────────────────────────────────────────────
 
   const result = await createSmtpUsername(
-    provision.resourceGroup!,
-    provision.acsName!,
+    provision.resourceGroup as string,
+    provision.acsName as string,
     finalEmail
   );
   if (!result.ok) {
@@ -393,9 +393,9 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   }
 
   const senderResult = await createSenderUsername(
-    provision.resourceGroup!,
-    provision.ecsName!,
-    provision.azureDomainName!,
+    provision.resourceGroup as string,
+    provision.ecsName as string,
+    provision.azureDomainName as string,
     finalEmail,
     mailbox.virtualProfile
       ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`.trim()

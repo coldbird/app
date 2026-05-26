@@ -54,14 +54,14 @@ export async function findMailboxesForConnectionCheck(): Promise<PlainAuthConnec
   return rows.map((row) => ({
     kind: "plain" as const,
     mailboxId: row.id,
-    smtpHost: row.smtpHost!,
-    smtpPort: row.smtpPort!,
-    smtpUsername: row.smtpUsername!,
-    smtpPassword: row.smtpPassword!,
-    imapHost: row.imapHost!,
-    imapPort: row.imapPort!,
-    imapUsername: row.imapUsername!,
-    imapPassword: row.imapPassword!,
+    smtpHost: row.smtpHost as string,
+    smtpPort: row.smtpPort as number,
+    smtpUsername: row.smtpUsername as string,
+    smtpPassword: row.smtpPassword as string,
+    imapHost: row.imapHost as string,
+    imapPort: row.imapPort as number,
+    imapUsername: row.imapUsername as string,
+    imapPassword: row.imapPassword as string,
   }));
 }
 
@@ -108,14 +108,14 @@ export async function findMailboxForConnectionCheckById(
   return {
     kind: "plain",
     mailboxId: row.id,
-    smtpHost: row.smtpHost!,
-    smtpPort: row.smtpPort!,
-    smtpUsername: row.smtpUsername!,
-    smtpPassword: row.smtpPassword!,
-    imapHost: row.imapHost!,
-    imapPort: row.imapPort!,
-    imapUsername: row.imapUsername!,
-    imapPassword: row.imapPassword!,
+    smtpHost: row.smtpHost as string,
+    smtpPort: row.smtpPort as number,
+    smtpUsername: row.smtpUsername as string,
+    smtpPassword: row.smtpPassword as string,
+    imapHost: row.imapHost as string,
+    imapPort: row.imapPort as number,
+    imapUsername: row.imapUsername as string,
+    imapPassword: row.imapPassword as string,
   };
 }
 
@@ -201,12 +201,12 @@ export async function findOAuthMailboxesForConnectionCheck(): Promise<OAuthMailb
   return rows.map((row) => ({
     id: row.id,
     emailAddress: row.emailAddress,
-    smtpHost: row.smtpHost!,
-    smtpPort: row.smtpPort!,
-    imapHost: row.imapHost!,
-    imapPort: row.imapPort!,
+    smtpHost: row.smtpHost as string,
+    smtpPort: row.smtpPort as number,
+    imapHost: row.imapHost as string,
+    imapPort: row.imapPort as number,
     oauthAccessToken: row.oauthAccessToken,
-    oauthRefreshToken: row.oauthRefreshToken!,
+    oauthRefreshToken: row.oauthRefreshToken as string,
     oauthTokenExpiresAt: row.oauthTokenExpiresAt,
   }));
 }
@@ -248,12 +248,12 @@ export async function findOAuthMailboxForConnectionCheckById(
   return {
     id: row.id,
     emailAddress: row.emailAddress,
-    smtpHost: row.smtpHost!,
-    smtpPort: row.smtpPort!,
-    imapHost: row.imapHost!,
-    imapPort: row.imapPort!,
+    smtpHost: row.smtpHost as string,
+    smtpPort: row.smtpPort as number,
+    imapHost: row.imapHost as string,
+    imapPort: row.imapPort as number,
     oauthAccessToken: row.oauthAccessToken,
-    oauthRefreshToken: row.oauthRefreshToken!,
+    oauthRefreshToken: row.oauthRefreshToken as string,
     oauthTokenExpiresAt: row.oauthTokenExpiresAt,
   };
 }
