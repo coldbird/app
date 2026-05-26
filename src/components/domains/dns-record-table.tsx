@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
-import { IconEdit, IconLock, IconCloud, IconCloudOff } from "@tabler/icons-react";
+import { IconEdit, IconLock, IconCloud, IconCloudOff, IconTrash } from "@tabler/icons-react";
 import { DNS_RECORD_TYPE_CONFIG } from "@/lib/ui-constants";
 import { TTL_OPTIONS, type DnsRecord } from "@/types/dns-record.types";
 import { DnsRecordForm } from "@/components/domains/dns-record-form";
+import { ConfirmDeleteDialog } from "@/components/shared";
+import { deleteDnsRecordAction } from "@/actions/dns-record.actions";
 
 interface DnsRecordTableProps {
   readonly records: readonly DnsRecord[];
@@ -30,10 +33,27 @@ function truncateContent(content: string, max = 50): string {
 
 export function DnsRecordTable({ records, domainId, domainName, editingEnabled, onRecordSaved }: DnsRecordTableProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<DnsRecord | null>(null);
+  const [isDeleting, startDeleteTransition] = useTransition();
 
   function handleSaved() {
     setEditingId(null);
     onRecordSaved();
+  }
+
+  function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    const id = deleteTarget.id;
+    startDeleteTransition(async () => {
+      const result = await deleteDnsRecordAction({ domainId, recordId: id });
+      if (result.success) {
+        toast.success("DNS record deleted.");
+        setDeleteTarget(null);
+        onRecordSaved();
+      } else {
+        toast.error(result.error ?? "Failed to delete DNS record.");
+      }
+    });
   }
 
   if (records.length === 0) {
@@ -50,7 +70,7 @@ export function DnsRecordTable({ records, domainId, domainName, editingEnabled, 
             <TableHead>Content</TableHead>
             <TableHead className="w-[70px] text-center">Proxy</TableHead>
             <TableHead className="w-[80px]">TTL</TableHead>
-            <TableHead className="w-[60px]" />
+            <TableHead className="w-[100px]" />
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -122,15 +142,26 @@ export function DnsRecordTable({ records, domainId, domainName, editingEnabled, 
                       <TooltipContent>NS records cannot be edited</TooltipContent>
                     </Tooltip>
                   ) : (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7"
-                      disabled={!editingEnabled}
-                      onClick={() => setEditingId(record.id)}
-                    >
-                      <IconEdit className="size-3.5" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7"
+                        disabled={!editingEnabled}
+                        onClick={() => setEditingId(record.id)}
+                      >
+                        <IconEdit className="size-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 text-destructive hover:text-destructive"
+                        disabled={!editingEnabled}
+                        onClick={() => setDeleteTarget(record)}
+                      >
+                        <IconTrash className="size-3.5" />
+                      </Button>
+                    </div>
                   )}
                 </TableCell>
               </TableRow>
@@ -138,6 +169,14 @@ export function DnsRecordTable({ records, domainId, domainName, editingEnabled, 
           })}
         </TableBody>
       </Table>
+      <ConfirmDeleteDialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
+        title="Delete DNS record?"
+        description={deleteTarget ? `This will permanently delete the ${deleteTarget.type} record "${deleteTarget.name}". This cannot be undone.` : ""}
+        onConfirm={handleConfirmDelete}
+        isPending={isDeleting}
+      />
     </TooltipProvider>
   );
 }

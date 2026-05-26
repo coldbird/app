@@ -4,7 +4,7 @@ import {
   findMailboxesPaginated,
   countMailboxesByStatusGroup,
 } from "@/repositories/mailbox.repository";
-import { findAllDomains } from "@/repositories/domain.repository";
+import { findDomainsWithFirstMailboxProvider } from "@/repositories/domain.repository";
 import { findAllVirtualProfiles } from "@/repositories/virtual-profile.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
 import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
@@ -54,7 +54,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
     isAdmin: isAdmin !== null ? isAdmin : undefined,
   };
 
-  const [result, statusCounts, allDomains, profiles, customers] = await Promise.all([
+  const [result, statusCounts, domainsWithProvider, profiles, customers] = await Promise.all([
     findMailboxesPaginated({ ...filters, page }),
     countMailboxesByStatusGroup({
       userId,
@@ -64,7 +64,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
       customerId: filters.customerId,
       virtualProfileId: filters.virtualProfileId,
     }),
-    findAllDomains(userId),
+    findDomainsWithFirstMailboxProvider(userId),
     findAllVirtualProfiles(userId),
     findAllCustomers(userId),
   ]);
@@ -86,10 +86,11 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
             })),
           )}
           domains={serializeForClient(
-            allDomains.map((d: { id: string; name: string; customerId: string }) => ({
+            domainsWithProvider.map((d) => ({
               id: d.id,
               name: d.name,
               customerId: d.customerId,
+              mailboxProvider: d.mailboxProvider,
             })),
           )}
           profiles={serializeForClient(

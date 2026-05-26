@@ -33,6 +33,8 @@ export type BillingProfileAvgAggregateOutputType = {
   outlookBilledPrice: runtime.Decimal | null
   smtpListedPrice: runtime.Decimal | null
   smtpBilledPrice: runtime.Decimal | null
+  coldinfraListedPrice: runtime.Decimal | null
+  coldinfraBilledPrice: runtime.Decimal | null
   vaCount: number | null
   vaRate: runtime.Decimal | null
   placementTestingRatePerMailbox: runtime.Decimal | null
@@ -45,6 +47,8 @@ export type BillingProfileSumAggregateOutputType = {
   outlookBilledPrice: runtime.Decimal | null
   smtpListedPrice: runtime.Decimal | null
   smtpBilledPrice: runtime.Decimal | null
+  coldinfraListedPrice: runtime.Decimal | null
+  coldinfraBilledPrice: runtime.Decimal | null
   vaCount: number | null
   vaRate: runtime.Decimal | null
   placementTestingRatePerMailbox: runtime.Decimal | null
@@ -71,6 +75,8 @@ export type BillingProfileMinAggregateOutputType = {
   outlookBilledPrice: runtime.Decimal | null
   smtpListedPrice: runtime.Decimal | null
   smtpBilledPrice: runtime.Decimal | null
+  coldinfraListedPrice: runtime.Decimal | null
+  coldinfraBilledPrice: runtime.Decimal | null
   vaEnabled: boolean | null
   vaCount: number | null
   vaRateType: string | null
@@ -102,6 +108,8 @@ export type BillingProfileMaxAggregateOutputType = {
   outlookBilledPrice: runtime.Decimal | null
   smtpListedPrice: runtime.Decimal | null
   smtpBilledPrice: runtime.Decimal | null
+  coldinfraListedPrice: runtime.Decimal | null
+  coldinfraBilledPrice: runtime.Decimal | null
   vaEnabled: boolean | null
   vaCount: number | null
   vaRateType: string | null
@@ -133,6 +141,8 @@ export type BillingProfileCountAggregateOutputType = {
   outlookBilledPrice: number
   smtpListedPrice: number
   smtpBilledPrice: number
+  coldinfraListedPrice: number
+  coldinfraBilledPrice: number
   vaEnabled: number
   vaCount: number
   vaRateType: number
@@ -152,6 +162,8 @@ export type BillingProfileAvgAggregateInputType = {
   outlookBilledPrice?: true
   smtpListedPrice?: true
   smtpBilledPrice?: true
+  coldinfraListedPrice?: true
+  coldinfraBilledPrice?: true
   vaCount?: true
   vaRate?: true
   placementTestingRatePerMailbox?: true
@@ -164,6 +176,8 @@ export type BillingProfileSumAggregateInputType = {
   outlookBilledPrice?: true
   smtpListedPrice?: true
   smtpBilledPrice?: true
+  coldinfraListedPrice?: true
+  coldinfraBilledPrice?: true
   vaCount?: true
   vaRate?: true
   placementTestingRatePerMailbox?: true
@@ -190,6 +204,8 @@ export type BillingProfileMinAggregateInputType = {
   outlookBilledPrice?: true
   smtpListedPrice?: true
   smtpBilledPrice?: true
+  coldinfraListedPrice?: true
+  coldinfraBilledPrice?: true
   vaEnabled?: true
   vaCount?: true
   vaRateType?: true
@@ -221,6 +237,8 @@ export type BillingProfileMaxAggregateInputType = {
   outlookBilledPrice?: true
   smtpListedPrice?: true
   smtpBilledPrice?: true
+  coldinfraListedPrice?: true
+  coldinfraBilledPrice?: true
   vaEnabled?: true
   vaCount?: true
   vaRateType?: true
@@ -252,6 +270,8 @@ export type BillingProfileCountAggregateInputType = {
   outlookBilledPrice?: true
   smtpListedPrice?: true
   smtpBilledPrice?: true
+  coldinfraListedPrice?: true
+  coldinfraBilledPrice?: true
   vaEnabled?: true
   vaCount?: true
   vaRateType?: true
@@ -370,6 +390,8 @@ export type BillingProfileGroupByOutputType = {
   outlookBilledPrice: runtime.Decimal
   smtpListedPrice: runtime.Decimal
   smtpBilledPrice: runtime.Decimal
+  coldinfraListedPrice: runtime.Decimal
+  coldinfraBilledPrice: runtime.Decimal
   vaEnabled: boolean
   vaCount: number
   vaRateType: string
@@ -424,6 +446,8 @@ export type BillingProfileWhereInput = {
   outlookBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFilter<"BillingProfile"> | boolean
   vaCount?: Prisma.IntFilter<"BillingProfile"> | number
   vaRateType?: Prisma.StringFilter<"BillingProfile"> | string
@@ -456,6 +480,8 @@ export type BillingProfileOrderByWithRelationInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaEnabled?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRateType?: Prisma.SortOrder
@@ -491,6 +517,8 @@ export type BillingProfileWhereUniqueInput = Prisma.AtLeast<{
   outlookBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFilter<"BillingProfile"> | boolean
   vaCount?: Prisma.IntFilter<"BillingProfile"> | number
   vaRateType?: Prisma.StringFilter<"BillingProfile"> | string
@@ -523,6 +551,8 @@ export type BillingProfileOrderByWithAggregationInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaEnabled?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRateType?: Prisma.SortOrder
@@ -562,6 +592,8 @@ export type BillingProfileScalarWhereWithAggregatesInput = {
   outlookBilledPrice?: Prisma.DecimalWithAggregatesFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalWithAggregatesFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalWithAggregatesFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalWithAggregatesFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalWithAggregatesFilter<"BillingProfile"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolWithAggregatesFilter<"BillingProfile"> | boolean
   vaCount?: Prisma.IntWithAggregatesFilter<"BillingProfile"> | number
   vaRateType?: Prisma.StringWithAggregatesFilter<"BillingProfile"> | string
@@ -592,6 +624,8 @@ export type BillingProfileCreateInput = {
   outlookBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: boolean
   vaCount?: number
   vaRateType?: string
@@ -624,6 +658,8 @@ export type BillingProfileUncheckedCreateInput = {
   outlookBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: boolean
   vaCount?: number
   vaRateType?: string
@@ -654,6 +690,8 @@ export type BillingProfileUpdateInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -686,6 +724,8 @@ export type BillingProfileUncheckedUpdateInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -717,6 +757,8 @@ export type BillingProfileCreateManyInput = {
   outlookBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: boolean
   vaCount?: number
   vaRateType?: string
@@ -747,6 +789,8 @@ export type BillingProfileUpdateManyMutationInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -778,6 +822,8 @@ export type BillingProfileUncheckedUpdateManyInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -814,6 +860,8 @@ export type BillingProfileCountOrderByAggregateInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaEnabled?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRateType?: Prisma.SortOrder
@@ -831,6 +879,8 @@ export type BillingProfileAvgOrderByAggregateInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRate?: Prisma.SortOrder
   placementTestingRatePerMailbox?: Prisma.SortOrder
@@ -857,6 +907,8 @@ export type BillingProfileMaxOrderByAggregateInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaEnabled?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRateType?: Prisma.SortOrder
@@ -888,6 +940,8 @@ export type BillingProfileMinOrderByAggregateInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaEnabled?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRateType?: Prisma.SortOrder
@@ -905,6 +959,8 @@ export type BillingProfileSumOrderByAggregateInput = {
   outlookBilledPrice?: Prisma.SortOrder
   smtpListedPrice?: Prisma.SortOrder
   smtpBilledPrice?: Prisma.SortOrder
+  coldinfraListedPrice?: Prisma.SortOrder
+  coldinfraBilledPrice?: Prisma.SortOrder
   vaCount?: Prisma.SortOrder
   vaRate?: Prisma.SortOrder
   placementTestingRatePerMailbox?: Prisma.SortOrder
@@ -970,6 +1026,8 @@ export type BillingProfileCreateWithoutUserInput = {
   outlookBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: boolean
   vaCount?: number
   vaRateType?: string
@@ -1000,6 +1058,8 @@ export type BillingProfileUncheckedCreateWithoutUserInput = {
   outlookBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: boolean
   vaCount?: number
   vaRateType?: string
@@ -1046,6 +1106,8 @@ export type BillingProfileUpdateWithoutUserInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1076,6 +1138,8 @@ export type BillingProfileUncheckedUpdateWithoutUserInput = {
   outlookBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   smtpBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraListedPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  coldinfraBilledPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   vaEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   vaCount?: Prisma.IntFieldUpdateOperationsInput | number
   vaRateType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1109,6 +1173,8 @@ export type BillingProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   outlookBilledPrice?: boolean
   smtpListedPrice?: boolean
   smtpBilledPrice?: boolean
+  coldinfraListedPrice?: boolean
+  coldinfraBilledPrice?: boolean
   vaEnabled?: boolean
   vaCount?: boolean
   vaRateType?: boolean
@@ -1141,6 +1207,8 @@ export type BillingProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   outlookBilledPrice?: boolean
   smtpListedPrice?: boolean
   smtpBilledPrice?: boolean
+  coldinfraListedPrice?: boolean
+  coldinfraBilledPrice?: boolean
   vaEnabled?: boolean
   vaCount?: boolean
   vaRateType?: boolean
@@ -1173,6 +1241,8 @@ export type BillingProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   outlookBilledPrice?: boolean
   smtpListedPrice?: boolean
   smtpBilledPrice?: boolean
+  coldinfraListedPrice?: boolean
+  coldinfraBilledPrice?: boolean
   vaEnabled?: boolean
   vaCount?: boolean
   vaRateType?: boolean
@@ -1205,6 +1275,8 @@ export type BillingProfileSelectScalar = {
   outlookBilledPrice?: boolean
   smtpListedPrice?: boolean
   smtpBilledPrice?: boolean
+  coldinfraListedPrice?: boolean
+  coldinfraBilledPrice?: boolean
   vaEnabled?: boolean
   vaCount?: boolean
   vaRateType?: boolean
@@ -1215,7 +1287,7 @@ export type BillingProfileSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BillingProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "companyName" | "addressLine1" | "addressLine2" | "city" | "state" | "country" | "postalCode" | "applyGst" | "gstNumber" | "gstStateCode" | "currency" | "billingStartDate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementTestingEnabled" | "placementTestingRatePerMailbox" | "createdAt" | "updatedAt", ExtArgs["result"]["billingProfile"]>
+export type BillingProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "companyName" | "addressLine1" | "addressLine2" | "city" | "state" | "country" | "postalCode" | "applyGst" | "gstNumber" | "gstStateCode" | "currency" | "billingStartDate" | "gsuiteListedPrice" | "gsuiteBilledPrice" | "outlookListedPrice" | "outlookBilledPrice" | "smtpListedPrice" | "smtpBilledPrice" | "coldinfraListedPrice" | "coldinfraBilledPrice" | "vaEnabled" | "vaCount" | "vaRateType" | "vaRate" | "placementTestingEnabled" | "placementTestingRatePerMailbox" | "createdAt" | "updatedAt", ExtArgs["result"]["billingProfile"]>
 export type BillingProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -1252,6 +1324,8 @@ export type $BillingProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
     outlookBilledPrice: runtime.Decimal
     smtpListedPrice: runtime.Decimal
     smtpBilledPrice: runtime.Decimal
+    coldinfraListedPrice: runtime.Decimal
+    coldinfraBilledPrice: runtime.Decimal
     vaEnabled: boolean
     vaCount: number
     vaRateType: string
@@ -1704,6 +1778,8 @@ export interface BillingProfileFieldRefs {
   readonly outlookBilledPrice: Prisma.FieldRef<"BillingProfile", 'Decimal'>
   readonly smtpListedPrice: Prisma.FieldRef<"BillingProfile", 'Decimal'>
   readonly smtpBilledPrice: Prisma.FieldRef<"BillingProfile", 'Decimal'>
+  readonly coldinfraListedPrice: Prisma.FieldRef<"BillingProfile", 'Decimal'>
+  readonly coldinfraBilledPrice: Prisma.FieldRef<"BillingProfile", 'Decimal'>
   readonly vaEnabled: Prisma.FieldRef<"BillingProfile", 'Boolean'>
   readonly vaCount: Prisma.FieldRef<"BillingProfile", 'Int'>
   readonly vaRateType: Prisma.FieldRef<"BillingProfile", 'String'>

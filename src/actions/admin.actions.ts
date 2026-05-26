@@ -5,6 +5,7 @@ import type { ActionResult } from "@/types";
 import {
   updateMailboxAdminSchema,
   confirmMailboxSchema,
+  confirmMailboxOnlySchema,
   adminLoginSchema,
   saveTotpSecretSchema,
   saveAppPasswordSchema,
@@ -16,6 +17,7 @@ import {
   getAdminMailbox,
   updateAdminMailbox,
   confirmAndConnectMailbox,
+  confirmMailboxOnly,
   saveTotpSecret,
   saveAppPassword,
   verifyCredentials,
@@ -37,8 +39,11 @@ import { updateMailboxStatus } from "@/repositories/mailbox.repository";
 import { withValidation } from "@/actions/helpers";
 import { validateAdminCredentials } from "@/lib/admin-auth";
 import { generateTotpCode } from "@/lib/totp";
-import { checkDomainDnsRecords } from "@/services/cloudflare.service";
+import { checkDomainDnsRecords, syncStalwartDnsRecords } from "@/services/cloudflare.service";
 import { cookies } from "next/headers";
+import { randomBytes } from "crypto";
+import { STALWART_HOST, STALWART_IMAP_PORT, STALWART_SMTP_PORT } from "@/lib/constants";
+import { createStalwartAccount, getStalwartDnsRecords, deleteStalwartAccount } from "@/lib/stalwart";
 import {
   createImpersonationToken,
   findAllLabels,
@@ -51,9 +56,13 @@ import {
   deleteAdminNote,
   adminSetPhoneVerified,
   adminSetWhatsappConsent,
+  findAdminMailboxById,
+  markMailboxSenderUsernameCreated,
+  updateMailboxAdminFields,
   type LabelItem,
   type AdminNoteItem,
 } from "@/repositories/admin.repository";
+import { findColdInfraByDomain } from "@/repositories/cold-infra.repository";
 
 const ADMIN_COOKIE_NAME = "admin_session";
 const ADMIN_COOKIE_VALUE = "authenticated";
@@ -189,6 +198,16 @@ export async function confirmMailboxAction(
   );
 }
 
+// ─── Confirm Only (no sequencer / warmup) ────────────────────────────────────
+
+export async function confirmMailboxOnlyAction(
+  data: { mailboxId: string },
+): Promise<ActionResult> {
+  return withValidation(confirmMailboxOnlySchema, data, (validated) =>
+    confirmMailboxOnly(validated.mailboxId),
+  );
+}
+
 // ─── DNS Record Check (DKIM + MX) ──────────────────────────────────────────
 
 export async function checkDomainDnsRecordsAction(
@@ -247,6 +266,12 @@ export async function hardDeleteDomainAction(id: string): Promise<ActionResult> 
 export async function hardDeleteMailboxAction(id: string): Promise<ActionResult> {
   try {
     const { hardDeleteMailbox } = await import("@/repositories/admin.repository");
+    // Clean up Stalwart account before removing DB record.
+    // Non-fatal: a Stalwart failure must not block the permanent delete.
+    const mailbox = await findAdminMailboxById(id);
+    if (mailbox?.imapHost === STALWART_HOST) {
+      await deleteStalwartAccount(mailbox.emailAddress).catch(() => {});
+    }
     await hardDeleteMailbox(id);
     revalidatePath("/admin/trash");
     return { success: true };
@@ -585,6 +610,283 @@ export async function triggerMailboxConnectionCheckAction(
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to enqueue connection check.";
+    return { success: false, error: message };
+  }
+}
+
+// ─── coldInfra Provisioning ──────────────────────────────────────────────────
+
+export async function startColdInfraProvisionAction(
+  domainId: string,
+  domainName: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { createColdInfraProvision } = await import(
+      "@/repositories/cold-infra.repository"
+    );
+    const customerId = await (async () => {
+      const { prisma } = await import("@/lib/db");
+      const domain = await prisma.domain.findUnique({
+        where: { id: domainId },
+        select: { customerId: true },
+      });
+      return domain?.customerId;
+    })();
+    if (!customerId) return { success: false, error: "Domain not found" };
+    await createColdInfraProvision(customerId, domainId, domainName);
+    revalidatePath(`/admin/mailboxes`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to start provision.";
+    return { success: false, error: message };
+  }
+}
+
+export async function provisionColdInfraMailboxAction(
+  mailboxId: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { provisionColdInfraMailbox } = await import(
+      "@/services/cold-infra-provision.service"
+    );
+    await provisionColdInfraMailbox(mailboxId);
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to provision mailbox.";
+    return { success: false, error: message };
+  }
+}
+
+export async function createSenderUsernameForMailboxAction(
+  mailboxId: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { createSenderUsername } = await import("@/lib/azure-communication");
+
+    const mailbox = await findAdminMailboxById(mailboxId);
+    if (!mailbox) return { success: false, error: "Mailbox not found" };
+
+    const provision = await findColdInfraByDomain(mailbox.domain.id);
+    if (!provision) return { success: false, error: "No provision record found" };
+    if (!provision.resourceGroup || !provision.ecsName || !provision.azureDomainName) {
+      return { success: false, error: "Provision record is missing Azure resource details" };
+    }
+
+    const result = await createSenderUsername(
+      provision.resourceGroup,
+      provision.ecsName,
+      provision.azureDomainName,
+      mailbox.emailAddress,
+      mailbox.virtualProfile
+        ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`.trim()
+        : undefined
+    );
+    if (!result.ok) return { success: false, error: result.error };
+
+    await markMailboxSenderUsernameCreated(mailboxId);
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create FROM address.";
+    return { success: false, error: message };
+  }
+}
+
+export async function rotateMailboxImapPasswordAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { updateMailboxAdminFields } = await import(
+      "@/repositories/admin.repository"
+    );
+    const { createStalwartAccount } = await import("@/lib/stalwart");
+
+    const mailbox = await findAdminMailboxById(mailboxId);
+    if (!mailbox) return { success: false, error: "Mailbox not found." };
+    if (mailbox.imapHost !== STALWART_HOST) {
+      return {
+        success: false,
+        error: "Mailbox is not provisioned via Stalwart.",
+      };
+    }
+
+    const newPassword = randomBytes(16).toString("hex");
+    const stalwartResult = await createStalwartAccount(
+      mailbox.emailAddress,
+      newPassword,
+    );
+    if (!stalwartResult.ok) {
+      return {
+        success: false,
+        error: `Stalwart password update failed: ${stalwartResult.error}`,
+      };
+    }
+
+    await updateMailboxAdminFields(mailboxId, { imapPassword: newPassword, smtpPassword: newPassword });
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to rotate IMAP password.";
+    return { success: false, error: message };
+  }
+}
+
+// ─── Test ACS relay SMTP connection ─────────────────────────────────────────
+
+export async function testAcsRelayAction(
+  mailboxId: string,
+): Promise<ActionResult<{ smtp: ActionResult }>> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { verifySmtpCredentials } = await import(
+      "@/services/mail-verify.service"
+    );
+
+    const mailbox = await findAdminMailboxById(mailboxId);
+    if (!mailbox) return { success: false, error: "Mailbox not found." };
+    if (!mailbox.smtpUsername) {
+      return { success: false, error: "Mailbox has no ACS SMTP username." };
+    }
+
+    const password = process.env.AZURE_SMTP_ENTRA_CLIENT_SECRET ?? "";
+    if (!password) {
+      return { success: false, error: "AZURE_SMTP_ENTRA_CLIENT_SECRET env var is not set." };
+    }
+
+    const smtp = await verifySmtpCredentials(
+      "smtp.azurecomm.net",
+      587,
+      mailbox.smtpUsername,
+      password,
+    );
+
+    return {
+      success: smtp.success,
+      data: { smtp },
+      error: smtp.success ? undefined : smtp.error,
+    };
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to test ACS relay.";
+    return { success: false, error: message };
+  }
+}
+
+// ─── Provision Stalwart account for existing mailbox ────────────────────────
+
+export async function provisionStalwartForMailboxAction(
+  mailboxId: string,
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const mailbox = await findAdminMailboxById(mailboxId);
+    if (!mailbox) return { success: false, error: "Mailbox not found." };
+
+    const username = mailbox.smtpUsername ?? mailbox.emailAddress;
+    const imapPassword =
+      mailbox.imapPassword ?? randomBytes(16).toString("hex");
+
+    const stalwartResult = await createStalwartAccount(
+      mailbox.emailAddress,
+      imapPassword,
+    );
+    if (!stalwartResult.ok) {
+      return { success: false, error: `Stalwart: ${stalwartResult.error}` };
+    }
+
+    await updateMailboxAdminFields(mailboxId, {
+      smtpHost: STALWART_HOST,
+      smtpPort: STALWART_SMTP_PORT,
+      smtpUsername: username,
+      smtpPassword: imapPassword,
+      imapHost: STALWART_HOST,
+      imapPort: STALWART_IMAP_PORT,
+      imapUsername: username,
+      imapPassword,
+    });
+
+    // ── DNS sync: pull records from Stalwart and upsert to Cloudflare ──
+    // Re-sync is not "complete" until the records Stalwart wants set are
+    // actually present in the Cloudflare zone (read-back verified).
+    const domain = mailbox.domain;
+    console.info("[provisionStalwart] DNS sync start", {
+      mailboxId,
+      domain: domain?.name,
+      cloudflareZoneId: domain?.cloudflareZoneId,
+    });
+    if (!domain?.cloudflareZoneId) {
+      return {
+        success: false,
+        error:
+          "Stalwart account synced, but the domain has no Cloudflare zone — DNS records cannot be written.",
+      };
+    }
+
+    const dnsResult = await getStalwartDnsRecords(domain.name);
+    console.info("[provisionStalwart] getStalwartDnsRecords", {
+      ok: dnsResult.ok,
+      recordCount: dnsResult.ok ? dnsResult.records.length : 0,
+      error: dnsResult.ok ? undefined : dnsResult.error,
+    });
+    if (!dnsResult.ok) {
+      return {
+        success: false,
+        error: `Stalwart account synced, but failed to fetch DNS records: ${dnsResult.error}`,
+      };
+    }
+
+    // Filter out SPF TXT records (content starts with v=spf1) to preserve Azure-provided SPF
+    const filteredRecords = dnsResult.records.filter(
+      (r) => !(r.type === "TXT" && r.content.startsWith("v=spf1"))
+    );
+    const syncResult = await syncStalwartDnsRecords(
+      domain.cloudflareZoneId,
+      filteredRecords,
+    );
+    console.info("[provisionStalwart] syncStalwartDnsRecords", {
+      success: syncResult.success,
+      verified: syncResult.data?.verified,
+      missing: syncResult.data?.missing,
+      error: syncResult.success ? undefined : syncResult.error,
+    });
+    if (!syncResult.success) {
+      return {
+        success: false,
+        error: `Stalwart account synced, but Cloudflare DNS sync failed: ${syncResult.error}`,
+      };
+    }
+    if (!syncResult.data?.verified) {
+      const missing = syncResult.data?.missing ?? [];
+      return {
+        success: false,
+        error: `Stalwart account synced, but DNS records did not verify in Cloudflare. Missing: ${missing.join(", ")}`,
+      };
+    }
+
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    console.error("[provisionStalwart] error", err);
+    const message =
+      err instanceof Error ? err.message : "Failed to provision Stalwart.";
     return { success: false, error: message };
   }
 }

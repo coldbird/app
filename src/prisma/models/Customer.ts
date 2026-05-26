@@ -227,6 +227,7 @@ export type CustomerWhereInput = {
   virtualProfiles?: Prisma.VirtualProfileListRelationFilter
   sequencers?: Prisma.SequencerListRelationFilter
   warmupStrategies?: Prisma.WarmupStrategyListRelationFilter
+  coldInfraProvisions?: Prisma.ColdInfraProvisionListRelationFilter
 }
 
 export type CustomerOrderByWithRelationInput = {
@@ -245,6 +246,7 @@ export type CustomerOrderByWithRelationInput = {
   virtualProfiles?: Prisma.VirtualProfileOrderByRelationAggregateInput
   sequencers?: Prisma.SequencerOrderByRelationAggregateInput
   warmupStrategies?: Prisma.WarmupStrategyOrderByRelationAggregateInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionOrderByRelationAggregateInput
 }
 
 export type CustomerWhereUniqueInput = Prisma.AtLeast<{
@@ -266,6 +268,7 @@ export type CustomerWhereUniqueInput = Prisma.AtLeast<{
   virtualProfiles?: Prisma.VirtualProfileListRelationFilter
   sequencers?: Prisma.SequencerListRelationFilter
   warmupStrategies?: Prisma.WarmupStrategyListRelationFilter
+  coldInfraProvisions?: Prisma.ColdInfraProvisionListRelationFilter
 }, "id" | "primaryDomain">
 
 export type CustomerOrderByWithAggregationInput = {
@@ -315,6 +318,7 @@ export type CustomerCreateInput = {
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateInput = {
@@ -332,6 +336,7 @@ export type CustomerUncheckedCreateInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUpdateInput = {
@@ -349,6 +354,7 @@ export type CustomerUpdateInput = {
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateInput = {
@@ -366,6 +372,7 @@ export type CustomerUncheckedUpdateInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyInput = {
@@ -571,6 +578,20 @@ export type CustomerUpdateOneWithoutWarmupStrategiesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutWarmupStrategiesInput, Prisma.CustomerUpdateWithoutWarmupStrategiesInput>, Prisma.CustomerUncheckedUpdateWithoutWarmupStrategiesInput>
 }
 
+export type CustomerCreateNestedOneWithoutColdInfraProvisionsInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedCreateWithoutColdInfraProvisionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutColdInfraProvisionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+}
+
+export type CustomerUpdateOneRequiredWithoutColdInfraProvisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CustomerCreateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedCreateWithoutColdInfraProvisionsInput>
+  connectOrCreate?: Prisma.CustomerCreateOrConnectWithoutColdInfraProvisionsInput
+  upsert?: Prisma.CustomerUpsertWithoutColdInfraProvisionsInput
+  connect?: Prisma.CustomerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CustomerUpdateToOneWithWhereWithoutColdInfraProvisionsInput, Prisma.CustomerUpdateWithoutColdInfraProvisionsInput>, Prisma.CustomerUncheckedUpdateWithoutColdInfraProvisionsInput>
+}
+
 export type CustomerCreateWithoutUserInput = {
   id?: string
   name: string
@@ -585,6 +606,7 @@ export type CustomerCreateWithoutUserInput = {
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutUserInput = {
@@ -601,6 +623,7 @@ export type CustomerUncheckedCreateWithoutUserInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutUserInput = {
@@ -659,6 +682,7 @@ export type CustomerCreateWithoutDomainsInput = {
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutDomainsInput = {
@@ -675,6 +699,7 @@ export type CustomerUncheckedCreateWithoutDomainsInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutDomainsInput = {
@@ -707,6 +732,7 @@ export type CustomerUpdateWithoutDomainsInput = {
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutDomainsInput = {
@@ -723,6 +749,7 @@ export type CustomerUncheckedUpdateWithoutDomainsInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutVirtualProfilesInput = {
@@ -739,6 +766,7 @@ export type CustomerCreateWithoutVirtualProfilesInput = {
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutVirtualProfilesInput = {
@@ -755,6 +783,7 @@ export type CustomerUncheckedCreateWithoutVirtualProfilesInput = {
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutVirtualProfilesInput = {
@@ -787,6 +816,7 @@ export type CustomerUpdateWithoutVirtualProfilesInput = {
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutVirtualProfilesInput = {
@@ -803,6 +833,7 @@ export type CustomerUncheckedUpdateWithoutVirtualProfilesInput = {
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutSequencersInput = {
@@ -819,6 +850,7 @@ export type CustomerCreateWithoutSequencersInput = {
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutSequencersInput = {
@@ -835,6 +867,7 @@ export type CustomerUncheckedCreateWithoutSequencersInput = {
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutSequencersInput = {
@@ -867,6 +900,7 @@ export type CustomerUpdateWithoutSequencersInput = {
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutSequencersInput = {
@@ -883,6 +917,7 @@ export type CustomerUncheckedUpdateWithoutSequencersInput = {
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateWithoutWarmupStrategiesInput = {
@@ -899,6 +934,7 @@ export type CustomerCreateWithoutWarmupStrategiesInput = {
   domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
   virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerUncheckedCreateWithoutWarmupStrategiesInput = {
@@ -915,6 +951,7 @@ export type CustomerUncheckedCreateWithoutWarmupStrategiesInput = {
   domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
   virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
   sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedCreateNestedManyWithoutCustomerInput
 }
 
 export type CustomerCreateOrConnectWithoutWarmupStrategiesInput = {
@@ -947,6 +984,7 @@ export type CustomerUpdateWithoutWarmupStrategiesInput = {
   domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutWarmupStrategiesInput = {
@@ -963,6 +1001,91 @@ export type CustomerUncheckedUpdateWithoutWarmupStrategiesInput = {
   domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerCreateWithoutColdInfraProvisionsInput = {
+  id?: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  notes?: string | null
+  primaryDomain?: string | null
+  status?: $Enums.CustomerStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCustomersInput
+  domains?: Prisma.DomainCreateNestedManyWithoutCustomerInput
+  virtualProfiles?: Prisma.VirtualProfileCreateNestedManyWithoutCustomerInput
+  sequencers?: Prisma.SequencerCreateNestedManyWithoutCustomerInput
+  warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerUncheckedCreateWithoutColdInfraProvisionsInput = {
+  id?: string
+  userId: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  notes?: string | null
+  primaryDomain?: string | null
+  status?: $Enums.CustomerStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  domains?: Prisma.DomainUncheckedCreateNestedManyWithoutCustomerInput
+  virtualProfiles?: Prisma.VirtualProfileUncheckedCreateNestedManyWithoutCustomerInput
+  sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutCustomerInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutCustomerInput
+}
+
+export type CustomerCreateOrConnectWithoutColdInfraProvisionsInput = {
+  where: Prisma.CustomerWhereUniqueInput
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedCreateWithoutColdInfraProvisionsInput>
+}
+
+export type CustomerUpsertWithoutColdInfraProvisionsInput = {
+  update: Prisma.XOR<Prisma.CustomerUpdateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedUpdateWithoutColdInfraProvisionsInput>
+  create: Prisma.XOR<Prisma.CustomerCreateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedCreateWithoutColdInfraProvisionsInput>
+  where?: Prisma.CustomerWhereInput
+}
+
+export type CustomerUpdateToOneWithWhereWithoutColdInfraProvisionsInput = {
+  where?: Prisma.CustomerWhereInput
+  data: Prisma.XOR<Prisma.CustomerUpdateWithoutColdInfraProvisionsInput, Prisma.CustomerUncheckedUpdateWithoutColdInfraProvisionsInput>
+}
+
+export type CustomerUpdateWithoutColdInfraProvisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCustomersNestedInput
+  domains?: Prisma.DomainUpdateManyWithoutCustomerNestedInput
+  virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
+  sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+}
+
+export type CustomerUncheckedUpdateWithoutColdInfraProvisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  primaryDomain?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumCustomerStatusFieldUpdateOperationsInput | $Enums.CustomerStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  domains?: Prisma.DomainUncheckedUpdateManyWithoutCustomerNestedInput
+  virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
+  sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerCreateManyUserInput = {
@@ -991,6 +1114,7 @@ export type CustomerUpdateWithoutUserInput = {
   virtualProfiles?: Prisma.VirtualProfileUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateWithoutUserInput = {
@@ -1007,6 +1131,7 @@ export type CustomerUncheckedUpdateWithoutUserInput = {
   virtualProfiles?: Prisma.VirtualProfileUncheckedUpdateManyWithoutCustomerNestedInput
   sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutCustomerNestedInput
   warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutCustomerNestedInput
+  coldInfraProvisions?: Prisma.ColdInfraProvisionUncheckedUpdateManyWithoutCustomerNestedInput
 }
 
 export type CustomerUncheckedUpdateManyWithoutUserInput = {
@@ -1031,6 +1156,7 @@ export type CustomerCountOutputType = {
   virtualProfiles: number
   sequencers: number
   warmupStrategies: number
+  coldInfraProvisions: number
 }
 
 export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1038,6 +1164,7 @@ export type CustomerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   virtualProfiles?: boolean | CustomerCountOutputTypeCountVirtualProfilesArgs
   sequencers?: boolean | CustomerCountOutputTypeCountSequencersArgs
   warmupStrategies?: boolean | CustomerCountOutputTypeCountWarmupStrategiesArgs
+  coldInfraProvisions?: boolean | CustomerCountOutputTypeCountColdInfraProvisionsArgs
 }
 
 /**
@@ -1078,6 +1205,13 @@ export type CustomerCountOutputTypeCountWarmupStrategiesArgs<ExtArgs extends run
   where?: Prisma.WarmupStrategyWhereInput
 }
 
+/**
+ * CustomerCountOutputType without action
+ */
+export type CustomerCountOutputTypeCountColdInfraProvisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ColdInfraProvisionWhereInput
+}
+
 
 export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1095,6 +1229,7 @@ export type CustomerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   virtualProfiles?: boolean | Prisma.Customer$virtualProfilesArgs<ExtArgs>
   sequencers?: boolean | Prisma.Customer$sequencersArgs<ExtArgs>
   warmupStrategies?: boolean | Prisma.Customer$warmupStrategiesArgs<ExtArgs>
+  coldInfraProvisions?: boolean | Prisma.Customer$coldInfraProvisionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customer"]>
 
@@ -1146,6 +1281,7 @@ export type CustomerInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   virtualProfiles?: boolean | Prisma.Customer$virtualProfilesArgs<ExtArgs>
   sequencers?: boolean | Prisma.Customer$sequencersArgs<ExtArgs>
   warmupStrategies?: boolean | Prisma.Customer$warmupStrategiesArgs<ExtArgs>
+  coldInfraProvisions?: boolean | Prisma.Customer$coldInfraProvisionsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CustomerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1163,6 +1299,7 @@ export type $CustomerPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     virtualProfiles: Prisma.$VirtualProfilePayload<ExtArgs>[]
     sequencers: Prisma.$SequencerPayload<ExtArgs>[]
     warmupStrategies: Prisma.$WarmupStrategyPayload<ExtArgs>[]
+    coldInfraProvisions: Prisma.$ColdInfraProvisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1574,6 +1711,7 @@ export interface Prisma__CustomerClient<T, Null = never, ExtArgs extends runtime
   virtualProfiles<T extends Prisma.Customer$virtualProfilesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$virtualProfilesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VirtualProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sequencers<T extends Prisma.Customer$sequencersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$sequencersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SequencerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   warmupStrategies<T extends Prisma.Customer$warmupStrategiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$warmupStrategiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WarmupStrategyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  coldInfraProvisions<T extends Prisma.Customer$coldInfraProvisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Customer$coldInfraProvisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ColdInfraProvisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2107,6 +2245,30 @@ export type Customer$warmupStrategiesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.WarmupStrategyScalarFieldEnum | Prisma.WarmupStrategyScalarFieldEnum[]
+}
+
+/**
+ * Customer.coldInfraProvisions
+ */
+export type Customer$coldInfraProvisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ColdInfraProvision
+   */
+  select?: Prisma.ColdInfraProvisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ColdInfraProvision
+   */
+  omit?: Prisma.ColdInfraProvisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ColdInfraProvisionInclude<ExtArgs> | null
+  where?: Prisma.ColdInfraProvisionWhereInput
+  orderBy?: Prisma.ColdInfraProvisionOrderByWithRelationInput | Prisma.ColdInfraProvisionOrderByWithRelationInput[]
+  cursor?: Prisma.ColdInfraProvisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ColdInfraProvisionScalarFieldEnum | Prisma.ColdInfraProvisionScalarFieldEnum[]
 }
 
 /**

@@ -173,6 +173,31 @@ describe("ReplyActions", () => {
       expect(result.success).toBe(true);
     });
 
+    it("should skip resolveUidByMessageId when uid is provided directly", async () => {
+      mailboxRepo.findMailboxById.mockResolvedValue(buildMailbox({ id: "mb_1" }));
+      imapMessages.fetchEmailByUid.mockResolvedValue({
+        uid: 42,
+        from: { address: "sender@example.com" },
+        subject: "Direct UID test",
+        htmlBody: "<p>Hi</p>",
+      });
+
+      const result = await getEmailDetail({
+        mailboxId: "mb_1",
+        folder: "INBOX",
+        messageId: "<CAK9PDN2+special@mail.gmail.com>",
+        uid: 42,
+      });
+
+      expect(result.success).toBe(true);
+      expect(imapMessages.resolveUidByMessageId).not.toHaveBeenCalled();
+      expect(imapMessages.fetchEmailByUid).toHaveBeenCalledWith(
+        expect.anything(),
+        "INBOX",
+        42,
+      );
+    });
+
     it("should return error when mailbox not found", async () => {
       mailboxRepo.findMailboxById.mockResolvedValue(null);
       const result = await getEmailDetail({

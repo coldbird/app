@@ -89,6 +89,30 @@ export async function findAllDomains(userId: string) {
   });
 }
 
+export async function findDomainsWithFirstMailboxProvider(userId: string) {
+  const rows = await prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: {
+      id: true,
+      name: true,
+      customerId: true,
+      mailboxes: {
+        take: 1,
+        where: { deletedAt: null },
+        select: { provider: true },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+  return rows.map((d) => ({
+    id: d.id,
+    name: d.name,
+    customerId: d.customerId,
+    mailboxProvider: d.mailboxes[0]?.provider ?? null,
+  }));
+}
+
 export async function findDomainsByCustomerId(customerId: string, userId: string) {
   return prisma.domain.findMany({
     where: { customerId, ...notDeleted, customer: { userId } },
@@ -262,4 +286,15 @@ export async function findUserDomainNames(userId: string): Promise<string[]> {
     select: { name: true },
   });
   return domains.map((d) => d.name);
+}
+
+/** Return the Cloudflare zone ID for a domain (admin use, no user scope). */
+export async function findDomainCloudflareZoneById(
+  id: string
+): Promise<string | null> {
+  const domain = await prisma.domain.findUnique({
+    where: { id },
+    select: { cloudflareZoneId: true },
+  });
+  return domain?.cloudflareZoneId ?? null;
 }

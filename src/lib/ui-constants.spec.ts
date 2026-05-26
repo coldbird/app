@@ -59,7 +59,7 @@ describe("Config map completeness", () => {
   });
 
   it("MAILBOX_PROVIDER_CONFIG should have all providers", () => {
-    expect(Object.keys(MAILBOX_PROVIDER_CONFIG)).toEqual(["GSUITE", "MICROSOFT365", "SMTP"]);
+    expect(Object.keys(MAILBOX_PROVIDER_CONFIG)).toEqual(["GSUITE", "MICROSOFT365", "SMTP", "COLD_INFRA"]);
   });
 
   it("MAILBOX_PROVIDER_OPTIONS should match config keys", () => {

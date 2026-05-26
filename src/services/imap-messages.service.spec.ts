@@ -75,6 +75,42 @@ describe("resolveUidByMessageId", () => {
     expect(result).toBeNull();
     expect(client.logout).toHaveBeenCalled();
   });
+
+  it("falls back to bare message-id (no angle brackets) when bracketed search returns empty", async () => {
+    const searchMock = jest.fn<any>()
+      .mockResolvedValueOnce([])    // first call with brackets → empty
+      .mockResolvedValueOnce([77]); // second call without brackets → found
+    const client = mockImapClient({ search: searchMock });
+
+    const result = await resolveUidByMessageId(
+      config,
+      "INBOX",
+      "<CAK9PDN2+special@mail.gmail.com>",
+    );
+
+    expect(result).toBe(77);
+    expect(searchMock).toHaveBeenCalledTimes(2);
+    expect(searchMock).toHaveBeenNthCalledWith(
+      1,
+      { header: { "Message-ID": "<CAK9PDN2+special@mail.gmail.com>" } },
+      { uid: true },
+    );
+    expect(searchMock).toHaveBeenNthCalledWith(
+      2,
+      { header: { "Message-ID": "CAK9PDN2+special@mail.gmail.com" } },
+      { uid: true },
+    );
+  });
+
+  it("does not retry bare search when messageId has no angle brackets", async () => {
+    const searchMock = jest.fn<any>().mockResolvedValue([]);
+    mockImapClient({ search: searchMock });
+
+    const result = await resolveUidByMessageId(config, "INBOX", "bare-id@example.com");
+
+    expect(result).toBeNull();
+    expect(searchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ─── fetchEmailByUid ────────────────────────────────────────────────────────

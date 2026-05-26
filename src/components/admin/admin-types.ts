@@ -24,7 +24,9 @@ export interface AdminMailboxRow {
   readonly oauthTokenExpiresAt: string | null;
   readonly connectionError: string | null;
   readonly lastConnectionCheck: string | null;
+  readonly senderUsernameCreated: boolean;
   readonly createdAt: string;
+  readonly domainId: string;
   readonly domain: {
     readonly id: string;
     readonly name: string;

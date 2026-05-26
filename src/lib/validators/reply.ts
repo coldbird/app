@@ -14,6 +14,7 @@ export const fetchEmailSchema = z.object({
   mailboxId: z.string().min(1, "Mailbox ID is required."),
   folder: z.string().min(1, "Folder is required."),
   messageId: z.string().min(1, "Message ID is required."),
+  uid: z.coerce.number().int().positive().optional(),
 });
 
 export const searchEmailsSchema = z.object({

@@ -38,6 +38,10 @@ export const confirmMailboxSchema = z.object({
   sequencerId: idSchema,
 });
 
+export const confirmMailboxOnlySchema = z.object({
+  mailboxId: idSchema,
+});
+
 import { updateMailboxWarmupOverridesSchema } from "./warmup-strategy";
 
 /** Schema for updating warmup config on a single mailbox — re-uses shared warmup validators */

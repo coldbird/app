@@ -8,6 +8,7 @@ export interface MailboxCounts {
   readonly gsuite: number;
   readonly outlook: number;
   readonly smtp: number;
+  readonly coldinfra: number;
   readonly total: number;
 }
 
@@ -41,6 +42,8 @@ export interface SerializedBillingProfile {
   readonly outlookBilledPrice: number;
   readonly smtpListedPrice: number;
   readonly smtpBilledPrice: number;
+  readonly coldinfraListedPrice: number;
+  readonly coldinfraBilledPrice: number;
   readonly vaEnabled: boolean;
   readonly vaCount: number;
   readonly vaRateType: VaRateType;
@@ -116,7 +119,7 @@ export interface BillingPaymentDetailsEmailData {
 export interface BillLineItem {
   readonly mailboxId: string;
   readonly emailAddress: string;
-  /** 'GSUITE' | 'MICROSOFT365' | 'SMTP' */
+  /** 'GSUITE' | 'MICROSOFT365' | 'SMTP' | 'COLD_INFRA' */
   readonly provider: string;
   readonly customerId: string;
   readonly customerName: string;

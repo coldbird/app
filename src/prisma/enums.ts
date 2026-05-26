@@ -49,10 +49,27 @@ export type Gender = (typeof Gender)[keyof typeof Gender]
 export const MailboxProvider = {
   GSUITE: 'GSUITE',
   MICROSOFT365: 'MICROSOFT365',
-  SMTP: 'SMTP'
+  SMTP: 'SMTP',
+  COLD_INFRA: 'COLD_INFRA'
 } as const
 
 export type MailboxProvider = (typeof MailboxProvider)[keyof typeof MailboxProvider]
+
+
+export const ColdInfraStatus = {
+  PENDING: 'PENDING',
+  CREATING_RESOURCE_GROUP: 'CREATING_RESOURCE_GROUP',
+  CREATING_EMAIL_SERVICE: 'CREATING_EMAIL_SERVICE',
+  ADDING_DOMAIN: 'ADDING_DOMAIN',
+  VERIFYING_DOMAIN: 'VERIFYING_DOMAIN',
+  CREATING_ACS: 'CREATING_ACS',
+  LINKING_DOMAIN: 'LINKING_DOMAIN',
+  ASSIGNING_ROLE: 'ASSIGNING_ROLE',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type ColdInfraStatus = (typeof ColdInfraStatus)[keyof typeof ColdInfraStatus]
 
 
 export const MailboxStatus = {

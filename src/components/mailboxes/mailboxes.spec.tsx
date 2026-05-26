@@ -2845,6 +2845,13 @@ describe("CreateMailboxForm — additional", () => {
 
   it("selects provider when radio clicked", () => {
     render(<RealCreateMailboxForm {...formProps} />);
+    // Provider section is only visible after a domain is selected
+    const opts = screen.getAllByRole("option");
+    const acmeOpt = opts.find((o) => o.textContent?.includes("Acme Corp"));
+    if (acmeOpt) fireEvent.click(acmeOpt);
+    const opts2 = screen.getAllByRole("option");
+    const domOpt = opts2.find((o) => o.textContent?.includes("acme.com"));
+    if (domOpt) fireEvent.click(domOpt);
     const msRadio = screen.getByText("Microsoft 365").closest("label");
     if (msRadio) fireEvent.click(msRadio);
     const radioInputs = msRadio?.querySelectorAll("input[type='radio']");
@@ -3713,6 +3720,13 @@ describe("CreateMailboxForm — coverage boost", () => {
 
   it("changes provider selection", () => {
     render(<RealCreateMailboxForm {...formProps} />);
+    // Provider section is only visible after a domain is selected
+    const opts = screen.getAllByRole("option");
+    const acmeOpt = opts.find((o) => o.textContent?.includes("Acme Corp"));
+    if (acmeOpt) fireEvent.click(acmeOpt);
+    const opts2 = screen.getAllByRole("option");
+    const domOpt = opts2.find((o) => o.textContent?.includes("acme.com"));
+    if (domOpt) fireEvent.click(domOpt);
     const radios = screen.getAllByRole("radio");
     // Click the second provider (MICROSOFT365)
     if (radios.length > 1) fireEvent.click(radios[1]);
@@ -4652,6 +4666,13 @@ describe("CreateMailboxForm — function coverage boost", () => {
 
   it("changing provider radio updates state", () => {
     render(<RealCreateMailboxForm {...formProps} />);
+    // Provider section is only visible after a domain is selected
+    const opts = screen.getAllByRole("option");
+    const acmeOpt = opts.find((o) => o.textContent?.includes("Acme Corp"));
+    if (acmeOpt) fireEvent.click(acmeOpt);
+    const opts2 = screen.getAllByRole("option");
+    const domOpt = opts2.find((o) => o.textContent?.includes("acme.com"));
+    if (domOpt) fireEvent.click(domOpt);
     // Find MICROSOFT365 radio and click it (default is GSUITE)
     const radioInputs = screen.getAllByRole("radio") as HTMLInputElement[];
     const ms365Radio = radioInputs.find((r) => r.value === "MICROSOFT365");
@@ -4985,6 +5006,13 @@ describe("CreateMailboxForm — uncovered branches", () => {
     uiConsts.MAILBOX_PROVIDER_OPTIONS.push("UNKNOWN_PROVIDER");
 
     render(<RealCreateMailboxForm {...formProps} />);
+    // Provider section is only visible after a domain is selected
+    const opts = screen.getAllByRole("option");
+    const acmeOpt = opts.find((o) => o.textContent?.includes("Acme Corp"));
+    if (acmeOpt) fireEvent.click(acmeOpt);
+    const opts2 = screen.getAllByRole("option");
+    const domOpt = opts2.find((o) => o.textContent?.includes("acme.com"));
+    if (domOpt) fireEvent.click(domOpt);
     // Should render "?" for the unknown provider's icon
     expect(screen.getByText("?")).toBeDefined();
     // Should render the raw provider name as label fallback

@@ -41,6 +41,20 @@ enum MailboxProvider {
   GSUITE
   MICROSOFT365
   SMTP
+  COLD_INFRA
+}
+
+enum ColdInfraStatus {
+  PENDING
+  CREATING_RESOURCE_GROUP
+  CREATING_EMAIL_SERVICE
+  ADDING_DOMAIN
+  VERIFYING_DOMAIN
+  CREATING_ACS
+  LINKING_DOMAIN
+  ASSIGNING_ROLE
+  COMPLETED
+  FAILED
 }
 
 enum MailboxStatus {
@@ -434,11 +448,12 @@ model Customer {
   primaryDomain String?
   status        CustomerStatus @default(ACTIVE)
 
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  domains         Domain[]
-  virtualProfiles VirtualProfile[]
-  sequencers      Sequencer[]
-  warmupStrategies WarmupStrategy[]
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domains             Domain[]
+  virtualProfiles     VirtualProfile[]
+  sequencers          Sequencer[]
+  warmupStrategies    WarmupStrategy[]
+  coldInfraProvisions ColdInfraProvision[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -466,9 +481,10 @@ model Domain {
   degradedMailboxCount   Int     @default(0)        // Count of degraded mailboxes
   totalActiveMailboxCount Int    @default(0)        // Count of active mailboxes
 
-  customer      Customer       @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  mailboxes     Mailbox[]
-  dnsEditTokens DnsEditToken[]
+  customer           Customer            @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  mailboxes          Mailbox[]
+  dnsEditTokens      DnsEditToken[]
+  coldInfraProvision ColdInfraProvision?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -556,6 +572,11 @@ model Mailbox {
   // Connection check fields
   connectionError       String?           // Last SMTP/IMAP error from connection check
   lastConnectionCheck   DateTime?         // Timestamp of last connection check run
+
+  // Tracks whether the Azure MailFrom (Sender Username) has been registered
+  // for this specific mailbox. Per-mailbox because each mailbox needs its own
+  // FROM address on the shared ECS domain.
+  senderUsernameCreated Boolean @default(false)
 
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
@@ -941,12 +962,14 @@ model BillingProfile {
 
   // Provider pricing (pre-tax, per mailbox per month, USD)
   // vaRateType: "MONTHLY" | "DAILY" | "HOURLY"
-  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
-  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
-  outlookListedPrice Decimal @db.Decimal(10, 2)
-  outlookBilledPrice Decimal @db.Decimal(10, 2)
-  smtpListedPrice    Decimal @db.Decimal(10, 2)
-  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+  gsuiteListedPrice      Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice      Decimal @db.Decimal(10, 2)
+  outlookListedPrice     Decimal @db.Decimal(10, 2)
+  outlookBilledPrice     Decimal @db.Decimal(10, 2)
+  smtpListedPrice        Decimal @db.Decimal(10, 2)
+  smtpBilledPrice        Decimal @db.Decimal(10, 2)
+  coldinfraListedPrice   Decimal @db.Decimal(10, 2) @default(1.50)
+  coldinfraBilledPrice   Decimal @db.Decimal(10, 2) @default(1.50)
 
   // Virtual assistant
   vaEnabled  Boolean @default(false)
@@ -982,12 +1005,14 @@ model MonthlyBill {
   applyGst Boolean
   gstRate  Decimal @db.Decimal(5, 4) @default(0.18)
 
-  gsuiteListedPrice  Decimal @db.Decimal(10, 2)
-  gsuiteBilledPrice  Decimal @db.Decimal(10, 2)
-  outlookListedPrice Decimal @db.Decimal(10, 2)
-  outlookBilledPrice Decimal @db.Decimal(10, 2)
-  smtpListedPrice    Decimal @db.Decimal(10, 2)
-  smtpBilledPrice    Decimal @db.Decimal(10, 2)
+  gsuiteListedPrice      Decimal @db.Decimal(10, 2)
+  gsuiteBilledPrice      Decimal @db.Decimal(10, 2)
+  outlookListedPrice     Decimal @db.Decimal(10, 2)
+  outlookBilledPrice     Decimal @db.Decimal(10, 2)
+  smtpListedPrice        Decimal @db.Decimal(10, 2)
+  smtpBilledPrice        Decimal @db.Decimal(10, 2)
+  coldinfraListedPrice   Decimal @db.Decimal(10, 2) @default(1.50)
+  coldinfraBilledPrice   Decimal @db.Decimal(10, 2) @default(1.50)
 
   vaEnabled  Boolean
   vaCount    Int     @default(0)
@@ -1057,6 +1082,44 @@ model UserLabel {
   @@id([userId, labelId])
   @@index([userId])
   @@index([labelId])
+}
+
+// ─── coldInfra Provisioning ───────────────────────────────────────────────────
+
+model ColdInfraProvision {
+  id         String          @id @default(cuid())
+  customerId String                                // FK to Customer (non-unique: one per domain, many per customer)
+  domainId   String          @unique               // FK to Domain (one provision per domain)
+  status     ColdInfraStatus @default(PENDING)
+
+  // Azure resource identifiers
+  resourceGroup   String?
+  ecsName         String? // Email Communication Service name
+  ecsId           String? // Email Communication Service resource ID
+  acsName         String? // Azure Communication Services name
+  acsId           String? // Azure Communication Services resource ID
+  azureDomainName String? // custom domain name as registered in ECS
+  azureDomainId   String? // Azure domain resource ID
+
+  // DNS verification records returned by Azure (TXT + DKIM CNAMEs)
+  verificationRecords Json?
+
+  // Step-level audit log: { step: string, status: "ok"|"error"|"pending", at: string, error?: string }[]
+  stepLog      Json?
+  errorMessage String?  @db.Text
+  failedStep   String?
+
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  domain   Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([status])
 }
 
 // ─── Admin Notes ──────────────────────────────────────────────────────────────

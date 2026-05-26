@@ -10,6 +10,7 @@
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/admin.repository");
+jest.mock("@/repositories/mailbox-connect.repository");
 jest.mock("@/services/sequencer.service");
 jest.mock("@/services/mail-verify.service");
 jest.mock("@/services/warmup-overrides.service");
@@ -40,6 +41,7 @@ import {
   saveAppPassword,
   verifyCredentials,
   confirmAndConnectMailbox,
+  confirmMailboxOnly,
   adminEnableMailboxWarmup,
   adminDisableMailboxWarmup,
   updateMailboxPasswordAsAdmin,
@@ -109,6 +111,10 @@ const ctdGuard = require("@/services/sequencer-providers/ctd-guard") as {
 const warmupOverrides = require("@/services/warmup-overrides.service") as {
   persistWarmupOverrides: jest.Mock<any>;
   toIncomingConfig: jest.Mock<any>;
+};
+
+const connectRepo = require("@/repositories/mailbox-connect.repository") as {
+  updateMailboxConnectionResult: jest.Mock<any>;
 };
 
 describe("AdminService", () => {
@@ -215,19 +221,39 @@ describe("AdminService", () => {
   // ─── Verify Credentials ───────────────────────────────────────────────────
 
   describe("verifyCredentials", () => {
-    it("should verify IMAP/SMTP credentials", async () => {
+    beforeEach(() => {
+      connectRepo.updateMailboxConnectionResult.mockResolvedValue(undefined);
+    });
+
+    it("should verify IMAP/SMTP credentials and persist connected=true", async () => {
       adminRepo.findAdminMailboxById.mockResolvedValue(
         buildMailbox({ id: "mb_1", provider: "GSUITE", emailAddress: "test@example.com" }),
       );
       mailVerify.verifyMailboxCredentials.mockResolvedValue({
         success: true,
-        data: { imap: true, smtp: true },
+        data: { imap: { success: true }, smtp: { success: true } },
       });
 
       const result = await verifyCredentials("mb_1");
 
       expect(result.success).toBe(true);
-      expect(result.data).toEqual({ imap: true, smtp: true });
+      expect(connectRepo.updateMailboxConnectionResult).toHaveBeenCalledWith("mb_1", true, undefined);
+    });
+
+    it("should persist connected=false and error when credentials fail", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(
+        buildMailbox({ id: "mb_1", provider: "GSUITE", emailAddress: "test@example.com" }),
+      );
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: false,
+        error: "SMTP auth failed",
+        data: { imap: { success: false }, smtp: { success: false } },
+      });
+
+      const result = await verifyCredentials("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(connectRepo.updateMailboxConnectionResult).toHaveBeenCalledWith("mb_1", false, "SMTP auth failed");
     });
 
     it("should fail if mailbox not found", async () => {
@@ -236,6 +262,7 @@ describe("AdminService", () => {
       const result = await verifyCredentials("nonexistent");
 
       expect(result.success).toBe(false);
+      expect(connectRepo.updateMailboxConnectionResult).not.toHaveBeenCalled();
     });
   });
 
@@ -359,6 +386,111 @@ describe("AdminService", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("sequencer connection failed");
+    });
+  });
+
+  // ─── confirmMailboxOnly ────────────────────────────────────────────────────
+
+  describe("confirmMailboxOnly", () => {
+    it("confirms the mailbox without connecting to a sequencer", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "cust_1" },
+        appPassword: "app-pass",
+        imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
+        smtpUsername: null, smtpPassword: null, imapUsername: null, imapPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+
+      const result = await confirmMailboxOnly("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({ smtpHost: "smtp.gmail.com" }),
+      );
+      // No sequencer call
+      expect(sequencerService.connectMailboxToSequencer).not.toHaveBeenCalled();
+    });
+
+    it("fails if mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+      const result = await confirmMailboxOnly("nonexistent");
+      expect(result.success).toBe(false);
+    });
+
+    it("fails if already confirmed", async () => {
+      const mailbox = { ...buildMailbox({ id: "mb_1" }), domain: { customerId: "c" }, adminConfirmed: true };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      const result = await confirmMailboxOnly("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("already confirmed");
+    });
+
+    it("fails if password is not configured", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
+        domain: { customerId: "c" },
+        adminConfirmed: false,
+        appPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      mailConfig.getMailPassword.mockReturnValueOnce(null);
+      const result = await confirmMailboxOnly("mb_1");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("password is not configured");
+    });
+
+    it("uses imapPassword (not plain password) for COLD_INFRA mailbox", async () => {
+      // COLD_INFRA is not in the base mock — add it for this test
+      (mailConfig.PROVIDER_MAIL_CONFIG as Record<string, unknown>)["COLD_INFRA"] = {
+        smtpHost: "mail.coldbirds.com", smtpPort: 587,
+        imapHost: "mail.coldbirds.com", imapPort: 993,
+      };
+      const mailbox = {
+        ...buildMailbox({ id: "mb_ci", provider: "COLD_INFRA" }),
+        domain: { customerId: "cust_1" },
+        password: "plain-password",
+        imapPassword: "stalwart-secret-xyz",
+        appPassword: null,
+        imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
+        smtpUsername: null, smtpPassword: null, imapUsername: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      mailConfig.getMailPassword.mockReturnValueOnce("stalwart-secret-xyz");
+
+      const result = await confirmMailboxOnly("mb_ci");
+
+      expect(result.success).toBe(true);
+      expect(mailConfig.getMailPassword).toHaveBeenCalledWith(
+        "COLD_INFRA",
+        "plain-password",
+        null,
+        "stalwart-secret-xyz",
+      );
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_ci",
+        expect.objectContaining({ smtpPassword: "stalwart-secret-xyz", imapPassword: "stalwart-secret-xyz" }),
+      );
+      delete (mailConfig.PROVIDER_MAIL_CONFIG as Record<string, unknown>)["COLD_INFRA"];
+    });
+
+    it("confirms M365 OAuth mailbox without password", async () => {
+      const mailbox = {
+        ...buildMailbox({ id: "mb_1", provider: "MICROSOFT365" }),
+        domain: { customerId: "c" },
+        adminConfirmed: false,
+        oauthAccessToken: "tok",
+        imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
+        smtpUsername: null, smtpPassword: null, imapUsername: null, imapPassword: null,
+      };
+      adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+      const result = await confirmMailboxOnly("mb_1");
+      expect(result.success).toBe(true);
+      expect(sequencerService.connectMailboxToSequencer).not.toHaveBeenCalled();
     });
   });
 
@@ -1386,6 +1518,7 @@ describe("AdminService", () => {
         null,
         null,
         "oauth-token",
+        undefined,
       );
     });
 
@@ -1408,6 +1541,7 @@ describe("AdminService", () => {
         expect.any(String),
         "pass",
         null,
+        undefined,
         undefined,
       );
       expect(adminRepo.findMailboxOAuthFields).not.toHaveBeenCalled();

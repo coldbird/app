@@ -48,7 +48,7 @@ const allLabels = [
 const existingNote = {
   id: "note_1",
   content: "First note",
-  createdAt: "2026-01-01T10:00:00.000Z",
+  createdAt: new Date("2026-01-01T10:00:00.000Z"),
 };
 
 function setup(overrides = {}) {
@@ -129,7 +129,7 @@ describe("UserManageSheet", () => {
     mockFetchNotes.mockResolvedValue({ success: true, data: [] });
     mockAddNote.mockResolvedValue({
       success: true,
-      data: { id: "n_new", content: "Hello world", createdAt: new Date().toISOString() },
+      data: { id: "n_new", content: "Hello world", createdAt: new Date() },
     });
 
     render(<UserManageSheet {...defaultProps} />);

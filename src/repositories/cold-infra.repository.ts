@@ -1,0 +1,112 @@
+import { prisma } from "@/lib/db";
+import type { ColdInfraStatus } from "@/prisma/enums";
+import type { Prisma } from "@/prisma/client";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export type StepLogEntry = {
+  readonly step: string;
+  readonly status: "ok" | "error" | "pending";
+  readonly at: string; // ISO-8601
+  readonly error?: string;
+};
+
+export type ColdInfraProvisionPatch = {
+  readonly resourceGroup?: string;
+  readonly ecsName?: string;
+  readonly ecsId?: string;
+  readonly acsName?: string;
+  readonly acsId?: string;
+  readonly azureDomainName?: string;
+  readonly azureDomainId?: string;
+  readonly verificationRecords?: Prisma.InputJsonValue;
+};
+
+// ─── Queries ─────────────────────────────────────────────────────────────────
+
+export async function findColdInfraByDomain(domainId: string) {
+  return prisma.coldInfraProvision.findUnique({ where: { domainId } });
+}
+
+export async function findCompletedInfraByCustomer(customerId: string) {
+  return prisma.coldInfraProvision.findFirst({
+    where: { customerId, status: "COMPLETED" },
+    select: {
+      id: true,
+      resourceGroup: true,
+      ecsName: true,
+      ecsId: true,
+      acsName: true,
+      acsId: true,
+    },
+  });
+}
+
+// ─── Mutations ───────────────────────────────────────────────────────────────
+
+export async function createColdInfraProvision(
+  customerId: string,
+  domainId: string,
+  domainName: string
+) {
+  return prisma.coldInfraProvision.create({
+    data: {
+      customerId,
+      domainId,
+      azureDomainName: domainName,
+      status: "PENDING",
+      startedAt: new Date(),
+    },
+  });
+}
+
+export async function updateColdInfraStatus(
+  id: string,
+  status: ColdInfraStatus,
+  patch?: ColdInfraProvisionPatch
+) {
+  return prisma.coldInfraProvision.update({
+    where: { id },
+    data: patch ? { status, ...patch } : { status },
+  });
+}
+
+const MAX_STEP_LOG_ENTRIES = 15;
+
+export async function appendStepLog(id: string, entry: StepLogEntry) {
+  const current = await prisma.coldInfraProvision.findUnique({
+    where: { id },
+    select: { stepLog: true },
+  });
+
+  const existing: StepLogEntry[] = Array.isArray(current?.stepLog)
+    ? (current.stepLog as unknown as StepLogEntry[])
+    : [];
+
+  const updated = [...existing, entry].slice(-MAX_STEP_LOG_ENTRIES);
+
+  return prisma.coldInfraProvision.update({
+    where: { id },
+    data: {
+      stepLog: updated as unknown as Prisma.InputJsonValue,
+    },
+  });
+}
+
+export async function markColdInfraFailed(
+  id: string,
+  failedStep: string,
+  errorMessage: string
+) {
+  return prisma.coldInfraProvision.update({
+    where: { id },
+    data: { status: "FAILED", failedStep, errorMessage },
+  });
+}
+
+export async function markColdInfraCompleted(id: string) {
+  return prisma.coldInfraProvision.update({
+    where: { id },
+    data: { status: "COMPLETED", completedAt: new Date() },
+  });
+}

@@ -34,10 +34,11 @@ export const MAILBOX_PROVIDER_CONFIG: Record<string, { icon: string; label: stri
   GSUITE: { icon: "G", label: "Google Workspace" },
   MICROSOFT365: { icon: "M", label: "Microsoft 365" },
   SMTP: { icon: "S", label: "SMTP" },
+  COLD_INFRA: { icon: "C", label: "coldInfra" },
 } satisfies Record<MailboxProvider, { icon: string; label: string }>;
 
 /** Mailbox provider values as an array for iteration */
-export const MAILBOX_PROVIDER_OPTIONS = ["GSUITE", "MICROSOFT365", "SMTP"] as const;
+export const MAILBOX_PROVIDER_OPTIONS = ["GSUITE", "MICROSOFT365", "SMTP", "COLD_INFRA"] as const;
 
 /** DNS status badge variant mapping */
 export const DNS_STATUS_VARIANT: Record<string, "default" | "destructive" | "secondary"> = {

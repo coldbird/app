@@ -11,6 +11,7 @@ import {
   listDnsRecordsAction,
   createDnsRecordAction,
   updateDnsRecordAction,
+  deleteDnsRecordAction,
   requestDnsEditOtpAction,
   verifyDnsEditOtpAction,
   getDnsEditSessionAction,
@@ -24,6 +25,7 @@ const dnsService = require("@/services/dns-record.service") as {
   getDnsRecords: jest.Mock<any>;
   createDnsRecord: jest.Mock<any>;
   updateDnsRecord: jest.Mock<any>;
+  deleteDnsRecord: jest.Mock<any>;
   requestDnsEditOtp: jest.Mock<any>;
   verifyDnsEditOtp: jest.Mock<any>;
   getDnsEditSession: jest.Mock<any>;
@@ -95,6 +97,24 @@ describe("DnsRecordActions", () => {
         proxied: false,
       });
       expect(result.success).toBe(true);
+    });
+  });
+
+  describe("deleteDnsRecordAction", () => {
+    it("should delegate to deleteDnsRecord", async () => {
+      dnsService.deleteDnsRecord.mockResolvedValue({ success: true });
+
+      const result = await deleteDnsRecordAction({
+        domainId: "dom_1",
+        recordId: "rec_1",
+      });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail validation when recordId is missing", async () => {
+      const result = await deleteDnsRecordAction({ domainId: "dom_1" });
+      expect(result.success).toBe(false);
     });
   });
 

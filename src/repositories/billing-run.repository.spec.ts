@@ -66,6 +66,8 @@ describe("createMonthlyBill", () => {
     outlookBilledPrice: 5,
     smtpListedPrice: 5,
     smtpBilledPrice: 5,
+    coldinfraListedPrice: 1.5,
+    coldinfraBilledPrice: 1.5,
     vaEnabled: false,
     vaCount: 0,
     vaRateType: "MONTHLY",

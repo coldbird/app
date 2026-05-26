@@ -114,11 +114,17 @@ export async function getEmailDetail(
       return { success: false, error: "Mailbox not found or IMAP not configured." };
     }
 
-    const uid = await resolveUidByMessageId(
-      resolved.imapConfig,
-      data.folder,
-      data.messageId,
-    );
+    // Prefer UID lookup (direct, no IMAP SEARCH) when the caller already
+    // knows the UID from the email list. Fall back to HEADER search for
+    // URL-loaded emails where only the messageId is available.
+    let uid: number | null = data.uid ?? null;
+    if (!uid) {
+      uid = await resolveUidByMessageId(
+        resolved.imapConfig,
+        data.folder,
+        data.messageId,
+      );
+    }
     if (!uid) {
       return { success: false, error: "Email not found." };
     }

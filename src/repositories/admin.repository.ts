@@ -188,8 +188,10 @@ export async function findAdminMailboxById(id: string) {
       oauthTokenExpiresAt: true,
       connectionError: true,
       lastConnectionCheck: true,
+      senderUsernameCreated: true,
       createdAt: true,
       updatedAt: true,
+      domainId: true,
       domain: { select: { id: true, name: true, nameserverStatus: true, customerId: true, cloudflareZoneId: true } },
       virtualProfile: {
         select: { id: true, firstName: true, lastName: true, photoUrl: true },
@@ -223,6 +225,30 @@ export async function updateMailboxAdminFields(
   },
 ) {
   return prisma.mailbox.update({ where: { id }, data });
+}
+
+/**
+ * Update the status of a mailbox (admin-level, no user scope).
+ */
+export async function updateMailboxStatusAdmin(id: string, status: string) {
+  return prisma.mailbox.update({ where: { id }, data: { status: status as MailboxStatus } });
+}
+
+/**
+ * Rename a mailbox email address (used by ARM-safe enforcement before Azure provisioning).
+ */
+export async function updateMailboxEmailAddress(id: string, emailAddress: string) {
+  return prisma.mailbox.update({ where: { id }, data: { emailAddress } });
+}
+
+/**
+ * Mark a mailbox's Azure MailFrom (sender username) as registered.
+ */
+export async function markMailboxSenderUsernameCreated(id: string) {
+  return prisma.mailbox.update({
+    where: { id },
+    data: { senderUsernameCreated: true },
+  });
 }
 
 /**

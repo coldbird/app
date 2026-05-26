@@ -1311,7 +1311,7 @@ describe("EmailList", () => {
     await act(async () => { render(<Comp {...baseListProps} onSelectEmail={onSelect} />); });
     await waitFor(() => { expect(screen.getByText("Test Subject")).toBeDefined(); });
     fireEvent.click(screen.getByText("Test Subject"));
-    expect(onSelect).toHaveBeenCalledWith("<sel@test.com>");
+    expect(onSelect).toHaveBeenCalledWith(email.uid, "<sel@test.com>");
   });
 });
 
@@ -1334,6 +1334,7 @@ describe("ReplyMailboxClient", () => {
     initialFolder: "INBOX",
     initialQuery: "",
     initialMessageId: null,
+    initialUid: null,
     initialHideWarmup: false,
   };
 
@@ -2148,6 +2149,7 @@ describe("ReplyMailboxClient — extended coverage", () => {
     initialFolder: "INBOX",
     initialQuery: "",
     initialMessageId: null,
+    initialUid: null,
     initialHideWarmup: false,
   };
 
@@ -2499,6 +2501,7 @@ describe("ReplyMailboxClient — reloadFolders custom error (branch L66)", () =>
     initialFolder: "INBOX",
     initialQuery: "",
     initialMessageId: null,
+    initialUid: null,
     initialHideWarmup: false,
   };
 

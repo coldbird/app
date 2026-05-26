@@ -110,3 +110,38 @@ export const AUTH_TRUST_HOST = process.env.AUTH_TRUST_HOST === 'true' ? true : f
 
 export const AUTH_URL =
   process.env.AUTH_URL ?? "https://app.coldbirds.com";
+
+// ─── Azure Communication Services ───────────────────────────────────────────
+
+export const AZURE_SUBSCRIPTION_ID = process.env.AZURE_SUBSCRIPTION_ID ?? "";
+export const AZURE_TENANT_ID = process.env.AZURE_TENANT_ID ?? "";
+export const AZURE_CLIENT_ID = process.env.AZURE_CLIENT_ID ?? "";
+export const AZURE_CLIENT_SECRET = process.env.AZURE_CLIENT_SECRET ?? "";
+export const AZURE_LOCATION = process.env.AZURE_LOCATION ?? "eastus";
+export const AZURE_SMTP_ENTRA_APP_ID = process.env.AZURE_SMTP_ENTRA_APP_ID ?? "";
+export const AZURE_SMTP_ENTRA_CLIENT_SECRET =
+  process.env.AZURE_SMTP_ENTRA_CLIENT_SECRET ?? "";
+/**
+ * Object ID of the **provisioning** service principal (Enterprise App → Object ID).
+ * Used to auto-assign the Contributor role on first run.
+ * Run: az ad sp show --id $AZURE_CLIENT_ID --query id -o tsv
+ */
+export const AZURE_SP_OBJECT_ID = process.env.AZURE_SP_OBJECT_ID ?? "";
+/** Object ID of the Entra service principal used for SMTP auth (not the app client ID). */
+export const AZURE_SMTP_ENTRA_OBJECT_ID =
+  process.env.AZURE_SMTP_ENTRA_OBJECT_ID ?? "";
+/**
+ * Role definition ID for the RBAC role assigned to the Entra SMTP service principal
+ * on the ACS resource. Default is the built-in "Contributor" role.
+ * Look up at: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles
+ */
+export const AZURE_SMTP_ROLE_DEFINITION_ID =
+  process.env.AZURE_SMTP_ROLE_DEFINITION_ID ??
+  "b24988ac-6180-42a0-ab88-20f7382dd24c"; // Contributor
+
+// ─── Stalwart Mail Server ────────────────────────────────────────────────────
+export const STALWART_BASE_URL = process.env.STALWART_BASE_URL ?? "";
+export const STALWART_API_KEY = process.env.STALWART_API_KEY ?? "";
+export const STALWART_HOST = process.env.STALWART_HOST ?? "mail.coldbirds.com";
+export const STALWART_IMAP_PORT = 993;
+export const STALWART_SMTP_PORT = 587;

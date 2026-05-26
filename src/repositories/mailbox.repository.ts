@@ -185,7 +185,7 @@ export async function createMailbox(data: {
   try{
     return await prisma.mailbox.create({ data });
   }catch(e){
-    console.log(JSON.stringify(e))
+    console.error(JSON.stringify(e))
     throw e
   }
 }
@@ -350,5 +350,20 @@ export async function findDomainsForMailboxFilter(userId: string) {
     where: { ...notDeleted, customer: { userId } },
     select: { id: true, name: true },
     orderBy: { name: "asc" },
+  });
+}
+
+/**
+ * Returns the provider of the oldest active mailbox on a domain, or null if none exist.
+ * Used by addMailbox service to enforce single-provider-per-domain rule.
+ *
+ * Not user-scoped: callers must verify domain ownership before calling this
+ * (addMailbox does so via findDomainById(domainId, userId)).
+ */
+export async function findFirstMailboxProviderByDomain(domainId: string) {
+  return prisma.mailbox.findFirst({
+    where: { domainId, deletedAt: null },
+    select: { provider: true },
+    orderBy: { createdAt: "asc" },
   });
 }

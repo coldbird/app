@@ -1,0 +1,714 @@
+import { describe, it, expect, jest, beforeEach } from "@jest/globals";
+
+// ─── Mock repository ──────────────────────────────────────────────────────────
+
+const mockFindColdInfraByDomain = jest.fn<any>();
+const mockFindCompletedInfraByCustomer = jest.fn<any>();
+const mockCreateColdInfraProvision = jest.fn<any>();
+const mockUpdateColdInfraStatus = jest.fn<any>();
+const mockAppendStepLog = jest.fn<any>();
+const mockMarkColdInfraFailed = jest.fn<any>();
+const mockMarkColdInfraCompleted = jest.fn<any>();
+
+jest.mock("@/repositories/cold-infra.repository", () => ({
+  findColdInfraByDomain: mockFindColdInfraByDomain,
+  findCompletedInfraByCustomer: mockFindCompletedInfraByCustomer,
+  createColdInfraProvision: mockCreateColdInfraProvision,
+  updateColdInfraStatus: mockUpdateColdInfraStatus,
+  appendStepLog: mockAppendStepLog,
+  markColdInfraFailed: mockMarkColdInfraFailed,
+  markColdInfraCompleted: mockMarkColdInfraCompleted,
+}));
+
+// ─── Mock azure-communication ─────────────────────────────────────────────────
+
+const mockCreateResourceGroup = jest.fn<any>();
+const mockCreateEmailCommunicationService = jest.fn<any>();
+const mockAddCustomDomain = jest.fn<any>();
+const mockInitiateDomainVerification = jest.fn<any>();
+const mockCheckDomainVerificationStatus = jest.fn<any>();
+const mockCreateCommunicationService = jest.fn<any>();
+const mockLinkEmailDomainToAcs = jest.fn<any>();
+const mockAssignSmtpEntraRole = jest.fn<any>();
+const mockCreateSmtpUsername = jest.fn<any>();
+const mockCreateSenderUsername = jest.fn<any>();
+const mockEnsureProvisionerRole = jest.fn<any>();
+
+jest.mock("@/lib/azure-communication", () => ({
+  createResourceGroup: mockCreateResourceGroup,
+  createEmailCommunicationService: mockCreateEmailCommunicationService,
+  addCustomDomain: mockAddCustomDomain,
+  initiateDomainVerification: mockInitiateDomainVerification,
+  checkDomainVerificationStatus: mockCheckDomainVerificationStatus,
+  createCommunicationService: mockCreateCommunicationService,
+  linkEmailDomainToAcs: mockLinkEmailDomainToAcs,
+  assignSmtpEntraRole: mockAssignSmtpEntraRole,
+  createSmtpUsername: mockCreateSmtpUsername,
+  createSenderUsername: mockCreateSenderUsername,
+  ensureProvisionerRole: mockEnsureProvisionerRole,
+}));
+
+// ─── Mock cloudflare service ──────────────────────────────────────────────────
+
+const mockAddAzureVerificationRecords = jest.fn<any>();
+
+jest.mock("@/services/cloudflare.service", () => ({
+  addAzureVerificationRecords: mockAddAzureVerificationRecords,
+}));
+
+// ─── Mock domain repository ────────────────────────────────────────────────
+
+const mockFindDomainCloudflareZoneById = jest.fn<any>();
+
+jest.mock("@/repositories/domain.repository", () => ({
+  findDomainCloudflareZoneById: mockFindDomainCloudflareZoneById,
+}));
+
+// ─── Mock admin repository ────────────────────────────────────────────────────
+
+const mockFindAdminMailboxById = jest.fn<any>();
+const mockUpdateMailboxAdminFields = jest.fn<any>();
+const mockUpdateMailboxStatusAdmin = jest.fn<any>();
+const mockUpdateMailboxEmailAddress = jest.fn<any>();
+const mockMarkMailboxSenderUsernameCreated = jest.fn<any>();
+
+jest.mock("@/repositories/admin.repository", () => ({
+  findAdminMailboxById: mockFindAdminMailboxById,
+  updateMailboxAdminFields: mockUpdateMailboxAdminFields,
+  updateMailboxStatusAdmin: mockUpdateMailboxStatusAdmin,
+  updateMailboxEmailAddress: mockUpdateMailboxEmailAddress,
+  markMailboxSenderUsernameCreated: mockMarkMailboxSenderUsernameCreated,
+}));
+
+// ─── Mock mailbox repository ──────────────────────────────────────────────────
+
+const mockFindMailboxByEmail = jest.fn<any>();
+const mockPurgeDeletedMailboxByEmail = jest.fn<any>();
+
+jest.mock("@/repositories/mailbox.repository", () => ({
+  findMailboxByEmail: mockFindMailboxByEmail,
+  purgeDeletedMailboxByEmail: mockPurgeDeletedMailboxByEmail,
+}));
+
+// ─── Mock constants ───────────────────────────────────────────────────────────
+
+jest.mock("@/lib/constants", () => ({
+  AZURE_SMTP_ENTRA_APP_ID: "entra-app-id",
+  AZURE_SMTP_ENTRA_CLIENT_SECRET: "entra-smtp-password",
+  STALWART_HOST: "mail.coldbirds.com",
+  STALWART_IMAP_PORT: 993,
+  STALWART_SMTP_PORT: 587,
+}));
+
+// ─── Mock stalwart lib ────────────────────────────────────────────────────
+
+const mockCreateStalwartAccount = jest.fn<any>();
+
+jest.mock("@/lib/stalwart", () => ({
+  createStalwartAccount: mockCreateStalwartAccount,
+}));
+
+// ─── SUT ──────────────────────────────────────────────────────────────────────
+
+import {
+  advanceProvisionStep,
+  provisionColdInfraMailbox,
+} from "./cold-infra-provision.service";
+
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  // Role check succeeds by default in all PENDING tests
+  mockEnsureProvisionerRole.mockResolvedValue({ ok: true, data: undefined });
+});
+
+const DOMAIN_ID = "dom-1";
+const CUST_ID = "cust-abc";
+
+const basePending = {
+  id: "prov-1",
+  customerId: CUST_ID,
+  domainId: DOMAIN_ID,
+  status: "PENDING",
+  resourceGroup: null,
+  ecsName: null,
+  ecsId: null,
+  acsName: null,
+  acsId: null,
+  azureDomainName: "send.example.com",
+  azureDomainId: null,
+  verificationRecords: null,
+  stepLog: null,
+  errorMessage: null,
+  failedStep: null,
+};
+
+// ─── advanceProvisionStep ─────────────────────────────────────────────────────
+
+describe("advanceProvisionStep", () => {
+  describe("PENDING → CREATING_RESOURCE_GROUP (first domain for customer)", () => {
+    it("starts from CREATING_RESOURCE_GROUP when no existing customer infra", async () => {
+      mockFindColdInfraByDomain.mockResolvedValue(basePending);
+      mockFindCompletedInfraByCustomer.mockResolvedValue(null);
+      mockCreateResourceGroup.mockResolvedValue({
+        ok: true,
+        data: { resourceGroup: "coldbirds-rg-abc" },
+      });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockCreateResourceGroup).toHaveBeenCalledWith(CUST_ID);
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "CREATING_RESOURCE_GROUP",
+        expect.objectContaining({ resourceGroup: "coldbirds-rg-abc" })
+      );
+    });
+
+    it("marks FAILED when createResourceGroup fails", async () => {
+      mockFindColdInfraByDomain.mockResolvedValue(basePending);
+      mockFindCompletedInfraByCustomer.mockResolvedValue(null);
+      mockCreateResourceGroup.mockResolvedValue({
+        ok: false,
+        error: "quota exceeded",
+      });
+      mockMarkColdInfraFailed.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockMarkColdInfraFailed).toHaveBeenCalledWith(
+        "prov-1",
+        "CREATING_RESOURCE_GROUP",
+        "quota exceeded"
+      );
+    });
+  });
+
+  describe("PENDING → ADDING_DOMAIN (2nd domain reuses existing customer infra)", () => {
+    it("skips RG/ECS steps and jumps to ADDING_DOMAIN when customer has existing infra", async () => {
+      mockFindColdInfraByDomain.mockResolvedValue(basePending);
+      mockFindCompletedInfraByCustomer.mockResolvedValue({
+        id: "prov-0",
+        resourceGroup: "coldbirds-rg-abc",
+        ecsName: "coldbirds-ecs-abc",
+        ecsId: "/sub/rg/ecs/ecs-abc",
+        acsName: "coldbirds-acs-abc",
+        acsId: "/sub/rg/acs/acs-abc",
+      });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockCreateResourceGroup).not.toHaveBeenCalled();
+      expect(mockCreateEmailCommunicationService).not.toHaveBeenCalled();
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "ADDING_DOMAIN",
+        expect.objectContaining({
+          resourceGroup: "coldbirds-rg-abc",
+          ecsName: "coldbirds-ecs-abc",
+        })
+      );
+    });
+  });
+
+  describe("CREATING_RESOURCE_GROUP → CREATING_EMAIL_SERVICE", () => {
+    it("creates ECS and advances status", async () => {
+      const provision = {
+        ...basePending,
+        status: "CREATING_RESOURCE_GROUP",
+        resourceGroup: "coldbirds-rg-abc",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockCreateEmailCommunicationService.mockResolvedValue({
+        ok: true,
+        data: { ecsName: "coldbirds-ecs-abc", ecsId: "/sub/rg/ecs" },
+      });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockCreateEmailCommunicationService).toHaveBeenCalledWith(
+        "coldbirds-rg-abc",
+        CUST_ID
+      );
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "CREATING_EMAIL_SERVICE",
+        expect.objectContaining({ ecsName: "coldbirds-ecs-abc" })
+      );
+    });
+  });
+
+  describe("CREATING_EMAIL_SERVICE → ADDING_DOMAIN", () => {
+    it("creates domain, gets verification records, adds CF records, initiates verification", async () => {
+      const provision = {
+        ...basePending,
+        status: "CREATING_EMAIL_SERVICE",
+        resourceGroup: "rg",
+        ecsName: "ecs",
+        ecsId: "/ecs",
+        azureDomainName: "send.example.com",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockFindDomainCloudflareZoneById.mockResolvedValue("zone-abc");
+
+      const verificationRecords = {
+        domainTxtName: "@",
+        domainTxtValue: "ms-domain-verification=abc",
+        dkim1Name: "sel1._domainkey",
+        dkim1Value: "sel1.acme.onmicrosoft.com",
+        dkim2Name: "sel2._domainkey",
+        dkim2Value: "sel2.acme.onmicrosoft.com",
+      };
+      mockAddCustomDomain.mockResolvedValue({
+        ok: true,
+        data: {
+          azureDomainName: "send.example.com",
+          azureDomainId: "/ecs/domains/send.example.com",
+          verificationRecords,
+        },
+      });
+      mockAddAzureVerificationRecords.mockResolvedValue({ success: true });
+      mockInitiateDomainVerification.mockResolvedValue({ ok: true, data: undefined });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockAddCustomDomain).toHaveBeenCalledWith("rg", "ecs", "send.example.com");
+      expect(mockAddAzureVerificationRecords).toHaveBeenCalledWith(
+        "zone-abc",
+        "send.example.com",
+        verificationRecords
+      );
+      expect(mockInitiateDomainVerification).toHaveBeenCalledWith(
+        "rg",
+        "ecs",
+        "send.example.com"
+      );
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "ADDING_DOMAIN",
+        expect.objectContaining({
+          azureDomainId: "/ecs/domains/send.example.com",
+        })
+      );
+    });
+  });
+
+  describe("ADDING_DOMAIN → VERIFYING_DOMAIN (polling)", () => {
+    it("stays in VERIFYING_DOMAIN when not yet verified", async () => {
+      const provision = {
+        ...basePending,
+        status: "ADDING_DOMAIN",
+        resourceGroup: "rg",
+        ecsName: "ecs",
+        azureDomainName: "send.example.com",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockCheckDomainVerificationStatus.mockResolvedValue({
+        ok: true,
+        data: { verified: false },
+      });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(result.status).toBe("VERIFYING_DOMAIN");
+      expect(mockCreateCommunicationService).not.toHaveBeenCalled();
+    });
+
+    it("advances to CREATING_ACS when verified", async () => {
+      const provision = {
+        ...basePending,
+        status: "ADDING_DOMAIN",
+        resourceGroup: "rg",
+        ecsName: "ecs",
+        azureDomainName: "send.example.com",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockCheckDomainVerificationStatus.mockResolvedValue({
+        ok: true,
+        data: { verified: true },
+      });
+      mockCreateCommunicationService.mockResolvedValue({
+        ok: true,
+        data: { acsName: "coldbirds-acs-abc", acsId: "/acs" },
+      });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockCreateCommunicationService).toHaveBeenCalled();
+      expect(result.status).toBe("CREATING_ACS");
+    });
+  });
+
+  describe("CREATING_ACS → LINKING_DOMAIN", () => {
+    it("links email domain to ACS", async () => {
+      const provision = {
+        ...basePending,
+        status: "CREATING_ACS",
+        resourceGroup: "rg",
+        acsName: "acs",
+        azureDomainId: "/ecs/domains/send.example.com",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockLinkEmailDomainToAcs.mockResolvedValue({ ok: true, data: undefined });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockLinkEmailDomainToAcs).toHaveBeenCalledWith(
+        "rg",
+        "acs",
+        "/ecs/domains/send.example.com"
+      );
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "LINKING_DOMAIN",
+        undefined
+      );
+    });
+  });
+
+  describe("LINKING_DOMAIN → ASSIGNING_ROLE", () => {
+    it("assigns SMTP Entra role", async () => {
+      const provision = {
+        ...basePending,
+        status: "LINKING_DOMAIN",
+        acsId: "/sub/rg/acs/acs-name",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockAssignSmtpEntraRole.mockResolvedValue({ ok: true, data: undefined });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockAssignSmtpEntraRole).toHaveBeenCalledWith("/sub/rg/acs/acs-name");
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "ASSIGNING_ROLE",
+        undefined
+      );
+    });
+  });
+
+  describe("ASSIGNING_ROLE → COMPLETED", () => {
+    it("marks provision as COMPLETED", async () => {
+      const provision = {
+        ...basePending,
+        status: "ASSIGNING_ROLE",
+        acsId: "/acs",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockMarkColdInfraCompleted.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockMarkColdInfraCompleted).toHaveBeenCalledWith("prov-1");
+      expect(result.status).toBe("COMPLETED");
+    });
+  });
+
+  it("throws when no provision record found", async () => {
+    mockFindColdInfraByDomain.mockResolvedValue(null);
+
+    await expect(advanceProvisionStep(DOMAIN_ID)).rejects.toThrow(
+      "No provision record found"
+    );
+  });
+});
+
+// ─── provisionColdInfraMailbox ────────────────────────────────────────────────
+
+describe("provisionColdInfraMailbox", () => {
+  it("creates SMTP username and sender username, updates mailbox credentials", async () => {
+    mockFindColdInfraByDomain.mockResolvedValue({
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    });
+    mockFindAdminMailboxById.mockResolvedValue({
+      id: "mbx-1",
+      emailAddress: "user@send.example.com",
+      imapPassword: null,
+      domain: { id: DOMAIN_ID },
+      status: "PENDING",
+      virtualProfile: { firstName: "Nikunj", lastName: "Soni" },
+    });
+    mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+    mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+    mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+    mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+    mockUpdateMailboxAdminFields.mockResolvedValue({});
+    mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+    await provisionColdInfraMailbox("mbx-1");
+
+    expect(mockCreateSmtpUsername).toHaveBeenCalledWith(
+      "rg",
+      "acs",
+      "user@send.example.com"
+    );
+    expect(mockCreateSenderUsername).toHaveBeenCalledWith(
+      "rg",
+      "ecs",
+      "send.example.com",
+      "user@send.example.com",
+      "Nikunj Soni"
+    );
+    expect(mockMarkMailboxSenderUsernameCreated).toHaveBeenCalledWith(
+      "mbx-1"
+    );
+    expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+      "user@send.example.com",
+      expect.any(String)
+    );
+    expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
+      "mbx-1",
+      expect.objectContaining({
+        smtpHost: "mail.coldbirds.com",
+        smtpPort: 587,
+        smtpUsername: "user@send.example.com",
+        smtpPassword: expect.any(String),
+        imapHost: "mail.coldbirds.com",
+        imapPort: 993,
+        imapUsername: "user@send.example.com",
+      })
+    );
+    expect(mockUpdateMailboxStatusAdmin).toHaveBeenCalledWith("mbx-1", "CREATED");
+  });
+
+  it("throws when provision is not COMPLETED", async () => {
+    mockFindAdminMailboxById.mockResolvedValue({
+      id: "mbx-1",
+      emailAddress: "user@send.example.com",
+      domain: { id: DOMAIN_ID },
+    });
+    mockFindColdInfraByDomain.mockResolvedValue({
+      ...basePending,
+      status: "CREATING_ACS",
+    });
+
+    await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+      "not completed"
+    );
+  });
+
+  it("throws when mailbox not found", async () => {
+    mockFindAdminMailboxById.mockResolvedValue(null);
+
+    await expect(provisionColdInfraMailbox("mbx-404")).rejects.toThrow();
+  });
+
+  describe("ARM-safe email rename", () => {
+    const completedProvision = {
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    };
+
+    it("skips rename when email is already ARM-safe", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "user@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "User", lastName: "Test" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).not.toHaveBeenCalled();
+      expect(mockCreateSmtpUsername).toHaveBeenCalledWith("rg", "acs", "user@send.example.com");
+    });
+
+    it("renames email with dot to ARM-safe address", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "Nick", lastName: "Saa" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue(null);
+      mockUpdateMailboxEmailAddress.mockResolvedValue({});
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "nick-saa@send.example.com");
+      expect(mockCreateSmtpUsername).toHaveBeenCalledWith("rg", "acs", "nick-saa@send.example.com");
+      expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
+        "mbx-1",
+        expect.objectContaining({ smtpUsername: "nick-saa@send.example.com" })
+      );
+    });
+
+    it("throws when ARM-safe address is taken by an active mailbox", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue({ id: "mbx-other", deletedAt: null });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow("already taken");
+
+      expect(mockUpdateMailboxEmailAddress).not.toHaveBeenCalled();
+    });
+
+    it("purges soft-deleted tombstone then renames", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "Nick", lastName: "Dead" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue({ id: "mbx-dead", deletedAt: new Date() });
+      mockPurgeDeletedMailboxByEmail.mockResolvedValue({});
+      mockUpdateMailboxEmailAddress.mockResolvedValue({});
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockPurgeDeletedMailboxByEmail).toHaveBeenCalledWith("nick-saa@send.example.com");
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "nick-saa@send.example.com");
+    });
+
+    it("throws when local part is empty after ARM sanitisation", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "...@send.example.com",
+        domain: { id: DOMAIN_ID },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow("reduces to empty");
+    });
+  });
+
+  // ─── Stalwart integration ──────────────────────────────────────────────────
+
+  describe("Stalwart account creation", () => {
+    const completedProvision = {
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    };
+
+    function setupHappyPath(imapPassword: string | null = null) {
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "user@send.example.com",
+        imapPassword,
+        domain: { id: DOMAIN_ID },
+        virtualProfile: null,
+      });
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+    }
+
+    it("calls createStalwartAccount with generated password when imapPassword is null", async () => {
+      setupHappyPath(null);
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+        "user@send.example.com",
+        expect.stringMatching(/^[0-9a-f]{32}$/),
+      );
+    });
+
+    it("reuses existing imapPassword on retry (idempotency)", async () => {
+      setupHappyPath("existing-imap-pw");
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+        "user@send.example.com",
+        "existing-imap-pw",
+      );
+    });
+
+    it("sets IMAP fields alongside SMTP fields in updateMailboxAdminFields", async () => {
+      setupHappyPath("existing-imap-pw");
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
+        "mbx-1",
+        expect.objectContaining({
+          imapHost: "mail.coldbirds.com",
+          imapPort: 993,
+          imapUsername: "user@send.example.com",
+          imapPassword: "existing-imap-pw",
+        }),
+      );
+    });
+
+    it("throws when Stalwart account creation fails", async () => {
+      setupHappyPath();
+      mockCreateStalwartAccount.mockResolvedValue({
+        ok: false,
+        error: "Stalwart is down",
+      });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+        "Failed to create Stalwart account: Stalwart is down",
+      );
+    });
+
+    it("does NOT call updateMailboxAdminFields when Stalwart step fails", async () => {
+      setupHappyPath();
+      mockCreateStalwartAccount.mockResolvedValue({ ok: false, error: "oops" });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow();
+      expect(mockUpdateMailboxAdminFields).not.toHaveBeenCalled();
+    });
+  });
+});

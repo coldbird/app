@@ -52,6 +52,7 @@ import { AdminConnectionTestCard } from "./admin-connection-test-card";
 import { AdminConnectionStatusCard } from "./admin-connection-status-card";
 import { AdminServerInfoCard } from "./admin-server-info-card";
 import { AdminQuickActivate } from "./admin-quick-activate";
+import { ColdInfraProvisionPanel, type ColdInfraProvisionStatus } from "./cold-infra-provision-panel";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import { downloadFileATag } from "@/lib/download-file";
 
@@ -60,6 +61,8 @@ import { downloadFileATag } from "@/lib/download-file";
 interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
   readonly sequencers: AdminSequencerOption[];
+  readonly initialColdInfraProvision?: ColdInfraProvisionStatus | null;
+  readonly acsSmtpPassword?: string | null;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -67,6 +70,8 @@ interface AdminMailboxDetailProps {
 export function AdminMailboxDetail({
   mailbox,
   sequencers,
+  initialColdInfraProvision,
+  acsSmtpPassword,
 }: AdminMailboxDetailProps) {
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
@@ -210,6 +215,7 @@ export function AdminMailboxDetail({
                 <IconDownload className="mr-1.5 size-4" />
                 Photo
               </Button>
+              {(mailbox.status === "ACTIVE" || isSuspended) && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button
@@ -253,7 +259,8 @@ export function AdminMailboxDetail({
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
-              {!mailbox.adminConfirmed && wizardComplete && (
+              )}
+              {!mailbox.adminConfirmed && (
                 <Button
                   size="sm"
                   className="shadow-sm"
@@ -267,6 +274,15 @@ export function AdminMailboxDetail({
           </div>
         </div>
       </Card>
+
+      {/* ── coldInfra Azure Infrastructure ────────────────────────────── */}
+      {mailbox.provider === "COLD_INFRA" && (
+        <ColdInfraProvisionPanel
+          mailbox={mailbox}
+          initialProvision={initialColdInfraProvision ?? null}
+          acsSmtpPassword={acsSmtpPassword}
+        />
+      )}
 
       {/* ── Credentials & TOTP ─────────────────────────────────────────── */}
       <AdminCredentialsCard mailbox={mailbox} />

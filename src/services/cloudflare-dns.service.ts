@@ -172,6 +172,22 @@ export async function updateCloudflareDnsRecord(
   }
 }
 
+export async function deleteCloudflareDnsRecord(
+  zoneId: string,
+  recordId: string,
+): Promise<ActionResult> {
+  const cf = getClient();
+  if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
+
+  try {
+    await cf.dns.records.delete(recordId, { zone_id: zoneId } as unknown as Parameters<typeof cf.dns.records.delete>[1]);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to delete DNS record.";
+    return { success: false, error: message };
+  }
+}
+
 // ─── Zone Security Level ────────────────────────────────────────────────────
 
 export async function getZoneSecurityLevel(

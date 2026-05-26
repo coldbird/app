@@ -178,6 +178,11 @@ export type Label = Prisma.LabelModel
  */
 export type UserLabel = Prisma.UserLabelModel
 /**
+ * Model ColdInfraProvision
+ * 
+ */
+export type ColdInfraProvision = Prisma.ColdInfraProvisionModel
+/**
  * Model AdminNote
  * 
  */

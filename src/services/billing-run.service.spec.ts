@@ -46,6 +46,8 @@ const baseProfile = {
   outlookBilledPrice: 5,
   smtpListedPrice: 5,
   smtpBilledPrice: 5,
+  coldinfraListedPrice: 1.5,
+  coldinfraBilledPrice: 1.5,
   vaEnabled: false,
   vaCount: 1,
   vaRateType: "MONTHLY",
@@ -191,6 +193,8 @@ describe("computeMailboxLineItem", () => {
     outlookBilledPrice: 5,
     smtpListedPrice: 5,
     smtpBilledPrice: 5,
+    coldinfraListedPrice: 1.5,
+    coldinfraBilledPrice: 1.5,
     placementEnabled: false,
     placementRatePerMailbox: 0,
   };

@@ -47,6 +47,8 @@ const baseProfile = {
   outlookBilledPrice: { toNumber: () => 3 },
   smtpListedPrice: { toNumber: () => 5 },
   smtpBilledPrice: { toNumber: () => 5 },
+  coldinfraListedPrice: { toNumber: () => 1.5 },
+  coldinfraBilledPrice: { toNumber: () => 1.5 },
   vaEnabled: true,
   vaCount: 1,
   vaRateType: "MONTHLY",
@@ -94,17 +96,18 @@ describe("BillingService", () => {
       gsuiteListedPrice: 5, gsuiteBilledPrice: 2,
       outlookListedPrice: 5, outlookBilledPrice: 3,
       smtpListedPrice: 5, smtpBilledPrice: 5,
+      coldinfraListedPrice: 1.5, coldinfraBilledPrice: 1.5,
       vaEnabled: false, vaCount: 1, vaRateType: "MONTHLY", vaRate: 750,
       placementTestingEnabled: false, placementTestingRatePerMailbox: 0.5,
       createdAt: "2026-01-01", updatedAt: "2026-01-01",
     };
 
-    const counts: MailboxCounts = { gsuite: 10, outlook: 5, smtp: 2, total: 17 };
+    const counts: MailboxCounts = { gsuite: 10, outlook: 5, smtp: 2, coldinfra: 3, total: 20 };
 
     it("should compute mailbox subtotal correctly", () => {
       const bill = computeMonthlyBill(profile, counts);
-      // 10*2 + 5*3 + 2*5 = 20 + 15 + 10 = 45
-      expect(bill.mailboxSubtotal).toBeCloseTo(45);
+      // 10*2 + 5*3 + 2*5 + 3*1.5 = 20 + 15 + 10 + 4.5 = 49.5
+      expect(bill.mailboxSubtotal).toBeCloseTo(49.5);
     });
 
     it("should add VA cost when vaEnabled=true (MONTHLY)", () => {
@@ -126,8 +129,8 @@ describe("BillingService", () => {
 
     it("should add placement testing cost when enabled", () => {
       const bill = computeMonthlyBill({ ...profile, placementTestingEnabled: true, placementTestingRatePerMailbox: 0.5 }, counts);
-      // 17 * 0.5 = 8.5
-      expect(bill.placementSubtotal).toBeCloseTo(8.5);
+      // 20 * 0.5 = 10
+      expect(bill.placementSubtotal).toBeCloseTo(10);
     });
 
     it("should apply GST of 18% when applyGst=true", () => {

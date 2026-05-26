@@ -11,11 +11,13 @@ import {
   updateMailboxProvider,
   deleteMailbox,
   bulkUpdateMailboxStatus,
+  findFirstMailboxProviderByDomain,
 } from "@/repositories/mailbox.repository";
 import { findDomainById } from "@/repositories/domain.repository";
 import { findVirtualProfileById } from "@/repositories/virtual-profile.repository";
 import { autoConnectMailbox } from "@/services/sequencer.service";
 import { PROVIDER_MAIL_CONFIG, getMailPassword } from "@/lib/mail-server-config";
+import { toArmSafeLocalPart } from "@/lib/utils";
 
 export async function listMailboxes(userId: string): Promise<
   ActionResult<Awaited<ReturnType<typeof findAllMailboxes>>>
@@ -54,6 +56,38 @@ export async function addMailbox(
   const profile = await findVirtualProfileById(data.virtualProfileId, userId);
   if (!profile) {
     return { success: false, error: "Virtual profile not found." };
+  }
+
+  const domainProvider = await findFirstMailboxProviderByDomain(data.domainId);
+  if (domainProvider && domainProvider.provider !== data.provider) {
+    return {
+      success: false,
+      error: "Validation failed.",
+      fieldErrors: {
+        provider: [
+          `This domain already uses ${domainProvider.provider}. All mailboxes on the same domain must use the same provider.`,
+        ],
+      },
+    };
+  }
+
+  // COLD_INFRA mailboxes are provisioned on Azure ACS; ARM resource names only
+  // allow [a-zA-Z0-9-]. Reject unsafe usernames at the service boundary so a
+  // direct action call cannot bypass the form validation.
+  if (data.provider === "COLD_INFRA") {
+    const safeLocal = toArmSafeLocalPart(data.emailAddress);
+    const local = data.emailAddress.split("@")[0] ?? "";
+    if (safeLocal !== local) {
+      return {
+        success: false,
+        error: "Validation failed.",
+        fieldErrors: {
+          emailAddress: [
+            "COLD_INFRA email usernames may only contain letters, numbers, and hyphens (Azure ARM requirement).",
+          ],
+        },
+      };
+    }
   }
 
   const existing = await findMailboxByEmail(data.emailAddress);

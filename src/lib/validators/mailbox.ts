@@ -6,7 +6,7 @@ import { idSchema, emailSchema } from "./shared";
 export const createMailboxSchema = z.object({
   emailAddress: emailSchema,
   password: z.string().min(1, "Password is required.").max(100),
-  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
+  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP", "COLD_INFRA"]),
   domainId: idSchema,
   virtualProfileId: idSchema,
   isAdmin: z.coerce.boolean().optional().default(false),
@@ -24,7 +24,7 @@ export const updateMailboxPasswordSchema = z.object({
 
 export const updateMailboxProviderSchema = z.object({
   id: idSchema,
-  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP"]),
+  provider: z.enum(["GSUITE", "MICROSOFT365", "SMTP", "COLD_INFRA"]),
 });
 
 export type CreateMailboxInput = z.infer<typeof createMailboxSchema>;

@@ -144,6 +144,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
     id: d.id,
     name: d.name,
     customerId: customer.id,
+    mailboxProvider: (d.mailboxes[0]?.provider as DomainOption["mailboxProvider"]) ?? null,
   }));
   const profileOptions: ProfileOption[] = customer.virtualProfiles.map((p) => ({
     id: p.id,

@@ -34,6 +34,7 @@ function extractMailboxCounts(
   let gsuite = 0;
   let outlook = 0;
   let smtp = 0;
+  let coldinfra = 0;
 
   for (const customer of customers) {
     for (const domain of customer.domains) {
@@ -42,11 +43,12 @@ function extractMailboxCounts(
         if (mailbox.provider === "GSUITE") gsuite++;
         else if (mailbox.provider === "MICROSOFT365") outlook++;
         else if (mailbox.provider === "SMTP") smtp++;
+        else if (mailbox.provider === "COLD_INFRA") coldinfra++;
       }
     }
   }
 
-  return { gsuite, outlook, smtp, total: gsuite + outlook + smtp };
+  return { gsuite, outlook, smtp, coldinfra, total: gsuite + outlook + smtp + coldinfra };
 }
 
 function serializeProfile(
@@ -71,6 +73,8 @@ function serializeProfile(
     outlookBilledPrice: { toNumber(): number } | number;
     smtpListedPrice: { toNumber(): number } | number;
     smtpBilledPrice: { toNumber(): number } | number;
+    coldinfraListedPrice: { toNumber(): number } | number;
+    coldinfraBilledPrice: { toNumber(): number } | number;
     vaEnabled: boolean;
     vaCount: number;
     vaRateType: string;
@@ -105,6 +109,8 @@ function serializeProfile(
     outlookBilledPrice: toNum(p.outlookBilledPrice),
     smtpListedPrice: toNum(p.smtpListedPrice),
     smtpBilledPrice: toNum(p.smtpBilledPrice),
+    coldinfraListedPrice: toNum(p.coldinfraListedPrice),
+    coldinfraBilledPrice: toNum(p.coldinfraBilledPrice),
     vaEnabled: p.vaEnabled,
     vaCount: p.vaCount,
     vaRateType: p.vaRateType as VaRateType,
@@ -178,6 +184,11 @@ function buildPaymentDetailsEmailData(
         listedPrice: profile.smtpListedPrice,
         discountedPrice: getDiscountedPrice(profile.smtpListedPrice, profile.smtpBilledPrice),
       },
+      {
+        provider: "coldInfra",
+        listedPrice: profile.coldinfraListedPrice,
+        discountedPrice: getDiscountedPrice(profile.coldinfraListedPrice, profile.coldinfraBilledPrice),
+      },
     ],
     virtualAssistant: {
       enabled: profile.vaEnabled,
@@ -204,7 +215,8 @@ export function computeMonthlyBill(
   const mailboxSubtotal =
     counts.gsuite * profile.gsuiteBilledPrice +
     counts.outlook * profile.outlookBilledPrice +
-    counts.smtp * profile.smtpBilledPrice;
+    counts.smtp * profile.smtpBilledPrice +
+    counts.coldinfra * profile.coldinfraBilledPrice;
 
   const multiplier = VA_MONTHLY_MULTIPLIER[profile.vaRateType];
   const vaSubtotal = profile.vaEnabled

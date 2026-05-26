@@ -10,6 +10,19 @@ jest.mock("@/services/admin.service");
 jest.mock("@/services/cloudflare.service");
 jest.mock("@/repositories/mailbox.repository");
 jest.mock("@/repositories/admin.repository");
+jest.mock("@/repositories/cold-infra.repository");
+
+const mockCreateSenderUsername = jest.fn<any>();
+jest.mock("@/lib/azure-communication", () => ({
+  createSenderUsername: mockCreateSenderUsername,
+}));
+
+const mockCreateStalwartAccount = jest.fn<any>();
+const mockDeleteStalwartAccount = jest.fn<any>();
+jest.mock("@/lib/stalwart", () => ({
+  createStalwartAccount: mockCreateStalwartAccount,
+  deleteStalwartAccount: mockDeleteStalwartAccount,
+}));
 
 const mockCookies = {
   get: jest.fn<any>((name: string) =>
@@ -65,6 +78,8 @@ import {
   fetchUserNotesAction,
   addAdminNoteAction,
   deleteAdminNoteAction,
+  createSenderUsernameForMailboxAction,
+  rotateMailboxImapPasswordAction,
 } from "./admin.actions";
 
 const adminService = require("@/services/admin.service") as {
@@ -117,10 +132,17 @@ const adminRepo = require("@/repositories/admin.repository") as {
   findUserAdminNotes: jest.Mock<any>;
   createAdminNote: jest.Mock<any>;
   deleteAdminNote: jest.Mock<any>;
+  findAdminMailboxById: jest.Mock<any>;
+  markMailboxSenderUsernameCreated: jest.Mock<any>;
+  updateMailboxAdminFields: jest.Mock<any>;
 };
 
 const { revalidatePath } = require("next/cache") as {
   revalidatePath: jest.Mock<any>;
+};
+
+const coldInfraRepo = require("@/repositories/cold-infra.repository") as {
+  findColdInfraByDomain: jest.Mock<any>;
 };
 
 describe("AdminActions", () => {
@@ -455,6 +477,7 @@ describe("AdminActions", () => {
 
   describe("hardDeleteMailboxAction", () => {
     it("should hard delete mailbox and revalidate", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
       adminRepo.hardDeleteMailbox.mockResolvedValue(undefined);
 
       const result = await hardDeleteMailboxAction("mb_1");
@@ -464,12 +487,114 @@ describe("AdminActions", () => {
     });
 
     it("should return error on failure", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
       adminRepo.hardDeleteMailbox.mockRejectedValue(new Error("DB error"));
 
       const result = await hardDeleteMailboxAction("mb_1");
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("permanently delete mailbox");
+    });
+
+    it("calls deleteStalwartAccount when mailbox imapHost matches STALWART_HOST", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "mail.coldbirds.com",
+      });
+      adminRepo.hardDeleteMailbox.mockResolvedValue(undefined);
+      mockDeleteStalwartAccount.mockResolvedValue({ ok: true });
+
+      const result = await hardDeleteMailboxAction("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(mockDeleteStalwartAccount).toHaveBeenCalledWith("user@send.example.com");
+    });
+
+    it("skips deleteStalwartAccount when mailbox has different imapHost", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "imap.google.com",
+      });
+      adminRepo.hardDeleteMailbox.mockResolvedValue(undefined);
+
+      await hardDeleteMailboxAction("mb_1");
+
+      expect(mockDeleteStalwartAccount).not.toHaveBeenCalled();
+    });
+
+    it("hard-delete still completes when Stalwart cleanup fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "mail.coldbirds.com",
+      });
+      adminRepo.hardDeleteMailbox.mockResolvedValue(undefined);
+      mockDeleteStalwartAccount.mockRejectedValue(new Error("Stalwart down"));
+
+      const result = await hardDeleteMailboxAction("mb_1");
+
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("rotateMailboxImapPasswordAction", () => {
+    it("generates new password, updates Stalwart and DB on success", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "mail.coldbirds.com",
+      });
+      adminRepo.updateMailboxAdminFields.mockResolvedValue(undefined);
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+
+      const result = await rotateMailboxImapPasswordAction("mb_1");
+
+      expect(result.success).toBe(true);
+      expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
+        "user@send.example.com",
+        expect.stringMatching(/^[0-9a-f]{32}$/),
+      );
+      expect(adminRepo.updateMailboxAdminFields).toHaveBeenCalledWith(
+        "mb_1",
+        expect.objectContaining({
+          imapPassword: expect.stringMatching(/^[0-9a-f]{32}$/),
+          smtpPassword: expect.stringMatching(/^[0-9a-f]{32}$/),
+        }),
+      );
+    });
+
+    it("returns error and does not update DB when Stalwart call fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "mail.coldbirds.com",
+      });
+      mockCreateStalwartAccount.mockResolvedValue({
+        ok: false,
+        error: "connection refused",
+      });
+
+      const result = await rotateMailboxImapPasswordAction("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("connection refused");
+      expect(adminRepo.updateMailboxAdminFields).not.toHaveBeenCalled();
+    });
+
+    it("returns error when mailbox has different imapHost (not Stalwart)", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        id: "mb_1",
+        emailAddress: "user@send.example.com",
+        imapHost: "imap.google.com",
+      });
+
+      const result = await rotateMailboxImapPasswordAction("mb_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not provisioned via Stalwart");
+      expect(mockCreateStalwartAccount).not.toHaveBeenCalled();
     });
   });
 
@@ -859,6 +984,75 @@ describe("AdminActions", () => {
     it("should return error for missing noteId", async () => {
       const result = await deleteAdminNoteAction("");
       expect(result.success).toBe(false);
+    });
+  });
+
+  describe("createSenderUsernameForMailboxAction", () => {
+    const fakeMailbox = {
+      id: "mbx-1",
+      emailAddress: "user@send.example.com",
+      domain: { id: "dom-1" },
+      virtualProfile: { firstName: "Nikunj", lastName: "Soni" },
+    };
+    const fakeProvision = {
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      azureDomainName: "send.example.com",
+    };
+
+    it("creates sender username and returns success", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
+      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ id: "prov-1", ...fakeProvision });
+      adminRepo.markMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(true);
+      expect(mockCreateSenderUsername).toHaveBeenCalledWith(
+        "rg", "ecs", "send.example.com", "user@send.example.com", "Nikunj Soni"
+      );
+      expect(adminRepo.markMailboxSenderUsernameCreated).toHaveBeenCalledWith("mbx-1");
+      expect(revalidatePath).toHaveBeenCalledWith("/admin/mailboxes/mbx-1");
+    });
+
+    it("returns error when mailbox not found", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(null);
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("not found");
+    });
+
+    it("returns error when provision missing Azure details", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
+      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ resourceGroup: null, ecsName: null, azureDomainName: null });
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("missing Azure");
+    });
+
+    it("returns error when Azure SDK call fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
+      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ id: "prov-1", ...fakeProvision });
+      mockCreateSenderUsername.mockResolvedValue({ ok: false, error: "SDK error" });
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("SDK error");
+    });
+
+    it("returns unauthorized when not admin", async () => {
+      mockCookies.get.mockReturnValue(undefined);
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Unauthorized");
     });
   });
 });

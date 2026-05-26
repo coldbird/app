@@ -46,6 +46,7 @@ const makeUser = (overrides: Partial<SerializedAdminUserRow> = {}): SerializedAd
   customerCount: 2,
   domainCount: 5,
   mailboxCount: 10,
+  labels: [],
   ...overrides,
 });
 

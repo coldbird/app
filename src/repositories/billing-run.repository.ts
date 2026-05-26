@@ -74,6 +74,8 @@ interface CreateMonthlyBillData {
   readonly outlookBilledPrice: number;
   readonly smtpListedPrice: number;
   readonly smtpBilledPrice: number;
+  readonly coldinfraListedPrice: number;
+  readonly coldinfraBilledPrice: number;
   readonly vaEnabled: boolean;
   readonly vaCount: number;
   readonly vaRateType: string;
@@ -111,6 +113,8 @@ export async function createMonthlyBill(data: CreateMonthlyBillData) {
         outlookBilledPrice: data.outlookBilledPrice,
         smtpListedPrice: data.smtpListedPrice,
         smtpBilledPrice: data.smtpBilledPrice,
+        coldinfraListedPrice: data.coldinfraListedPrice,
+        coldinfraBilledPrice: data.coldinfraBilledPrice,
         vaEnabled: data.vaEnabled,
         vaCount: data.vaCount,
         vaRateType: data.vaRateType,

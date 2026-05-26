@@ -22,7 +22,7 @@ interface Props {
   readonly mailboxId: string;
   readonly folder: string;
   readonly selectedMessageId: string | null;
-  readonly onSelectEmail: (messageId: string) => void;
+  readonly onSelectEmail: (uid: number, messageId: string) => void;
   readonly searchQuery: string;
   readonly onSearchChange: (query: string) => void;
   readonly refreshKey: number;
@@ -174,7 +174,7 @@ export function EmailList({
               key={email.messageId || email.uid}
               email={email}
               isSelected={selectedMessageId === email.messageId}
-              onSelect={() => onSelectEmail(email.messageId)}
+              onSelect={() => onSelectEmail(email.uid, email.messageId)}
             />
           ))
         )}

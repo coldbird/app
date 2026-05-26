@@ -24,6 +24,7 @@ import {
   IconCircleX,
   IconLoader2,
   IconRefresh,
+  IconCircleOff,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 import {
@@ -52,7 +53,15 @@ const DEFAULT_WARMUP_CONFIG = {
   tagIds: [] as string[],
 };
 
-type StepStatus = "pending" | "running" | "success" | "failed" | "waiting";
+function formatDate(date: Date): string {
+  return date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+type StepStatus = "pending" | "running" | "success" | "failed" | "waiting" | "skipped";
 
 interface StepState {
   readonly status: StepStatus;
@@ -79,13 +88,6 @@ const STEP_LABELS: Record<StepKey, string> = {
   enableWarmup: "Enable Warmup",
 };
 
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -182,12 +184,14 @@ export function AdminQuickActivate({
     // Step 3: Select Sequencer
     if (startIdx <= 2) {
       if (sequencers.length === 0) {
-        updateStep("selectSequencer", {
-          status: "failed",
-          error: "No sequencers available. Create one first.",
-        });
-        setFailedAtStep("selectSequencer");
+        // No sequencers available — skip sequencer + downstream steps gracefully
+        updateStep("selectSequencer", { status: "skipped" });
+        updateStep("confirmConnect", { status: "skipped" });
+        updateStep("pushConfig", { status: "skipped" });
+        updateStep("enableWarmup", { status: "skipped" });
         setIsRunning(false);
+        toast.info("Connection tested and notes saved. No sequencer available — connect one later.");
+        router.refresh();
         return;
       }
 
@@ -267,7 +271,20 @@ export function AdminQuickActivate({
     runActivation("confirmConnect");
   }
 
-  const allComplete = STEP_KEYS.every((k) => steps[k].status === "success");
+  function handleSkipSequencer() {
+    setWaitingForSequencer(false);
+    updateStep("selectSequencer", { status: "skipped" });
+    updateStep("confirmConnect", { status: "skipped" });
+    updateStep("pushConfig", { status: "skipped" });
+    updateStep("enableWarmup", { status: "skipped" });
+    setIsRunning(false);
+    toast.info("Connection tested and notes saved. Sequencer skipped — connect one later.");
+    router.refresh();
+  }
+
+  const allComplete = STEP_KEYS.every(
+    (k) => steps[k].status === "success" || steps[k].status === "skipped",
+  );
 
   return (
     <Card className="overflow-hidden">
@@ -280,7 +297,7 @@ export function AdminQuickActivate({
             <div>
               <CardTitle className="text-base">Quick Activate</CardTitle>
               <CardDescription>
-                One-click activation: test → notes → sequencer → confirm → warmup config → enable.
+                One-click activation: test → notes → sequencer → confirm → warmup config → enable. Sequencer step can be skipped.
               </CardDescription>
             </div>
           </div>
@@ -330,7 +347,9 @@ export function AdminQuickActivate({
                             ? "text-red-700 dark:text-red-400"
                             : step.status === "success"
                               ? "text-emerald-700 dark:text-emerald-400"
-                              : ""
+                              : step.status === "skipped"
+                                ? "text-muted-foreground line-through"
+                                : ""
                       }`}
                     >
                       {STEP_LABELS[key]}
@@ -362,13 +381,22 @@ export function AdminQuickActivate({
                         })}
                       </SelectContent>
                     </Select>
-                    <Button
-                      size="sm"
-                      onClick={handleContinueAfterSequencerSelect}
-                      disabled={!selectedSequencerId}
-                    >
-                      Continue
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        onClick={handleContinueAfterSequencerSelect}
+                        disabled={!selectedSequencerId}
+                      >
+                        Continue
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleSkipSequencer}
+                      >
+                        Skip
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -414,5 +442,7 @@ function StepIcon({ status }: { readonly status: StepStatus }) {
       return <IconCircleX className="size-4 text-red-600 dark:text-red-400" />;
     case "waiting":
       return <IconCircleDashed className="size-4 text-amber-500" />;
+    case "skipped":
+      return <IconCircleOff className="size-4 text-muted-foreground/50" />;
   }
 }

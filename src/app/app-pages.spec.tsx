@@ -18,6 +18,7 @@ jest.mock("@/repositories/domain.repository", () => ({
   countDomainsByNsStatusGroup: jest.fn<any>(),
   countDomainsByDnsStatusGroup: jest.fn<any>(),
   findAllDomains: jest.fn<any>(),
+  findDomainsWithFirstMailboxProvider: jest.fn<any>(),
 }));
 jest.mock("@/repositories/mailbox.repository", () => ({
   countMailboxes: jest.fn<any>(),
@@ -217,7 +218,7 @@ jest.mock("@/components/reply/reply-landing-client", () => ({
 
 /* ── Imports for repository/service functions ──────────────────────────── */
 import { countCustomers, findCustomersPaginated, countCustomersByStatusGroup, findAllCustomers } from "@/repositories/customer.repository";
-import { countDomains, findDomainsPaginated, countDomainsByNsStatusGroup, countDomainsByDnsStatusGroup, findAllDomains } from "@/repositories/domain.repository";
+import { countDomains, findDomainsPaginated, countDomainsByNsStatusGroup, countDomainsByDnsStatusGroup, findAllDomains, findDomainsWithFirstMailboxProvider } from "@/repositories/domain.repository";
 import { countMailboxes, countMailboxesByStatus, countMailboxesByProvider, findMailboxesPaginated, countMailboxesByStatusGroup, findMailboxById, findMailboxOptions } from "@/repositories/mailbox.repository";
 import { findAllVirtualProfiles, findProfilesPaginated, countProfilesByGenderGroup } from "@/repositories/virtual-profile.repository";
 import { findBookingsByUser } from "@/repositories/booking.repository";
@@ -382,7 +383,7 @@ describe("MailboxesPage", () => {
       items: [], total: 42, page: 1, pageSize: 25,
     });
     (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
-    (findAllDomains as jest.Mock<any>).mockResolvedValue([]);
+    (findDomainsWithFirstMailboxProvider as jest.Mock<any>).mockResolvedValue([]);
     (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([]);
     (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
   }
@@ -401,8 +402,8 @@ describe("MailboxesPage", () => {
       items: [], total: 0, page: 1, pageSize: 25,
     });
     (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
-    (findAllDomains as jest.Mock<any>).mockResolvedValue([
-      { id: "d1", name: "example.com", customerId: "c1" },
+    (findDomainsWithFirstMailboxProvider as jest.Mock<any>).mockResolvedValue([
+      { id: "d1", name: "example.com", customerId: "c1", mailboxProvider: null },
     ]);
     (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([
       { id: "p1", firstName: "Alice", lastName: "Smith", customerId: "c1" },
@@ -1478,7 +1479,7 @@ describe("MailboxesPage — providers branch", () => {
     mockAuth();
     (findMailboxesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
     (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
-    (findAllDomains as jest.Mock<any>).mockResolvedValue([]);
+    (findDomainsWithFirstMailboxProvider as jest.Mock<any>).mockResolvedValue([]);
     (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([]);
     (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
   }
@@ -1630,7 +1631,7 @@ describe("MailboxesPage — all filter branches", () => {
     mockAuth();
     (findMailboxesPaginated as jest.Mock<any>).mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 25 });
     (countMailboxesByStatusGroup as jest.Mock<any>).mockResolvedValue({});
-    (findAllDomains as jest.Mock<any>).mockResolvedValue([]);
+    (findDomainsWithFirstMailboxProvider as jest.Mock<any>).mockResolvedValue([]);
     (findAllVirtualProfiles as jest.Mock<any>).mockResolvedValue([]);
     (findAllCustomers as jest.Mock<any>).mockResolvedValue([]);
   }

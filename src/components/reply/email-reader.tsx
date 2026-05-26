@@ -23,6 +23,7 @@ interface Props {
   readonly mailboxEmail: string;
   readonly folder: string;
   readonly messageId: string | null;
+  readonly uid: number | null;
 }
 
 function formatFullDate(dateStr: string): string {
@@ -41,6 +42,7 @@ export function EmailReader({
   mailboxEmail,
   folder,
   messageId,
+  uid,
 }: Props) {
   const [email, setEmail] = useState<EmailMessage | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +66,7 @@ export function EmailReader({
     let active = true;
     async function fetchEmail() {
       setLoading(true);
-      const result = await getEmailDetail({ mailboxId, folder, messageId });
+      const result = await getEmailDetail({ mailboxId, folder, messageId, uid: uid ?? undefined });
       if (!active) return;
       if (result.success && result.data) {
         setEmail(result.data);

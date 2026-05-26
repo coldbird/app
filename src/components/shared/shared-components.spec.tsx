@@ -508,23 +508,22 @@ describe("SettingsCard", () => {
 // ===========================================================================
 
 describe("Logo", () => {
-  it("renders bird icon and coldBirds text", () => {
+  it("renders an image with alt='coldBirds'", () => {
     render(<Logo />);
-    expect(screen.getByTestId("bird-icon")).toBeInTheDocument();
-    expect(screen.getByText("coldBirds")).toBeInTheDocument();
+    const img = screen.getByAltText("coldBirds");
+    expect(img).toBeInTheDocument();
   });
 
-  it("supports sm size", () => {
-    const { container } = render(<Logo size="sm" />);
-    const text = screen.getByText("coldBirds");
-    expect(text.className).toContain("text-base");
-    expect(container.firstChild).toBeInTheDocument();
+  it("applies h-14 class for sm size", () => {
+    render(<Logo size="sm" />);
+    const img = screen.getByAltText("coldBirds");
+    expect(img.className).toContain("h-14");
   });
 
-  it("supports lg size", () => {
+  it("applies h-20 class for lg size", () => {
     render(<Logo size="lg" />);
-    const text = screen.getByText("coldBirds");
-    expect(text.className).toContain("text-2xl");
+    const img = screen.getByAltText("coldBirds");
+    expect(img.className).toContain("h-20");
   });
 });
 

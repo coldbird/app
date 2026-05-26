@@ -99,6 +99,8 @@ jest.mock("@tabler/icons-react", () => ({
   IconCircleX: (props: any) => <svg data-testid="icon-error" {...props} />,
    
   IconCircleCheck: (props: any) => <svg data-testid="icon-check" {...props} />,
+   
+  IconMailForward: (props: any) => <svg data-testid="icon-mail-forward" {...props} />,
 }));
 
 // ─── Mock actions ────────────────────────────────────────────────────────────
@@ -236,7 +238,7 @@ describe("ForgotPasswordForm", () => {
   it("renders email field and Send reset link button", () => {
     render(<ForgotPasswordForm />);
 
-    expect(screen.getByLabelText("Email")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email address")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send reset link" })).toBeInTheDocument();
   });
 
@@ -252,7 +254,7 @@ describe("ForgotPasswordForm", () => {
   it("has Back to sign in link", () => {
     render(<ForgotPasswordForm />);
 
-    const link = screen.getByRole("link", { name: "Back to sign in" });
+    const link = screen.getByRole("link", { name: /Back to sign in/ });
     expect(link).toHaveAttribute("href", "/auth/login");
   });
 });

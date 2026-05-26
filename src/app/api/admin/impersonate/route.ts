@@ -44,7 +44,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       email: user.email,
       name: user.name ?? undefined,
     },
-    secret: process.env.AUTH_SECRET!,
+    secret: process.env.AUTH_SECRET ?? (() => { throw new Error("AUTH_SECRET is not configured"); })(),
     maxAge,
     salt: cookieName,
   });

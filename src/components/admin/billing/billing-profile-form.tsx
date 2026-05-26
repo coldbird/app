@@ -51,6 +51,8 @@ interface BillValues {
   outlookBilledPrice: number;
   smtpListedPrice: number;
   smtpBilledPrice: number;
+  coldinfraListedPrice: number;
+  coldinfraBilledPrice: number;
   vaEnabled: boolean;
   vaCount: number;
   vaRateType: VaRateType;
@@ -65,7 +67,8 @@ function computePreview(v: BillValues, counts: MailboxCounts) {
   const mailbox =
     counts.gsuite * v.gsuiteBilledPrice +
     counts.outlook * v.outlookBilledPrice +
-    counts.smtp * v.smtpBilledPrice;
+    counts.smtp * v.smtpBilledPrice +
+    counts.coldinfra * v.coldinfraBilledPrice;
   const multiplier = VA_MONTHLY_MULTIPLIER[v.vaRateType];
   const va = v.vaEnabled ? v.vaCount * v.vaRate * multiplier : 0;
   const placement = v.placementTestingEnabled
@@ -87,7 +90,7 @@ function BillPreview({ values, counts }: { values: BillValues; counts: MailboxCo
     <div className="space-y-2 text-sm">
       <div className="flex justify-between">
         <span className="text-muted-foreground">
-          Mailboxes ({counts.gsuite}G + {counts.outlook}O + {counts.smtp}S)
+          Mailboxes ({counts.gsuite}G + {counts.outlook}O + {counts.smtp}S + {counts.coldinfra}C)
         </span>
         <span className="font-mono">{fmt(p.mailbox, currency)}</span>
       </div>
@@ -215,6 +218,8 @@ function initValues(profile: SerializedBillingProfile | null): BillValues {
     outlookBilledPrice: profile?.outlookBilledPrice ?? BILLING_DEFAULTS.outlookBilledPrice,
     smtpListedPrice: profile?.smtpListedPrice ?? BILLING_DEFAULTS.smtpListedPrice,
     smtpBilledPrice: profile?.smtpBilledPrice ?? BILLING_DEFAULTS.smtpBilledPrice,
+    coldinfraListedPrice: profile?.coldinfraListedPrice ?? BILLING_DEFAULTS.coldinfraListedPrice,
+    coldinfraBilledPrice: profile?.coldinfraBilledPrice ?? BILLING_DEFAULTS.coldinfraBilledPrice,
     vaEnabled: profile?.vaEnabled ?? false,
     vaCount: profile?.vaCount ?? BILLING_DEFAULTS.vaCount,
     vaRateType: (profile?.vaRateType ?? BILLING_DEFAULTS.vaRateType) as VaRateType,
@@ -564,6 +569,17 @@ export function BillingProfileForm({ userId, data }: BillingProfileFormProps) {
             billedValue={values.smtpBilledPrice}
             onListedChange={(v) => update({ smtpListedPrice: v })}
             onBilledChange={(v) => update({ smtpBilledPrice: v })}
+            currencySymbol={currSymbol}
+            fieldErrors={state.fieldErrors}
+          />
+          <PriceRow
+            label="coldInfra"
+            listedName="coldinfraListedPrice"
+            billedName="coldinfraBilledPrice"
+            listedValue={values.coldinfraListedPrice}
+            billedValue={values.coldinfraBilledPrice}
+            onListedChange={(v) => update({ coldinfraListedPrice: v })}
+            onBilledChange={(v) => update({ coldinfraBilledPrice: v })}
             currencySymbol={currSymbol}
             fieldErrors={state.fieldErrors}
           />

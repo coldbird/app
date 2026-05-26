@@ -1,6 +1,5 @@
 import { Resend } from "resend";
-import { AUTH_ROUTES } from "@/lib/constants";
-import { BANK_DETAILS, COMPANY } from "@/lib/constants";
+import { AUTH_ROUTES, BANK_DETAILS, COMPANY } from "@/lib/constants";
 import type { BillingPaymentDetailsEmailData } from "@/types/billing.types";
 
 const resend = new Resend(process.env.AUTH_RESEND_KEY);

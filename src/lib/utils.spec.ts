@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect } from "@jest/globals";
-import { cn, getInitials, generateSecurePassword, toAsciiUnderscore, serializeForClient, errorFallback, boolText } from "./utils";
+import { cn, getInitials, generateSecurePassword, toAsciiUnderscore, serializeForClient, errorFallback, boolText, toArmSafeLocalPart } from "./utils";
 
 /* ── cn (class name merger) ───────────────────────────────────────────────── */
 
@@ -202,5 +202,45 @@ describe("boolText", () => {
 
   it("returns falseText when condition is false", () => {
     expect(boolText(false, "yes", "no")).toBe("no");
+  });
+});
+
+/* ── toArmSafeLocalPart ───────────────────────────────────────────────────── */
+
+describe("toArmSafeLocalPart", () => {
+  it("replaces dots with hyphens", () => {
+    expect(toArmSafeLocalPart("nick.saa@coldbird.online")).toBe("nick-saa");
+  });
+
+  it("replaces underscores and dots with hyphens", () => {
+    expect(toArmSafeLocalPart("mary_jane.watson@x.com")).toBe("mary-jane-watson");
+  });
+
+  it("returns unchanged local part when already ARM-safe", () => {
+    expect(toArmSafeLocalPart("user@x.com")).toBe("user");
+  });
+
+  it("trims leading and trailing hyphens", () => {
+    expect(toArmSafeLocalPart("-bad-@x.com")).toBe("bad");
+  });
+
+  it("collapses consecutive special chars to a single hyphen", () => {
+    expect(toArmSafeLocalPart("a..b@x.com")).toBe("a-b");
+  });
+
+  it("truncates to 63 chars", () => {
+    const long = "a".repeat(70) + "@x";
+    expect(toArmSafeLocalPart(long).length).toBeLessThanOrEqual(63);
+  });
+
+  it("does not leave a trailing hyphen after truncation", () => {
+    // 63 'a's followed by a dot would slice to 63 chars with the dot turned to '-'
+    const local = "a".repeat(62) + ".b";
+    const result = toArmSafeLocalPart(`${local}@x`);
+    expect(result).not.toMatch(/-$/);
+  });
+
+  it("returns empty string when local part is all special chars", () => {
+    expect(toArmSafeLocalPart("...@x.com")).toBe("");
   });
 });
