@@ -77,7 +77,7 @@ export function EmailReader({
     }
     void fetchEmail();
     return () => { active = false; };
-  }, [mailboxId, folder, messageId]);
+  }, [mailboxId, folder, messageId, uid]);
 
   async function handleViewRaw() {
     /* v8 ignore next */

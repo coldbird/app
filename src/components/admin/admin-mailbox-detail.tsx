@@ -76,7 +76,7 @@ export function AdminMailboxDetail({
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [wizardComplete, setWizardComplete] = useState(false);
+  const [_wizardComplete, setWizardComplete] = useState(false);
   const isSuspended = mailbox.status === "SUSPENDED";
   const isPending = mailbox.status === "PENDING";
   const [providerDialogOpen, setProviderDialogOpen] = useState(false);
