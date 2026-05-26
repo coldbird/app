@@ -52,9 +52,20 @@ export async function resolveUidByMessageId(
       const uids = await client.search(
         { header: { "Message-ID": messageId } },
         { uid: true },
-      );
-      const result = uids as number[];
-      return result.length > 0 ? result[0] : null;
+      ) as number[];
+      if (uids.length > 0) return uids[0];
+
+      // Stalwart may index message-ids without angle brackets — retry
+      if (messageId.startsWith("<") && messageId.endsWith(">")) {
+        const bare = messageId.slice(1, -1);
+        const uids2 = await client.search(
+          { header: { "Message-ID": bare } },
+          { uid: true },
+        ) as number[];
+        if (uids2.length > 0) return uids2[0];
+      }
+
+      return null;
     } finally {
       lock.release();
     }

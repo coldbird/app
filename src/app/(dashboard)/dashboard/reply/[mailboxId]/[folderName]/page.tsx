@@ -9,7 +9,7 @@ import type { EmailFolder } from "@/types/reply.types";
 
 interface Props {
   params: Promise<{ mailboxId: string; folderName: string }>;
-  searchParams: Promise<{ query?: string; mail_show?: string; warmup?: string }>;
+  searchParams: Promise<{ query?: string; mail_show?: string; mail_uid?: string; warmup?: string }>;
 }
 
 export default async function ReplyMailboxFolderPage({
@@ -17,7 +17,8 @@ export default async function ReplyMailboxFolderPage({
   searchParams,
 }: Props) {
   const { mailboxId, folderName } = await params;
-  const { query, mail_show: mailShow, warmup } = await searchParams;
+  const { query, mail_show: mailShow, mail_uid: mailUid, warmup } = await searchParams;
+  const initialUid = mailUid ? (isNaN(parseInt(mailUid, 10)) ? null : parseInt(mailUid, 10)) : null;
   const session = await auth();
   if (!session?.user?.id) redirect("/auth/login");
 
@@ -70,6 +71,7 @@ export default async function ReplyMailboxFolderPage({
       initialFolder={decodedFolder}
       initialQuery={query ?? ""}
       initialMessageId={mailShow ?? null}
+      initialUid={initialUid}
       initialHideWarmup={warmup !== "show"}
     />
   );

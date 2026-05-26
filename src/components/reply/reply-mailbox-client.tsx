@@ -33,6 +33,7 @@ interface Props {
   readonly initialFolder: string;
   readonly initialQuery: string;
   readonly initialMessageId: string | null;
+  readonly initialUid: number | null;
   readonly initialHideWarmup: boolean;
 }
 
@@ -42,6 +43,7 @@ export function ReplyMailboxClient({
   initialFolder,
   initialQuery,
   initialMessageId,
+  initialUid,
   initialHideWarmup,
 }: Props) {
   const router = useRouter();
@@ -51,6 +53,7 @@ export function ReplyMailboxClient({
   const [selectedMessageId, setSelectedMessageId] = useState<string | null>(
     initialMessageId,
   );
+  const [selectedUid, setSelectedUid] = useState<number | null>(initialUid);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [hideWarmup, setHideWarmup] = useState(initialHideWarmup);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -86,11 +89,18 @@ export function ReplyMailboxClient({
 
   // ─── URL sync ─────────────────────────────────────────────────────────
   const buildUrl = useCallback(
-    (folder: string, query: string, msgId: string | null, warmupHidden = hideWarmup) => {
+    (
+      folder: string,
+      query: string,
+      msgId: string | null,
+      uid: number | null = null,
+      warmupHidden = hideWarmup,
+    ) => {
       const base = `${DASHBOARD_ROUTES.REPLY}/${mailbox.id}/${encodeURIComponent(folder)}`;
       const params = new URLSearchParams();
       if (query) params.set("query", query);
       if (msgId) params.set("mail_show", msgId);
+      if (uid !== null) params.set("mail_uid", String(uid));
       if (!warmupHidden) params.set("warmup", "show");
       const qs = params.toString();
       return qs ? `${base}?${qs}` : base;
@@ -99,8 +109,8 @@ export function ReplyMailboxClient({
   );
 
   const syncUrl = useCallback(
-    (folder: string, query: string, msgId: string | null) => {
-      const url = buildUrl(folder, query, msgId);
+    (folder: string, query: string, msgId: string | null, uid: number | null = null) => {
+      const url = buildUrl(folder, query, msgId, uid);
       if (url !== `${pathname}${window.location.search}`) {
         router.replace(url, { scroll: false });
       }
@@ -116,19 +126,20 @@ export function ReplyMailboxClient({
     router.push(buildUrl(path, "", null), { scroll: false });
   }
 
-  function handleSelectEmail(messageId: string) {
+  function handleSelectEmail(uid: number, messageId: string) {
     setSelectedMessageId(messageId);
-    syncUrl(selectedFolder, searchQuery, messageId);
+    setSelectedUid(uid);
+    syncUrl(selectedFolder, searchQuery, messageId, uid);
   }
 
   function handleSearchChange(query: string) {
     setSearchQuery(query);
-    syncUrl(selectedFolder, query, selectedMessageId);
+    syncUrl(selectedFolder, query, selectedMessageId, selectedUid);
   }
 
   function handleHideWarmupChange(hidden: boolean) {
     setHideWarmup(hidden);
-    const url = buildUrl(selectedFolder, searchQuery, selectedMessageId, hidden);
+    const url = buildUrl(selectedFolder, searchQuery, selectedMessageId, selectedUid, hidden);
     router.replace(url, { scroll: false });
   }
 
@@ -176,6 +187,7 @@ export function ReplyMailboxClient({
               mailboxEmail={mailbox.emailAddress}
               folder={selectedFolder}
               messageId={selectedMessageId}
+              uid={selectedUid}
             />
           </ResizablePanel>
         </ResizablePanelGroup>
