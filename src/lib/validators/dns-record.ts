@@ -37,6 +37,11 @@ export const updateDnsRecordSchema = z.object({
   priority: z.coerce.number().int().min(0).max(65535).optional(),
 });
 
+export const deleteDnsRecordSchema = z.object({
+  domainId: idSchema,
+  recordId: z.string().min(1, "Record ID is required."),
+});
+
 export const verifyDnsOtpSchema = z.object({
   domainId: idSchema,
   code: z
@@ -54,5 +59,6 @@ export const setSecurityLevelSchema = z.object({
 
 export type CreateDnsRecordInput = z.infer<typeof createDnsRecordSchema>;
 export type UpdateDnsRecordInput = z.infer<typeof updateDnsRecordSchema>;
+export type DeleteDnsRecordInput = z.infer<typeof deleteDnsRecordSchema>;
 export type VerifyDnsOtpInput = z.infer<typeof verifyDnsOtpSchema>;
 export type SetSecurityLevelInput = z.infer<typeof setSecurityLevelSchema>;

@@ -43,6 +43,7 @@ import {
   findMailboxesPaginated,
   countMailboxesByStatusGroup,
   findDomainsForMailboxFilter,
+  findFirstMailboxProviderByDomain,
 } from "./mailbox.repository";
 
 import { buildMailbox } from "@/test-utils";
@@ -430,6 +431,36 @@ describe("MailboxRepository", () => {
       const result = await findDomainsForMailboxFilter("user_1");
 
       expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findFirstMailboxProviderByDomain", () => {
+    it("returns null when domain has no active mailboxes", async () => {
+      mockPrisma.mailbox.findFirst.mockResolvedValue(null);
+
+      const result = await findFirstMailboxProviderByDomain("dom_1");
+
+      expect(result).toBeNull();
+    });
+
+    it("returns the provider of the oldest active mailbox", async () => {
+      mockPrisma.mailbox.findFirst.mockResolvedValue({ provider: "MICROSOFT365" });
+
+      const result = await findFirstMailboxProviderByDomain("dom_1");
+
+      expect(result?.provider).toBe("MICROSOFT365");
+    });
+
+    it("passes deletedAt: null filter to exclude soft-deleted mailboxes", async () => {
+      mockPrisma.mailbox.findFirst.mockResolvedValue(null);
+
+      await findFirstMailboxProviderByDomain("dom_1");
+
+      expect(mockPrisma.mailbox.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ domainId: "dom_1", deletedAt: null }),
+        }),
+      );
     });
   });
 });

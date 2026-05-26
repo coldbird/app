@@ -16,7 +16,7 @@ jest.mock("@/actions/billing.actions", () => ({
   sendBillingPaymentDetailsAction: (...args: unknown[]) => mockAction(...args),
 }));
 
-import { SendPaymentDetailsButton } from "./send-payment-details-button.tsx";
+import { SendPaymentDetailsButton } from "./send-payment-details-button";
 
 describe("SendPaymentDetailsButton", () => {
   beforeEach(() => {

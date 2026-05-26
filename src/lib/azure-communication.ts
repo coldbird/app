@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { toArmSafeLocalPart } from "@/lib/utils";
 import { ClientSecretCredential } from "@azure/identity";
 import { CommunicationServiceManagementClient } from "@azure/arm-communication";
 import { ResourceManagementClient } from "@azure/arm-resources";
@@ -427,9 +428,9 @@ export async function createSmtpUsername(
   communicationServiceName: string,
   emailAddress: string
 ): Promise<AzureResult<undefined>> {
-  // Azure resource names cannot contain "@". Use the local part (before @) as the
-  // resource name — the full email address goes in the properties.username body field.
-  const resourceName = emailAddress.split("@")[0] ?? emailAddress;
+  // Safety net: even if the caller already renamed the DB email to be ARM-safe,
+  // sanitise the path parameter here as a last-resort guard (no-op when already safe).
+  const resourceName = toArmSafeLocalPart(emailAddress);
 
   try {
     await getCommsClient().smtpUsernames.createOrUpdate(
@@ -441,6 +442,38 @@ export async function createSmtpUsername(
         entraApplicationId: AZURE_SMTP_ENTRA_APP_ID,
         tenantId: AZURE_TENANT_ID,
       }
+    );
+    return { ok: true, data: undefined };
+  } catch (e) {
+    return { ok: false, error: toError(e) };
+  }
+}
+
+// ─── Sender Username (MailFrom address) ────────────────────────────────────────
+
+/**
+ * Creates or updates a Sender Username (MailFrom address) on the Azure Email domain.
+ * This is distinct from the SMTP Username (auth credential on the ACS resource).
+ * Without this, the domain does not recognise the address as a valid FROM address.
+ *
+ * SDK: client.senderUsernames.createOrUpdate(rg, ecsName, domainName, localPart, { username })
+ */
+export async function createSenderUsername(
+  resourceGroup: string,
+  emailServiceName: string,
+  domainName: string,
+  emailAddress: string,
+  displayName?: string
+): Promise<AzureResult<undefined>> {
+  const localPart = toArmSafeLocalPart(emailAddress);
+
+  try {
+    await getCommsClient().senderUsernames.createOrUpdate(
+      resourceGroup,
+      emailServiceName,
+      domainName,
+      localPart,
+      { username: localPart, displayName: displayName ?? localPart }
     );
     return { ok: true, data: undefined };
   } catch (e) {

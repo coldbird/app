@@ -2,6 +2,22 @@ import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import crypto from "crypto";
 
+/**
+ * Returns the local part of an email address sanitised for use as an
+ * Azure ARM resource name ([a-zA-Z0-9-]+, max 63 chars).
+ * E.g. "nick.saa@coldbird.online" → "nick-saa"
+ *      "mary_jane.watson@…"       → "mary-jane-watson"
+ */
+export function toArmSafeLocalPart(email: string): string {
+  const local = email.split("@")[0] ?? email;
+  return local
+    .replace(/[^a-zA-Z0-9-]/g, "-")
+    .replace(/-{2,}/g, "-")    // collapse consecutive hyphens
+    .replace(/^-|-$/g, "")     // trim leading / trailing hyphens
+    .slice(0, 63)
+    .replace(/-+$/, "");       // re-trim if slice landed on a hyphen
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }

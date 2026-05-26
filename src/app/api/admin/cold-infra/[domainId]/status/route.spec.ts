@@ -38,7 +38,7 @@ import { GET, POST } from "./route";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); });
 
 const DOMAIN_ID = "dom-1";
 const params = Promise.resolve({ domainId: DOMAIN_ID });

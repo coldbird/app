@@ -2,9 +2,7 @@
 
 import { useState, useEffect, useTransition } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -206,7 +204,7 @@ export function UserManageSheet({
   const [assignedLabels, setAssignedLabels] = useState<LabelItem[]>([]);
   const [notes, setNotes] = useState<NoteItem[]>([]);
   const [noteInput, setNoteInput] = useState("");
-  const [loadingNotes, setLoadingNotes] = useState(false);
+  const [_loadingNotes, _setLoadingNotes] = useState(false);
   const [addingNote, startAddingNote] = useTransition();
   const [labelsPending, startLabelTransition] = useTransition();
 

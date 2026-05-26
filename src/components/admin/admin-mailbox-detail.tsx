@@ -52,8 +52,7 @@ import { AdminConnectionTestCard } from "./admin-connection-test-card";
 import { AdminConnectionStatusCard } from "./admin-connection-status-card";
 import { AdminServerInfoCard } from "./admin-server-info-card";
 import { AdminQuickActivate } from "./admin-quick-activate";
-import { ColdInfraProvisionPanel } from "./cold-infra-provision-panel";
-import type { ColdInfraProvisionStatus } from "./cold-infra-provision-panel";
+import { ColdInfraProvisionPanel, type ColdInfraProvisionStatus } from "./cold-infra-provision-panel";
 import type { AdminMailboxRow, AdminSequencerOption } from "./admin-types";
 import { downloadFileATag } from "@/lib/download-file";
 

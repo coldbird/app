@@ -83,6 +83,8 @@ import {
   findUserAdminNotes,
   createAdminNote,
   deleteAdminNote,
+  updateMailboxEmailAddress,
+  markMailboxSenderUsernameCreated,
 } from "./admin.repository";
 
 describe("AdminRepository", () => {
@@ -141,6 +143,32 @@ describe("AdminRepository", () => {
       expect(mockPrisma.mailbox.update).toHaveBeenCalledWith(
         expect.objectContaining({ where: { id: "mb1" } }),
       );
+    });
+  });
+
+  describe("updateMailboxEmailAddress", () => {
+    it("should update the emailAddress field", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1", emailAddress: "nick-saa@send.example.com" });
+
+      await updateMailboxEmailAddress("mb1", "nick-saa@send.example.com");
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: { emailAddress: "nick-saa@send.example.com" },
+      });
+    });
+  });
+
+  describe("markMailboxSenderUsernameCreated", () => {
+    it("sets senderUsernameCreated to true on the mailbox", async () => {
+      mockPrisma.mailbox.update.mockResolvedValue({ id: "mb1" });
+
+      await markMailboxSenderUsernameCreated("mb1");
+
+      expect(mockPrisma.mailbox.update).toHaveBeenCalledWith({
+        where: { id: "mb1" },
+        data: { senderUsernameCreated: true },
+      });
     });
   });
 

@@ -12,6 +12,7 @@ import {
   listAllDnsRecords,
   createCloudflareDnsRecord,
   updateCloudflareDnsRecord,
+  deleteCloudflareDnsRecord,
   getZoneSecurityLevel,
   setZoneSecurityLevel,
 } from "@/services/cloudflare-dns.service";
@@ -87,6 +88,20 @@ export async function updateDnsRecord(
   if (sessionError) return sessionError as ActionResult<DnsRecord>;
 
   return updateCloudflareDnsRecord(domain.cloudflareZoneId, recordId, data);
+}
+
+export async function deleteDnsRecord(
+  domainId: string,
+  userId: string,
+  recordId: string,
+): Promise<ActionResult> {
+  const domain = await getDomainWithZone(domainId, userId);
+  if (!domain?.cloudflareZoneId) return { success: false, error: "Domain not found or missing Cloudflare Zone ID." };
+
+  const sessionError = await assertActiveEditSession(domainId, userId);
+  if (sessionError) return sessionError;
+
+  return deleteCloudflareDnsRecord(domain.cloudflareZoneId, recordId);
 }
 
 // ─── OTP Flow ───────────────────────────────────────────────────────────────

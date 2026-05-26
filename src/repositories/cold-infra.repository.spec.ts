@@ -24,11 +24,12 @@ import {
   appendStepLog,
   markColdInfraFailed,
   markColdInfraCompleted,
+  type StepLogEntry,
 } from "./cold-infra.repository";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => { jest.clearAllMocks(); });
 
 const baseProvision = {
   id: "prov-1",
@@ -219,10 +220,10 @@ describe("appendStepLog", () => {
     mockPrisma.coldInfraProvision.findUnique.mockResolvedValue({ stepLog: manyEntries });
     mockPrisma.coldInfraProvision.update.mockResolvedValue({});
 
-    const newEntry = { step: "VERIFYING_DOMAIN", status: "pending", at: "2026-01-01T00:16:00Z" };
+    const newEntry: StepLogEntry = { step: "VERIFYING_DOMAIN", status: "pending", at: "2026-01-01T00:16:00Z" };
     await appendStepLog("prov-1", newEntry);
 
-    const saved = mockPrisma.coldInfraProvision.update.mock.calls[0][0].data.stepLog as unknown[];
+    const saved = (mockPrisma.coldInfraProvision.update.mock.calls[0] as [{ data: { stepLog: unknown[] } }])[0].data.stepLog;
     expect(saved).toHaveLength(15);
     expect((saved as Array<{ at: string }>).at(-1)?.at).toBe("2026-01-01T00:16:00Z");
   });

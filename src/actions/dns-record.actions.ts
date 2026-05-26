@@ -5,6 +5,7 @@ import type { DnsRecord, DnsEditSession, SecurityLevel } from "@/types/dns-recor
 import {
   createDnsRecordSchema,
   updateDnsRecordSchema,
+  deleteDnsRecordSchema,
   verifyDnsOtpSchema,
   setSecurityLevelSchema,
 } from "@/lib/validators/dns-record";
@@ -12,6 +13,7 @@ import {
   getDnsRecords,
   createDnsRecord,
   updateDnsRecord,
+  deleteDnsRecord,
   requestDnsEditOtp,
   verifyDnsEditOtp,
   getDnsEditSession,
@@ -53,6 +55,14 @@ export async function updateDnsRecordAction(
       proxied: data.proxied,
       priority: data.priority,
     }),
+  );
+}
+
+export async function deleteDnsRecordAction(
+  rawData: unknown,
+): Promise<ActionResult> {
+  return withAuthValidation(deleteDnsRecordSchema, rawData, (data, userId) =>
+    deleteDnsRecord(data.domainId, userId, data.recordId),
   );
 }
 

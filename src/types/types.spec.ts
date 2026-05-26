@@ -90,14 +90,15 @@ describe("GENDER", () => {
 // ─── MAILBOX_PROVIDER ───────────────────────────────────────────────────────
 
 describe("MAILBOX_PROVIDER", () => {
-  it("should have GSUITE, MICROSOFT365, SMTP", () => {
+  it("should have GSUITE, MICROSOFT365, SMTP, COLD_INFRA", () => {
     expect(MAILBOX_PROVIDER.GSUITE).toBe("GSUITE");
     expect(MAILBOX_PROVIDER.MICROSOFT365).toBe("MICROSOFT365");
     expect(MAILBOX_PROVIDER.SMTP).toBe("SMTP");
+    expect(MAILBOX_PROVIDER.COLD_INFRA).toBe("COLD_INFRA");
   });
 
-  it("should have exactly 3 values", () => {
-    expect(Object.keys(MAILBOX_PROVIDER)).toHaveLength(3);
+  it("should have exactly 4 values", () => {
+    expect(Object.keys(MAILBOX_PROVIDER)).toHaveLength(4);
   });
 });
 

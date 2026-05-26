@@ -7,6 +7,7 @@ import { describe, it, expect, jest, beforeEach, afterEach } from "@jest/globals
 const mockList = jest.fn<any>();
 const mockCreate = jest.fn<any>();
 const mockUpdate = jest.fn<any>();
+const mockDelete = jest.fn<any>();
 const mockSettingsGet = jest.fn<any>();
 const mockSettingsEdit = jest.fn<any>();
 
@@ -14,7 +15,7 @@ jest.mock("cloudflare", () => ({
   __esModule: true,
   default: jest.fn<any>().mockImplementation(() => ({
     dns: {
-      records: { list: mockList, create: mockCreate, update: mockUpdate },
+      records: { list: mockList, create: mockCreate, update: mockUpdate, delete: mockDelete },
     },
     zones: {
       settings: { get: mockSettingsGet, edit: mockSettingsEdit },
@@ -26,6 +27,7 @@ import {
   listAllDnsRecords,
   createCloudflareDnsRecord,
   updateCloudflareDnsRecord,
+  deleteCloudflareDnsRecord,
   getZoneSecurityLevel,
   setZoneSecurityLevel,
 } from "./cloudflare-dns.service";
@@ -425,6 +427,38 @@ describe("CloudflareDnsService", () => {
       const result = await setZoneSecurityLevel("zone-1", "high" as any);
       expect(result.success).toBe(false);
       expect(result.error).toBe("Failed to set security level.");
+    });
+  });
+
+  describe("deleteCloudflareDnsRecord", () => {
+    it("should delete a DNS record successfully", async () => {
+      mockDelete.mockResolvedValue({});
+
+      const result = await deleteCloudflareDnsRecord("zone-1", "rec-1");
+
+      expect(result.success).toBe(true);
+      expect(mockDelete).toHaveBeenCalledWith("rec-1", expect.objectContaining({ zone_id: "zone-1" }));
+    });
+
+    it("should return error when API token is missing", async () => {
+      delete process.env.CLOUDFLARE_API_TOKEN;
+      const result = await deleteCloudflareDnsRecord("zone-1", "rec-1");
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("API token");
+    });
+
+    it("should handle Cloudflare API errors", async () => {
+      mockDelete.mockRejectedValue(new Error("Record not found"));
+      const result = await deleteCloudflareDnsRecord("zone-1", "rec-1");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Record not found");
+    });
+
+    it("should use fallback message for non-Error exceptions", async () => {
+      mockDelete.mockRejectedValue("unknown");
+      const result = await deleteCloudflareDnsRecord("zone-1", "rec-1");
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Failed to delete DNS record.");
     });
   });
 });

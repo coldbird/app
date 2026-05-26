@@ -1,4 +1,5 @@
 // UI-specific types shared across components
+import type { MailboxProvider } from "@/prisma/enums";
 
 /** Lightweight customer option for Select dropdowns */
 export interface CustomerOption {
@@ -11,6 +12,8 @@ export interface DomainOption {
   readonly id: string;
   readonly name: string;
   readonly customerId: string;
+  /** null = domain has no active mailboxes yet (free provider choice) */
+  readonly mailboxProvider?: MailboxProvider | null;
 }
 
 /** Lightweight profile option with customer association */

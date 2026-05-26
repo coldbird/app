@@ -51,9 +51,12 @@ import {
   deleteAdminNote,
   adminSetPhoneVerified,
   adminSetWhatsappConsent,
+  findAdminMailboxById,
+  markMailboxSenderUsernameCreated,
   type LabelItem,
   type AdminNoteItem,
 } from "@/repositories/admin.repository";
+import { findColdInfraByDomain } from "@/repositories/cold-infra.repository";
 
 const ADMIN_COOKIE_NAME = "admin_session";
 const ADMIN_COOKIE_VALUE = "authenticated";
@@ -635,6 +638,44 @@ export async function provisionColdInfraMailboxAction(
     return { success: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to provision mailbox.";
+    return { success: false, error: message };
+  }
+}
+
+export async function createSenderUsernameForMailboxAction(
+  mailboxId: string
+): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) {
+    return { success: false, error: "Unauthorized" };
+  }
+  try {
+    const { createSenderUsername } = await import("@/lib/azure-communication");
+
+    const mailbox = await findAdminMailboxById(mailboxId);
+    if (!mailbox) return { success: false, error: "Mailbox not found" };
+
+    const provision = await findColdInfraByDomain(mailbox.domain.id);
+    if (!provision) return { success: false, error: "No provision record found" };
+    if (!provision.resourceGroup || !provision.ecsName || !provision.azureDomainName) {
+      return { success: false, error: "Provision record is missing Azure resource details" };
+    }
+
+    const result = await createSenderUsername(
+      provision.resourceGroup,
+      provision.ecsName,
+      provision.azureDomainName,
+      mailbox.emailAddress,
+      mailbox.virtualProfile
+        ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`.trim()
+        : undefined
+    );
+    if (!result.ok) return { success: false, error: result.error };
+
+    await markMailboxSenderUsernameCreated(mailboxId);
+    revalidatePath(`/admin/mailboxes/${mailboxId}`);
+    return { success: true };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create FROM address.";
     return { success: false, error: message };
   }
 }

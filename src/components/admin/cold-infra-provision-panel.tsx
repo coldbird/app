@@ -12,9 +12,10 @@ import {
   IconAlertTriangle,
   IconBolt,
   IconMailbox,
+  IconAt,
 } from "@tabler/icons-react";
 import { useServerAction } from "@/hooks/use-server-action";
-import { startColdInfraProvisionAction, provisionColdInfraMailboxAction } from "@/actions/admin.actions";
+import { startColdInfraProvisionAction, provisionColdInfraMailboxAction, createSenderUsernameForMailboxAction } from "@/actions/admin.actions";
 import type { AdminMailboxRow } from "./admin-types";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -81,7 +82,8 @@ export function ColdInfraProvisionPanel({
 
   const [provision, setProvision] = useState<ColdInfraProvisionStatus | null>(initialProvision);
   const [isPolling, setIsPolling] = useState(
-    initialProvision != null &&
+    initialProvision !== null &&
+    initialProvision !== undefined &&
       !TERMINAL_STATES.has(initialProvision.status)
   );
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -96,6 +98,10 @@ export function ColdInfraProvisionPanel({
 
   const { execute: provisionMailbox, isPending: isProvisioningMailbox } = useServerAction({
     successMessage: "Mailbox provisioned on Azure",
+  });
+
+  const { execute: createFromAddress, isPending: isCreatingFromAddress } = useServerAction({
+    successMessage: "FROM address registered on Azure",
   });
 
   const advanceStep = useCallback(async () => {
@@ -117,7 +123,7 @@ export function ColdInfraProvisionPanel({
 
   useEffect(() => {
     if (!isPolling) {
-      if (pollingRef.current != null) {
+      if (pollingRef.current !== null && pollingRef.current !== undefined) {
         clearInterval(pollingRef.current);
         pollingRef.current = null;
       }
@@ -127,7 +133,7 @@ export function ColdInfraProvisionPanel({
       void advanceStep();
     }, POLL_INTERVAL_MS);
     return () => {
-      if (pollingRef.current != null) {
+      if (pollingRef.current !== null && pollingRef.current !== undefined) {
         clearInterval(pollingRef.current);
         pollingRef.current = null;
       }
@@ -137,7 +143,7 @@ export function ColdInfraProvisionPanel({
   // ─── Render ─────────────────────────────────────────────────────────────
 
   // State 1: No provision record
-  if (provision == null) {
+  if (provision === null || provision === undefined) {
     return (
       <Card className="overflow-hidden p-6">
         <div className="flex items-start justify-between gap-4">
@@ -177,6 +183,26 @@ export function ColdInfraProvisionPanel({
           <div><span className="font-medium">Username:</span> {mailbox.smtpUsername ?? "—"}</div>
           <div><span className="font-medium">Status:</span> <Badge variant="default">CREATED</Badge></div>
         </div>
+        {mailbox.senderUsernameCreated ? (
+          <div className="flex items-center gap-2 text-sm text-green-600">
+            <IconCircleCheck className="h-4 w-4" />
+            FROM address registered on Azure
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => createFromAddress(() => createSenderUsernameForMailboxAction(mailbox.id))}
+            disabled={isCreatingFromAddress}
+          >
+            {isCreatingFromAddress ? (
+              <IconLoader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <IconAt className="h-4 w-4 mr-2" />
+            )}
+            Create FROM Address on Azure
+          </Button>
+        )}
       </Card>
     );
   }

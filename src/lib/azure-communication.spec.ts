@@ -19,16 +19,20 @@ jest.mock("@azure/arm-resources", () => ({
 // ─── Mock @azure/arm-communication ──────────────────────────────────────────
 
 const mockEmailServicesBeginCreateOrUpdateAndWait = jest.fn<any>();
+const mockEmailServicesGet = jest.fn<any>();
 const mockDomainsBeginCreateOrUpdateAndWait = jest.fn<any>();
 const mockDomainsGet = jest.fn<any>();
 const mockDomainsBeginInitiateVerificationAndWait = jest.fn<any>();
 const mockCommServicesBeginCreateOrUpdateAndWait = jest.fn<any>();
+const mockCommServicesGet = jest.fn<any>();
 const mockSmtpUsernamesCreateOrUpdate = jest.fn<any>();
+const mockSenderUsernamesCreateOrUpdate = jest.fn<any>();
 
 jest.mock("@azure/arm-communication", () => ({
   CommunicationServiceManagementClient: jest.fn<any>().mockImplementation(() => ({
     emailServices: {
       beginCreateOrUpdateAndWait: mockEmailServicesBeginCreateOrUpdateAndWait,
+      get: mockEmailServicesGet,
     },
     domains: {
       beginCreateOrUpdateAndWait: mockDomainsBeginCreateOrUpdateAndWait,
@@ -38,8 +42,10 @@ jest.mock("@azure/arm-communication", () => ({
     },
     communicationServices: {
       beginCreateOrUpdateAndWait: mockCommServicesBeginCreateOrUpdateAndWait,
+      get: mockCommServicesGet,
     },
     smtpUsernames: { createOrUpdate: mockSmtpUsernamesCreateOrUpdate },
+    senderUsernames: { createOrUpdate: mockSenderUsernamesCreateOrUpdate },
   })),
 }));
 
@@ -80,6 +86,7 @@ import {
   linkEmailDomainToAcs,
   assignSmtpEntraRole,
   createSmtpUsername,
+  createSenderUsername,
 } from "@/lib/azure-communication";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -143,8 +150,9 @@ describe("createResourceGroup", () => {
 // ─── createEmailCommunicationService ────────────────────────────────────────
 
 describe("createEmailCommunicationService", () => {
-  it("calls emailServices.beginCreateOrUpdateAndWait and returns ecsName + ecsId", async () => {
-    mockEmailServicesBeginCreateOrUpdateAndWait.mockResolvedValue({
+  it("returns ok:true when ECS already exists with Succeeded state", async () => {
+    mockEmailServicesGet.mockResolvedValue({
+      provisioningState: "Succeeded",
       id: "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Communication/emailServices/ecs-name",
       name: ECS_NAME,
     });
@@ -156,14 +164,10 @@ describe("createEmailCommunicationService", () => {
       expect(result.data.ecsName).toBe(ECS_NAME);
       expect(result.data.ecsId).toBeTruthy();
     }
-    expect(mockEmailServicesBeginCreateOrUpdateAndWait).toHaveBeenCalledWith(
-      RG,
-      ECS_NAME,
-      expect.objectContaining({ location: "eastus" })
-    );
   });
 
   it("returns ok:false on failure", async () => {
+    mockEmailServicesGet.mockReset(); // clear Succeeded state from happy-path test
     mockEmailServicesBeginCreateOrUpdateAndWait.mockRejectedValue(
       new Error("ECS creation failed")
     );
@@ -186,11 +190,10 @@ describe("addCustomDomain", () => {
   };
 
   it("creates domain, fetches verification records, and returns them", async () => {
-    mockDomainsBeginCreateOrUpdateAndWait.mockResolvedValue({
-      id: domainGetResponse.id,
-      name: DOMAIN_NAME,
+    mockDomainsGet.mockResolvedValue({
+      provisioningState: "Succeeded",
+      ...domainGetResponse,
     });
-    mockDomainsGet.mockResolvedValue(domainGetResponse);
 
     const result = await addCustomDomain(RG, ECS_NAME, DOMAIN_NAME);
 
@@ -211,6 +214,7 @@ describe("addCustomDomain", () => {
   });
 
   it("returns ok:false on failure", async () => {
+    mockDomainsGet.mockReset(); // clear Succeeded state from happy-path test
     mockDomainsBeginCreateOrUpdateAndWait.mockRejectedValue(new Error("failed"));
     const result = await addCustomDomain(RG, ECS_NAME, DOMAIN_NAME);
     expect(result.ok).toBe(false);
@@ -317,8 +321,9 @@ describe("checkDomainVerificationStatus", () => {
 // ─── createCommunicationService ─────────────────────────────────────────────
 
 describe("createCommunicationService", () => {
-  it("calls communicationServices.beginCreateOrUpdateAndWait and returns acsName + acsId", async () => {
-    mockCommServicesBeginCreateOrUpdateAndWait.mockResolvedValue({
+  it("returns ok:true when ACS already exists with Succeeded state", async () => {
+    mockCommServicesGet.mockResolvedValue({
+      provisioningState: "Succeeded",
       id: "/subscriptions/sub/resourceGroups/rg/providers/Microsoft.Communication/communicationServices/acs-name",
       name: ACS_NAME,
     });
@@ -330,14 +335,10 @@ describe("createCommunicationService", () => {
       expect(result.data.acsName).toBe(ACS_NAME);
       expect(result.data.acsId).toBeTruthy();
     }
-    expect(mockCommServicesBeginCreateOrUpdateAndWait).toHaveBeenCalledWith(
-      RG,
-      ACS_NAME,
-      expect.objectContaining({ location: "eastus" })
-    );
   });
 
   it("returns ok:false on failure", async () => {
+    mockCommServicesGet.mockReset(); // clear Succeeded state from happy-path test
     mockCommServicesBeginCreateOrUpdateAndWait.mockRejectedValue(
       new Error("ACS creation failed")
     );
@@ -354,8 +355,11 @@ describe("linkEmailDomainToAcs", () => {
   const DOMAIN_RESOURCE_ID =
     "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Communication/emailServices/ecs/domains/send.example.com";
 
-  it("calls communicationServices.beginCreateOrUpdateAndWait with linkedDomains", async () => {
-    mockCommServicesBeginCreateOrUpdateAndWait.mockResolvedValue({});
+  it("returns ok:true when domain is already linked", async () => {
+    mockCommServicesGet.mockResolvedValue({
+      provisioningState: "Succeeded",
+      linkedDomains: [DOMAIN_RESOURCE_ID],
+    });
 
     const result = await linkEmailDomainToAcs(
       RG,
@@ -364,14 +368,10 @@ describe("linkEmailDomainToAcs", () => {
     );
 
     expect(result.ok).toBe(true);
-    expect(mockCommServicesBeginCreateOrUpdateAndWait).toHaveBeenCalledWith(
-      RG,
-      ACS_NAME,
-      expect.objectContaining({ linkedDomains: [DOMAIN_RESOURCE_ID] })
-    );
   });
 
   it("returns ok:false on failure", async () => {
+    mockCommServicesGet.mockReset(); // clear Succeeded/linked state from happy-path test
     mockCommServicesBeginCreateOrUpdateAndWait.mockRejectedValue(
       new Error("link failed")
     );
@@ -413,7 +413,7 @@ describe("assignSmtpEntraRole", () => {
 // ─── createSmtpUsername ──────────────────────────────────────────────────────
 
 describe("createSmtpUsername", () => {
-  it("calls smtpUsernames.createOrUpdate with email address and entra app ID", async () => {
+  it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name", async () => {
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
     const result = await createSmtpUsername(
@@ -426,18 +426,84 @@ describe("createSmtpUsername", () => {
     expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalledWith(
       RG,
       ACS_NAME,
-      "user@send.example.com",
+      "user",   // ARM resource name = local part only, ARM-safe
       expect.objectContaining({
-        username: "user@send.example.com",
+        username: "user@send.example.com",  // body username = full email
         entraApplicationId: "entra-app-id",
         tenantId: "tenant-abc",
       })
     );
   });
 
+  it("sanitises dots in local part for the ARM resource name path parameter", async () => {
+    mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
+
+    await createSmtpUsername(RG, ACS_NAME, "nick.saa@send.example.com");
+
+    expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalledWith(
+      RG,
+      ACS_NAME,
+      "nick-saa",   // dots replaced — ARM-safe
+      expect.objectContaining({ username: "nick.saa@send.example.com" })
+    );
+  });
+
   it("returns ok:false on failure", async () => {
     mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("smtp create failed"));
     const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
+    expect(result.ok).toBe(false);
+  });
+});
+
+// ─── createSenderUsername ────────────────────────────────────────────────────
+
+describe("createSenderUsername", () => {
+  it("calls senderUsernames.createOrUpdate with ARM-safe local part and defaults displayName to localPart", async () => {
+    mockSenderUsernamesCreateOrUpdate.mockResolvedValue({});
+
+    const result = await createSenderUsername(RG, ECS_NAME, DOMAIN_NAME, "user@send.example.com");
+
+    expect(result.ok).toBe(true);
+    expect(mockSenderUsernamesCreateOrUpdate).toHaveBeenCalledWith(
+      RG,
+      ECS_NAME,
+      DOMAIN_NAME,
+      "user",
+      { username: "user", displayName: "user" }
+    );
+  });
+
+  it("passes provided displayName through to Azure", async () => {
+    mockSenderUsernamesCreateOrUpdate.mockResolvedValue({});
+
+    await createSenderUsername(RG, ECS_NAME, DOMAIN_NAME, "user@send.example.com", "Nikunj Soni");
+
+    expect(mockSenderUsernamesCreateOrUpdate).toHaveBeenCalledWith(
+      RG,
+      ECS_NAME,
+      DOMAIN_NAME,
+      "user",
+      { username: "user", displayName: "Nikunj Soni" }
+    );
+  });
+
+  it("sanitises dots in local part for the resource name", async () => {
+    mockSenderUsernamesCreateOrUpdate.mockResolvedValue({});
+
+    await createSenderUsername(RG, ECS_NAME, DOMAIN_NAME, "nick.saa@send.example.com");
+
+    expect(mockSenderUsernamesCreateOrUpdate).toHaveBeenCalledWith(
+      RG,
+      ECS_NAME,
+      DOMAIN_NAME,
+      "nick-saa",
+      { username: "nick-saa", displayName: "nick-saa" }
+    );
+  });
+
+  it("returns ok:false on failure", async () => {
+    mockSenderUsernamesCreateOrUpdate.mockRejectedValue(new Error("sender create failed"));
+    const result = await createSenderUsername(RG, ECS_NAME, DOMAIN_NAME, "user@example.com");
     expect(result.ok).toBe(false);
   });
 });

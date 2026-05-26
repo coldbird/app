@@ -10,8 +10,14 @@ import {
   findAdminMailboxById,
   updateMailboxAdminFields,
   updateMailboxStatusAdmin,
+  updateMailboxEmailAddress,
+  markMailboxSenderUsernameCreated,
 } from "@/repositories/admin.repository";
 import { findDomainCloudflareZoneById } from "@/repositories/domain.repository";
+import {
+  findMailboxByEmail,
+  purgeDeletedMailboxByEmail,
+} from "@/repositories/mailbox.repository";
 import {
   createResourceGroup,
   createEmailCommunicationService,
@@ -22,6 +28,7 @@ import {
   linkEmailDomainToAcs,
   assignSmtpEntraRole,
   createSmtpUsername,
+  createSenderUsername,
   ensureProvisionerRole,
   isStillProvisioning,
   type AzureVerificationRecords,
@@ -30,6 +37,7 @@ import { addAzureVerificationRecords } from "@/services/cloudflare.service";
 import {
   AZURE_SMTP_ENTRA_CLIENT_SECRET,
 } from "@/lib/constants";
+import { toArmSafeLocalPart } from "@/lib/utils";
 import type { ColdInfraStatus } from "@/prisma/enums";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -344,19 +352,64 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
     );
   }
 
+  // ─── ARM-safe email rename ────────────────────────────────────────────────
+  // Azure ARM resource names only allow [a-zA-Z0-9-]. If the stored email has
+  // dots/underscores in the local part, rename it in the DB before calling Azure.
+  const domainPart = mailbox.emailAddress.split("@")[1] ?? "";
+  const safeLocal  = toArmSafeLocalPart(mailbox.emailAddress);
+
+  if (!safeLocal) {
+    throw new Error(
+      `Mailbox ${mailboxId} email local-part reduces to empty after ARM sanitisation. Rename the mailbox first.`
+    );
+  }
+
+  const safeEmail = `${safeLocal}@${domainPart}`;
+  let finalEmail  = mailbox.emailAddress;
+
+  if (safeEmail !== mailbox.emailAddress) {
+    const collision = await findMailboxByEmail(safeEmail);
+    if (collision && !collision.deletedAt) {
+      throw new Error(
+        `Cannot provision mailbox ${mailboxId}: ARM-safe address ${safeEmail} is already taken by an active mailbox. Rename one of them first.`
+      );
+    }
+    if (collision?.deletedAt) {
+      // Tombstone occupies the unique slot — clear it, same as addMailbox
+      await purgeDeletedMailboxByEmail(safeEmail);
+    }
+    await updateMailboxEmailAddress(mailboxId, safeEmail);
+    finalEmail = safeEmail;
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
   const result = await createSmtpUsername(
     provision.resourceGroup!,
     provision.acsName!,
-    mailbox.emailAddress
+    finalEmail
   );
   if (!result.ok) {
     throw new Error(`Failed to create SMTP username: ${result.error}`);
   }
 
+  const senderResult = await createSenderUsername(
+    provision.resourceGroup!,
+    provision.ecsName!,
+    provision.azureDomainName!,
+    finalEmail,
+    mailbox.virtualProfile
+      ? `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`.trim()
+      : undefined
+  );
+  if (!senderResult.ok) {
+    throw new Error(`Failed to create sender username (MailFrom address): ${senderResult.error}`);
+  }
+  await markMailboxSenderUsernameCreated(mailboxId);
+
   await updateMailboxAdminFields(mailboxId, {
     smtpHost: "smtp.azurecomm.net",
     smtpPort: 587,
-    smtpUsername: mailbox.emailAddress,
+    smtpUsername: finalEmail,
     smtpPassword: AZURE_SMTP_ENTRA_CLIENT_SECRET,
   });
   await updateMailboxStatusAdmin(mailboxId, "CREATED");

@@ -455,6 +455,7 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     oauthTokenExpiresAt: null,
     connectionError: null,
     lastConnectionCheck: null,
+    senderUsernameCreated: false,
     smtpHost: "smtp.example.com",
     smtpPort: 587,
     smtpUsername: "alice",
@@ -467,6 +468,7 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     adminConfirmed: false,
     adminConfirmedAt: null,
     createdAt: "2026-01-01T00:00:00Z",
+    domainId: "dom-1",
     domain: {
       id: "dom-1",
       name: "example.com",

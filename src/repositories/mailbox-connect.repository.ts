@@ -1,8 +1,5 @@
 import { prisma } from "@/lib/db";
-import type {
-  MailboxConnectCheckMessage,
-  PlainAuthConnectCheckMessage,
-} from "@/types/mailbox-connect.types";
+import type { PlainAuthConnectCheckMessage } from "@/types/mailbox-connect.types";
 
 // Raw OAuth row used by the service layer to refresh tokens before enqueue.
 export interface OAuthMailboxRow {

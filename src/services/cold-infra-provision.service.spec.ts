@@ -31,6 +31,7 @@ const mockCreateCommunicationService = jest.fn<any>();
 const mockLinkEmailDomainToAcs = jest.fn<any>();
 const mockAssignSmtpEntraRole = jest.fn<any>();
 const mockCreateSmtpUsername = jest.fn<any>();
+const mockCreateSenderUsername = jest.fn<any>();
 const mockEnsureProvisionerRole = jest.fn<any>();
 
 jest.mock("@/lib/azure-communication", () => ({
@@ -43,6 +44,7 @@ jest.mock("@/lib/azure-communication", () => ({
   linkEmailDomainToAcs: mockLinkEmailDomainToAcs,
   assignSmtpEntraRole: mockAssignSmtpEntraRole,
   createSmtpUsername: mockCreateSmtpUsername,
+  createSenderUsername: mockCreateSenderUsername,
   ensureProvisionerRole: mockEnsureProvisionerRole,
 }));
 
@@ -67,11 +69,25 @@ jest.mock("@/repositories/domain.repository", () => ({
 const mockFindAdminMailboxById = jest.fn<any>();
 const mockUpdateMailboxAdminFields = jest.fn<any>();
 const mockUpdateMailboxStatusAdmin = jest.fn<any>();
+const mockUpdateMailboxEmailAddress = jest.fn<any>();
+const mockMarkMailboxSenderUsernameCreated = jest.fn<any>();
 
 jest.mock("@/repositories/admin.repository", () => ({
   findAdminMailboxById: mockFindAdminMailboxById,
   updateMailboxAdminFields: mockUpdateMailboxAdminFields,
   updateMailboxStatusAdmin: mockUpdateMailboxStatusAdmin,
+  updateMailboxEmailAddress: mockUpdateMailboxEmailAddress,
+  markMailboxSenderUsernameCreated: mockMarkMailboxSenderUsernameCreated,
+}));
+
+// ─── Mock mailbox repository ──────────────────────────────────────────────────
+
+const mockFindMailboxByEmail = jest.fn<any>();
+const mockPurgeDeletedMailboxByEmail = jest.fn<any>();
+
+jest.mock("@/repositories/mailbox.repository", () => ({
+  findMailboxByEmail: mockFindMailboxByEmail,
+  purgeDeletedMailboxByEmail: mockPurgeDeletedMailboxByEmail,
 }));
 
 // ─── Mock constants ───────────────────────────────────────────────────────────
@@ -408,20 +424,25 @@ describe("advanceProvisionStep", () => {
 // ─── provisionColdInfraMailbox ────────────────────────────────────────────────
 
 describe("provisionColdInfraMailbox", () => {
-  it("creates SMTP username and updates mailbox credentials", async () => {
+  it("creates SMTP username and sender username, updates mailbox credentials", async () => {
     mockFindColdInfraByDomain.mockResolvedValue({
       ...basePending,
       status: "COMPLETED",
       resourceGroup: "rg",
+      ecsName: "ecs",
       acsName: "acs",
+      azureDomainName: "send.example.com",
     });
     mockFindAdminMailboxById.mockResolvedValue({
       id: "mbx-1",
       emailAddress: "user@send.example.com",
       domain: { id: DOMAIN_ID },
       status: "PENDING",
+      virtualProfile: { firstName: "Nikunj", lastName: "Soni" },
     });
     mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+    mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+    mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
     mockUpdateMailboxAdminFields.mockResolvedValue({});
     mockUpdateMailboxStatusAdmin.mockResolvedValue({});
 
@@ -431,6 +452,16 @@ describe("provisionColdInfraMailbox", () => {
       "rg",
       "acs",
       "user@send.example.com"
+    );
+    expect(mockCreateSenderUsername).toHaveBeenCalledWith(
+      "rg",
+      "ecs",
+      "send.example.com",
+      "user@send.example.com",
+      "Nikunj Soni"
+    );
+    expect(mockMarkMailboxSenderUsernameCreated).toHaveBeenCalledWith(
+      "mbx-1"
     );
     expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
       "mbx-1",
@@ -464,5 +495,110 @@ describe("provisionColdInfraMailbox", () => {
     mockFindAdminMailboxById.mockResolvedValue(null);
 
     await expect(provisionColdInfraMailbox("mbx-404")).rejects.toThrow();
+  });
+
+  describe("ARM-safe email rename", () => {
+    const completedProvision = {
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    };
+
+    it("skips rename when email is already ARM-safe", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "user@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "User", lastName: "Test" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).not.toHaveBeenCalled();
+      expect(mockCreateSmtpUsername).toHaveBeenCalledWith("rg", "acs", "user@send.example.com");
+    });
+
+    it("renames email with dot to ARM-safe address", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "Nick", lastName: "Saa" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue(null);
+      mockUpdateMailboxEmailAddress.mockResolvedValue({});
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "nick-saa@send.example.com");
+      expect(mockCreateSmtpUsername).toHaveBeenCalledWith("rg", "acs", "nick-saa@send.example.com");
+      expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
+        "mbx-1",
+        expect.objectContaining({ smtpUsername: "nick-saa@send.example.com" })
+      );
+    });
+
+    it("throws when ARM-safe address is taken by an active mailbox", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue({ id: "mbx-other", deletedAt: null });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow("already taken");
+
+      expect(mockUpdateMailboxEmailAddress).not.toHaveBeenCalled();
+    });
+
+    it("purges soft-deleted tombstone then renames", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "nick.saa@send.example.com",
+        domain: { id: DOMAIN_ID },
+        virtualProfile: { firstName: "Nick", lastName: "Dead" },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockFindMailboxByEmail.mockResolvedValue({ id: "mbx-dead", deletedAt: new Date() });
+      mockPurgeDeletedMailboxByEmail.mockResolvedValue({});
+      mockUpdateMailboxEmailAddress.mockResolvedValue({});
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockPurgeDeletedMailboxByEmail).toHaveBeenCalledWith("nick-saa@send.example.com");
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "nick-saa@send.example.com");
+    });
+
+    it("throws when local part is empty after ARM sanitisation", async () => {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "...@send.example.com",
+        domain: { id: DOMAIN_ID },
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow("reduces to empty");
+    });
   });
 });

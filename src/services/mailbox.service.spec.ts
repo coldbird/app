@@ -46,6 +46,7 @@ const mailboxRepo = require("@/repositories/mailbox.repository") as {
   updateMailboxProvider: jest.Mock<any>;
   deleteMailbox: jest.Mock<any>;
   bulkUpdateMailboxStatus: jest.Mock<any>;
+  findFirstMailboxProviderByDomain: jest.Mock<any>;
 };
 
 const domainRepo = require("@/repositories/domain.repository") as {
@@ -129,6 +130,7 @@ describe("MailboxService", () => {
       const domain = buildDomain({ id: "dom_1", customerId: "cust_1" });
       domainRepo.findDomainById.mockResolvedValue(domain);
       profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue(null);
       mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
       mailboxRepo.createMailbox.mockResolvedValue({ id: "mb_new", ...validData });
       sequencerService.autoConnectMailbox.mockResolvedValue(undefined);
@@ -153,6 +155,7 @@ describe("MailboxService", () => {
       };
       domainRepo.findDomainById.mockResolvedValue(buildDomain({ customerId: "cust_1" }));
       profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue(null);
       mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
       mailboxRepo.createMailbox.mockResolvedValue({ id: "mb_smtp" });
       sequencerService.autoConnectMailbox.mockResolvedValue(undefined);
@@ -191,12 +194,66 @@ describe("MailboxService", () => {
     it("should fail if email already in use", async () => {
       domainRepo.findDomainById.mockResolvedValue(buildDomain());
       profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue(null);
       mailboxRepo.findMailboxByEmail.mockResolvedValue(buildMailbox());
 
       const result = await addMailbox(USER_ID, validData);
 
       expect(result.success).toBe(false);
       expect(result.fieldErrors?.emailAddress).toBeDefined();
+    });
+
+    it("succeeds when domain has no existing mailboxes (free provider choice)", async () => {
+      domainRepo.findDomainById.mockResolvedValue(buildDomain({ id: "dom_1", customerId: "cust_1" }));
+      profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue(null);
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
+      mailboxRepo.createMailbox.mockResolvedValue({ id: "mb_new", ...validData });
+      sequencerService.autoConnectMailbox.mockResolvedValue(undefined);
+
+      const result = await addMailbox(USER_ID, validData);
+
+      expect(result.success).toBe(true);
+    });
+
+    it("succeeds when provider matches existing domain mailboxes", async () => {
+      domainRepo.findDomainById.mockResolvedValue(buildDomain({ id: "dom_1", customerId: "cust_1" }));
+      profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue({ provider: "GSUITE" });
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
+      mailboxRepo.createMailbox.mockResolvedValue({ id: "mb_new", ...validData });
+      sequencerService.autoConnectMailbox.mockResolvedValue(undefined);
+
+      const result = await addMailbox(USER_ID, { ...validData, provider: "GSUITE" });
+
+      expect(result.success).toBe(true);
+    });
+
+    it("returns provider fieldError when provider mismatches existing domain mailboxes", async () => {
+      domainRepo.findDomainById.mockResolvedValue(buildDomain({ id: "dom_1", customerId: "cust_1" }));
+      profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue({ provider: "GSUITE" });
+
+      const result = await addMailbox(USER_ID, { ...validData, provider: "MICROSOFT365" });
+
+      expect(result.success).toBe(false);
+      expect(result.fieldErrors?.provider).toBeDefined();
+      expect(result.fieldErrors?.provider?.[0]).toContain("GSUITE");
+      expect(mailboxRepo.createMailbox).not.toHaveBeenCalled();
+    });
+
+    it("allows any provider on a domain whose only mailboxes are soft-deleted", async () => {
+      domainRepo.findDomainById.mockResolvedValue(buildDomain({ id: "dom_1", customerId: "cust_1" }));
+      profileRepo.findVirtualProfileById.mockResolvedValue(buildVirtualProfile());
+      // All mailboxes soft-deleted → findFirstMailboxProviderByDomain returns null
+      mailboxRepo.findFirstMailboxProviderByDomain.mockResolvedValue(null);
+      mailboxRepo.findMailboxByEmail.mockResolvedValue(null);
+      mailboxRepo.createMailbox.mockResolvedValue({ id: "mb_new", ...validData });
+      sequencerService.autoConnectMailbox.mockResolvedValue(undefined);
+
+      const result = await addMailbox(USER_ID, { ...validData, provider: "MICROSOFT365" });
+
+      expect(result.success).toBe(true);
     });
   });
 

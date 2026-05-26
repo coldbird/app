@@ -89,6 +89,30 @@ export async function findAllDomains(userId: string) {
   });
 }
 
+export async function findDomainsWithFirstMailboxProvider(userId: string) {
+  const rows = await prisma.domain.findMany({
+    where: { ...notDeleted, customer: { userId } },
+    select: {
+      id: true,
+      name: true,
+      customerId: true,
+      mailboxes: {
+        take: 1,
+        where: { deletedAt: null },
+        select: { provider: true },
+        orderBy: { createdAt: "asc" },
+      },
+    },
+    orderBy: { name: "asc" },
+  });
+  return rows.map((d) => ({
+    id: d.id,
+    name: d.name,
+    customerId: d.customerId,
+    mailboxProvider: d.mailboxes[0]?.provider ?? null,
+  }));
+}
+
 export async function findDomainsByCustomerId(customerId: string, userId: string) {
   return prisma.domain.findMany({
     where: { customerId, ...notDeleted, customer: { userId } },

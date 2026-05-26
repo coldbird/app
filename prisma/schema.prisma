@@ -573,6 +573,11 @@ model Mailbox {
   connectionError       String?           // Last SMTP/IMAP error from connection check
   lastConnectionCheck   DateTime?         // Timestamp of last connection check run
 
+  // Tracks whether the Azure MailFrom (Sender Username) has been registered
+  // for this specific mailbox. Per-mailbox because each mailbox needs its own
+  // FROM address on the shared ECS domain.
+  senderUsernameCreated Boolean @default(false)
+
   domain             Domain              @relation(fields: [domainId], references: [id], onDelete: Cascade)
   virtualProfile     VirtualProfile      @relation(fields: [virtualProfileId], references: [id], onDelete: Cascade)
   warmupStrategy     WarmupStrategy?     @relation(fields: [warmupStrategyId], references: [id], onDelete: SetNull)

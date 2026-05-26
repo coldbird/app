@@ -35,6 +35,7 @@ import {
   findDomainsPaginated,
   countDomainsByNsStatusGroup,
   countDomainsByDnsStatusGroup,
+  findDomainsWithFirstMailboxProvider,
 } from "./domain.repository";
 
 import { buildDomain } from "@/test-utils";
@@ -49,6 +50,54 @@ describe("DomainRepository", () => {
       const result = await findAllDomains("user_1");
 
       expect(result).toHaveLength(1);
+    });
+  });
+
+  describe("findDomainsWithFirstMailboxProvider", () => {
+    it("returns mailboxProvider null when domain has no active mailboxes", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "free.com", customerId: "c1", mailboxes: [] },
+      ]);
+
+      const result = await findDomainsWithFirstMailboxProvider("user_1");
+
+      expect(result).toHaveLength(1);
+      expect(result[0].mailboxProvider).toBeNull();
+    });
+
+    it("returns the oldest mailbox provider when mailboxes exist", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "locked.com", customerId: "c1", mailboxes: [{ provider: "GSUITE" }] },
+      ]);
+
+      const result = await findDomainsWithFirstMailboxProvider("user_1");
+
+      expect(result[0].mailboxProvider).toBe("GSUITE");
+    });
+
+    it("ignores soft-deleted mailboxes (query scoped by where deletedAt null)", async () => {
+      // Repo passes the where clause to Prisma — mock returns empty mailboxes array
+      // simulating all mailboxes being soft-deleted (Prisma filtered them out)
+      mockPrisma.domain.findMany.mockResolvedValue([
+        { id: "d1", name: "recycled.com", customerId: "c1", mailboxes: [] },
+      ]);
+
+      const result = await findDomainsWithFirstMailboxProvider("user_1");
+
+      expect(result[0].mailboxProvider).toBeNull();
+    });
+
+    it("scopes by userId so cross-user domains are not returned", async () => {
+      mockPrisma.domain.findMany.mockResolvedValue([]);
+
+      const result = await findDomainsWithFirstMailboxProvider("user_2");
+
+      expect(result).toHaveLength(0);
+      expect(mockPrisma.domain.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({ customer: { userId: "user_2" } }),
+        }),
+      );
     });
   });
 

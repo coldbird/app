@@ -31,11 +31,13 @@ import {
   IconCheck,
   IconAlertTriangle,
   IconSelector,
+  IconLock,
 } from "@tabler/icons-react";
-import { cn, generateSecurePassword } from "@/lib/utils";
+import { cn, generateSecurePassword, toArmSafeLocalPart } from "@/lib/utils";
 import { MAILBOX_PROVIDER_CONFIG, MAILBOX_PROVIDER_OPTIONS } from "@/lib/ui-constants";
 import { checkMailboxUsernameAction } from "@/actions/mailbox.actions";
 import type { CustomerOption, DomainOption, ProfileOption } from "@/types";
+import type { MailboxProvider } from "@/prisma/enums";
 
 interface CreateMailboxFormProps {
   readonly customers: CustomerOption[];
@@ -66,7 +68,9 @@ export function CreateMailboxForm({
   onSubmit,
   defaultCustomerId,
 }: CreateMailboxFormProps) {
-  const [provider, setProvider] = useState("GSUITE");
+  const DEFAULT_PROVIDER: MailboxProvider = "GSUITE";
+
+  const [provider, setProvider] = useState<MailboxProvider>(DEFAULT_PROVIDER);
   const [customerId, setCustomerId] = useState(defaultCustomerId ?? "");
   const [domainId, setDomainId] = useState("");
   const [profileId, setProfileId] = useState("");
@@ -84,6 +88,8 @@ export function CreateMailboxForm({
   const selectedProfile = profiles.find((p) => p.id === profileId);
   const selectedDomain = domains.find((d) => d.id === domainId);
 
+  const isProviderLocked = !!selectedDomain?.mailboxProvider;
+
   const filteredDomains = useMemo(
     () => (customerId ? domains.filter((d) => d.customerId === customerId) : domains),
     [domains, customerId],
@@ -94,25 +100,65 @@ export function CreateMailboxForm({
     [profiles, customerId],
   );
 
-  // Reset domain & profile when customer changes
+  // Reset domain, profile and provider when customer changes
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: reset dependent filters
+     
     setDomainId("");
     setProfileId("");
+    setProvider(DEFAULT_PROVIDER);
   }, [customerId]);
+
+  // Sync provider with selected domain (both lock and unlock directions)
+  useEffect(() => {
+    if (selectedDomain?.mailboxProvider) {
+       
+      setProvider(selectedDomain.mailboxProvider);
+    } else if (selectedDomain) {
+      // Domain selected but has no mailboxes — reset so a previously locked
+      // value doesn't bleed into a free-choice domain
+       
+      setProvider(DEFAULT_PROVIDER);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- DEFAULT_PROVIDER is a stable constant
+  }, [selectedDomain?.mailboxProvider, selectedDomain?.id]);
 
   // Auto-generate password when switching to M365 or COLD_INFRA (credentials managed by provider)
   useEffect(() => {
     if (provider === "MICROSOFT365" || provider === "COLD_INFRA") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: auto-populate for M365/COLD_INFRA
+       
       setPassword(generateSecurePassword());
     }
   }, [provider]);
 
+  // Auto-generate username from profile name when both profile + domain are selected.
+  // For COLD_INFRA, use ARM-safe format (hyphens instead of dots).
+  useEffect(() => {
+    if (selectedProfile && selectedDomain) {
+      const parts = selectedProfile.name
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .map((p) => p.replace(/[^a-z0-9]/g, ""))
+        .filter(Boolean);
+      const raw = parts.length >= 2
+        ? `${parts[0]}.${parts[parts.length - 1]}`
+        : (parts[0] ?? "");
+      const generated = provider === "COLD_INFRA"
+        ? toArmSafeLocalPart(`${raw}@placeholder`)
+        : raw;
+       
+      setUsername(generated);
+    } else {
+       
+      setUsername("");
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- provider added so switching domain type re-generates
+  }, [selectedProfile?.id, selectedDomain?.id, provider]);
+
   // Debounced username availability check
   useEffect(() => {
     if (!username || !selectedDomain) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional: reset check state
+       
       setUsernameExists(false);
       return;
     }
@@ -141,43 +187,20 @@ export function CreateMailboxForm({
     });
   }
 
-  const canSubmit = customerId && domainId && profileId && username && (provider === "MICROSOFT365" || provider === "COLD_INFRA" || !!password) && !usernameExists && !checkingUsername;
+  // COLD_INFRA usernames must match Azure ARM naming rules ([a-zA-Z0-9] start/end, hyphens only).
+  const ARM_SAFE_PATTERN = /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?$/;
+  const isArmInvalid =
+    provider === "COLD_INFRA" &&
+    !!username &&
+    (!ARM_SAFE_PATTERN.test(username) || username.length > 63);
+
+  const canSubmit = customerId && domainId && profileId && username && !!provider &&
+    !isArmInvalid &&
+    (provider === "MICROSOFT365" || provider === "COLD_INFRA" || !!password) &&
+    !usernameExists && !checkingUsername;
 
   return (
     <form action={handleSubmit} className="space-y-5">
-      {/* Provider */}
-      <div className="space-y-2">
-        <Label className="text-sm font-medium">Provider</Label>
-        <div className="flex flex-wrap gap-3">
-          {MAILBOX_PROVIDER_OPTIONS.map((p) => (
-            <label
-              key={p}
-              className={cn(
-                "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors",
-                provider === p
-                  ? "border-primary bg-primary/5"
-                  : "border-input hover:bg-accent"
-              )}
-            >
-              <input
-                type="radio"
-                name="provider"
-                value={p}
-                checked={provider === p}
-                onChange={() => setProvider(p)}
-                className="sr-only"
-              />
-              <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
-                {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
-              </span>
-              <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      <Separator />
-
       {/* Customer */}
       {!defaultCustomerId && (
         <div className="space-y-2">
@@ -317,6 +340,50 @@ export function CreateMailboxForm({
         </Popover>
       </div>
 
+      {/* Provider — hidden until domain selected */}
+      {domainId && (
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Provider</Label>
+          {isProviderLocked ? (
+            <div className="flex items-center gap-2 rounded-lg border border-input bg-muted/50 px-3 py-2">
+              <IconLock className="size-4 text-muted-foreground" />
+              <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
+                {MAILBOX_PROVIDER_CONFIG[provider]?.icon ?? "?"}
+              </span>
+              <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[provider]?.label ?? provider}</span>
+              <span className="ml-auto text-xs text-muted-foreground">Locked — domain already has mailboxes</span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-3">
+              {MAILBOX_PROVIDER_OPTIONS.map((p) => (
+                <label
+                  key={p}
+                  className={cn(
+                    "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 transition-colors",
+                    provider === p
+                      ? "border-primary bg-primary/5"
+                      : "border-input hover:bg-accent"
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="provider"
+                    value={p}
+                    checked={provider === p}
+                    onChange={() => setProvider(p)}
+                    className="sr-only"
+                  />
+                  <span className="inline-flex size-5 items-center justify-center rounded border bg-muted text-[10px] font-bold">
+                    {MAILBOX_PROVIDER_CONFIG[p]?.icon ?? "?"}
+                  </span>
+                  <span className="text-sm font-medium">{MAILBOX_PROVIDER_CONFIG[p]?.label ?? p}</span>
+                </label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       <Separator />
 
       {/* Username with real-time check */}
@@ -332,9 +399,9 @@ export function CreateMailboxForm({
               onChange={(e) => setUsername(e.target.value.toLowerCase().trim())}
               required
               className={`rounded-r-none ${
-                usernameExists
+                usernameExists || isArmInvalid
                   ? "border-red-500 focus-visible:ring-red-500"
-                  : username && selectedDomain && !checkingUsername && !usernameExists
+                  : username && selectedDomain && !checkingUsername && !usernameExists && !isArmInvalid
                     ? "border-green-500 focus-visible:ring-green-500"
                     : ""
               }`}
@@ -344,7 +411,7 @@ export function CreateMailboxForm({
                 Checking...
               </span>
             )}
-            {username && selectedDomain && !checkingUsername && !usernameExists && (
+            {username && selectedDomain && !checkingUsername && !usernameExists && !isArmInvalid && (
               <IconCheck className="text-green-500 absolute right-3 top-1/2 -translate-y-1/2 size-4" />
             )}
             {usernameExists && (
@@ -361,7 +428,13 @@ export function CreateMailboxForm({
             This username is already taken.
           </p>
         )}
-        {username && selectedDomain && !usernameExists && !checkingUsername && (
+        {isArmInvalid && (
+          <p className="flex items-center gap-1 text-sm text-amber-600">
+            <IconAlertTriangle className="size-3.5" />
+            COLD_INFRA usernames may only contain letters, numbers, and hyphens (no dots or underscores).
+          </p>
+        )}
+        {username && selectedDomain && !usernameExists && !checkingUsername && !isArmInvalid && (
           <p className="flex items-center gap-1 text-sm text-green-600">
             <IconCheck className="size-3.5" />
             {username}@{selectedDomain.name} is available

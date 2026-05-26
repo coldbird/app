@@ -14,6 +14,7 @@ import {
   getDnsRecords,
   createDnsRecord,
   updateDnsRecord,
+  deleteDnsRecord,
   requestDnsEditOtp,
   verifyDnsEditOtp,
   getDnsEditSession,
@@ -40,6 +41,7 @@ const cloudflareDns = require("@/services/cloudflare-dns.service") as {
   listAllDnsRecords: jest.Mock<any>;
   createCloudflareDnsRecord: jest.Mock<any>;
   updateCloudflareDnsRecord: jest.Mock<any>;
+  deleteCloudflareDnsRecord: jest.Mock<any>;
   getZoneSecurityLevel: jest.Mock<any>;
   setZoneSecurityLevel: jest.Mock<any>;
 };
@@ -471,6 +473,48 @@ describe("DnsRecordService", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toContain("missing Cloudflare Zone ID");
+    });
+  });
+
+  // ─── deleteDnsRecord ───────────────────────────────────────────────
+
+  describe("deleteDnsRecord", () => {
+    it("should fail when domain not found", async () => {
+      domainRepo.findDomainById.mockResolvedValue(null);
+
+      const result = await deleteDnsRecord("dom_bad", "user_1", "rec_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("Domain not found");
+    });
+
+    it("should fail when no active edit session", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: "zone_1",
+      });
+      dnsEditTokenRepo.findActiveDnsEditSession.mockResolvedValue(null);
+
+      const result = await deleteDnsRecord("dom_1", "user_1", "rec_1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toMatch(/OTP|unlocked/i);
+    });
+
+    it("should succeed when session active and cloudflare succeeds", async () => {
+      domainRepo.findDomainById.mockResolvedValue({
+        id: "dom_1",
+        name: "example.com",
+        cloudflareZoneId: "zone_1",
+      });
+      dnsEditTokenRepo.findActiveDnsEditSession.mockResolvedValue({ id: "session_1" });
+      cloudflareDns.deleteCloudflareDnsRecord.mockResolvedValue({ success: true });
+
+      const result = await deleteDnsRecord("dom_1", "user_1", "rec_1");
+
+      expect(result.success).toBe(true);
+      expect(cloudflareDns.deleteCloudflareDnsRecord).toHaveBeenCalledWith("zone_1", "rec_1");
     });
   });
 });
