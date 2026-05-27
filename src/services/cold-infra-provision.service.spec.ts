@@ -71,6 +71,7 @@ const mockUpdateMailboxAdminFields = jest.fn<any>();
 const mockUpdateMailboxStatusAdmin = jest.fn<any>();
 const mockUpdateMailboxEmailAddress = jest.fn<any>();
 const mockMarkMailboxSenderUsernameCreated = jest.fn<any>();
+const mockConfirmMailboxAdmin = jest.fn<any>();
 
 jest.mock("@/repositories/admin.repository", () => ({
   findAdminMailboxById: mockFindAdminMailboxById,
@@ -78,6 +79,7 @@ jest.mock("@/repositories/admin.repository", () => ({
   updateMailboxStatusAdmin: mockUpdateMailboxStatusAdmin,
   updateMailboxEmailAddress: mockUpdateMailboxEmailAddress,
   markMailboxSenderUsernameCreated: mockMarkMailboxSenderUsernameCreated,
+  confirmMailboxAdmin: mockConfirmMailboxAdmin,
 }));
 
 // ─── Mock mailbox repository ──────────────────────────────────────────────────
@@ -115,6 +117,7 @@ jest.mock("@/lib/stalwart", () => ({
 import {
   advanceProvisionStep,
   provisionColdInfraMailbox,
+  autoConfirmProvisionedMailbox,
 } from "./cold-infra-provision.service";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -727,5 +730,141 @@ describe("provisionColdInfraMailbox", () => {
       await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow();
       expect(mockUpdateMailboxAdminFields).not.toHaveBeenCalled();
     });
+  });
+});
+
+// ─── autoConfirmProvisionedMailbox ────────────────────────────────────────────
+
+describe("autoConfirmProvisionedMailbox", () => {
+  const provisionedMailbox = {
+    id: "mbx-1",
+    emailAddress: "alice@example.com",
+    smtpHost: "mail.coldbirds.com",
+    smtpPort: 587,
+    smtpUsername: "alice@example.com",
+    smtpPassword: "pw-smtp",
+    imapHost: "mail.coldbirds.com",
+    imapPort: 993,
+    imapUsername: "alice@example.com",
+    imapPassword: "pw-imap",
+  };
+
+  function setupHappyAutoConfirm() {
+    // provisionColdInfraMailbox happy path (minimal)
+    const provision = {
+      id: "prov-1", customerId: "cust-1", domainId: "dom-1",
+      status: "COMPLETED",
+      resourceGroup: "rg", ecsName: "ecs", ecsId: "/ecs",
+      acsName: "acs", acsId: "/acs",
+      azureDomainName: "example.com", azureDomainId: "/dom",
+    };
+    mockFindAdminMailboxById
+      .mockResolvedValueOnce({
+        id: "mbx-1",
+        emailAddress: "alice@example.com",
+        domain: { id: "dom-1" },
+        imapPassword: null,
+        virtualProfile: null,
+        senderUsernameCreated: false,
+      })
+      .mockResolvedValueOnce(provisionedMailbox); // second call after provision
+    jest.mock("@/repositories/cold-infra.repository", () => ({
+      findColdInfraByDomain: jest.fn<any>().mockResolvedValue(provision),
+    }), { virtual: true });
+    mockEnsureProvisionerRole.mockResolvedValue({ ok: true, data: undefined });
+    mockEnsureStalwartDomain.mockResolvedValue({ ok: true });
+  }
+
+  it("calls confirmMailboxAdmin with creds from re-fetched mailbox", async () => {
+    const provision = {
+      id: "prov-1", customerId: "cust-1", domainId: "dom-1",
+      status: "COMPLETED",
+      resourceGroup: "rg", ecsName: "ecs", ecsId: "/ecs",
+      acsName: "acs", acsId: "/acs",
+      azureDomainName: "example.com", azureDomainId: "/dom",
+    };
+
+    // First findAdminMailboxById for provisionColdInfraMailbox
+    mockFindAdminMailboxById
+      .mockResolvedValueOnce({
+        id: "mbx-1",
+        emailAddress: "alice@example.com",
+        domain: { id: "dom-1" },
+        imapPassword: "existing-imap-pw",
+        virtualProfile: null,
+        senderUsernameCreated: false,
+      })
+      // Second call in autoConfirmProvisionedMailbox after provision
+      .mockResolvedValueOnce(provisionedMailbox);
+
+    // Mock cold-infra repo inline
+    const { findColdInfraByDomain: mockFindColdInfraByDomain } = jest.requireMock(
+      "@/repositories/cold-infra.repository"
+    ) as { findColdInfraByDomain: jest.Mock<any> };
+    mockFindColdInfraByDomain.mockResolvedValue(provision);
+
+    const { createSmtpUsername: mockSU, createSenderUsername: mockSender } =
+      jest.requireMock("@/lib/azure-communication") as Record<string, jest.Mock<any>>;
+    mockSU.mockResolvedValue({ ok: true });
+    mockSender.mockResolvedValue({ ok: true });
+    mockEnsureStalwartDomain.mockResolvedValue({ ok: true });
+    const { createStalwartAccount: mockSA } = jest.requireMock("@/lib/stalwart") as Record<string, jest.Mock<any>>;
+    mockSA.mockResolvedValue({ ok: true });
+    mockUpdateMailboxAdminFields.mockResolvedValue(undefined);
+    mockUpdateMailboxStatusAdmin.mockResolvedValue(undefined);
+    mockConfirmMailboxAdmin.mockResolvedValue(undefined);
+
+    await autoConfirmProvisionedMailbox("mbx-1");
+
+    expect(mockConfirmMailboxAdmin).toHaveBeenCalledWith("mbx-1", {
+      smtpHost: provisionedMailbox.smtpHost,
+      smtpPort: provisionedMailbox.smtpPort,
+      smtpUsername: provisionedMailbox.smtpUsername,
+      smtpPassword: provisionedMailbox.smtpPassword,
+      imapHost: provisionedMailbox.imapHost,
+      imapPort: provisionedMailbox.imapPort,
+      imapUsername: provisionedMailbox.imapUsername,
+      imapPassword: provisionedMailbox.imapPassword,
+    });
+  });
+
+  it("throws when re-fetched mailbox is null", async () => {
+    const provision = {
+      id: "prov-1", customerId: "cust-1", domainId: "dom-1",
+      status: "COMPLETED",
+      resourceGroup: "rg", ecsName: "ecs", ecsId: "/ecs",
+      acsName: "acs", acsId: "/acs",
+      azureDomainName: "example.com", azureDomainId: "/dom",
+    };
+
+    mockFindAdminMailboxById
+      .mockResolvedValueOnce({
+        id: "mbx-1",
+        emailAddress: "alice@example.com",
+        domain: { id: "dom-1" },
+        imapPassword: null,
+        virtualProfile: null,
+        senderUsernameCreated: false,
+      })
+      .mockResolvedValueOnce(null);
+
+    const { findColdInfraByDomain: mockFindColdInfraByDomain } = jest.requireMock(
+      "@/repositories/cold-infra.repository"
+    ) as { findColdInfraByDomain: jest.Mock<any> };
+    mockFindColdInfraByDomain.mockResolvedValue(provision);
+
+    const { createSmtpUsername: mockSU, createSenderUsername: mockSender } =
+      jest.requireMock("@/lib/azure-communication") as Record<string, jest.Mock<any>>;
+    mockSU.mockResolvedValue({ ok: true });
+    mockSender.mockResolvedValue({ ok: true });
+    mockEnsureStalwartDomain.mockResolvedValue({ ok: true });
+    const { createStalwartAccount: mockSA } = jest.requireMock("@/lib/stalwart") as Record<string, jest.Mock<any>>;
+    mockSA.mockResolvedValue({ ok: true });
+    mockUpdateMailboxAdminFields.mockResolvedValue(undefined);
+    mockUpdateMailboxStatusAdmin.mockResolvedValue(undefined);
+
+    await expect(autoConfirmProvisionedMailbox("mbx-1")).rejects.toThrow(
+      "not found after provisioning"
+    );
   });
 });

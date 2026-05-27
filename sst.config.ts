@@ -27,6 +27,19 @@ export default $config({
       },
     });
 
+    // ── Cold Infra Auto-Provision Queue ─────────────────────────────────────
+    // Visibility timeout must be >= Lambda timeout (10 min).
+    // Primary retry mechanism is the 15-min dispatch cron, so DLQ retry is low.
+    const coldInfraAutoProvisionDlq = new sst.aws.Queue("ColdInfraAutoProvisionDlq");
+
+    const coldInfraAutoProvisionQueue = new sst.aws.Queue("ColdInfraAutoProvisionQueue", {
+      visibilityTimeout: "12 minutes",
+      dlq: {
+        queue: coldInfraAutoProvisionDlq.arn,
+        retry: 3,
+      },
+    });
+
     const app = new sst.aws.Nextjs("coldbirds-app", {
       domain: {
         name: "app.coldbirds.com",
@@ -72,6 +85,7 @@ export default $config({
         // ── S3 + SQS ────────────────────────────────────────────────────────
         AWS_S3_BUCKET: process.env.AWS_S3_BUCKET ?? "",
         MAILBOX_CHECK_QUEUE_URL: mailboxConnectQueue.url,
+        COLD_INFRA_AUTO_PROVISION_QUEUE_URL: coldInfraAutoProvisionQueue.url,
         // ── Cron ────────────────────────────────────────────────────────────
         CRON_SECRET: process.env.CRON_SECRET ?? "",
         // ── Redis ───────────────────────────────────────────────────────────
@@ -106,6 +120,23 @@ export default $config({
       new aws.iam.RolePolicy("SQSMailboxConnectSendPolicy", {
         role: app.nodes.server.nodes.role.name,
         policy: mailboxConnectQueue.arn.apply((arn) =>
+          JSON.stringify({
+            Version: "2012-10-17",
+            Statement: [
+              {
+                Effect: "Allow",
+                Action: ["sqs:SendMessage"],
+                Resource: arn,
+              },
+            ],
+          }),
+        ),
+      });
+
+      // Grant the Next.js server permission to send to the cold-infra auto-provision queue
+      new aws.iam.RolePolicy("SQSColdInfraAutoProvisionSendPolicy", {
+        role: app.nodes.server.nodes.role.name,
+        policy: coldInfraAutoProvisionQueue.arn.apply((arn) =>
           JSON.stringify({
             Version: "2012-10-17",
             Statement: [
@@ -212,9 +243,41 @@ export default $config({
       },
     });
 
+    // ── Cold Infra Auto-Provision (SQS fan-out) ─────────────────────────────
+    // Every 15 min: dispatch cron → Next.js API → SQS (1 msg/domain) → consumer Lambda
+    // Consumer polls advanceProvisionStep until COMPLETED, then provisions mailboxes.
+
+    coldInfraAutoProvisionQueue.subscribe(
+      {
+        handler: "src/cron/cold-infra-auto-provision.handler",
+        timeout: "10 minutes",
+        environment: {
+          APP_URL,
+          CRON_SECRET: process.env.CRON_SECRET ?? "",
+        },
+      },
+      {
+        batch: {
+          size: 1,
+          partialResponses: true,
+        },
+      },
+    );
+
+    // Every 15 minutes
+    new sst.aws.Cron("ColdInfraAutoProvisionCron", {
+      schedule: "cron(*/15 * * * ? *)",
+      job: {
+        handler: "src/cron/cold-infra-auto-provision-dispatch.handler",
+        timeout: "5 minutes",
+        environment: cronEnv,
+      },
+    });
+
     return {
       url: app.url,
       mailboxConnectQueueUrl: mailboxConnectQueue.url,
+      coldInfraAutoProvisionQueueUrl: coldInfraAutoProvisionQueue.url,
     };
   },
 });

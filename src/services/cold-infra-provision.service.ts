@@ -12,6 +12,7 @@ import {
   updateMailboxStatusAdmin,
   updateMailboxEmailAddress,
   markMailboxSenderUsernameCreated,
+  confirmMailboxAdmin,
 } from "@/repositories/admin.repository";
 import { findDomainCloudflareZoneById } from "@/repositories/domain.repository";
 import {
@@ -444,4 +445,32 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
     imapPassword,
   });
   await updateMailboxStatusAdmin(mailboxId, "CREATED");
+}
+
+// ─── Auto-confirm ─────────────────────────────────────────────────────────────
+
+/**
+ * Provisions a coldInfra mailbox end-to-end and immediately confirms it as
+ * the admin would do via the UI:
+ *  1. provisionColdInfraMailbox — creates Azure + Stalwart resources, writes SMTP/IMAP creds
+ *  2. confirmMailboxAdmin — sets adminConfirmed=true, status=ACTIVE
+ *
+ * Does NOT connect to a sequencer or start warmup.
+ */
+export async function autoConfirmProvisionedMailbox(mailboxId: string): Promise<void> {
+  await provisionColdInfraMailbox(mailboxId);
+
+  const m = await findAdminMailboxById(mailboxId);
+  if (!m) throw new Error(`Mailbox ${mailboxId} not found after provisioning`);
+
+  await confirmMailboxAdmin(mailboxId, {
+    smtpHost: m.smtpHost!,
+    smtpPort: m.smtpPort!,
+    smtpUsername: m.smtpUsername!,
+    smtpPassword: m.smtpPassword!,
+    imapHost: m.imapHost!,
+    imapPort: m.imapPort!,
+    imapUsername: m.imapUsername!,
+    imapPassword: m.imapPassword!,
+  });
 }

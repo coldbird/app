@@ -110,3 +110,54 @@ export async function markColdInfraCompleted(id: string) {
     data: { status: "COMPLETED", completedAt: new Date() },
   });
 }
+
+// ─── Auto-provision queries ───────────────────────────────────────────────────
+
+export type EligibleDomain = {
+  readonly id: string;
+  readonly name: string;
+};
+
+/**
+ * Returns domains that have:
+ *  - Not soft-deleted
+ *  - nameserverStatus = "ACTIVE"
+ *  - cloudflareZoneId IS NOT NULL
+ *  - At least one PENDING COLD_INFRA mailbox (not soft-deleted)
+ *  - A ColdInfraProvision record
+ */
+export async function findDomainsEligibleForAutoProvision(): Promise<EligibleDomain[]> {
+  const rows = await prisma.domain.findMany({
+    where: {
+      deletedAt: null,
+      nameserverStatus: "ACTIVE",
+      cloudflareZoneId: { not: null },
+      coldInfraProvision: { isNot: null },
+      mailboxes: {
+        some: {
+          deletedAt: null,
+          provider: "COLD_INFRA",
+          status: "PENDING",
+        },
+      },
+    },
+    select: { id: true, name: true },
+  });
+  return rows;
+}
+
+/**
+ * Returns IDs of PENDING COLD_INFRA mailboxes for a given domain.
+ */
+export async function findPendingColdInfraMailboxIdsByDomain(domainId: string): Promise<string[]> {
+  const rows = await prisma.mailbox.findMany({
+    where: {
+      domainId,
+      deletedAt: null,
+      provider: "COLD_INFRA",
+      status: "PENDING",
+    },
+    select: { id: true },
+  });
+  return rows.map((r) => r.id);
+}
