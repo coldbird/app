@@ -518,7 +518,7 @@ export type MailboxGroupByOutputType = {
   _max: MailboxMaxAggregateOutputType | null
 }
 
-type GetMailboxGroupByPayload<T extends MailboxGroupByArgs> = Prisma.PrismaPromise<
+export type GetMailboxGroupByPayload<T extends MailboxGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MailboxGroupByOutputType, T['by']> &
       {

@@ -207,7 +207,7 @@ export type SpamTestResultGroupByOutputType = {
   _max: SpamTestResultMaxAggregateOutputType | null
 }
 
-type GetSpamTestResultGroupByPayload<T extends SpamTestResultGroupByArgs> = Prisma.PrismaPromise<
+export type GetSpamTestResultGroupByPayload<T extends SpamTestResultGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SpamTestResultGroupByOutputType, T['by']> &
       {

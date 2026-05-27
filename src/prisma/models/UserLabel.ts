@@ -144,7 +144,7 @@ export type UserLabelGroupByOutputType = {
   _max: UserLabelMaxAggregateOutputType | null
 }
 
-type GetUserLabelGroupByPayload<T extends UserLabelGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserLabelGroupByPayload<T extends UserLabelGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserLabelGroupByOutputType, T['by']> &
       {

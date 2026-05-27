@@ -172,7 +172,7 @@ export type DnsEditTokenGroupByOutputType = {
   _max: DnsEditTokenMaxAggregateOutputType | null
 }
 
-type GetDnsEditTokenGroupByPayload<T extends DnsEditTokenGroupByArgs> = Prisma.PrismaPromise<
+export type GetDnsEditTokenGroupByPayload<T extends DnsEditTokenGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DnsEditTokenGroupByOutputType, T['by']> &
       {

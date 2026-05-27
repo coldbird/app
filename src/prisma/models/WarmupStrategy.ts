@@ -296,7 +296,7 @@ export type WarmupStrategyGroupByOutputType = {
   _max: WarmupStrategyMaxAggregateOutputType | null
 }
 
-type GetWarmupStrategyGroupByPayload<T extends WarmupStrategyGroupByArgs> = Prisma.PrismaPromise<
+export type GetWarmupStrategyGroupByPayload<T extends WarmupStrategyGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<WarmupStrategyGroupByOutputType, T['by']> &
       {

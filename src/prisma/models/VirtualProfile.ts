@@ -220,7 +220,7 @@ export type VirtualProfileGroupByOutputType = {
   _max: VirtualProfileMaxAggregateOutputType | null
 }
 
-type GetVirtualProfileGroupByPayload<T extends VirtualProfileGroupByArgs> = Prisma.PrismaPromise<
+export type GetVirtualProfileGroupByPayload<T extends VirtualProfileGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<VirtualProfileGroupByOutputType, T['by']> &
       {

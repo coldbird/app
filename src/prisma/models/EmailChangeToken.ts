@@ -165,7 +165,7 @@ export type EmailChangeTokenGroupByOutputType = {
   _max: EmailChangeTokenMaxAggregateOutputType | null
 }
 
-type GetEmailChangeTokenGroupByPayload<T extends EmailChangeTokenGroupByArgs> = Prisma.PrismaPromise<
+export type GetEmailChangeTokenGroupByPayload<T extends EmailChangeTokenGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<EmailChangeTokenGroupByOutputType, T['by']> &
       {

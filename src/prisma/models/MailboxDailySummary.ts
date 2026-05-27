@@ -301,7 +301,7 @@ export type MailboxDailySummaryGroupByOutputType = {
   _max: MailboxDailySummaryMaxAggregateOutputType | null
 }
 
-type GetMailboxDailySummaryGroupByPayload<T extends MailboxDailySummaryGroupByArgs> = Prisma.PrismaPromise<
+export type GetMailboxDailySummaryGroupByPayload<T extends MailboxDailySummaryGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MailboxDailySummaryGroupByOutputType, T['by']> &
       {

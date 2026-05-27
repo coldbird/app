@@ -151,7 +151,7 @@ export type AdminNoteGroupByOutputType = {
   _max: AdminNoteMaxAggregateOutputType | null
 }
 
-type GetAdminNoteGroupByPayload<T extends AdminNoteGroupByArgs> = Prisma.PrismaPromise<
+export type GetAdminNoteGroupByPayload<T extends AdminNoteGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<AdminNoteGroupByOutputType, T['by']> &
       {

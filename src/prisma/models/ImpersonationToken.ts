@@ -158,7 +158,7 @@ export type ImpersonationTokenGroupByOutputType = {
   _max: ImpersonationTokenMaxAggregateOutputType | null
 }
 
-type GetImpersonationTokenGroupByPayload<T extends ImpersonationTokenGroupByArgs> = Prisma.PrismaPromise<
+export type GetImpersonationTokenGroupByPayload<T extends ImpersonationTokenGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ImpersonationTokenGroupByOutputType, T['by']> &
       {

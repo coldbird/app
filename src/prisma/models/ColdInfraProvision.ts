@@ -248,7 +248,7 @@ export type ColdInfraProvisionGroupByOutputType = {
   _max: ColdInfraProvisionMaxAggregateOutputType | null
 }
 
-type GetColdInfraProvisionGroupByPayload<T extends ColdInfraProvisionGroupByArgs> = Prisma.PrismaPromise<
+export type GetColdInfraProvisionGroupByPayload<T extends ColdInfraProvisionGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<ColdInfraProvisionGroupByOutputType, T['by']> &
       {

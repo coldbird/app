@@ -376,7 +376,7 @@ export type UserOnboardingGroupByOutputType = {
   _max: UserOnboardingMaxAggregateOutputType | null
 }
 
-type GetUserOnboardingGroupByPayload<T extends UserOnboardingGroupByArgs> = Prisma.PrismaPromise<
+export type GetUserOnboardingGroupByPayload<T extends UserOnboardingGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<UserOnboardingGroupByOutputType, T['by']> &
       {

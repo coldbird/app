@@ -151,7 +151,7 @@ export type BookingAttendeeGroupByOutputType = {
   _max: BookingAttendeeMaxAggregateOutputType | null
 }
 
-type GetBookingAttendeeGroupByPayload<T extends BookingAttendeeGroupByArgs> = Prisma.PrismaPromise<
+export type GetBookingAttendeeGroupByPayload<T extends BookingAttendeeGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<BookingAttendeeGroupByOutputType, T['by']> &
       {

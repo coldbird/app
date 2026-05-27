@@ -507,7 +507,7 @@ export type MonthlyBillGroupByOutputType = {
   _max: MonthlyBillMaxAggregateOutputType | null
 }
 
-type GetMonthlyBillGroupByPayload<T extends MonthlyBillGroupByArgs> = Prisma.PrismaPromise<
+export type GetMonthlyBillGroupByPayload<T extends MonthlyBillGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MonthlyBillGroupByOutputType, T['by']> &
       {

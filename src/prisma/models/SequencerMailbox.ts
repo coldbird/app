@@ -207,7 +207,7 @@ export type SequencerMailboxGroupByOutputType = {
   _max: SequencerMailboxMaxAggregateOutputType | null
 }
 
-type GetSequencerMailboxGroupByPayload<T extends SequencerMailboxGroupByArgs> = Prisma.PrismaPromise<
+export type GetSequencerMailboxGroupByPayload<T extends SequencerMailboxGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SequencerMailboxGroupByOutputType, T['by']> &
       {

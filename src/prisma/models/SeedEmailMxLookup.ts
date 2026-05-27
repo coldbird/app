@@ -172,7 +172,7 @@ export type SeedEmailMxLookupGroupByOutputType = {
   _max: SeedEmailMxLookupMaxAggregateOutputType | null
 }
 
-type GetSeedEmailMxLookupGroupByPayload<T extends SeedEmailMxLookupGroupByArgs> = Prisma.PrismaPromise<
+export type GetSeedEmailMxLookupGroupByPayload<T extends SeedEmailMxLookupGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SeedEmailMxLookupGroupByOutputType, T['by']> &
       {

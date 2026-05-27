@@ -210,7 +210,7 @@ export type HealthSettingsGroupByOutputType = {
   _max: HealthSettingsMaxAggregateOutputType | null
 }
 
-type GetHealthSettingsGroupByPayload<T extends HealthSettingsGroupByArgs> = Prisma.PrismaPromise<
+export type GetHealthSettingsGroupByPayload<T extends HealthSettingsGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<HealthSettingsGroupByOutputType, T['by']> &
       {

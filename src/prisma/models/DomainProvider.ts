@@ -193,7 +193,7 @@ export type DomainProviderGroupByOutputType = {
   _max: DomainProviderMaxAggregateOutputType | null
 }
 
-type GetDomainProviderGroupByPayload<T extends DomainProviderGroupByArgs> = Prisma.PrismaPromise<
+export type GetDomainProviderGroupByPayload<T extends DomainProviderGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<DomainProviderGroupByOutputType, T['by']> &
       {

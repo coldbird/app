@@ -407,7 +407,7 @@ export type BillingProfileGroupByOutputType = {
   _max: BillingProfileMaxAggregateOutputType | null
 }
 
-type GetBillingProfileGroupByPayload<T extends BillingProfileGroupByArgs> = Prisma.PrismaPromise<
+export type GetBillingProfileGroupByPayload<T extends BillingProfileGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<BillingProfileGroupByOutputType, T['by']> &
       {

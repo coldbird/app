@@ -301,7 +301,7 @@ export type MailboxHealthSnapshotGroupByOutputType = {
   _max: MailboxHealthSnapshotMaxAggregateOutputType | null
 }
 
-type GetMailboxHealthSnapshotGroupByPayload<T extends MailboxHealthSnapshotGroupByArgs> = Prisma.PrismaPromise<
+export type GetMailboxHealthSnapshotGroupByPayload<T extends MailboxHealthSnapshotGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<MailboxHealthSnapshotGroupByOutputType, T['by']> &
       {

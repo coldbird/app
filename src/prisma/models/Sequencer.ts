@@ -214,7 +214,7 @@ export type SequencerGroupByOutputType = {
   _max: SequencerMaxAggregateOutputType | null
 }
 
-type GetSequencerGroupByPayload<T extends SequencerGroupByArgs> = Prisma.PrismaPromise<
+export type GetSequencerGroupByPayload<T extends SequencerGroupByArgs> = Prisma.PrismaPromise<
   Array<
     Prisma.PickEnumerable<SequencerGroupByOutputType, T['by']> &
       {
