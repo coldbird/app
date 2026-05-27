@@ -141,6 +141,10 @@ export const AZURE_SMTP_ROLE_DEFINITION_ID =
 // ─── Stalwart Mail Server ────────────────────────────────────────────────────
 export const STALWART_BASE_URL = process.env.STALWART_BASE_URL ?? "";
 export const STALWART_API_KEY = process.env.STALWART_API_KEY ?? "";
-export const STALWART_HOST = process.env.STALWART_HOST ?? "mail.coldbirds.com";
+// Use `||` (not `??`) so an empty string env var falls back to the default.
+// CI exposes STALWART_HOST from `vars.STALWART_HOST`; if the variable is
+// unset, GitHub expands it to "" rather than undefined, which would otherwise
+// be stored as the mailbox host and cause connect-check to dial 127.0.0.1.
+export const STALWART_HOST = process.env.STALWART_HOST || "mail.coldbirds.com";
 export const STALWART_IMAP_PORT = 993;
 export const STALWART_SMTP_PORT = 587;
