@@ -188,8 +188,8 @@ describe("advanceProvisionStep", () => {
     });
   });
 
-  describe("PENDING → ADDING_DOMAIN (2nd domain reuses existing customer infra)", () => {
-    it("skips RG/ECS steps and jumps to ADDING_DOMAIN when customer has existing infra", async () => {
+  describe("PENDING → CREATING_EMAIL_SERVICE (2nd domain reuses existing customer infra)", () => {
+    it("skips RG/ECS creation and jumps to CREATING_EMAIL_SERVICE so addCustomDomain is called", async () => {
       mockFindColdInfraByDomain.mockResolvedValue(basePending);
       mockFindCompletedInfraByCustomer.mockResolvedValue({
         id: "prov-0",
@@ -206,9 +206,11 @@ describe("advanceProvisionStep", () => {
 
       expect(mockCreateResourceGroup).not.toHaveBeenCalled();
       expect(mockCreateEmailCommunicationService).not.toHaveBeenCalled();
+      // Must land on CREATING_EMAIL_SERVICE so the next poll calls addCustomDomain
+      // before attempting to verify the domain (fixes "Resource Not Found" bug).
       expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
         "prov-1",
-        "ADDING_DOMAIN",
+        "CREATING_EMAIL_SERVICE",
         expect.objectContaining({
           resourceGroup: "coldbirds-rg-abc",
           ecsName: "coldbirds-ecs-abc",

@@ -127,16 +127,17 @@ async function stepPending(provision: ProvisionDTO, at: string): Promise<Provisi
   const existing = await findCompletedInfraByCustomer(provision.customerId);
 
   if (existing) {
-    // Reuse existing customer infra — jump to ADDING_DOMAIN
+    // Reuse existing customer infra — jump to CREATING_EMAIL_SERVICE so that
+    // addCustomDomain is called for this new domain before verification is attempted.
     await appendStepLog(provision.id, { step: "PENDING", status: "ok", at });
-    await updateColdInfraStatus(provision.id, "ADDING_DOMAIN", {
+    await updateColdInfraStatus(provision.id, "CREATING_EMAIL_SERVICE", {
       resourceGroup: existing.resourceGroup ?? undefined,
       ecsName: existing.ecsName ?? undefined,
       ecsId: existing.ecsId ?? undefined,
       acsName: existing.acsName ?? undefined,
       acsId: existing.acsId ?? undefined,
     });
-    return { ...provision, status: "ADDING_DOMAIN" };
+    return { ...provision, status: "CREATING_EMAIL_SERVICE" };
   }
 
   // New customer — create resource group

@@ -347,7 +347,12 @@ export async function linkEmailDomainToAcs(
       return { ok: false, pending: true, error: STILL_PROVISIONING };
     }
 
-    // ACS is Succeeded but domain not linked yet — fire the link update
+    // ACS is Succeeded but domain not linked yet — fire the link update.
+    // Preserve all already-linked domains so we don't orphan other provisioned domains.
+    const mergedDomains = [
+      ...(existing.linkedDomains ?? []),
+      azureDomainId,
+    ];
     try {
       void getCommsClient().communicationServices.beginCreateOrUpdate(
         resourceGroup,
@@ -355,7 +360,7 @@ export async function linkEmailDomainToAcs(
         {
           location: "global",
           dataLocation: "United States",
-          linkedDomains: [azureDomainId],
+          linkedDomains: mergedDomains,
         }
       );
     } catch (e) {
@@ -431,9 +436,30 @@ export async function createSmtpUsername(
   // Safety net: even if the caller already renamed the DB email to be ARM-safe,
   // sanitise the path parameter here as a last-resort guard (no-op when already safe).
   const resourceName = toArmSafeLocalPart(emailAddress);
+  const client = getCommsClient();
+
+  // Check-before-create: the `username` field is immutable in Azure after creation,
+  // so a plain createOrUpdate on an existing resource returns
+  // "The username cannot be changed after creation".
+  // If the resource already exists with the correct username, skip creation.
+  // If it exists with a stale username (e.g. after an ARM rename), delete first.
+  try {
+    const existing = await client.smtpUsernames.get(
+      resourceGroup,
+      communicationServiceName,
+      resourceName
+    );
+    if (existing.username?.toLowerCase() === emailAddress.toLowerCase()) {
+      return { ok: true, data: undefined };
+    }
+    // Stale resource — delete so we can recreate with the current username.
+    await client.smtpUsernames.delete(resourceGroup, communicationServiceName, resourceName);
+  } catch {
+    // 404 — resource doesn't exist yet, fall through to create
+  }
 
   try {
-    await getCommsClient().smtpUsernames.createOrUpdate(
+    await client.smtpUsernames.createOrUpdate(
       resourceGroup,
       communicationServiceName,
       resourceName,

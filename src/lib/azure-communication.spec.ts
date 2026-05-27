@@ -26,6 +26,8 @@ const mockDomainsBeginInitiateVerificationAndWait = jest.fn<any>();
 const mockCommServicesBeginCreateOrUpdateAndWait = jest.fn<any>();
 const mockCommServicesGet = jest.fn<any>();
 const mockSmtpUsernamesCreateOrUpdate = jest.fn<any>();
+const mockSmtpUsernamesGet = jest.fn<any>();
+const mockSmtpUsernamesDelete = jest.fn<any>();
 const mockSenderUsernamesCreateOrUpdate = jest.fn<any>();
 
 jest.mock("@azure/arm-communication", () => ({
@@ -44,7 +46,11 @@ jest.mock("@azure/arm-communication", () => ({
       beginCreateOrUpdateAndWait: mockCommServicesBeginCreateOrUpdateAndWait,
       get: mockCommServicesGet,
     },
-    smtpUsernames: { createOrUpdate: mockSmtpUsernamesCreateOrUpdate },
+    smtpUsernames: {
+      createOrUpdate: mockSmtpUsernamesCreateOrUpdate,
+      get: mockSmtpUsernamesGet,
+      delete: mockSmtpUsernamesDelete,
+    },
     senderUsernames: { createOrUpdate: mockSenderUsernamesCreateOrUpdate },
   })),
 }));
@@ -413,7 +419,8 @@ describe("assignSmtpEntraRole", () => {
 // ─── createSmtpUsername ──────────────────────────────────────────────────────
 
 describe("createSmtpUsername", () => {
-  it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name", async () => {
+  it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name when resource does not exist", async () => {
+    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
     const result = await createSmtpUsername(
@@ -436,6 +443,7 @@ describe("createSmtpUsername", () => {
   });
 
   it("sanitises dots in local part for the ARM resource name path parameter", async () => {
+    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
     await createSmtpUsername(RG, ACS_NAME, "nick.saa@send.example.com");
@@ -448,7 +456,30 @@ describe("createSmtpUsername", () => {
     );
   });
 
+  it("returns ok:true without calling createOrUpdate when resource already exists with matching username", async () => {
+    mockSmtpUsernamesGet.mockResolvedValue({ username: "user@send.example.com" });
+
+    const result = await createSmtpUsername(RG, ACS_NAME, "user@send.example.com");
+
+    expect(result.ok).toBe(true);
+    expect(mockSmtpUsernamesCreateOrUpdate).not.toHaveBeenCalled();
+    expect(mockSmtpUsernamesDelete).not.toHaveBeenCalled();
+  });
+
+  it("deletes stale resource and recreates when existing username differs", async () => {
+    mockSmtpUsernamesGet.mockResolvedValue({ username: "old-user@send.example.com" });
+    mockSmtpUsernamesDelete.mockResolvedValue({});
+    mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
+
+    const result = await createSmtpUsername(RG, ACS_NAME, "user@send.example.com");
+
+    expect(result.ok).toBe(true);
+    expect(mockSmtpUsernamesDelete).toHaveBeenCalledWith(RG, ACS_NAME, "user");
+    expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalled();
+  });
+
   it("returns ok:false on failure", async () => {
+    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
     mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("smtp create failed"));
     const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
     expect(result.ok).toBe(false);
