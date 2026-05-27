@@ -1,5 +1,5 @@
 import axios from "axios";
-import { createStalwartAccount, deleteStalwartAccount, getStalwartDnsRecords } from "./stalwart";
+import { createStalwartAccount, deleteStalwartAccount, getStalwartDnsRecords, ensureStalwartDomain } from "./stalwart";
 
 jest.mock("axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -391,5 +391,79 @@ describe("getStalwartDnsRecords", () => {
 
     const result = await withEnv(() => getStalwartDnsRecords("coldbird.online"));
     expect(result).toMatchObject({ ok: false });
+  });
+});
+
+// ─── ensureStalwartDomain ─────────────────────────────────────────────────────
+
+function domainCreateResp(created: boolean) {
+  return {
+    data: {
+      methodResponses: [
+        [
+          "x:Domain/set",
+          created
+            ? { created: { new1: { id: "dom-new" } } }
+            : { notCreated: { new1: { type: "alreadyExists" } } },
+          "c1",
+        ],
+      ],
+    },
+  };
+}
+
+describe("ensureStalwartDomain", () => {
+  it("returns ok:true immediately when domain already exists in Stalwart", async () => {
+    mockPost.mockResolvedValueOnce(domainResp([{ id: "dom1", name: "example.com" }]));
+
+    const result = await withEnv(() => ensureStalwartDomain("example.com"));
+
+    expect(result).toEqual({ ok: true });
+    // Only one JMAP call (the domain query) — no Domain/set call needed
+    expect(mockPost).toHaveBeenCalledTimes(1);
+  });
+
+  it("creates domain when it does not exist and returns ok:true", async () => {
+    mockPost
+      .mockResolvedValueOnce(domainResp([]))          // domain not found
+      .mockResolvedValueOnce(domainCreateResp(true)); // create succeeds
+
+    const result = await withEnv(() => ensureStalwartDomain("new.example.com"));
+
+    expect(result).toEqual({ ok: true });
+    expect(mockPost).toHaveBeenCalledTimes(2);
+    const createCall = mockPost.mock.calls[1][1] as { methodCalls: unknown[] };
+    const [method, args] = createCall.methodCalls[0] as [string, { create: { new1: { name: string } } }];
+    expect(method).toBe("x:Domain/set");
+    expect(args.create.new1.name).toBe("new.example.com");
+  });
+
+  it("returns ok:true when Stalwart reports alreadyExists (race condition)", async () => {
+    mockPost
+      .mockResolvedValueOnce(domainResp([]))           // not found initially
+      .mockResolvedValueOnce(domainCreateResp(false)); // alreadyExists on create
+
+    const result = await withEnv(() => ensureStalwartDomain("new.example.com"));
+
+    expect(result).toEqual({ ok: true });
+  });
+
+  it("returns ok:false when JMAP request fails", async () => {
+    mockPost
+      .mockResolvedValueOnce(domainResp([]))
+      .mockResolvedValueOnce(null); // simulate null response
+
+    const result = await withEnv(() => ensureStalwartDomain("new.example.com"));
+
+    expect(result).toMatchObject({ ok: false, error: "JMAP request failed" });
+  });
+
+  it("returns ok:false when Stalwart not configured", async () => {
+    const orig = process.env.STALWART_BASE_URL;
+    process.env.STALWART_BASE_URL = "";
+    const result = await ensureStalwartDomain("example.com");
+    process.env.STALWART_BASE_URL = orig;
+    expect(result).toEqual({ ok: false, error: "Stalwart not configured" });
+    expect(mockPost).not.toHaveBeenCalled();
   });
 });

@@ -84,6 +84,61 @@ async function findDomainId(
   return list?.find((d) => d.name === domainName)?.id ?? null;
 }
 
+// ─── Domain create ────────────────────────────────────────────────────────────
+
+/**
+ * Ensures a domain exists in Stalwart. Idempotent — returns ok:true if it
+ * already exists. Must be called before creating any accounts on the domain.
+ */
+export async function ensureStalwartDomain(
+  domainName: string,
+): Promise<StalwartResult> {
+  const cfg = getConfig();
+  if (!cfg) return { ok: false, error: "Stalwart not configured" };
+
+  // If the domain already exists, nothing to do.
+  const existing = await findDomainId(cfg.baseURL, cfg.apiKey, domainName);
+  if (existing) return { ok: true };
+
+  const resp = await jmapPost(cfg.baseURL, cfg.apiKey, [
+    [
+      "x:Domain/set",
+      {
+        accountId: ADMIN_ACCOUNT_ID,
+        create: {
+          new1: { name: domainName },
+        },
+      },
+      "c1",
+    ],
+  ]);
+
+  if (!resp) return { ok: false, error: "JMAP request failed" };
+
+  const setResult = getMethodResult(resp, "c1");
+  const created = setResult?.created as
+    | Record<string, { id?: string }>
+    | undefined;
+  if (created?.new1?.id) return { ok: true };
+
+  const notCreated = setResult?.notCreated as
+    | Record<string, { type?: string }>
+    | undefined;
+  const notCreatedEntry = notCreated?.new1;
+  // Treat "already exists" variants as success (race condition / concurrent creation)
+  if (
+    notCreatedEntry?.type === "alreadyExists" ||
+    notCreatedEntry?.type === "primaryKeyViolation"
+  ) {
+    return { ok: true };
+  }
+
+  return {
+    ok: false,
+    error: `Domain creation failed: ${JSON.stringify(setResult)}`,
+  };
+}
+
 // ─── Account lookup ──────────────────────────────────────────────────────────
 
 /**

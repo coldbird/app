@@ -43,7 +43,8 @@ import { checkDomainDnsRecords, syncStalwartDnsRecords } from "@/services/cloudf
 import { cookies } from "next/headers";
 import { randomBytes } from "crypto";
 import { STALWART_HOST, STALWART_IMAP_PORT, STALWART_SMTP_PORT } from "@/lib/constants";
-import { createStalwartAccount, getStalwartDnsRecords, deleteStalwartAccount } from "@/lib/stalwart";
+import { createStalwartAccount, getStalwartDnsRecords, deleteStalwartAccount, ensureStalwartDomain } from "@/lib/stalwart";
+import { provisionColdInfraMailbox } from "@/services/cold-infra-provision.service";
 import {
   createImpersonationToken,
   findAllLabels,
@@ -652,9 +653,6 @@ export async function provisionColdInfraMailboxAction(
     return { success: false, error: "Unauthorized" };
   }
   try {
-    const { provisionColdInfraMailbox } = await import(
-      "@/services/cold-infra-provision.service"
-    );
     await provisionColdInfraMailbox(mailboxId);
     revalidatePath(`/admin/mailboxes/${mailboxId}`);
     return { success: true };
@@ -803,6 +801,12 @@ export async function provisionStalwartForMailboxAction(
     const username = mailbox.smtpUsername ?? mailbox.emailAddress;
     const imapPassword =
       mailbox.imapPassword ?? randomBytes(16).toString("hex");
+
+    const domainName = mailbox.emailAddress.split("@")[1] ?? "";
+    const domainEnsureResult = await ensureStalwartDomain(domainName);
+    if (!domainEnsureResult.ok) {
+      return { success: false, error: `Stalwart: ${domainEnsureResult.error}` };
+    }
 
     const stalwartResult = await createStalwartAccount(
       mailbox.emailAddress,

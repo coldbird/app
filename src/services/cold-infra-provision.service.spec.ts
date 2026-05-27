@@ -103,9 +103,11 @@ jest.mock("@/lib/constants", () => ({
 // ─── Mock stalwart lib ────────────────────────────────────────────────────
 
 const mockCreateStalwartAccount = jest.fn<any>();
+const mockEnsureStalwartDomain = jest.fn<any>();
 
 jest.mock("@/lib/stalwart", () => ({
   createStalwartAccount: mockCreateStalwartAccount,
+  ensureStalwartDomain: mockEnsureStalwartDomain,
 }));
 
 // ─── SUT ──────────────────────────────────────────────────────────────────────
@@ -121,6 +123,8 @@ beforeEach(() => {
   jest.clearAllMocks();
   // Role check succeeds by default in all PENDING tests
   mockEnsureProvisionerRole.mockResolvedValue({ ok: true, data: undefined });
+  // Domain registration succeeds by default
+  mockEnsureStalwartDomain.mockResolvedValue({ ok: true });
 });
 
 const DOMAIN_ID = "dom-1";
@@ -658,6 +662,7 @@ describe("provisionColdInfraMailbox", () => {
 
       await provisionColdInfraMailbox("mbx-1");
 
+      expect(mockEnsureStalwartDomain).toHaveBeenCalledWith("send.example.com");
       expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
         "user@send.example.com",
         expect.stringMatching(/^[0-9a-f]{32}$/),
@@ -703,6 +708,16 @@ describe("provisionColdInfraMailbox", () => {
       await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
         "Failed to create Stalwart account: Stalwart is down",
       );
+    });
+
+    it("throws when Stalwart domain registration fails", async () => {
+      setupHappyPath();
+      mockEnsureStalwartDomain.mockResolvedValue({ ok: false, error: "JMAP unreachable" });
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+        "Failed to register domain in Stalwart: JMAP unreachable",
+      );
+      expect(mockCreateStalwartAccount).not.toHaveBeenCalled();
     });
 
     it("does NOT call updateMailboxAdminFields when Stalwart step fails", async () => {

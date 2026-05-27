@@ -35,7 +35,7 @@ import {
 } from "@/lib/azure-communication";
 import { addAzureVerificationRecords } from "@/services/cloudflare.service";
 import { randomBytes } from "crypto";
-import { createStalwartAccount } from "@/lib/stalwart";
+import { createStalwartAccount, ensureStalwartDomain } from "@/lib/stalwart";
 import {
   STALWART_HOST,
   STALWART_IMAP_PORT,
@@ -415,6 +415,14 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   // would overwrite credentials the IMAP client may already be using.
   const imapPassword =
     mailbox.imapPassword ?? randomBytes(16).toString("hex");
+
+  // Ensure the domain exists in Stalwart before creating the account.
+  // New domains provisioned via coldInfra aren't automatically registered there.
+  const domainEnsureResult = await ensureStalwartDomain(domainPart);
+  if (!domainEnsureResult.ok) {
+    throw new Error(`Failed to register domain in Stalwart: ${domainEnsureResult.error}`);
+  }
+
   const stalwartResult = await createStalwartAccount(
     mailbox.emailAddress,
     imapPassword,
