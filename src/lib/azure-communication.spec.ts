@@ -419,6 +419,19 @@ describe("assignSmtpEntraRole", () => {
 // ─── createSmtpUsername ──────────────────────────────────────────────────────
 
 describe("createSmtpUsername", () => {
+    it("returns ok:true if Azure returns 'The username cannot be changed after creation'", async () => {
+      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username cannot be changed after creation"));
+      const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
+      expect(result.ok).toBe(true);
+    });
+
+    it("returns ok:true if Azure returns 'The username is not available.'", async () => {
+      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
+      const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
+      expect(result.ok).toBe(true);
+    });
   it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name when resource does not exist", async () => {
     mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});

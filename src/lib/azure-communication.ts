@@ -471,7 +471,16 @@ export async function createSmtpUsername(
     );
     return { ok: true, data: undefined };
   } catch (e) {
-    return { ok: false, error: toError(e) };
+    const msg = toError(e);
+    // Treat Azure idempotency errors as success
+    if (
+      msg.includes("The username cannot be changed after creation") ||
+      msg.includes("The username is not available.") ||
+      msg.includes("already exists")
+    ) {
+      return { ok: true, data: undefined };
+    }
+    return { ok: false, error: msg };
   }
 }
 
