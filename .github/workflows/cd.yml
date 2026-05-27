@@ -104,7 +104,7 @@ jobs:
           NEXT_PUBLIC_IPINFO_TOKEN: ${{ vars.NEXT_PUBLIC_IPINFO_TOKEN }}
           SPAM_TEST_API_URL: ${{ secrets.SPAM_TEST_API_URL }}
         run: |
-          npm run deploy -- --stage production 2>&1 | tee deploy-output.log
+          npm run deploy -- --stage soni 2>&1 | tee deploy-output.log
           echo "DEPLOY_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
 
       - name: Upload deploy log on failure
