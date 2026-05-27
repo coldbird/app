@@ -10,6 +10,12 @@ const mockPrisma = {
     create: jest.fn<any>(),
     update: jest.fn<any>(),
   },
+  domain: {
+    findMany: jest.fn<any>(),
+  },
+  mailbox: {
+    findMany: jest.fn<any>(),
+  },
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -24,6 +30,8 @@ import {
   appendStepLog,
   markColdInfraFailed,
   markColdInfraCompleted,
+  findDomainsEligibleForAutoProvision,
+  findPendingColdInfraMailboxIdsByDomain,
   type StepLogEntry,
 } from "./cold-infra.repository";
 
@@ -263,5 +271,67 @@ describe("markColdInfraCompleted", () => {
         completedAt: expect.any(Date),
       },
     });
+  });
+});
+
+// ─── findDomainsEligibleForAutoProvision ──────────────────────────────────────
+
+describe("findDomainsEligibleForAutoProvision", () => {
+  it("returns matching domains", async () => {
+    const eligible = [{ id: "dom-1", name: "example.com" }];
+    mockPrisma.domain.findMany.mockResolvedValue(eligible);
+
+    const result = await findDomainsEligibleForAutoProvision();
+
+    expect(result).toEqual(eligible);
+    expect(mockPrisma.domain.findMany).toHaveBeenCalledWith({
+      where: {
+        deletedAt: null,
+        nameserverStatus: "ACTIVE",
+        cloudflareZoneId: { not: null },
+        coldInfraProvision: { isNot: null },
+        mailboxes: {
+          some: {
+            deletedAt: null,
+            provider: "COLD_INFRA",
+            status: "PENDING",
+          },
+        },
+      },
+      select: { id: true, name: true },
+    });
+  });
+
+  it("returns empty array when no eligible domains", async () => {
+    mockPrisma.domain.findMany.mockResolvedValue([]);
+    const result = await findDomainsEligibleForAutoProvision();
+    expect(result).toEqual([]);
+  });
+});
+
+// ─── findPendingColdInfraMailboxIdsByDomain ───────────────────────────────────
+
+describe("findPendingColdInfraMailboxIdsByDomain", () => {
+  it("returns mailbox IDs for PENDING COLD_INFRA mailboxes", async () => {
+    mockPrisma.mailbox.findMany.mockResolvedValue([{ id: "mb-1" }, { id: "mb-2" }]);
+
+    const result = await findPendingColdInfraMailboxIdsByDomain("dom-1");
+
+    expect(result).toEqual(["mb-1", "mb-2"]);
+    expect(mockPrisma.mailbox.findMany).toHaveBeenCalledWith({
+      where: {
+        domainId: "dom-1",
+        deletedAt: null,
+        provider: "COLD_INFRA",
+        status: "PENDING",
+      },
+      select: { id: true },
+    });
+  });
+
+  it("returns empty array when no pending mailboxes", async () => {
+    mockPrisma.mailbox.findMany.mockResolvedValue([]);
+    const result = await findPendingColdInfraMailboxIdsByDomain("dom-99");
+    expect(result).toEqual([]);
   });
 });
