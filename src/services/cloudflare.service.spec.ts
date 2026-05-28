@@ -1164,6 +1164,40 @@ describe("addAzureVerificationRecords", () => {
     expect(mockDnsRecordsDelete).toHaveBeenCalledWith("mx-3", expect.anything());
     expect(mockDnsRecordsDelete).toHaveBeenCalledTimes(2);
   });
+
+  it("MX: does NOT create or update when STALWART_HOST env var is empty string", async () => {
+    // Root cause of Cloudflare error 9009: STALWART_HOST was "" (unset GitHub var) so
+    // the code tried to overwrite a correct "mail.coldbirds.com" MX with content "".
+    // Guard: skip MX management entirely when STALWART_HOST is empty.
+    const saved = process.env.STALWART_HOST;
+    process.env.STALWART_HOST = "";
+
+    // Re-import the module so constants are re-evaluated with the new env
+    jest.resetModules();
+    const { addAzureVerificationRecords: fn } = await import("./cloudflare.service");
+
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        { id: "mx-1", type: "MX", name: DOMAIN, content: "mail.coldbirds.com" },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await fn(ZONE_ID, DOMAIN, records);
+
+    const mxCreate = mockDnsRecordsCreate.mock.calls.filter(
+      (call) => (call[0] as { type?: string })?.type === "MX",
+    );
+    const mxUpdate = mockDnsRecordsUpdate.mock.calls.filter(
+      (call) => (call[1] as { type?: string })?.type === "MX",
+    );
+    // No MX create or update must happen — the existing correct record is preserved
+    expect(mxCreate).toHaveLength(0);
+    expect(mxUpdate).toHaveLength(0);
+
+    process.env.STALWART_HOST = saved;
+  });
 });
 
 // ─── syncStalwartDnsRecords ─────────────────────────────────────────────────

@@ -509,27 +509,33 @@ export async function addAzureVerificationRecords(
     }
 
     // MX: exactly one MX at the apex pointing to Stalwart. Delete extras, update if wrong.
-    const stalwartHostNorm = STALWART_HOST.toLowerCase().replace(/\.$/, "");
-    const allMxRecords = existingRecords.filter(
-      (r) => r.type === "MX" && normalizeName(r.name) === apexNorm,
-    );
+    // Guard: skip MX management entirely when STALWART_HOST is empty or unresolvable.
+    // An empty value would cause us to overwrite a correct MX record with invalid content,
+    // triggering Cloudflare error 9009 even though the existing record is fine.
+    const mxTarget = STALWART_HOST.trim();
+    if (mxTarget) {
+      const stalwartHostNorm = mxTarget.toLowerCase().replace(/\.$/, "");
+      const allMxRecords = existingRecords.filter(
+        (r) => r.type === "MX" && normalizeName(r.name) === apexNorm,
+      );
 
-    if (allMxRecords.length === 0) {
-      toCreate.push({ type: "MX", name: domainName, content: STALWART_HOST, priority: 10 });
-    } else {
-      const [keepMx, ...dupMx] = allMxRecords;
-      for (const dup of dupMx) {
-        await cf.dns.records.delete(dup.id, { zone_id: zoneId });
-      }
-      if (keepMx.content.toLowerCase().replace(/\.$/, "") !== stalwartHostNorm) {
-        await cf.dns.records.update(keepMx.id, {
-          zone_id: zoneId,
-          type: "MX",
-          name: domainName,
-          content: STALWART_HOST,
-          priority: 10,
-          ttl: 1,
-        });
+      if (allMxRecords.length === 0) {
+        toCreate.push({ type: "MX", name: domainName, content: mxTarget, priority: 10 });
+      } else {
+        const [keepMx, ...dupMx] = allMxRecords;
+        for (const dup of dupMx) {
+          await cf.dns.records.delete(dup.id, { zone_id: zoneId });
+        }
+        if (keepMx.content.toLowerCase().replace(/\.$/, "") !== stalwartHostNorm) {
+          await cf.dns.records.update(keepMx.id, {
+            zone_id: zoneId,
+            type: "MX",
+            name: domainName,
+            content: mxTarget,
+            priority: 10,
+            ttl: 1,
+          });
+        }
       }
     }
 

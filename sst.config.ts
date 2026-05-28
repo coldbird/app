@@ -71,7 +71,9 @@ export default $config({
         // ── Stalwart mail server ─────────────────────────────────────────────
         STALWART_BASE_URL: process.env.STALWART_BASE_URL ?? "",
         STALWART_API_KEY: process.env.STALWART_API_KEY ?? "",
-        STALWART_HOST: process.env.STALWART_HOST ?? "mail.coldbirds.com",
+        // Use || (not ??) so an empty-string GitHub variable falls back to the default.
+        // GitHub Actions expands unset `vars.STALWART_HOST` to ""; ?? would keep the empty string.
+        STALWART_HOST: process.env.STALWART_HOST || "mail.coldbirds.com",
         // ── Resend / email ───────────────────────────────────────────────────
         RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL ?? "",
         // ── Twilio ──────────────────────────────────────────────────────────
