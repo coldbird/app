@@ -159,4 +159,19 @@ describe("cold-infra-auto-provision handler", () => {
     // Only the advance call; no provision-mailbox calls
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
+
+  it("consumes message successfully (no batchItemFailure) when advance returns FAILED", async () => {
+    // FAILED is a terminal state for this invocation — message is consumed so
+    // the tight loop stops. The dispatch cron will re-enqueue on the next tick.
+    mockFetch.mockResolvedValueOnce(
+      advanceResponse("FAILED", [], "Cloudflare error 9009: MX record must be a hostname"),
+    );
+
+    const result = await handler(makeSQSEvent("dom-1"));
+
+    // Message consumed — NOT requeued via batchItemFailure
+    expect(result.batchItemFailures).toHaveLength(0);
+    // Advance was called once; no provision-mailbox calls
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
 });

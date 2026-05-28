@@ -20,6 +20,8 @@ export type ColdInfraProvisionPatch = {
   readonly azureDomainName?: string;
   readonly azureDomainId?: string;
   readonly verificationRecords?: Prisma.InputJsonValue;
+  readonly errorMessage?: string | null;
+  readonly failedStep?: string | null;
 };
 
 // ─── Queries ─────────────────────────────────────────────────────────────────

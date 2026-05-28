@@ -80,6 +80,18 @@ async function processRecord(record: SQSRecord, appUrl: string, secret: string):
       break;
     }
 
+    // FAILED is a terminal state for this invocation. The advance step has
+    // already reset the provision to PENDING for the next attempt. Consume
+    // the SQS message successfully — the 15-min dispatch cron will re-enqueue
+    // this domain so it is retried without an infinite tight loop.
+    if (result.status === "FAILED") {
+      console.warn(
+        "[cold-infra-auto-provision] domain in FAILED state; consuming message (dispatch cron will retry)",
+        JSON.stringify({ domainId, errorMessage: result.errorMessage }),
+      );
+      return;
+    }
+
     const delay =
       result.status === "VERIFYING_DOMAIN"
         ? DELAY_VERIFYING_MS

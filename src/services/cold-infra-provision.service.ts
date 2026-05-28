@@ -106,9 +106,10 @@ export async function advanceProvisionStep(domainId: string): Promise<ProvisionD
       return provision as ProvisionDTO;
 
     case "FAILED": {
-      // Reset to PENDING so the next poll retries from the top of the state machine
-      await updateColdInfraStatus(provision.id, "PENDING");
-      return { ...provision, status: "PENDING", errorMessage: null };
+      // Reset to PENDING so the next dispatch-cron delivery retries from the
+      // top of the state machine. Clear stale error fields so logs are accurate.
+      await updateColdInfraStatus(provision.id, "PENDING", { errorMessage: null, failedStep: null });
+      return { ...provision, status: "PENDING", errorMessage: null, failedStep: null };
     }
   }
 }
@@ -425,7 +426,7 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   }
 
   const stalwartResult = await createStalwartAccount(
-    mailbox.emailAddress,
+    finalEmail,
     imapPassword,
   );
   if (!stalwartResult.ok) {
