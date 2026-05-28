@@ -485,14 +485,40 @@ export async function createSmtpUsername(
     return { ok: true, data: undefined };
   } catch (e) {
     const msg = toError(e);
-    // Treat Azure idempotency errors as success
+    // Standard idempotency signals — resource already correct, treat as success.
     if (
       msg.includes("The username cannot be changed after creation") ||
-      msg.includes("The username is not available.") ||
       msg.includes("already exists")
     ) {
       return { ok: true, data: undefined };
     }
+
+    // "The username is not available." means the username string is already
+    // registered on this ACS resource under a *different* ARM resource name
+    // (e.g. created manually via REST API with a different sanitisation, or
+    // via the hotfix bootstrap script). Scan the full SmtpUsernames list to
+    // confirm the address is already registered — if so, treat as success
+    // (SMTP relay will work). Only fail if it is truly absent.
+    if (msg.includes("The username is not available.")) {
+      try {
+        const emailLower = emailAddress.toLowerCase();
+        for await (const entry of client.smtpUsernames.list(resourceGroup, communicationServiceName)) {
+          if (entry.username?.toLowerCase() === emailLower) {
+            return { ok: true, data: undefined };
+          }
+        }
+      } catch {
+        // list call failed — fall through to the hard failure below
+      }
+      // Truly absent AND cannot be created — log full SDK error for diagnostics
+      const sdkCode = (e as Record<string, unknown>)["code"];
+      const sdkStatus = (e as Record<string, unknown>)["statusCode"];
+      const detail = [sdkCode && `code=${sdkCode}`, sdkStatus && `status=${sdkStatus}`]
+        .filter(Boolean)
+        .join(", ");
+      return { ok: false, error: detail ? `${msg} [${detail}]` : msg };
+    }
+
     return { ok: false, error: msg };
   }
 }

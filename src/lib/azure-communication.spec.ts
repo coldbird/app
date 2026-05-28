@@ -28,6 +28,7 @@ const mockCommServicesGet = jest.fn<any>();
 const mockSmtpUsernamesCreateOrUpdate = jest.fn<any>();
 const mockSmtpUsernamesGet = jest.fn<any>();
 const mockSmtpUsernamesDelete = jest.fn<any>();
+const mockSmtpUsernamesList = jest.fn<any>();
 const mockSenderUsernamesCreateOrUpdate = jest.fn<any>();
 
 jest.mock("@azure/arm-communication", () => ({
@@ -50,6 +51,7 @@ jest.mock("@azure/arm-communication", () => ({
       createOrUpdate: mockSmtpUsernamesCreateOrUpdate,
       get: mockSmtpUsernamesGet,
       delete: mockSmtpUsernamesDelete,
+      list: mockSmtpUsernamesList,
     },
     senderUsernames: { createOrUpdate: mockSenderUsernamesCreateOrUpdate },
   })),
@@ -426,11 +428,25 @@ describe("createSmtpUsername", () => {
       expect(result.ok).toBe(true);
     });
 
-    it("returns ok:true if Azure returns 'The username is not available.'", async () => {
+    it("returns ok:true if 'The username is not available.' but address found in the list (registered under different resource name)", async () => {
       mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
       mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
+      // Simulate list returning an entry with the matching username
+      async function* listWithMatch() { yield { username: "user@example.com" }; }
+      mockSmtpUsernamesList.mockReturnValue(listWithMatch());
       const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
       expect(result.ok).toBe(true);
+    });
+
+    it("returns ok:false if 'The username is not available.' and address absent from the list (truly reserved)", async () => {
+      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
+      // List returns entries but none match the requested username
+      async function* listWithoutMatch() { yield { username: "other@example.com" }; }
+      mockSmtpUsernamesList.mockReturnValue(listWithoutMatch());
+      const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error).toContain("The username is not available.");
     });
   it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name when resource does not exist", async () => {
     mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));

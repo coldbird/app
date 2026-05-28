@@ -592,6 +592,31 @@ describe("provisionColdInfraMailbox", () => {
     expect(mockUpdateMailboxStatusAdmin).toHaveBeenCalledWith("mbx-1", "CREATED");
   });
 
+  it("throws when SmtpUsername is globally reserved (username not available)", async () => {
+    mockFindAdminMailboxById.mockResolvedValue({
+      id: "mbx-1",
+      emailAddress: "user@send.example.com",
+      domain: { id: DOMAIN_ID },
+      virtualProfile: null,
+    });
+    mockFindColdInfraByDomain.mockResolvedValue({
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    });
+    mockCreateSmtpUsername.mockResolvedValue({
+      ok: false,
+      error: "The username is not available.",
+    });
+
+    await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+      "Failed to create SMTP username"
+    );
+  });
+
   it("throws when provision is not COMPLETED", async () => {
     mockFindAdminMailboxById.mockResolvedValue({
       id: "mbx-1",
