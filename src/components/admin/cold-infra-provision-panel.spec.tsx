@@ -89,6 +89,7 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
 const completedProvision = {
   id: "prov-1",
   status: "COMPLETED",
+  failedStep: null,
   stepLog: [],
   errorMessage: null,
   verificationRecords: null,

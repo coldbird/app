@@ -189,7 +189,7 @@ describe("advanceProvisionStep", () => {
 
       expect(mockMarkColdInfraFailed).toHaveBeenCalledWith(
         "prov-1",
-        "CREATING_RESOURCE_GROUP",
+        "PENDING",
         "quota exceeded"
       );
     });
@@ -429,6 +429,64 @@ describe("advanceProvisionStep", () => {
 
       expect(mockMarkColdInfraCompleted).toHaveBeenCalledWith("prov-1");
       expect(result.status).toBe("COMPLETED");
+    });
+  });
+
+  describe("FAILED → retry specific failed step (not restart from PENDING)", () => {
+    it("restores to failedStep status and retries that step directly", async () => {
+      // Simulate a record that failed during LINKING_DOMAIN (failedStep = "LINKING_DOMAIN")
+      const failedProvision = {
+        ...{ id: "prov-1", domainId: "dom-1", customerId: "cust-1", status: "FAILED",
+          resourceGroup: "rg-1", ecsName: "ecs-1", ecsId: "/ecs-1",
+          acsName: "acs-1", acsId: "/acs-1", azureDomainName: "send.example.com",
+          azureDomainId: "dom-az-1", verificationRecords: null, stepLog: null,
+          errorMessage: "Transient API error" },
+        failedStep: "LINKING_DOMAIN",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(failedProvision);
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+      // stepLinkingDomain calls assignSmtpEntraRole — succeed this time
+      mockAssignSmtpEntraRole.mockResolvedValue({ ok: true });
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      // Must restore to LINKING_DOMAIN (not PENDING)
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "LINKING_DOMAIN",
+        expect.objectContaining({ errorMessage: null, failedStep: null }),
+      );
+      // Must attempt the step (assignSmtpEntraRole is called by stepLinkingDomain)
+      expect(mockAssignSmtpEntraRole).toHaveBeenCalled();
+      // Must advance past LINKING_DOMAIN, not return PENDING
+      expect(result.status).toBe("ASSIGNING_ROLE");
+    });
+
+    it("falls back to PENDING when failedStep is null", async () => {
+      const failedProvision = {
+        id: "prov-1", domainId: "dom-1", customerId: "cust-1", status: "FAILED",
+        resourceGroup: null, ecsName: null, ecsId: null, acsName: null, acsId: null,
+        azureDomainName: "send.example.com", azureDomainId: null,
+        verificationRecords: null, stepLog: null,
+        errorMessage: "unknown", failedStep: null,
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(failedProvision);
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+      mockFindCompletedInfraByCustomer.mockResolvedValue(null);
+      mockEnsureProvisionerRole.mockResolvedValue({ ok: true });
+      mockCreateResourceGroup.mockResolvedValue({ ok: true, data: { resourceGroup: "rg-1" } });
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      // Falls back to PENDING → stepPending runs
+      expect(mockUpdateColdInfraStatus).toHaveBeenCalledWith(
+        "prov-1",
+        "PENDING",
+        expect.objectContaining({ errorMessage: null, failedStep: null }),
+      );
+      expect(result.status).toBe("CREATING_RESOURCE_GROUP");
     });
   });
 

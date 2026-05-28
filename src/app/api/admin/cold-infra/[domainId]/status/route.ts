@@ -23,6 +23,7 @@ export async function GET(
 
   return NextResponse.json({
     status: provision.status,
+    failedStep: provision.failedStep,
     stepLog: provision.stepLog,
     errorMessage: provision.errorMessage,
     verificationRecords: provision.verificationRecords,
@@ -47,6 +48,7 @@ export async function POST(
     const updated = await advanceProvisionStep(domainId);
     return NextResponse.json({
       status: updated.status,
+      failedStep: updated.failedStep,
       stepLog: updated.stepLog,
       errorMessage: updated.errorMessage,
       verificationRecords: updated.verificationRecords,

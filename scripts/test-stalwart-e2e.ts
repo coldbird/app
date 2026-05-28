@@ -1,4 +1,4 @@
-/**
+          /**
  * End-to-end smoke test for Stalwart mailbox provisioning.
  *
  * Exercises the full lifecycle against the live Stalwart server:

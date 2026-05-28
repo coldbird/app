@@ -106,10 +106,24 @@ export async function advanceProvisionStep(domainId: string): Promise<ProvisionD
       return provision as ProvisionDTO;
 
     case "FAILED": {
-      // Reset to PENDING so the next dispatch-cron delivery retries from the
-      // top of the state machine. Clear stale error fields so logs are accurate.
-      await updateColdInfraStatus(provision.id, "PENDING", { errorMessage: null, failedStep: null });
-      return { ...provision, status: "PENDING", errorMessage: null, failedStep: null };
+      // Resume from the specific step that failed rather than restarting from PENDING.
+      // failedStep stores provision.status at the time of failure (set by every
+      // markColdInfraFailed call below), so restoring to it routes the switch to
+      // the correct step handler without replaying already-completed steps.
+      const retryStatus = (provision.failedStep as ColdInfraStatus | null) ?? "PENDING";
+      await updateColdInfraStatus(provision.id, retryStatus, { errorMessage: null, failedStep: null });
+      const retryProvision = { ...provision, status: retryStatus, errorMessage: null, failedStep: null };
+      switch (retryStatus) {
+        case "PENDING":                 return stepPending(retryProvision, at);
+        case "CREATING_RESOURCE_GROUP": return stepCreatingResourceGroup(retryProvision, at);
+        case "CREATING_EMAIL_SERVICE":  return stepCreatingEmailService(retryProvision, at);
+        case "ADDING_DOMAIN":
+        case "VERIFYING_DOMAIN":        return stepVerifyingDomain(retryProvision, at);
+        case "CREATING_ACS":            return stepCreatingAcs(retryProvision, at);
+        case "LINKING_DOMAIN":          return stepLinkingDomain(retryProvision, at);
+        case "ASSIGNING_ROLE":          return stepAssigningRole(retryProvision, at);
+        default:                        return stepPending(retryProvision, at);
+      }
     }
   }
 }
@@ -122,7 +136,7 @@ async function stepPending(provision: ProvisionDTO, at: string): Promise<Provisi
   const roleCheck = await ensureProvisionerRole();
   if (!roleCheck.ok) {
     await appendStepLog(provision.id, { step: "PENDING", status: "error", at, error: roleCheck.error });
-    await markColdInfraFailed(provision.id, "PENDING", roleCheck.error);
+    await markColdInfraFailed(provision.id, provision.status, roleCheck.error);
     return { ...provision, status: "FAILED", errorMessage: roleCheck.error };
   }
 
@@ -155,7 +169,7 @@ async function stepPending(provision: ProvisionDTO, at: string): Promise<Provisi
     ) {
       return { ...provision, status: "PENDING", errorMessage: result.error };
     }
-    await markColdInfraFailed(provision.id, "CREATING_RESOURCE_GROUP", result.error);
+    await markColdInfraFailed(provision.id, provision.status, result.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -177,7 +191,7 @@ async function stepCreatingResourceGroup(provision: ProvisionDTO, at: string): P
       return provision;
     }
     await appendStepLog(provision.id, { step: "CREATING_EMAIL_SERVICE", status: "error", at, error: result.error });
-    await markColdInfraFailed(provision.id, "CREATING_EMAIL_SERVICE", result.error);
+    await markColdInfraFailed(provision.id, provision.status, result.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -204,7 +218,7 @@ async function stepCreatingEmailService(provision: ProvisionDTO, at: string): Pr
       return provision;
     }
     await appendStepLog(provision.id, { step: "ADDING_DOMAIN", status: "error", at, error: domainResult.error });
-    await markColdInfraFailed(provision.id, "ADDING_DOMAIN", domainResult.error);
+    await markColdInfraFailed(provision.id, provision.status, domainResult.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -218,7 +232,7 @@ async function stepCreatingEmailService(provision: ProvisionDTO, at: string): Pr
     );
     if (!cfResult.success) {
       await appendStepLog(provision.id, { step: "ADDING_DOMAIN", status: "error", at, error: cfResult.error });
-      await markColdInfraFailed(provision.id, "ADDING_DOMAIN", cfResult.error ?? "Cloudflare DNS failed");
+      await markColdInfraFailed(provision.id, provision.status, cfResult.error ?? "Cloudflare DNS failed");
       return { ...provision, status: "FAILED" };
     }
   }
@@ -231,7 +245,7 @@ async function stepCreatingEmailService(provision: ProvisionDTO, at: string): Pr
   );
   if (!verifyResult.ok) {
     await appendStepLog(provision.id, { step: "ADDING_DOMAIN", status: "error", at, error: verifyResult.error });
-    await markColdInfraFailed(provision.id, "ADDING_DOMAIN", verifyResult.error);
+    await markColdInfraFailed(provision.id, provision.status, verifyResult.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -265,7 +279,7 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
 
   if (!statusResult.ok) {
     await appendStepLog(provision.id, { step: "VERIFYING_DOMAIN", status: "error", at, error: statusResult.error });
-    await markColdInfraFailed(provision.id, "VERIFYING_DOMAIN", statusResult.error);
+    await markColdInfraFailed(provision.id, provision.status, statusResult.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -286,7 +300,7 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
       return provision;
     }
     await appendStepLog(provision.id, { step: "CREATING_ACS", status: "error", at, error: acsResult.error });
-    await markColdInfraFailed(provision.id, "CREATING_ACS", acsResult.error);
+    await markColdInfraFailed(provision.id, provision.status, acsResult.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -310,7 +324,7 @@ async function stepCreatingAcs(provision: ProvisionDTO, at: string): Promise<Pro
       return provision;
     }
     await appendStepLog(provision.id, { step: "LINKING_DOMAIN", status: "error", at, error: result.error });
-    await markColdInfraFailed(provision.id, "LINKING_DOMAIN", result.error);
+    await markColdInfraFailed(provision.id, provision.status, result.error);
     return { ...provision, status: "FAILED" };
   }
 
@@ -326,7 +340,7 @@ async function stepLinkingDomain(provision: ProvisionDTO, at: string): Promise<P
       return provision;
     }
     await appendStepLog(provision.id, { step: "ASSIGNING_ROLE", status: "error", at, error: result.error });
-    await markColdInfraFailed(provision.id, "ASSIGNING_ROLE", result.error);
+    await markColdInfraFailed(provision.id, provision.status, result.error);
     return { ...provision, status: "FAILED" };
   }
 

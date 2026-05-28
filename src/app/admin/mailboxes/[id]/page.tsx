@@ -29,6 +29,7 @@ export default async function AdminMailboxDetailPage({
     ? {
         id: rawProvision.id,
         status: String(rawProvision.status),
+        failedStep: rawProvision.failedStep ?? null,
         stepLog: rawProvision.stepLog,
         errorMessage: rawProvision.errorMessage,
         verificationRecords: rawProvision.verificationRecords as Record<string, unknown> | null,

@@ -35,6 +35,7 @@ type StepLogEntry = {
 export type ColdInfraProvisionStatus = {
   readonly id: string;
   readonly status: string;
+  readonly failedStep: string | null;
   readonly stepLog: readonly StepLogEntry[] | unknown;
   readonly errorMessage: string | null;
   readonly verificationRecords: Record<string, unknown> | null;
@@ -63,11 +64,19 @@ const STATUS_ORDER = STEPS.map((s) => s.status);
 
 function getStepState(
   stepStatus: string,
-  currentStatus: string
+  currentStatus: string,
+  failedStep: string | null,
 ): "done" | "active" | "pending" | "error" {
-  if (currentStatus === "FAILED") return "pending";
+  if (currentStatus === "FAILED") {
+    if (stepStatus === failedStep) return "error";
+    const stepIdx   = STATUS_ORDER.indexOf(stepStatus);
+    const failedIdx = STATUS_ORDER.indexOf(failedStep ?? "");
+    // Steps before the failed one are done; steps at/after are pending
+    if (failedIdx >= 0 && stepIdx < failedIdx) return "done";
+    return "pending";
+  }
   if (currentStatus === "COMPLETED") return "done";
-  const stepIdx = STATUS_ORDER.indexOf(stepStatus);
+  const stepIdx    = STATUS_ORDER.indexOf(stepStatus);
   const currentIdx = STATUS_ORDER.indexOf(currentStatus);
   if (stepIdx < currentIdx) return "done";
   if (stepIdx === currentIdx) return "active";
@@ -257,7 +266,7 @@ export function ColdInfraProvisionPanel({
   const { execute: startProvision, isPending: isStarting } = useServerAction({
     successMessage: "Provisioning started",
     onSuccess: () => {
-      setProvision({ id: "", status: "PENDING", stepLog: [], errorMessage: null, verificationRecords: null });
+      setProvision({ id: "", status: "PENDING", failedStep: null, stepLog: [], errorMessage: null, verificationRecords: null });
       setIsPolling(true);
     },
   });
@@ -457,17 +466,20 @@ export function ColdInfraProvisionPanel({
         </div>
       )}
 
-      {isFailed && provision.errorMessage && (
+      {isFailed && (
         <div className="flex items-center gap-2 rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-sm text-amber-700 dark:text-amber-400">
           <IconLoader2 className="h-4 w-4 animate-spin shrink-0" />
-          <span>Auto-retrying — {provision.errorMessage}</span>
+          <span>
+            Auto-retrying{provision.failedStep ? ` (stuck at ${provision.failedStep})` : ""}
+            {provision.errorMessage ? ` — ${provision.errorMessage}` : ""}
+          </span>
         </div>
       )}
 
       {/* Step list */}
       <ol className="space-y-2">
         {STEPS.map(({ status: stepStatus, label }) => {
-          const state = getStepState(stepStatus, provision.status);
+          const state = getStepState(stepStatus, provision.status, provision.failedStep ?? null);
           return (
             <li key={stepStatus} className="flex items-center gap-3 text-sm">
               {state === "done" && (
