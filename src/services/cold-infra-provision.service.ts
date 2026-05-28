@@ -271,6 +271,29 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
     }
   }
 
+  // Re-trigger Azure DNS verification check on every poll.
+  // Azure does NOT auto-recheck — calling initiateDomainVerification forces it to
+  // re-read the DNS records. Without this, checkDomainVerificationStatus would
+  // always return the stale "not verified" state that was recorded when the domain
+  // was first added (before DNS had a chance to propagate).
+  const reVerifyResult = await initiateDomainVerification(
+    provision.resourceGroup as string,
+    provision.ecsName as string,
+    provision.azureDomainName as string
+  );
+  if (!reVerifyResult.ok) {
+    // Transient failure (token refresh, Azure throttle, etc.) — log and wait.
+    // Don't hard-fail: DNS records are already set and the next poll will retry.
+    await appendStepLog(provision.id, {
+      step: "VERIFYING_DOMAIN",
+      status: "pending",
+      at,
+      error: `re-initiate transient: ${reVerifyResult.error}`,
+    });
+    await updateColdInfraStatus(provision.id, "VERIFYING_DOMAIN");
+    return { ...provision, status: "VERIFYING_DOMAIN" };
+  }
+
   const statusResult = await checkDomainVerificationStatus(
     provision.resourceGroup as string,
     provision.ecsName as string,
@@ -284,7 +307,13 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
   }
 
   if (!statusResult.data.verified) {
-    await appendStepLog(provision.id, { step: "VERIFYING_DOMAIN", status: "pending", at });
+    const { states } = statusResult.data;
+    await appendStepLog(provision.id, {
+      step: "VERIFYING_DOMAIN",
+      status: "pending",
+      at,
+      states,
+    });
     await updateColdInfraStatus(provision.id, "VERIFYING_DOMAIN");
     return { ...provision, status: "VERIFYING_DOMAIN" };
   }

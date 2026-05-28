@@ -322,9 +322,13 @@ describe("advanceProvisionStep", () => {
         azureDomainName: "send.example.com",
       };
       mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockInitiateDomainVerification.mockResolvedValue({ ok: true, data: undefined });
       mockCheckDomainVerificationStatus.mockResolvedValue({
         ok: true,
-        data: { verified: false },
+        data: {
+          verified: false,
+          states: { domain: "Pending", spf: "Pending", dkim: "Pending", dkim2: "Pending" },
+        },
       });
       mockUpdateColdInfraStatus.mockResolvedValue({});
       mockAppendStepLog.mockResolvedValue({});
@@ -332,6 +336,8 @@ describe("advanceProvisionStep", () => {
       const result = await advanceProvisionStep(DOMAIN_ID);
 
       expect(result.status).toBe("VERIFYING_DOMAIN");
+      // Must re-trigger Azure DNS check on every poll
+      expect(mockInitiateDomainVerification).toHaveBeenCalledWith("rg", "ecs", "send.example.com");
       expect(mockCreateCommunicationService).not.toHaveBeenCalled();
     });
 
@@ -344,9 +350,13 @@ describe("advanceProvisionStep", () => {
         azureDomainName: "send.example.com",
       };
       mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockInitiateDomainVerification.mockResolvedValue({ ok: true, data: undefined });
       mockCheckDomainVerificationStatus.mockResolvedValue({
         ok: true,
-        data: { verified: true },
+        data: {
+          verified: true,
+          states: { domain: "Verified", spf: "Verified", dkim: "Verified", dkim2: "Verified" },
+        },
       });
       mockCreateCommunicationService.mockResolvedValue({
         ok: true,
@@ -357,8 +367,28 @@ describe("advanceProvisionStep", () => {
 
       const result = await advanceProvisionStep(DOMAIN_ID);
 
+      expect(mockInitiateDomainVerification).toHaveBeenCalledWith("rg", "ecs", "send.example.com");
       expect(mockCreateCommunicationService).toHaveBeenCalled();
       expect(result.status).toBe("CREATING_ACS");
+    });
+
+    it("stays in VERIFYING_DOMAIN on transient re-initiate failure", async () => {
+      const provision = {
+        ...basePending,
+        status: "VERIFYING_DOMAIN",
+        resourceGroup: "rg",
+        ecsName: "ecs",
+        azureDomainName: "send.example.com",
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockInitiateDomainVerification.mockResolvedValue({ ok: false, error: "Throttled" });
+      mockUpdateColdInfraStatus.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(result.status).toBe("VERIFYING_DOMAIN");
+      expect(mockCheckDomainVerificationStatus).not.toHaveBeenCalled();
     });
   });
 

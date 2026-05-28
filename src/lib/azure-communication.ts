@@ -264,11 +264,18 @@ export async function initiateDomainVerification(
   }
 }
 
+export type DomainVerificationStates = {
+  readonly domain: string;
+  readonly spf: string;
+  readonly dkim: string;
+  readonly dkim2: string;
+};
+
 export async function checkDomainVerificationStatus(
   resourceGroup: string,
   emailServiceName: string,
   domainName: string
-): Promise<AzureResult<{ verified: boolean }>> {
+): Promise<AzureResult<{ verified: boolean; states: DomainVerificationStates }>> {
   try {
     const domain = await getCommsClient().domains.get(
       resourceGroup,
@@ -276,14 +283,20 @@ export async function checkDomainVerificationStatus(
       domainName
     );
 
-    const states = domain.verificationStates ?? {};
+    const s = domain.verificationStates ?? {};
+    const states: DomainVerificationStates = {
+      domain: s.domain?.status ?? "Unknown",
+      spf:    s.spf?.status    ?? "Unknown",
+      dkim:   s.dkim?.status   ?? "Unknown",
+      dkim2:  s.dkim2?.status  ?? "Unknown",
+    };
     const verified =
-      states.domain?.status === "Verified" &&
-      states.spf?.status === "Verified" &&
-      states.dkim?.status === "Verified" &&
-      states.dkim2?.status === "Verified";
+      states.domain === "Verified" &&
+      states.spf    === "Verified" &&
+      states.dkim   === "Verified" &&
+      states.dkim2  === "Verified";
 
-    return { ok: true, data: { verified } };
+    return { ok: true, data: { verified, states } };
   } catch (e) {
     return { ok: false, error: toError(e) };
   }
