@@ -478,14 +478,19 @@ export async function autoConfirmProvisionedMailbox(mailboxId: string): Promise<
   const m = await findAdminMailboxById(mailboxId);
   if (!m) throw new Error(`Mailbox ${mailboxId} not found after provisioning`);
 
+  const { smtpHost, smtpPort, smtpUsername, smtpPassword, imapHost, imapPort, imapUsername, imapPassword } = m;
+  if (!smtpHost || !smtpPort || !smtpUsername || !smtpPassword || !imapHost || !imapPort || !imapUsername || !imapPassword) {
+    throw new Error(`Mailbox ${mailboxId} is missing SMTP/IMAP credentials after provisioning`);
+  }
+
   await confirmMailboxAdmin(mailboxId, {
-    smtpHost: m.smtpHost!,
-    smtpPort: m.smtpPort!,
-    smtpUsername: m.smtpUsername!,
-    smtpPassword: m.smtpPassword!,
-    imapHost: m.imapHost!,
-    imapPort: m.imapPort!,
-    imapUsername: m.imapUsername!,
-    imapPassword: m.imapPassword!,
+    smtpHost,
+    smtpPort,
+    smtpUsername,
+    smtpPassword,
+    imapHost,
+    imapPort,
+    imapUsername,
+    imapPassword,
   });
 }
