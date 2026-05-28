@@ -414,6 +414,11 @@ export async function addAzureVerificationRecords(
   const cf = getClient();
   if (!cf) return { success: false, error: "Cloudflare API token is not configured." };
 
+  // Cloudflare's API sometimes returns TXT record content wrapped in double-quotes.
+  // Strip them before any comparison to avoid false "record not found / needs update" errors.
+  const stripQuotes = (s: string): string =>
+    s.startsWith('"') && s.endsWith('"') ? s.slice(1, -1) : s;
+
   try {
     const existing = await cf.dns.records.list({ zone_id: zoneId, per_page: 500 });
     const existingRecords = (existing.result ?? []) as Array<{
@@ -433,12 +438,13 @@ export async function addAzureVerificationRecords(
 
     // TXT: skip only if the exact same content already exists (multiple TXT records at the same
     //      name are valid — SPF, ms-domain-verification, google-site-verification can coexist).
-    // CNAME: skip if any A/AAAA/CNAME already exists at that host (Cloudflare rejects conflicts).
+    // CNAME: DKIM CNAMEs are handled explicitly below (upsert, not skip).
+    //        All other CNAMEs: skip if any A/AAAA/CNAME already exists at that host.
     const wouldConflict = (type: string, name: string, content: string): boolean => {
       const nameNorm = normalizeName(name);
       if (type === "TXT") {
         return existingRecords.some(
-          (r) => r.type === "TXT" && normalizeName(r.name) === nameNorm && r.content === content,
+          (r) => r.type === "TXT" && normalizeName(r.name) === nameNorm && stripQuotes(r.content) === content,
         );
       }
       if (type === "CNAME") {
@@ -451,6 +457,7 @@ export async function addAzureVerificationRecords(
 
     const targetSpf = `v=spf1 include:spf.protection.outlook.com -all`;
 
+    // Records to create (only if they don't already exist)
     const toCreate: Array<{
       type: "TXT" | "CNAME" | "MX";
       name: string;
@@ -463,41 +470,35 @@ export async function addAzureVerificationRecords(
         content: verificationRecords.domainTxtValue,
       },
       {
-        type: "CNAME",
-        name: verificationRecords.dkim1Name,
-        content: verificationRecords.dkim1Value,
-      },
-      {
-        type: "CNAME",
-        name: verificationRecords.dkim2Name,
-        content: verificationRecords.dkim2Value,
-      },
-      {
         type: "TXT",
         name: `_dmarc.${domainName}`,
         content: `v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@${domainName}; ruf=mailto:dmarc@${domainName}`,
       },
     ];
 
-    // SPF: exactly one TXT starting with "v=spf1" is valid per RFC 7208.
-    // Update the first match to the correct value; delete all others.
+    // ── SPF: exactly one TXT starting with "v=spf1" is valid per RFC 7208.
+    // Strip quotes when matching because CF sometimes returns `"v=spf1 ..."`.
+    // Keep the first match, delete all others, then update if its content differs.
     const allSpfRecords = existingRecords.filter(
       (r) =>
         r.type === "TXT" &&
         normalizeName(r.name) === apexNorm &&
-        r.content.startsWith("v=spf1"),
+        stripQuotes(r.content).startsWith("v=spf1"),
     );
 
     if (allSpfRecords.length === 0) {
       toCreate.push({ type: "TXT", name: domainName, content: targetSpf });
     } else {
-      const [keep, ...duplicates] = allSpfRecords;
-      // Delete all extras first
+      // Prefer keeping the record whose content already matches the target
+      const exactMatchIdx = allSpfRecords.findIndex((r) => stripQuotes(r.content) === targetSpf);
+      const keepIdx = exactMatchIdx >= 0 ? exactMatchIdx : 0;
+      const keep = allSpfRecords[keepIdx];
+      const duplicates = allSpfRecords.filter((_, i) => i !== keepIdx);
+
       for (const dup of duplicates) {
         await cf.dns.records.delete(dup.id, { zone_id: zoneId });
       }
-      // Update the surviving record if its content differs
-      if (keep.content !== targetSpf) {
+      if (stripQuotes(keep.content) !== targetSpf) {
         await cf.dns.records.update(keep.id, {
           zone_id: zoneId,
           type: "TXT",
@@ -505,6 +506,40 @@ export async function addAzureVerificationRecords(
           content: targetSpf,
           ttl: 1,
         });
+      }
+    }
+
+    // ── DKIM CNAMEs: upsert — update if pointing to wrong target, create if missing.
+    // Cloudflare rejects creating a duplicate CNAME so we must update the existing one.
+    for (const [dkimName, dkimValue] of [
+      [verificationRecords.dkim1Name, verificationRecords.dkim1Value],
+      [verificationRecords.dkim2Name, verificationRecords.dkim2Value],
+    ] as const) {
+      const nameNorm = normalizeName(dkimName);
+      const existingCname = existingRecords.find(
+        (r) => r.type === "CNAME" && normalizeName(r.name) === nameNorm,
+      );
+
+      if (existingCname) {
+        // Already exists — update only if pointing to the wrong target
+        if (existingCname.content.toLowerCase().replace(/\.$/, "") !== dkimValue.toLowerCase().replace(/\.$/, "")) {
+          await cf.dns.records.update(existingCname.id, {
+            zone_id: zoneId,
+            type: "CNAME",
+            name: dkimName,
+            content: dkimValue,
+            ttl: 1,
+          });
+        }
+      } else {
+        // No CNAME at this name — add to create list
+        // (also guard against A/AAAA conflicts — wouldConflict for non-CNAME existing records)
+        const hasConflict = existingRecords.some(
+          (r) => ["A", "AAAA"].includes(r.type) && normalizeName(r.name) === nameNorm,
+        );
+        if (!hasConflict) {
+          toCreate.push({ type: "CNAME", name: dkimName, content: dkimValue });
+        }
       }
     }
 

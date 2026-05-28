@@ -1165,6 +1165,137 @@ describe("addAzureVerificationRecords", () => {
     expect(mockDnsRecordsDelete).toHaveBeenCalledTimes(2);
   });
 
+  // ─── SPF dedup with quoted content ─────────────────────────────────────
+
+  it("SPF: removes duplicate when one has Cloudflare-quoted content", async () => {
+    // Cloudflare sometimes returns TXT content wrapped in double-quotes.
+    // The dedup must strip quotes before comparing, otherwise the non-Azure SPF
+    // is missed and Azure SPF verification fails (VerificationFailed).
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "spf-azure",
+          type: "TXT",
+          name: DOMAIN,
+          content: "v=spf1 include:spf.protection.outlook.com -all",
+        },
+        {
+          id: "spf-google",
+          type: "TXT",
+          name: DOMAIN,
+          // Note the surrounding double-quotes — real Cloudflare API response format
+          content: '"v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all"',
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsDelete.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    // The Google SPF (quoted) must be deleted
+    expect(mockDnsRecordsDelete).toHaveBeenCalledWith("spf-google", expect.anything());
+    // The Azure SPF (already correct) must NOT be updated
+    const spfUpdate = mockDnsRecordsUpdate.mock.calls.filter(
+      (call) => (call[1] as { type?: string })?.type === "TXT" &&
+                ((call[1] as { content?: string })?.content ?? "").startsWith("v=spf1"),
+    );
+    expect(spfUpdate).toHaveLength(0);
+  });
+
+  it("SPF: prefers the record that already matches target when deduplicating", async () => {
+    // If there are 2 SPF records but one already has the target content, keep that
+    // one and delete the other — avoids an unnecessary update API call.
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "spf-wrong",
+          type: "TXT",
+          name: DOMAIN,
+          content: "v=spf1 include:_spf.google.com ~all",
+        },
+        {
+          id: "spf-correct",
+          type: "TXT",
+          name: DOMAIN,
+          content: "v=spf1 include:spf.protection.outlook.com -all",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsDelete.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    // Wrong one deleted, correct one kept without update
+    expect(mockDnsRecordsDelete).toHaveBeenCalledWith("spf-wrong", expect.anything());
+    expect(mockDnsRecordsDelete).toHaveBeenCalledTimes(1);
+    const spfUpdate = mockDnsRecordsUpdate.mock.calls.filter(
+      (call) => (call[1] as { type?: string })?.type === "TXT",
+    );
+    expect(spfUpdate).toHaveLength(0);
+  });
+
+  // ─── DKIM CNAME upsert ──────────────────────────────────────────────────
+
+  it("DKIM: updates CNAME when it points to the wrong target", async () => {
+    // A CNAME exists at the DKIM name but points to a stale/wrong target.
+    // The function must update it rather than silently skipping.
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "dkim1-stale",
+          type: "CNAME",
+          name: "selector1._domainkey.send.example.com",
+          content: "selector1._domainkey.OLD-tenant.onmicrosoft.com",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    expect(mockDnsRecordsUpdate).toHaveBeenCalledWith(
+      "dkim1-stale",
+      expect.objectContaining({
+        type: "CNAME",
+        name: "selector1._domainkey.send.example.com",
+        content: "selector1._domainkey.acme.onmicrosoft.com",
+      }),
+    );
+  });
+
+  it("DKIM: does not update CNAME when target is already correct", async () => {
+    mockDnsRecordsList.mockResolvedValue({
+      result: [
+        {
+          id: "dkim1-ok",
+          type: "CNAME",
+          name: "selector1._domainkey.send.example.com",
+          content: "selector1._domainkey.acme.onmicrosoft.com",
+        },
+        {
+          id: "dkim2-ok",
+          type: "CNAME",
+          name: "selector2._domainkey.send.example.com",
+          content: "selector2._domainkey.acme.onmicrosoft.com",
+        },
+      ],
+    });
+    mockDnsRecordsCreate.mockResolvedValue({});
+    mockDnsRecordsUpdate.mockResolvedValue({});
+
+    await addAzureVerificationRecords(ZONE_ID, DOMAIN, records);
+
+    const dkimUpdates = mockDnsRecordsUpdate.mock.calls.filter(
+      (call) => (call[1] as { type?: string })?.type === "CNAME",
+    );
+    expect(dkimUpdates).toHaveLength(0);
+  });
+
   it("MX: does NOT create or update when STALWART_HOST env var is empty string", async () => {
     // Root cause of Cloudflare error 9009: STALWART_HOST was "" (unset GitHub var) so
     // the code tried to overwrite a correct "mail.coldbirds.com" MX with content "".
