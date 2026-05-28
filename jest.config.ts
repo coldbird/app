@@ -92,6 +92,14 @@ const config: Config = {
     "^.+\\.tsx?$": "ts-jest",
   },
 
+  // Override jsdom's default "browser" export condition so that packages like
+  // @azure/identity resolve to their CJS ("require") build instead of the ESM
+  // browser build (dist/browser/index.js).  Without this, jsdom injects the
+  // "browser" condition which causes "Unexpected token 'export'" errors.
+  testEnvironmentOptions: {
+    customExportConditions: ["node", "require", "default"],
+  },
+
   // An array of regexp pattern strings that are matched against all source file paths, matched files will skip transformation
   transformIgnorePatterns: [
     "/node_modules/",
