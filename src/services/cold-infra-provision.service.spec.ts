@@ -744,6 +744,79 @@ describe("provisionColdInfraMailbox", () => {
     });
   });
 
+  // ─── 409 conflict dictionary rename ───────────────────────────────────────
+
+  describe("409 conflict dictionary rename", () => {
+    const completedProvision = {
+      ...basePending,
+      status: "COMPLETED",
+      resourceGroup: "rg",
+      ecsName: "ecs",
+      acsName: "acs",
+      azureDomainName: "send.example.com",
+    };
+
+    function setupBase() {
+      mockFindAdminMailboxById.mockResolvedValue({
+        id: "mbx-1",
+        emailAddress: "user@send.example.com",
+        imapPassword: null,
+        domain: { id: DOMAIN_ID },
+        virtualProfile: null,
+      });
+      mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
+      mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
+      mockMarkMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockUpdateMailboxAdminFields.mockResolvedValue({});
+      mockUpdateMailboxStatusAdmin.mockResolvedValue({});
+      mockCreateStalwartAccount.mockResolvedValue({ ok: true });
+      mockUpdateMailboxEmailAddress.mockResolvedValue({});
+    }
+
+    it("renames with first available prefix when SmtpUsername is globally reserved", async () => {
+      setupBase();
+      // Initial call → 409 conflict; retry with first prefix ("hello") → ok
+      mockCreateSmtpUsername
+        .mockResolvedValueOnce({ ok: false, error: "The username is not available." })
+        .mockResolvedValue({ ok: true, data: undefined });
+      mockFindMailboxByEmail.mockResolvedValue(null); // no collisions
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "hello-user@send.example.com");
+      // Subsequent steps use the renamed address
+      expect(mockCreateSenderUsername).toHaveBeenCalledWith(
+        "rg", "ecs", "send.example.com", "hello-user@send.example.com", undefined
+      );
+    });
+
+    it("skips prefix if already taken by an active mailbox and uses the next one", async () => {
+      setupBase();
+      mockCreateSmtpUsername
+        .mockResolvedValueOnce({ ok: false, error: "The username is not available." })
+        .mockResolvedValue({ ok: true, data: undefined });
+      // "hello-user" is taken; "book-user" is free
+      mockFindMailboxByEmail
+        .mockResolvedValueOnce({ id: "other", deletedAt: null })
+        .mockResolvedValue(null);
+
+      await provisionColdInfraMailbox("mbx-1");
+
+      expect(mockUpdateMailboxEmailAddress).toHaveBeenCalledWith("mbx-1", "book-user@send.example.com");
+    });
+
+    it("throws when all dictionary prefixes are exhausted", async () => {
+      setupBase();
+      // All createSmtpUsername calls fail
+      mockCreateSmtpUsername.mockResolvedValue({ ok: false, error: "The username is not available." });
+      mockFindMailboxByEmail.mockResolvedValue(null);
+
+      await expect(provisionColdInfraMailbox("mbx-1")).rejects.toThrow(
+        "dictionary prefixes exhausted"
+      );
+    });
+  });
+
   // ─── Stalwart integration ──────────────────────────────────────────────────
 
   describe("Stalwart account creation", () => {

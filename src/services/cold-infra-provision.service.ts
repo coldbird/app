@@ -307,12 +307,10 @@ async function stepVerifyingDomain(provision: ProvisionDTO, at: string): Promise
   }
 
   if (!statusResult.data.verified) {
-    const { states } = statusResult.data;
     await appendStepLog(provision.id, {
       step: "VERIFYING_DOMAIN",
       status: "pending",
       at,
-      states,
     });
     await updateColdInfraStatus(provision.id, "VERIFYING_DOMAIN");
     return { ...provision, status: "VERIFYING_DOMAIN" };
@@ -386,8 +384,20 @@ async function stepAssigningRole(provision: ProvisionDTO, at: string): Promise<P
 
 // ─── Per-mailbox provisioning ─────────────────────────────────────────────────
 
-/**
- * Creates an SMTP username for a mailbox on the customer's ACS resource and
+/** * Short, ARM-safe word prefixes tried in order when Azure rejects a SMTP
+ * username as globally reserved (409 "The username is not available.").
+ * First matching prefix that is not already taken by another mailbox wins.
+ */
+const SMTP_USERNAME_CONFLICT_PREFIXES = [
+  "hello", "book",  "get",  "am",  "go",
+  "hi",    "hey",   "my",   "new", "set",
+  "try",   "ask",   "use",  "top", "pro",
+  "one",   "ace",   "net",  "web", "hub",
+  "key",   "now",   "job",  "fix", "big",
+  "add",   "do",    "we",   "be",  "it",
+] as const;
+
+/** * Creates an SMTP username for a mailbox on the customer's ACS resource and
  * writes the SMTP credentials back to the Mailbox record.
  * Requires the customer's ColdInfraProvision to be COMPLETED first.
  */
@@ -433,13 +443,49 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   }
   // ─────────────────────────────────────────────────────────────────────────
 
-  const result = await createSmtpUsername(
+  const smtpResult = await createSmtpUsername(
     provision.resourceGroup as string,
     provision.acsName as string,
     finalEmail
   );
-  if (!result.ok) {
-    throw new Error(`Failed to create SMTP username: ${result.error}`);
+
+  if (!smtpResult.ok) {
+    if (smtpResult.error.includes("The username is not available.")) {
+      // 409: username is globally reserved in Azure's SMTP relay namespace
+      // (typically by a deleted resource in another subscription). Auto-rename
+      // the mailbox using a short dictionary prefix and retry.
+      const conflictLocal  = finalEmail.split("@")[0] as string;
+      const conflictDomain = finalEmail.split("@")[1] ?? "";
+      let resolved = false;
+
+      for (const prefix of SMTP_USERNAME_CONFLICT_PREFIXES) {
+        const candidateEmail = `${prefix}-${conflictLocal}@${conflictDomain}`;
+
+        const collision = await findMailboxByEmail(candidateEmail);
+        if (collision && !collision.deletedAt) continue; // taken by active mailbox
+        if (collision?.deletedAt) await purgeDeletedMailboxByEmail(candidateEmail);
+
+        const retryResult = await createSmtpUsername(
+          provision.resourceGroup as string,
+          provision.acsName as string,
+          candidateEmail
+        );
+        if (retryResult.ok) {
+          await updateMailboxEmailAddress(mailboxId, candidateEmail);
+          finalEmail = candidateEmail;
+          resolved = true;
+          break;
+        }
+      }
+
+      if (!resolved) {
+        throw new Error(
+          `Failed to create SMTP username: ${smtpResult.error} (all ${SMTP_USERNAME_CONFLICT_PREFIXES.length} dictionary prefixes exhausted)`
+        );
+      }
+    } else {
+      throw new Error(`Failed to create SMTP username: ${smtpResult.error}`);
+    }
   }
 
   const senderResult = await createSenderUsername(

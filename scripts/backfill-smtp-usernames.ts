@@ -79,7 +79,11 @@ async function main(): Promise<void> {
       process.stdout.write(`  Provisioning ${mailbox.emailAddress} ... `);
       try {
         await provisionColdInfraMailbox(mailbox.id);
-        console.log("OK");
+        // Re-fetch to detect if provisionColdInfraMailbox renamed the address
+        const after = await prisma.mailbox.findUnique({ where: { id: mailbox.id }, select: { emailAddress: true } });
+        const finalEmail = after?.emailAddress ?? mailbox.emailAddress;
+        const wasRenamed = finalEmail !== mailbox.emailAddress;
+        console.log(wasRenamed ? `OK → renamed to ${finalEmail}` : "OK");
         succeeded++;
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
