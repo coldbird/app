@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { SQSClient, SendMessageCommand } from "@aws-sdk/client-sqs";
-import { findDomainsEligibleForAutoProvision } from "@/repositories/cold-infra.repository";
+import {
+  findDomainsEligibleForAutoProvision,
+  createColdInfraProvision,
+} from "@/repositories/cold-infra.repository";
 import type {
   ColdInfraAutoProvisionMessage,
   DispatchProvisionResponse,
@@ -26,6 +29,15 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     const domains = await findDomainsEligibleForAutoProvision();
+
+    // Auto-create provision records for domains that don't have one yet.
+    // This removes the requirement to click "Start" in the admin UI —
+    // the first time a COLD_INFRA mailbox is seen the cron bootstraps the record.
+    await Promise.all(
+      domains
+        .filter((d) => !d.hasColdInfraProvision)
+        .map((d) => createColdInfraProvision(d.customerId, d.id, d.name)),
+    );
 
     const sqsClient = new SQSClient({});
     const enqueuedAt = new Date().toISOString();

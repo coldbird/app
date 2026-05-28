@@ -17,9 +17,11 @@ jest.mock("next/server", () => ({
 // ─── Mocks ────────────────────────────────────────────────────────────────────
 
 const mockFindDomainsEligibleForAutoProvision = jest.fn<any>();
+const mockCreateColdInfraProvision = jest.fn<any>();
 
 jest.mock("@/repositories/cold-infra.repository", () => ({
   findDomainsEligibleForAutoProvision: mockFindDomainsEligibleForAutoProvision,
+  createColdInfraProvision: mockCreateColdInfraProvision,
 }));
 
 jest.mock("@aws-sdk/client-sqs");
@@ -44,6 +46,7 @@ const mockSend = jest.fn<any>();
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockCreateColdInfraProvision.mockResolvedValue({});
   (SQSClient as jest.Mock).mockImplementation(() => ({ send: mockSend }));
   (SendMessageCommand as unknown as jest.Mock).mockImplementation((input: unknown) => ({ input }));
 });
@@ -96,8 +99,8 @@ describe("POST /api/cron/cold-infra-provision/dispatch", () => {
 
   it("enqueues one SQS message per eligible domain", async () => {
     const domains = [
-      { id: "dom-1", name: "alpha.com" },
-      { id: "dom-2", name: "beta.com" },
+      { id: "dom-1", name: "alpha.com", customerId: "cust-1", hasColdInfraProvision: true },
+      { id: "dom-2", name: "beta.com",  customerId: "cust-2", hasColdInfraProvision: true },
     ];
     mockFindDomainsEligibleForAutoProvision.mockResolvedValue(domains);
     mockSend.mockResolvedValue({});
@@ -108,6 +111,8 @@ describe("POST /api/cron/cold-infra-provision/dispatch", () => {
     expect(data.enqueued).toBe(2);
     expect(data.domains).toEqual(["alpha.com", "beta.com"]);
     expect(mockSend).toHaveBeenCalledTimes(2);
+    // No provision records to create
+    expect(mockCreateColdInfraProvision).not.toHaveBeenCalled();
 
     // Verify message shape for first call
     const [[firstCmd]] = (mockSend as jest.Mock).mock.calls as unknown[][];
@@ -117,5 +122,21 @@ describe("POST /api/cron/cold-infra-provision/dispatch", () => {
     expect(body.domainId).toBe("dom-1");
     expect(body.domainName).toBe("alpha.com");
     expect(typeof body.enqueuedAt).toBe("string");
+  });
+
+  it("auto-creates provision record for domains that don't have one", async () => {
+    const domains = [
+      { id: "dom-3", name: "new.com", customerId: "cust-3", hasColdInfraProvision: false },
+    ];
+    mockFindDomainsEligibleForAutoProvision.mockResolvedValue(domains);
+    mockSend.mockResolvedValue({});
+
+    const res = await POST(makeRequest());
+    expect(res.status).toBe(200);
+    const data = await res.json() as Record<string, unknown>;
+    expect(data.enqueued).toBe(1);
+    // Must create the provision record before enqueueing
+    expect(mockCreateColdInfraProvision).toHaveBeenCalledWith("cust-3", "dom-3", "new.com");
+    expect(mockSend).toHaveBeenCalledTimes(1);
   });
 });

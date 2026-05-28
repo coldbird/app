@@ -118,6 +118,9 @@ export async function markColdInfraCompleted(id: string) {
 export type EligibleDomain = {
   readonly id: string;
   readonly name: string;
+  readonly customerId: string;
+  /** null when no provision record exists yet — dispatch cron will create one */
+  readonly hasColdInfraProvision: boolean;
 };
 
 /**
@@ -126,7 +129,9 @@ export type EligibleDomain = {
  *  - nameserverStatus = "ACTIVE"
  *  - cloudflareZoneId IS NOT NULL
  *  - At least one PENDING COLD_INFRA mailbox (not soft-deleted)
- *  - A ColdInfraProvision record
+ *
+ * Deliberately includes domains WITHOUT a ColdInfraProvision record so
+ * the dispatch cron can auto-create provision records on first encounter.
  */
 export async function findDomainsEligibleForAutoProvision(): Promise<EligibleDomain[]> {
   const rows = await prisma.domain.findMany({
@@ -134,7 +139,6 @@ export async function findDomainsEligibleForAutoProvision(): Promise<EligibleDom
       deletedAt: null,
       nameserverStatus: "ACTIVE",
       cloudflareZoneId: { not: null },
-      coldInfraProvision: { isNot: null },
       mailboxes: {
         some: {
           deletedAt: null,
@@ -143,9 +147,14 @@ export async function findDomainsEligibleForAutoProvision(): Promise<EligibleDom
         },
       },
     },
-    select: { id: true, name: true },
+    select: { id: true, name: true, customerId: true, coldInfraProvision: { select: { id: true } } },
   });
-  return rows;
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    customerId: r.customerId,
+    hasColdInfraProvision: r.coldInfraProvision !== null,
+  }));
 }
 
 /**

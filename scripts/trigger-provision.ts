@@ -22,6 +22,7 @@
 import "dotenv/config";
 
 import { prisma } from "@/lib/db";
+import { createColdInfraProvision } from "@/repositories/cold-infra.repository";
 import type {
   AdvanceProvisionResponse,
   ProvisionMailboxResponse,
@@ -125,6 +126,7 @@ async function resolveDomainId(): Promise<{ domainId: string; domainName: string
     select: {
       id: true,
       name: true,
+      customerId: true,
       coldInfraProvision: {
         select: { id: true, status: true, errorMessage: true, failedStep: true },
       },
@@ -135,15 +137,14 @@ async function resolveDomainId(): Promise<{ domainId: string; domainName: string
 
   const prov = domain!.coldInfraProvision;
   if (!prov) {
-    fail(
-      `Domain '${domainNameArg}' has no ColdInfraProvision record. ` +
-        `Create a provision record first (e.g. via the admin UI).`,
-    );
+    step(`No ColdInfraProvision record found — creating one automatically …`);
+    await createColdInfraProvision(domain!.customerId, domain!.id, domain!.name);
+    ok(`Created provision record for '${domain!.name}' (starting from PENDING)`);
+  } else {
+    info(`provision id: ${prov.id}  current status: ${prov.status}`);
+    if (prov.errorMessage) info(`last error: ${prov.errorMessage}`);
+    if (prov.failedStep)   info(`failed step: ${prov.failedStep}`);
   }
-
-  info(`provision id: ${prov!.id}  current status: ${prov!.status}`);
-  if (prov!.errorMessage) info(`last error: ${prov!.errorMessage}`);
-  if (prov!.failedStep) info(`failed step: ${prov!.failedStep}`);
 
   return { domainId: domain!.id, domainName: domain!.name };
 }

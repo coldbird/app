@@ -277,19 +277,21 @@ describe("markColdInfraCompleted", () => {
 // ─── findDomainsEligibleForAutoProvision ──────────────────────────────────────
 
 describe("findDomainsEligibleForAutoProvision", () => {
-  it("returns matching domains", async () => {
-    const eligible = [{ id: "dom-1", name: "example.com" }];
-    mockPrisma.domain.findMany.mockResolvedValue(eligible);
+  it("returns matching domains with customerId and hasColdInfraProvision flag", async () => {
+    // Simulate DB row: domain with existing provision record
+    const dbRow = { id: "dom-1", name: "example.com", customerId: "cust-1", coldInfraProvision: { id: "prov-1" } };
+    mockPrisma.domain.findMany.mockResolvedValue([dbRow]);
 
     const result = await findDomainsEligibleForAutoProvision();
 
-    expect(result).toEqual(eligible);
+    expect(result).toEqual([
+      { id: "dom-1", name: "example.com", customerId: "cust-1", hasColdInfraProvision: true },
+    ]);
     expect(mockPrisma.domain.findMany).toHaveBeenCalledWith({
       where: {
         deletedAt: null,
         nameserverStatus: "ACTIVE",
         cloudflareZoneId: { not: null },
-        coldInfraProvision: { isNot: null },
         mailboxes: {
           some: {
             deletedAt: null,
@@ -298,8 +300,19 @@ describe("findDomainsEligibleForAutoProvision", () => {
           },
         },
       },
-      select: { id: true, name: true },
+      select: { id: true, name: true, customerId: true, coldInfraProvision: { select: { id: true } } },
     });
+  });
+
+  it("returns hasColdInfraProvision:false when domain has no provision record", async () => {
+    const dbRow = { id: "dom-2", name: "new.com", customerId: "cust-2", coldInfraProvision: null };
+    mockPrisma.domain.findMany.mockResolvedValue([dbRow]);
+
+    const result = await findDomainsEligibleForAutoProvision();
+
+    expect(result).toEqual([
+      { id: "dom-2", name: "new.com", customerId: "cust-2", hasColdInfraProvision: false },
+    ]);
   });
 
   it("returns empty array when no eligible domains", async () => {
