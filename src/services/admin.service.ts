@@ -212,6 +212,29 @@ export async function verifyCredentials(
     connected ? undefined : result.error ?? "Manual verification failed.",
   );
 
+  // Auto-confirm COLD_INFRA mailboxes when credentials are verified successfully.
+  if (
+    connected &&
+    mailbox.provider === "COLD_INFRA" &&
+    !mailbox.adminConfirmed &&
+    mailbox.smtpHost && mailbox.smtpPort && mailbox.smtpUsername && mailbox.smtpPassword &&
+    mailbox.imapHost && mailbox.imapPort && mailbox.imapUsername
+  ) {
+    await confirmMailboxAdmin(mailboxId, {
+      smtpHost: mailbox.smtpHost,
+      smtpPort: mailbox.smtpPort,
+      smtpUsername: mailbox.smtpUsername,
+      smtpPassword: mailbox.smtpPassword,
+      imapHost: mailbox.imapHost,
+      imapPort: mailbox.imapPort,
+      imapUsername: mailbox.imapUsername,
+    });
+    return {
+      success: true,
+      data: { ...result.data!, autoActivated: true },
+    };
+  }
+
   return result;
 }
 

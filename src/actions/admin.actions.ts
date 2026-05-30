@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/types";
+import type { ConnectionTestResult } from "@/services/mail-verify.service";
 import {
   updateMailboxAdminSchema,
   confirmMailboxSchema,
@@ -183,7 +184,7 @@ export async function adminUpdateMailboxProviderAction(
 
 export async function verifyCredentialsAction(
   data: { mailboxId: string },
-): Promise<ActionResult<{ imap: ActionResult; smtp: ActionResult }>> {
+): Promise<ActionResult<ConnectionTestResult>> {
   return withValidation(verifyCredentialsSchema, data, (validated) =>
     verifyCredentials(validated.mailboxId),
   );

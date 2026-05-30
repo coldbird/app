@@ -120,6 +120,7 @@ Humanized error patterns (`humanizeError`):
 6. ✅ Full test suite — 5612/5612 passing
 7. ✅ Removed password display from IMAP card in "Active" state — `RevealableField` component deleted
 8. ✅ DB backfill: 60 COLD_INFRA mailboxes promoted `CREATED` → `ACTIVE` (`adminConfirmed=true` cohort)
+9. ✅ Auto-confirm + activate COLD_INFRA mailbox on successful Connection Test — `verifyCredentials` calls `confirmMailboxAdmin` when both IMAP+SMTP pass and mailbox is not yet confirmed; card shows toast + refreshes page
 
 ---
 
@@ -132,6 +133,12 @@ Humanized error patterns (`humanizeError`):
 | `src/app/admin/mailboxes/[id]/page.tsx` | ✅ No change needed | Never passed `acsSmtpPassword` |
 | `src/components/admin/cold-infra-provision-panel.spec.tsx` | ✅ Done | `humanizeError` suite + all 6 panel render state tests |
 | `scripts/backfill-created-to-active.ts` | ✅ Done | One-off script; promoted 60 COLD_INFRA mailboxes from `CREATED` → `ACTIVE` where `adminConfirmed=true` |
+| `src/services/mail-verify.service.ts` | ✅ Done | Added `autoActivated?: boolean` to `ConnectionTestResult` |
+| `src/services/admin.service.ts` | ✅ Done | `verifyCredentials`: auto-calls `confirmMailboxAdmin` for unconfirmed COLD_INFRA when both checks pass; returns `autoActivated: true` |
+| `src/actions/admin.actions.ts` | ✅ Done | `verifyCredentialsAction` return type widened to `ActionResult<ConnectionTestResult>` |
+| `src/components/admin/admin-connection-test-card.tsx` | ✅ Done | On `autoActivated: true`: toast + `router.refresh()` |
+| `src/components/admin/admin-connection-test-card.spec.tsx` | ✅ Done | New spec: 3 cases — auto-activation toast+refresh, no-op when absent, `onTestComplete` callback |
+| `src/services/admin.service.spec.ts` | ✅ Done | 3 new cases: auto-confirm fires, skipped when already confirmed, skipped when connection fails |
 
 ---
 
@@ -145,3 +152,5 @@ Humanized error patterns (`humanizeError`):
 | 4 | Show Stalwart mailbox health status (IMAP connection check result) inline in the "Active" card | Low |
 | 5 | Drop `imapPassword` DB column (currently deferred — column exists but no code reads/writes it; 301 non-null rows need to be nulled/migrated first) | High (next migration) |
 | 6 | The "Active" IMAP card shows host + username but no password — consider whether a "Copy password" action (separate from display) belongs in `AdminCredentialsCard` below the panel instead | Low |
+| 7 | Auto-confirm currently skips mailboxes missing any SMTP/IMAP credential field — add a diagnostic warning in the Connection Test card when credentials are missing so admin knows why auto-activation didn't fire | Medium |
+| 8 | Once auto-confirmation fires, the `AdminQuickActivate` card (shown when `!adminConfirmed`) disappears on refresh but the `ColdInfraProvisionPanel` "Awaiting queue" state may show briefly — verify the sequenced UX is smooth | Low |

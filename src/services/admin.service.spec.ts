@@ -264,6 +264,80 @@ describe("AdminService", () => {
       expect(result.success).toBe(false);
       expect(connectRepo.updateMailboxConnectionResult).not.toHaveBeenCalled();
     });
+
+    it("should auto-confirm and activate COLD_INFRA mailbox when both checks pass", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_ci", provider: "COLD_INFRA", emailAddress: "user@ci.example.com" }),
+        adminConfirmed: false,
+        smtpHost: "mail.coldbirds.com",
+        smtpPort: 587,
+        smtpUsername: "user@ci.example.com",
+        smtpPassword: "pass",
+        imapHost: "mail.coldbirds.com",
+        imapPort: 993,
+        imapUsername: "user@ci.example.com",
+      });
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: { imap: { success: true }, smtp: { success: true } },
+      });
+      adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
+
+      const result = await verifyCredentials("mb_ci");
+
+      expect(result.success).toBe(true);
+      expect(result.data?.autoActivated).toBe(true);
+      expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
+        "mb_ci",
+        expect.objectContaining({ smtpHost: "mail.coldbirds.com", smtpPort: 587 }),
+      );
+    });
+
+    it("should NOT auto-confirm COLD_INFRA when already confirmed", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_ci", provider: "COLD_INFRA", emailAddress: "user@ci.example.com" }),
+        adminConfirmed: true,
+        smtpHost: "mail.coldbirds.com",
+        smtpPort: 587,
+        smtpUsername: "user@ci.example.com",
+        smtpPassword: "pass",
+        imapHost: "mail.coldbirds.com",
+        imapPort: 993,
+        imapUsername: "user@ci.example.com",
+      });
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: true,
+        data: { imap: { success: true }, smtp: { success: true } },
+      });
+
+      await verifyCredentials("mb_ci");
+
+      expect(adminRepo.confirmMailboxAdmin).not.toHaveBeenCalled();
+    });
+
+    it("should NOT auto-confirm COLD_INFRA when connection fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue({
+        ...buildMailbox({ id: "mb_ci", provider: "COLD_INFRA", emailAddress: "user@ci.example.com" }),
+        adminConfirmed: false,
+        smtpHost: "mail.coldbirds.com",
+        smtpPort: 587,
+        smtpUsername: "user@ci.example.com",
+        smtpPassword: "pass",
+        imapHost: "mail.coldbirds.com",
+        imapPort: 993,
+        imapUsername: "user@ci.example.com",
+      });
+      mailVerify.verifyMailboxCredentials.mockResolvedValue({
+        success: false,
+        error: "IMAP auth failed",
+        data: { imap: { success: false }, smtp: { success: false } },
+      });
+
+      const result = await verifyCredentials("mb_ci");
+
+      expect(result.success).toBe(false);
+      expect(adminRepo.confirmMailboxAdmin).not.toHaveBeenCalled();
+    });
   });
 
   // ─── Confirm and Connect Mailbox (Quick Activate) ──────────────────────────

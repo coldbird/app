@@ -11,6 +11,8 @@ import {
 export interface ConnectionTestResult {
   readonly imap: ActionResult;
   readonly smtp: ActionResult;
+  /** True when a COLD_INFRA mailbox was automatically confirmed and activated. */
+  readonly autoActivated?: boolean;
 }
 
 /**

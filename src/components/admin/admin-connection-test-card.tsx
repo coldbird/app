@@ -80,6 +80,10 @@ export function AdminConnectionTestCard({
         imap: result.data.imap.success,
         smtp: result.data.smtp.success,
       });
+      if (result.data.autoActivated) {
+        toast.success("Mailbox automatically confirmed and activated.");
+        router.refresh();
+      }
     } else {
       const err: ConnectionResult = { success: false, error: result.error };
       setImapResult(err);
