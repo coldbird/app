@@ -16,7 +16,6 @@ export interface AdminMailboxRow {
   readonly imapHost: string | null;
   readonly imapPort: number | null;
   readonly imapUsername: string | null;
-  readonly imapPassword: string | null;
   readonly adminNotes: string | null;
   readonly adminConfirmed: boolean;
   readonly adminConfirmedAt: string | null;

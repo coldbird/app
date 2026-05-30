@@ -185,7 +185,6 @@ export async function verifyMailboxCredentials(
   mailboxPassword: string | null,
   appPassword: string | null,
   oauthAccessToken?: string,
-  imapPassword?: string | null,
 ): Promise<ActionResult<ConnectionTestResult>> {
   const config = PROVIDER_MAIL_CONFIG[provider];
   if (!config) {
@@ -213,7 +212,7 @@ export async function verifyMailboxCredentials(
     }
 
     // No OAuth token — fall back to basic-auth on both IMAP and SMTP
-    const password = getMailPassword(provider, mailboxPassword, appPassword, imapPassword);
+    const password = getMailPassword(provider, mailboxPassword, appPassword);
     if (!password) {
       return { success: false, error: "Mailbox password is missing." };
     }
@@ -231,7 +230,7 @@ export async function verifyMailboxCredentials(
   }
 
   // ── Default path (GSUITE, SMTP) ──────────────────────────────────────────
-  const password = getMailPassword(provider, mailboxPassword, appPassword, imapPassword);
+  const password = getMailPassword(provider, mailboxPassword, appPassword);
   if (!password) {
     return {
       success: false,

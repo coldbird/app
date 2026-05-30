@@ -552,7 +552,7 @@ describe("provisionColdInfraMailbox", () => {
     mockFindAdminMailboxById.mockResolvedValue({
       id: "mbx-1",
       emailAddress: "user@send.example.com",
-      imapPassword: null,
+      password: null,
       domain: { id: DOMAIN_ID },
       status: "PENDING",
       virtualProfile: { firstName: "Nikunj", lastName: "Soni" },
@@ -768,7 +768,7 @@ describe("provisionColdInfraMailbox", () => {
       mockFindAdminMailboxById.mockResolvedValue({
         id: "mbx-1",
         emailAddress: "user@send.example.com",
-        imapPassword: null,
+        password: null,
         domain: { id: DOMAIN_ID },
         virtualProfile: null,
       });
@@ -837,12 +837,12 @@ describe("provisionColdInfraMailbox", () => {
       azureDomainName: "send.example.com",
     };
 
-    function setupHappyPath(imapPassword: string | null = null) {
+    function setupHappyPath(password: string | null = null) {
       mockFindColdInfraByDomain.mockResolvedValue(completedProvision);
       mockFindAdminMailboxById.mockResolvedValue({
         id: "mbx-1",
         emailAddress: "user@send.example.com",
-        imapPassword,
+        password,
         domain: { id: DOMAIN_ID },
         virtualProfile: null,
       });
@@ -853,8 +853,8 @@ describe("provisionColdInfraMailbox", () => {
       mockUpdateMailboxStatusAdmin.mockResolvedValue({});
     }
 
-    it("calls createStalwartAccount with generated password when imapPassword is null", async () => {
-      setupHappyPath(null);
+    it("uses user-entered password (mailbox.password) as Stalwart credential", async () => {
+      setupHappyPath("user-requested-pw");
       mockCreateStalwartAccount.mockResolvedValue({ ok: true });
 
       await provisionColdInfraMailbox("mbx-1");
@@ -862,36 +862,31 @@ describe("provisionColdInfraMailbox", () => {
       expect(mockEnsureStalwartDomain).toHaveBeenCalledWith("send.example.com");
       expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
         "user@send.example.com",
-        expect.stringMatching(/^[0-9a-f]{32}$/),
+        "user-requested-pw",
       );
     });
 
-    it("reuses existing imapPassword on retry (idempotency)", async () => {
-      setupHappyPath("existing-imap-pw");
+    it("falls back to random hex password when password is null", async () => {
+      setupHappyPath(null);
       mockCreateStalwartAccount.mockResolvedValue({ ok: true });
 
       await provisionColdInfraMailbox("mbx-1");
 
       expect(mockCreateStalwartAccount).toHaveBeenCalledWith(
         "user@send.example.com",
-        "existing-imap-pw",
+        expect.stringMatching(/^[0-9a-f]{32}$/),
       );
     });
 
-    it("sets IMAP fields alongside SMTP fields in updateMailboxAdminFields", async () => {
-      setupHappyPath("existing-imap-pw");
+    it("does not write imapPassword to updateMailboxAdminFields", async () => {
+      setupHappyPath("some-pw");
       mockCreateStalwartAccount.mockResolvedValue({ ok: true });
 
       await provisionColdInfraMailbox("mbx-1");
 
       expect(mockUpdateMailboxAdminFields).toHaveBeenCalledWith(
         "mbx-1",
-        expect.objectContaining({
-          imapHost: "mail.coldbirds.com",
-          imapPort: 993,
-          imapUsername: "user@send.example.com",
-          imapPassword: "existing-imap-pw",
-        }),
+        expect.not.objectContaining({ imapPassword: expect.anything() }),
       );
     });
 
@@ -940,7 +935,6 @@ describe("autoConfirmProvisionedMailbox", () => {
     imapHost: "mail.coldbirds.com",
     imapPort: 993,
     imapUsername: "alice@example.com",
-    imapPassword: "pw-imap",
   };
 
   function setupHappyAutoConfirm() {
@@ -957,7 +951,7 @@ describe("autoConfirmProvisionedMailbox", () => {
         id: "mbx-1",
         emailAddress: "alice@example.com",
         domain: { id: "dom-1" },
-        imapPassword: null,
+        password: null,
         virtualProfile: null,
         senderUsernameCreated: false,
       })
@@ -984,7 +978,7 @@ describe("autoConfirmProvisionedMailbox", () => {
         id: "mbx-1",
         emailAddress: "alice@example.com",
         domain: { id: "dom-1" },
-        imapPassword: "existing-imap-pw",
+        password: "user-pw",
         virtualProfile: null,
         senderUsernameCreated: false,
       })
@@ -1018,7 +1012,6 @@ describe("autoConfirmProvisionedMailbox", () => {
       imapHost: provisionedMailbox.imapHost,
       imapPort: provisionedMailbox.imapPort,
       imapUsername: provisionedMailbox.imapUsername,
-      imapPassword: provisionedMailbox.imapPassword,
     });
   });
 
@@ -1036,7 +1029,7 @@ describe("autoConfirmProvisionedMailbox", () => {
         id: "mbx-1",
         emailAddress: "alice@example.com",
         domain: { id: "dom-1" },
-        imapPassword: null,
+        password: null,
         virtualProfile: null,
         senderUsernameCreated: false,
       })

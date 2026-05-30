@@ -930,7 +930,6 @@ describe("ReplyMailboxFolderPage", () => {
     imapHost: null,
     imapPort: null,
     imapUsername: null,
-    imapPassword: null,
     smtpHost: null,
     smtpPort: null,
     smtpUsername: null,

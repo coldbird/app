@@ -1,50 +1,13 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { ColdInfraProvisionPanel } from "./cold-infra-provision-panel";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { ColdInfraProvisionPanel, humanizeError } from "./cold-infra-provision-panel";
 import type { AdminMailboxRow } from "./admin-types";
 
 // ── Navigation mock ───────────────────────────────────────────
-const mockRefresh = jest.fn();
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ refresh: mockRefresh, push: jest.fn() }),
+  useRouter: () => ({ refresh: jest.fn(), push: jest.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/admin/mailboxes/mbx-1",
 }));
-
-// ── Action mocks ──────────────────────────────────────────────
-import { provisionStalwartForMailboxAction } from "@/actions/admin.actions";
-jest.mock("@/actions/admin.actions", () => ({
-  startColdInfraProvisionAction: jest.fn(),
-  provisionColdInfraMailboxAction: jest.fn(),
-  createSenderUsernameForMailboxAction: jest.fn(),
-  rotateMailboxImapPasswordAction: jest.fn(),
-  testAcsRelayAction: jest.fn(),
-  provisionStalwartForMailboxAction: jest.fn(),
-}));
-const mockProvisionStalwart =
-  provisionStalwartForMailboxAction as jest.MockedFunction<
-    typeof provisionStalwartForMailboxAction
-  >;
-
-// ── useServerAction mock (passthrough execute) ────────────────
-jest.mock("@/hooks/use-server-action", () => ({
-  useServerAction: () => ({
-    execute: (fn: () => Promise<unknown>) => fn(),
-    isPending: false,
-  }),
-}));
-
-// ── Toast mock ────────────────────────────────────────────────
-const mockToastSuccess = jest.fn();
-jest.mock("sonner", () => ({
-  toast: { success: (...args: unknown[]) => mockToastSuccess(...args) },
-}));
-
-// ── Clipboard mock ────────────────────────────────────────────
-const mockWriteText = jest.fn<Promise<void>, [string]>().mockResolvedValue();
-Object.defineProperty(navigator, "clipboard", {
-  value: { writeText: mockWriteText },
-  configurable: true,
-});
 
 function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow {
   return {
@@ -64,13 +27,12 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     smtpHost: "mail.coldbirds.com",
     smtpPort: 587,
     smtpUsername: "alice@example.com",
-    smtpPassword: "imap-secret-1234",
+    smtpPassword: "smtp-pass",
     imapHost: "mail.coldbirds.com",
     imapPort: 993,
     imapUsername: "alice@example.com",
-    imapPassword: "imap-secret-1234",
     adminNotes: null,
-    adminConfirmed: false,
+    adminConfirmed: true,
     adminConfirmedAt: null,
     createdAt: "2026-01-01T00:00:00Z",
     domainId: "dom-1",
@@ -95,181 +57,180 @@ const completedProvision = {
   verificationRecords: null,
 };
 
-describe("ColdInfraProvisionPanel — IMAP password reveal", () => {
-  beforeEach(() => {
-    mockToastSuccess.mockClear();
-    mockWriteText.mockClear();
-    mockRefresh.mockClear();
-    mockProvisionStalwart.mockReset();
+// ── humanizeError unit tests ──────────────────────────────────
+
+describe("humanizeError", () => {
+  it("humanizes AuthorizationFailed", () => {
+    expect(humanizeError("AuthorizationFailed: no access")).toMatch(/RBAC/i);
   });
 
-  it("masks the IMAP password by default", () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    // The literal secret should not be visible
-    expect(screen.queryByText("imap-secret-1234")).not.toBeInTheDocument();
-    expect(screen.queryByText("acs-super-secret-key")).not.toBeInTheDocument();
+  it("humanizes username not available", () => {
+    expect(humanizeError("The username is not available.")).toMatch(/SMTP username conflict/i);
   });
 
-  it("reveals the IMAP password when the eye toggle is clicked", () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    const toggles = screen.getAllByLabelText(/show password/i);
-    fireEvent.click(toggles[0]);
-    expect(screen.getByText("imap-secret-1234")).toBeInTheDocument();
+  it("humanizes alreadyExists", () => {
+    expect(humanizeError("alreadyExists: resource exists")).toMatch(/already exists/i);
   });
 
-  it("copies the IMAP password to the clipboard", async () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    const copyButtons = screen.getAllByLabelText(/copy password/i);
-    fireEvent.click(copyButtons[0]);
-    await waitFor(() => {
-      expect(mockWriteText).toHaveBeenCalledWith("imap-secret-1234");
-    });
-    expect(mockToastSuccess).toHaveBeenCalled();
+  it("humanizes DeploymentActive", () => {
+    expect(humanizeError("DeploymentActive: still running")).toMatch(/still creating/i);
   });
 
-  it("copies the ACS relay password to the clipboard", async () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    const copyButtons = screen.getAllByLabelText(/copy password/i);
-    // 2nd reveal-secret slot = ACS password
-    fireEvent.click(copyButtons[1]);
-    await waitFor(() => {
-      expect(mockWriteText).toHaveBeenCalledWith("acs-super-secret-key");
-    });
+  it("humanizes DNS propagation errors", () => {
+    expect(humanizeError("DomainVerification failed")).toMatch(/DNS records/i);
   });
 
-  it("renders an em-dash and no controls when IMAP password is missing", () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox({ imapPassword: null })}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    // ACS controls still present (1 reveal toggle), IMAP gone
-    const toggles = screen.queryAllByLabelText(/show password/i);
-    expect(toggles.length).toBe(1);
+  it("humanizes Stalwart errors", () => {
+    expect(humanizeError("Stalwart: domain not found")).toMatch(/mail server/i);
   });
 
-  it("shows 'Re-sync to Stalwart' when the mailbox already has an IMAP password", () => {
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    expect(screen.getByText(/re-sync to stalwart/i)).toBeInTheDocument();
-    expect(screen.queryByText(/provision stalwart account/i)).not.toBeInTheDocument();
+  it("returns generic message for unknown errors", () => {
+    expect(humanizeError("some random error xyz")).toMatch(/technical details/i);
+  });
+});
+
+// ── Panel render states ───────────────────────────────────────
+
+describe("ColdInfraProvisionPanel", () => {
+  it("shows awaiting message when provision is null", () => {
+    render(<ColdInfraProvisionPanel mailbox={makeMailbox()} initialProvision={null} />);
+    expect(screen.getByText(/awaiting auto-provisioning/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("shows 'Provision Stalwart Account' when the mailbox has no IMAP password", () => {
+  it("shows active state with credentials when completed + senderUsernameCreated", () => {
     render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox({ imapPassword: null })}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
+      <ColdInfraProvisionPanel mailbox={makeMailbox()} initialProvision={completedProvision} />,
     );
-    expect(screen.getByText(/provision stalwart account/i)).toBeInTheDocument();
-    expect(screen.queryByText(/re-sync to stalwart/i)).not.toBeInTheDocument();
-  });
-
-  it("shows inline success after re-sync and refreshes the route", async () => {
-    mockProvisionStalwart.mockResolvedValue({ success: true });
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    fireEvent.click(screen.getByText(/re-sync to stalwart/i));
-    await waitFor(() => {
-      expect(screen.getByText(/re-synced to stalwart/i)).toBeInTheDocument();
-    });
-    expect(mockRefresh).toHaveBeenCalled();
-  });
-
-  it("shows inline error message when re-sync fails", async () => {
-    mockProvisionStalwart.mockResolvedValue({
-      success: false,
-      error: "Stalwart: Domain not found",
-    });
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    fireEvent.click(screen.getByText(/re-sync to stalwart/i));
-    await waitFor(() => {
-      expect(screen.getByText(/stalwart: domain not found/i)).toBeInTheDocument();
-    });
-    expect(mockRefresh).not.toHaveBeenCalled();
-  });
-
-  it("shows inline error when re-sync throws", async () => {
-    mockProvisionStalwart.mockRejectedValue(new Error("network down"));
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox()}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    fireEvent.click(screen.getByText(/re-sync to stalwart/i));
-    await waitFor(() => {
-      expect(screen.getByText(/network down/i)).toBeInTheDocument();
-    });
-  });
-
-  it("shows Infrastructure Active (not Create Mailbox on Azure) when mailbox is ACTIVE after confirm", () => {
-    // Regression: after confirmMailboxOnly sets status=ACTIVE, the panel must still
-    // show the 'Infrastructure Active' view because senderUsernameCreated is true.
-    render(
-      <ColdInfraProvisionPanel
-        mailbox={makeMailbox({ status: "ACTIVE", adminConfirmed: true, senderUsernameCreated: true })}
-        initialProvision={completedProvision}
-        acsSmtpPassword="acs-super-secret-key"
-      />
-    );
-    expect(screen.queryByText(/create mailbox on azure/i)).not.toBeInTheDocument();
     expect(screen.getByText(/coldInfra Infrastructure — Active/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/mail\.coldbirds\.com/).length).toBeGreaterThan(0);
+    // No action buttons in the active state
+    expect(screen.queryByRole("button", { name: /provision/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /stalwart/i })).not.toBeInTheDocument();
   });
 
-  it("shows Create Mailbox on Azure when senderUsernameCreated is false", () => {
+  it("shows 'queue provisioning mailboxes' when completed but no senderUsernameCreated", () => {
     render(
       <ColdInfraProvisionPanel
         mailbox={makeMailbox({ senderUsernameCreated: false })}
         initialProvision={completedProvision}
-        acsSmtpPassword={null}
-      />
+      />,
     );
-    expect(screen.getByText(/create mailbox on azure/i)).toBeInTheDocument();
+    expect(screen.getByText(/queue provisioning mailboxes/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /create mailbox/i })).not.toBeInTheDocument();
+  });
+
+  it("shows provisioning badge and step progress when in-progress", () => {
+    render(
+      <ColdInfraProvisionPanel
+        mailbox={makeMailbox()}
+        initialProvision={{
+          ...completedProvision,
+          status: "CREATING_RESOURCE_GROUP",
+        }}
+      />,
+    );
+    expect(screen.getByText(/provisioning…/i)).toBeInTheDocument();
+    expect(screen.getByText("Create Resource Group")).toBeInTheDocument();
+  });
+
+  it("shows DNS propagation notice during VERIFYING_DOMAIN", () => {
+    render(
+      <ColdInfraProvisionPanel
+        mailbox={makeMailbox()}
+        initialProvision={{
+          ...completedProvision,
+          status: "VERIFYING_DOMAIN",
+        }}
+      />,
+    );
+    expect(screen.getByText(/DNS records must propagate/i)).toBeInTheDocument();
+  });
+
+  it("shows humanized error and retry notice on FAILED state", () => {
+    render(
+      <ColdInfraProvisionPanel
+        mailbox={makeMailbox()}
+        initialProvision={{
+          ...completedProvision,
+          status: "FAILED",
+          failedStep: "CREATING_RESOURCE_GROUP",
+          errorMessage: "AuthorizationFailed: blah",
+        }}
+      />,
+    );
+    expect(screen.getByText(/RBAC permissions not yet propagated/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/retry automatically/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/retrying…/i)).toBeInTheDocument();
+  });
+
+  it("renders queue log toggle and expands entries on click", () => {
+    const provision = {
+      ...completedProvision,
+      status: "VERIFYING_DOMAIN",
+      stepLog: [
+        { step: "CREATING_RESOURCE_GROUP", status: "ok" as const, at: new Date().toISOString() },
+        {
+          step: "ADDING_DOMAIN",
+          status: "error" as const,
+          at: new Date().toISOString(),
+          error: "AuthorizationFailed: blah",
+        },
+      ],
+    };
+    render(<ColdInfraProvisionPanel mailbox={makeMailbox()} initialProvision={provision} />);
+    // Toggle button is visible with count
+    expect(screen.getByLabelText(/toggle queue log/i)).toBeInTheDocument();
+    expect(screen.getByText(/queue log \(2\)/i)).toBeInTheDocument();
+    // Entries are hidden by default
+    expect(screen.queryByText("Creating Azure Resource Group")).not.toBeInTheDocument();
+    // Click to expand
+    fireEvent.click(screen.getByLabelText(/toggle queue log/i));
+    expect(screen.getByText("Creating Azure Resource Group")).toBeInTheDocument();
+    expect(screen.getByText("Adding custom domain")).toBeInTheDocument();
+    expect(screen.getByText(/RBAC permissions not yet propagated/i)).toBeInTheDocument();
+  });
+
+  it("expands technical details when toggle is clicked", () => {
+    const provision = {
+      ...completedProvision,
+      status: "VERIFYING_DOMAIN",
+      stepLog: [
+        {
+          step: "ADDING_DOMAIN",
+          status: "error" as const,
+          at: new Date().toISOString(),
+          error: "AuthorizationFailed: raw technical error text xyz",
+        },
+      ],
+    };
+    render(<ColdInfraProvisionPanel mailbox={makeMailbox()} initialProvision={provision} />);
+    // Technical details are initially hidden (log is also collapsed)
+    expect(screen.queryByText(/raw technical error text xyz/)).not.toBeInTheDocument();
+    // Open the log first
+    fireEvent.click(screen.getByLabelText(/toggle queue log/i));
+    // Then open technical details
+    fireEvent.click(screen.getByLabelText(/toggle technical details/i));
+    expect(screen.getByText(/raw technical error text xyz/)).toBeInTheDocument();
+  });
+
+  it("does not render manual provision/stalwart/relay/rotate buttons in any state", () => {
+    const states = ["PENDING", "CREATING_RESOURCE_GROUP", "VERIFYING_DOMAIN", "FAILED", "COMPLETED"];
+    for (const status of states) {
+      const { unmount } = render(
+        <ColdInfraProvisionPanel
+          mailbox={makeMailbox({ senderUsernameCreated: status === "COMPLETED" })}
+          initialProvision={{ ...completedProvision, status }}
+        />,
+      );
+      expect(screen.queryByText(/provision stalwart/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/re-sync to stalwart/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/test relay/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/rotate password/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/provision infrastructure/i)).not.toBeInTheDocument();
+      expect(screen.queryByText(/create mailbox on azure/i)).not.toBeInTheDocument();
+      unmount();
+    }
   });
 });
+

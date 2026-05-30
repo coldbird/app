@@ -17,7 +17,6 @@ interface MailboxRecord {
   readonly imapHost: string | null;
   readonly imapPort: number | null;
   readonly imapUsername: string | null;
-  readonly imapPassword: string | null;
   readonly smtpHost: string | null;
   readonly smtpPort: number | null;
   readonly smtpUsername: string | null;
@@ -48,7 +47,6 @@ export function resolveImapConfig(
   }
 
   const pass =
-    mailbox.imapPassword ??
     getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
 
   if (!pass) return null;

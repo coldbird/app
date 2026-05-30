@@ -177,7 +177,7 @@ export async function connectMailboxToSequencer(
         imapHost: mailbox.imapHost ?? providerConfig.imapHost,
         imapPort: mailbox.imapPort ?? providerConfig.imapPort,
         imapUsername: mailbox.imapUsername ?? mailbox.emailAddress,
-        imapPassword: mailbox.imapPassword ?? mailPassword ?? "",
+        imapPassword: mailbox.smtpPassword ?? mailPassword ?? "",
         providerCode: providerCodeMap[mailbox.provider] ?? 1,
       }
     : undefined;
@@ -532,7 +532,7 @@ export async function retryMailboxOnProvider(
         imapHost: mailbox.imapHost ?? providerConfig.imapHost,
         imapPort: mailbox.imapPort ?? providerConfig.imapPort,
         imapUsername: mailbox.imapUsername ?? mailbox.emailAddress,
-        imapPassword: mailbox.imapPassword ?? mailPassword ?? "",
+        imapPassword: mailbox.smtpPassword ?? mailPassword ?? "",
         providerCode: providerCodeMap[mailbox.provider] ?? 1,
       }
     : undefined;

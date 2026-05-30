@@ -570,7 +570,6 @@ function makeMailboxDetail(overrides: Record<string, unknown> = {}) {
     imapHost: "imap.acme.com",
     imapPort: 993,
     imapUsername: "test@acme.com",
-    imapPassword: "imappass",
     appPassword: null,
     totpSecret: null,
     adminConfirmed: false,
@@ -4449,7 +4448,6 @@ describe("MailboxDetailClient — function coverage boost", () => {
         mailbox={makeMailboxDetail({
           appPassword: "app-pass",
           smtpPassword: "smtp-pass",
-          imapPassword: "imap-pass",
         })}
       />,
     );
@@ -4485,7 +4483,6 @@ describe("MailboxDetailClient — function coverage boost", () => {
         mailbox={makeMailboxDetail({
           appPassword: null,
           smtpPassword: null,
-          imapPassword: null,
         })}
       />,
     );

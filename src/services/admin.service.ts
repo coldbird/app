@@ -138,7 +138,6 @@ export async function updateMailboxProviderAsAdmin(
     imapHost: config.imapHost,
     imapPort: config.imapPort,
     imapUsername: mailbox.emailAddress,
-    imapPassword: smtpPassword,
   };
   await updateMailboxProviderAdmin(mailboxId, provider, serverConfig);
   return { success: true };
@@ -203,7 +202,6 @@ export async function verifyCredentials(
     mailbox.password,
     mailbox.appPassword,
     oauthAccessToken ?? undefined,
-    mailbox.imapPassword,
   );
 
   // Persist the test outcome so Connection Status stays in sync.
@@ -246,12 +244,11 @@ export async function confirmMailboxOnly(mailboxId: string): Promise<ActionResul
       imapHost: config.imapHost,
       imapPort: config.imapPort,
       imapUsername: mailbox.emailAddress,
-      imapPassword: "",
     });
     return { success: true };
   }
 
-  const password = getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword, mailbox.imapPassword ?? undefined);
+  const password = getMailPassword(mailbox.provider, mailbox.password, mailbox.appPassword);
   if (!password) {
     return { success: false, error: "Cannot confirm: mail password is not configured." };
   }
@@ -264,7 +261,6 @@ export async function confirmMailboxOnly(mailboxId: string): Promise<ActionResul
     imapHost: config.imapHost,
     imapPort: config.imapPort,
     imapUsername: mailbox.emailAddress,
-    imapPassword: password,
   });
 
   return { success: true };
@@ -299,7 +295,6 @@ export async function confirmAndConnectMailbox(
       imapHost: config.imapHost,
       imapPort: config.imapPort,
       imapUsername: mailbox.emailAddress,
-      imapPassword: "",
     });
 
     const oauthUserId = await findUserIdByCustomerId(mailbox.domain.customerId);
@@ -329,7 +324,6 @@ export async function confirmAndConnectMailbox(
     mailbox.provider,
     mailbox.password,
     mailbox.appPassword,
-    mailbox.imapPassword ?? undefined,
   );
   if (!password) {
     return {
@@ -347,7 +341,6 @@ export async function confirmAndConnectMailbox(
     imapHost: config.imapHost,
     imapPort: config.imapPort,
     imapUsername: mailbox.emailAddress,
-    imapPassword: password,
   };
 
   // Mark as confirmed with populated server details

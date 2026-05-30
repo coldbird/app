@@ -26,7 +26,6 @@ const baseMailbox = {
   imapHost: null,
   imapPort: null,
   imapUsername: null,
-  imapPassword: null,
   smtpHost: null,
   smtpPort: null,
   smtpUsername: null,
@@ -63,12 +62,14 @@ describe("resolveImapConfig", () => {
     expect(config?.user).toBe("custom-user");
   });
 
-  it("should use per-mailbox override password", () => {
+  it("should use password field when appPassword is null (non-GSUITE provider)", () => {
     const config = resolveImapConfig({
       ...baseMailbox,
-      imapPassword: "imap-specific-pass",
+      provider: "SMTP",
+      appPassword: null,
+      password: "direct-pass",
     });
-    expect(config?.pass).toBe("imap-specific-pass");
+    expect(config?.pass).toBe("direct-pass");
   });
 
   it("should return null when no host can be resolved", () => {

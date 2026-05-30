@@ -559,8 +559,8 @@ describe("AdminActions", () => {
       expect(adminRepo.updateMailboxAdminFields).toHaveBeenCalledWith(
         "mb_1",
         expect.objectContaining({
-          imapPassword: expect.stringMatching(/^[0-9a-f]{32}$/),
           smtpPassword: expect.stringMatching(/^[0-9a-f]{32}$/),
+          password: expect.stringMatching(/^[0-9a-f]{32}$/),
         }),
       );
     });

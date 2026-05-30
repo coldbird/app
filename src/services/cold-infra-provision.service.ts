@@ -502,10 +502,8 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
   }
   await markMailboxSenderUsernameCreated(mailboxId);
 
-  // Reuse existing IMAP password on retry — Stalwart PUT is upsert; regenerating
-  // would overwrite credentials the IMAP client may already be using.
-  const imapPassword =
-    mailbox.imapPassword ?? randomBytes(16).toString("hex");
+  // Use the user-entered password as the Stalwart credential.
+  const stalwartPassword = mailbox.password ?? randomBytes(16).toString("hex");
 
   // Ensure the domain exists in Stalwart before creating the account.
   // New domains provisioned via coldInfra aren't automatically registered there.
@@ -516,7 +514,7 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
 
   const stalwartResult = await createStalwartAccount(
     finalEmail,
-    imapPassword,
+    stalwartPassword,
   );
   if (!stalwartResult.ok) {
     throw new Error(
@@ -554,11 +552,10 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
     smtpHost: STALWART_HOST,
     smtpPort: STALWART_SMTP_PORT,
     smtpUsername: finalEmail,
-    smtpPassword: imapPassword,
+    smtpPassword: stalwartPassword,
     imapHost: STALWART_HOST,
     imapPort: STALWART_IMAP_PORT,
     imapUsername: finalEmail,
-    imapPassword,
   });
   await updateMailboxStatusAdmin(mailboxId, "CREATED");
 }
@@ -579,8 +576,8 @@ export async function autoConfirmProvisionedMailbox(mailboxId: string): Promise<
   const m = await findAdminMailboxById(mailboxId);
   if (!m) throw new Error(`Mailbox ${mailboxId} not found after provisioning`);
 
-  const { smtpHost, smtpPort, smtpUsername, smtpPassword, imapHost, imapPort, imapUsername, imapPassword } = m;
-  if (!smtpHost || !smtpPort || !smtpUsername || !smtpPassword || !imapHost || !imapPort || !imapUsername || !imapPassword) {
+  const { smtpHost, smtpPort, smtpUsername, smtpPassword, imapHost, imapPort, imapUsername } = m;
+  if (!smtpHost || !smtpPort || !smtpUsername || !smtpPassword || !imapHost || !imapPort || !imapUsername) {
     throw new Error(`Mailbox ${mailboxId} is missing SMTP/IMAP credentials after provisioning`);
   }
 
@@ -592,6 +589,5 @@ export async function autoConfirmProvisionedMailbox(mailboxId: string): Promise<
     imapHost,
     imapPort,
     imapUsername,
-    imapPassword,
   });
 }

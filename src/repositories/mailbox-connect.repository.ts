@@ -35,7 +35,6 @@ export async function findMailboxesForConnectionCheck(): Promise<PlainAuthConnec
       imapHost: { not: null },
       imapPort: { not: null },
       imapUsername: { not: null },
-      imapPassword: { not: null },
     },
     select: {
       id: true,
@@ -46,7 +45,6 @@ export async function findMailboxesForConnectionCheck(): Promise<PlainAuthConnec
       imapHost: true,
       imapPort: true,
       imapUsername: true,
-      imapPassword: true,
     },
   });
 
@@ -61,7 +59,7 @@ export async function findMailboxesForConnectionCheck(): Promise<PlainAuthConnec
     imapHost: row.imapHost as string,
     imapPort: row.imapPort as number,
     imapUsername: row.imapUsername as string,
-    imapPassword: row.imapPassword as string,
+    imapPassword: row.smtpPassword as string,
   }));
 }
 
@@ -88,7 +86,6 @@ export async function findMailboxForConnectionCheckById(
       imapHost: { not: null },
       imapPort: { not: null },
       imapUsername: { not: null },
-      imapPassword: { not: null },
     },
     select: {
       id: true,
@@ -99,7 +96,6 @@ export async function findMailboxForConnectionCheckById(
       imapHost: true,
       imapPort: true,
       imapUsername: true,
-      imapPassword: true,
     },
   });
 
@@ -115,7 +111,7 @@ export async function findMailboxForConnectionCheckById(
     imapHost: row.imapHost as string,
     imapPort: row.imapPort as number,
     imapUsername: row.imapUsername as string,
-    imapPassword: row.imapPassword as string,
+    imapPassword: row.smtpPassword as string,
   };
 }
 

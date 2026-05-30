@@ -631,7 +631,6 @@ function makeMailbox(overrides: Record<string, any> = {}) {
     imapHost: "imap.gmail.com",
     imapPort: 993,
     imapUsername: "test@example.com",
-    imapPassword: "imap-pass",
     appPassword: "app-pass",
     totpSecret: null,
     adminConfirmed: false,

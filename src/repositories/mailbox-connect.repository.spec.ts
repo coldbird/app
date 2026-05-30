@@ -60,7 +60,6 @@ describe("mailbox-connect.repository", () => {
         imapHost: "imap.example.com",
         imapPort: 993,
         imapUsername: "user@example.com",
-        imapPassword: "pass1",
       };
       (mockPrisma.mailbox.findMany as jest.Mock).mockResolvedValue([row]);
 
@@ -104,7 +103,6 @@ describe("mailbox-connect.repository", () => {
         imapHost: "imap.example.com",
         imapPort: 993,
         imapUsername: "user@example.com",
-        imapPassword: "pass",
       };
       (mockPrisma.mailbox.findFirst as jest.Mock).mockResolvedValue(row);
 

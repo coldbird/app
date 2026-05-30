@@ -313,7 +313,6 @@ describe("SequencerService", () => {
         imapHost: null,
         imapPort: null,
         imapUsername: null,
-        imapPassword: null,
         smtpUsername: null,
         smtpPassword: null,
       };
@@ -339,7 +338,6 @@ describe("SequencerService", () => {
         imapHost: null,
         imapPort: null,
         imapUsername: null,
-        imapPassword: null,
         smtpUsername: null,
         smtpPassword: null,
       };
@@ -371,7 +369,6 @@ describe("SequencerService", () => {
         imapHost: null,
         imapPort: null,
         imapUsername: null,
-        imapPassword: null,
         smtpUsername: null,
         smtpPassword: null,
       };
@@ -730,7 +727,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -889,7 +886,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -908,7 +905,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -938,7 +935,6 @@ describe("SequencerService", () => {
         imapHost: "custom-imap.example.com",
         imapPort: 994,
         imapUsername: "custom-imap-user",
-        imapPassword: "custom-imap-pass",
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
@@ -963,7 +959,7 @@ describe("SequencerService", () => {
           imapHost: "custom-imap.example.com",
           imapPort: 994,
           imapUsername: "custom-imap-user",
-          imapPassword: "custom-imap-pass",
+          imapPassword: "custom-smtp-pass",
         }),
       );
     });
@@ -974,7 +970,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "Jane", lastName: "Smith" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
@@ -998,7 +994,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "Jane", lastName: "Smith" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
@@ -1023,7 +1019,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
@@ -1046,7 +1042,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1075,7 +1071,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ id: "seq_1", status: "ACTIVE" }));
@@ -1098,7 +1094,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1122,7 +1118,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE", emailAddress: "test@example.com" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1198,7 +1194,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       });
       sequencerRepo.findSequencerById.mockResolvedValue(buildSequencer({ status: "ACTIVE" }));
@@ -1641,7 +1637,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE", emailAddress: "test@example.com" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1705,7 +1701,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1734,7 +1730,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1760,7 +1756,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1786,7 +1782,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: null,
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1825,7 +1821,6 @@ describe("SequencerService", () => {
         imapHost: "custom-imap.example.com",
         imapPort: 994,
         imapUsername: "custom-imap-user",
-        imapPassword: "custom-imap-pass",
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
@@ -1844,7 +1839,7 @@ describe("SequencerService", () => {
           imapHost: "custom-imap.example.com",
           imapPort: 994,
           imapUsername: "custom-imap-user",
-          imapPassword: "custom-imap-pass",
+          imapPassword: "custom-smtp-pass",
         }),
       );
     });
@@ -1863,7 +1858,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
@@ -1892,7 +1887,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
@@ -1921,7 +1916,7 @@ describe("SequencerService", () => {
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
       sequencerRepo.updateSequencerMailboxHealth.mockResolvedValue(undefined);
@@ -1949,7 +1944,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "GSUITE" }),
         virtualProfile: { firstName: "J", lastName: "D" },
         appPassword: "app-pass",
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);
@@ -1975,7 +1970,7 @@ describe("SequencerService", () => {
         ...buildMailbox({ id: "mb_1", provider: "MICROSOFT365", emailAddress: "test@example.com" }),
         virtualProfile: { firstName: "John", lastName: "Doe" },
         appPassword: null,
-        imapHost: null, imapPort: null, imapUsername: null, imapPassword: null,
+        imapHost: null, imapPort: null, imapUsername: null,
         smtpHost: null, smtpPort: null, smtpUsername: null, smtpPassword: null,
       };
       mailboxRepo.findMailboxById.mockResolvedValue(mailbox);

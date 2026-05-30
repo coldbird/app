@@ -535,7 +535,7 @@ model Mailbox {
   imapHost     String?
   imapPort     Int?
   imapUsername String?
-  imapPassword String?
+  imapPassword String?   // @deprecated — use password field instead. Will be removed in a future migration.
 
   // Admin setup fields
   appPassword      String?           // Application-specific password (e.g. Google App Password)

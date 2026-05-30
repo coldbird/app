@@ -125,7 +125,6 @@ async function testConnectivity(mailboxId: string): Promise<{ smtpOk: boolean; i
   if (!m.smtpPassword) missing.push("smtpPassword");
   if (!m.imapHost)     missing.push("imapHost");
   if (!m.imapUsername) missing.push("imapUsername");
-  if (!m.imapPassword) missing.push("imapPassword");
 
   if (missing.length > 0) {
     return { smtpOk: false, imapOk: false, errors: [`Missing fields: ${missing.join(", ")}`] };
@@ -136,7 +135,7 @@ async function testConnectivity(mailboxId: string): Promise<{ smtpOk: boolean; i
 
   const [smtpResult, imapResult] = await Promise.all([
     verifySmtpCredentials(m.smtpHost!, m.smtpPort!, m.smtpUsername!, m.smtpPassword!),
-    verifyImapCredentials(m.imapHost!, m.imapPort!, m.imapUsername!, m.imapPassword!),
+    verifyImapCredentials(m.imapHost!, m.imapPort!, m.imapUsername!, m.smtpPassword!),
   ]);
 
   const errors: string[] = [];
@@ -152,7 +151,7 @@ async function confirmActive(mailboxId: string): Promise<void> {
   const m = await findAdminMailboxById(mailboxId);
   if (!m) throw new Error(`Mailbox ${mailboxId} not found`);
 
-  if (!m.smtpHost || !m.smtpUsername || !m.smtpPassword || !m.imapHost || !m.imapUsername || !m.imapPassword) {
+  if (!m.smtpHost || !m.smtpUsername || !m.smtpPassword || !m.imapHost || !m.imapUsername) {
     throw new Error(`Mailbox ${mailboxId} is missing SMTP/IMAP credentials — cannot confirm`);
   }
 
@@ -169,7 +168,6 @@ async function confirmActive(mailboxId: string): Promise<void> {
     imapHost: m.imapHost,
     imapPort: m.imapPort!,
     imapUsername: m.imapUsername,
-    imapPassword: m.imapPassword,
   });
 
   log(`  mailbox ${mailboxId}: status → ACTIVE`);

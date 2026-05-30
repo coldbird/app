@@ -159,7 +159,6 @@ export async function changeMailboxProvider(
     imapHost: config.imapHost,
     imapPort: config.imapPort,
     imapUsername: existing.emailAddress,
-    imapPassword: smtpPassword,
   };
   await updateMailboxProvider(id, provider, serverConfig);
   return { success: true };

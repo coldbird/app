@@ -250,11 +250,10 @@ describe("MailboxActions", () => {
       expect(result.error).toBe("Mailbox not found.");
     });
 
-    it("should pass imapPassword for COLD_INFRA mailboxes", async () => {
+    it("should verify COLD_INFRA mailbox using password field", async () => {
       mailboxRepo.findMailboxById.mockResolvedValue({
         ...buildMailbox({ id: "mb_cold", provider: "COLD_INFRA" }),
         appPassword: null,
-        imapPassword: "stalwart-secret",
       });
       mailVerify.verifyMailboxCredentials.mockResolvedValue({
         success: true,
@@ -269,7 +268,6 @@ describe("MailboxActions", () => {
         "secure-password-123",
         null,
         undefined,
-        "stalwart-secret",
       );
     });
   });

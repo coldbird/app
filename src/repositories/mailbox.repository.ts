@@ -209,7 +209,6 @@ export async function updateMailboxProvider(
     imapHost: string;
     imapPort: number;
     imapUsername: string;
-    imapPassword: string | null;
   },
 ) {
   return prisma.mailbox.update({

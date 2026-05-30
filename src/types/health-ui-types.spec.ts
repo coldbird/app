@@ -785,7 +785,6 @@ describe("admin/admin-types shape assertions", () => {
       imapHost: "imap.gmail.com",
       imapPort: 993,
       imapUsername: "admin@example.com",
-      imapPassword: null,
       adminNotes: null,
       adminConfirmed: true,
       adminConfirmedAt: "2026-02-20",

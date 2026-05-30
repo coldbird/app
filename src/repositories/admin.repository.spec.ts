@@ -204,7 +204,6 @@ describe("AdminRepository", () => {
         imapHost: "imap.gmail.com",
         imapPort: 993,
         imapUsername: "user@gmail.com",
-        imapPassword: "pass",
       });
 
       expect(result.status).toBe("ACTIVE");

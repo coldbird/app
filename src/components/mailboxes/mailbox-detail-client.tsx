@@ -98,7 +98,6 @@ interface MailboxDetail {
   imapHost: string | null;
   imapPort: number | null;
   imapUsername: string | null;
-  imapPassword: string | null;
   appPassword: string | null;
   totpSecret: string | null;
   adminConfirmed: boolean;
@@ -679,7 +678,7 @@ export function MailboxDetailClient({
                     </div>
                   ) : <span className="text-muted-foreground">—</span>}
                 </DetailRow>
-                <PasswordField label="Password" value={mailbox.imapPassword} />
+                <PasswordField label="Password" value={mailbox.smtpPassword} />
               </div>
             </div>
             {hasConnResults && (

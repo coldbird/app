@@ -62,7 +62,6 @@ interface AdminMailboxDetailProps {
   readonly mailbox: AdminMailboxRow;
   readonly sequencers: AdminSequencerOption[];
   readonly initialColdInfraProvision?: ColdInfraProvisionStatus | null;
-  readonly acsSmtpPassword?: string | null;
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
@@ -71,7 +70,6 @@ export function AdminMailboxDetail({
   mailbox,
   sequencers,
   initialColdInfraProvision,
-  acsSmtpPassword,
 }: AdminMailboxDetailProps) {
   const router = useRouter();
   const fullName = `${mailbox.virtualProfile.firstName} ${mailbox.virtualProfile.lastName}`;
@@ -280,7 +278,6 @@ export function AdminMailboxDetail({
         <ColdInfraProvisionPanel
           mailbox={mailbox}
           initialProvision={initialColdInfraProvision ?? null}
-          acsSmtpPassword={acsSmtpPassword}
         />
       )}
 

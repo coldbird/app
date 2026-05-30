@@ -282,7 +282,6 @@ describe("AdminService", () => {
         smtpUsername: null,
         smtpPassword: null,
         imapUsername: null,
-        imapPassword: null,
       };
       adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
       adminRepo.findUserIdByCustomerId.mockResolvedValue("user_1");
@@ -398,7 +397,7 @@ describe("AdminService", () => {
         domain: { customerId: "cust_1" },
         appPassword: "app-pass",
         imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
-        smtpUsername: null, smtpPassword: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null, imapUsername: null,
       };
       adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
       adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
@@ -442,7 +441,7 @@ describe("AdminService", () => {
       expect(result.error).toContain("password is not configured");
     });
 
-    it("uses imapPassword (not plain password) for COLD_INFRA mailbox", async () => {
+    it("uses password field for COLD_INFRA mailbox confirm", async () => {
       // COLD_INFRA is not in the base mock — add it for this test
       (mailConfig.PROVIDER_MAIL_CONFIG as Record<string, unknown>)["COLD_INFRA"] = {
         smtpHost: "mail.coldbirds.com", smtpPort: 587,
@@ -452,14 +451,13 @@ describe("AdminService", () => {
         ...buildMailbox({ id: "mb_ci", provider: "COLD_INFRA" }),
         domain: { customerId: "cust_1" },
         password: "plain-password",
-        imapPassword: "stalwart-secret-xyz",
         appPassword: null,
         imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
         smtpUsername: null, smtpPassword: null, imapUsername: null,
       };
       adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
       adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
-      mailConfig.getMailPassword.mockReturnValueOnce("stalwart-secret-xyz");
+      mailConfig.getMailPassword.mockReturnValueOnce("plain-password");
 
       const result = await confirmMailboxOnly("mb_ci");
 
@@ -468,11 +466,10 @@ describe("AdminService", () => {
         "COLD_INFRA",
         "plain-password",
         null,
-        "stalwart-secret-xyz",
       );
       expect(adminRepo.confirmMailboxAdmin).toHaveBeenCalledWith(
         "mb_ci",
-        expect.objectContaining({ smtpPassword: "stalwart-secret-xyz", imapPassword: "stalwart-secret-xyz" }),
+        expect.objectContaining({ smtpPassword: "plain-password" }),
       );
       delete (mailConfig.PROVIDER_MAIL_CONFIG as Record<string, unknown>)["COLD_INFRA"];
     });
@@ -484,7 +481,7 @@ describe("AdminService", () => {
         adminConfirmed: false,
         oauthAccessToken: "tok",
         imapHost: null, imapPort: null, smtpHost: null, smtpPort: null,
-        smtpUsername: null, smtpPassword: null, imapUsername: null, imapPassword: null,
+        smtpUsername: null, smtpPassword: null, imapUsername: null,
       };
       adminRepo.findAdminMailboxById.mockResolvedValue(mailbox);
       adminRepo.confirmMailboxAdmin.mockResolvedValue(undefined);
@@ -1300,7 +1297,6 @@ describe("AdminService", () => {
         expect.objectContaining({
           smtpHost: "smtp.office365.com",
           smtpPassword: "",
-          imapPassword: "",
         }),
       );
       // getMailPassword should NOT be called for the OAuth path
@@ -1518,7 +1514,6 @@ describe("AdminService", () => {
         null,
         null,
         "oauth-token",
-        undefined,
       );
     });
 
@@ -1541,7 +1536,6 @@ describe("AdminService", () => {
         expect.any(String),
         "pass",
         null,
-        undefined,
         undefined,
       );
       expect(adminRepo.findMailboxOAuthFields).not.toHaveBeenCalled();

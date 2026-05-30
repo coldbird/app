@@ -179,7 +179,6 @@ export async function findAdminMailboxById(id: string) {
       imapHost: true,
       imapPort: true,
       imapUsername: true,
-      imapPassword: true,
       adminNotes: true,
       adminConfirmed: true,
       adminConfirmedAt: true,
@@ -220,7 +219,7 @@ export async function updateMailboxAdminFields(
     imapHost?: string | null;
     imapPort?: number | null;
     imapUsername?: string | null;
-    imapPassword?: string | null;
+    password?: string | null;
     adminNotes?: string | null;
   },
 ) {
@@ -295,7 +294,6 @@ export async function updateMailboxProviderAdmin(
     imapHost: string;
     imapPort: number;
     imapUsername: string;
-    imapPassword: string | null;
   },
 ) {
   return prisma.mailbox.update({
@@ -372,7 +370,6 @@ export async function confirmMailboxAdmin(
     imapHost: string;
     imapPort: number;
     imapUsername: string;
-    imapPassword: string;
   },
 ) {
   return prisma.mailbox.update({

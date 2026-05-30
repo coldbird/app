@@ -463,7 +463,6 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     imapHost: "imap.example.com",
     imapPort: 993,
     imapUsername: "alice",
-    imapPassword: "imappw",
     adminNotes: "Test notes",
     adminConfirmed: false,
     adminConfirmedAt: null,

@@ -43,16 +43,13 @@ export const PROVIDER_MAIL_CONFIG: Record<string, MailServerConfig> = {
 /**
  * Get the IMAP/SMTP password for a mailbox based on its provider.
  * - GSUITE → uses App Password
- * - COLD_INFRA → uses imapPassword (Stalwart-issued); falls back to mailboxPassword
- * - MICROSOFT365 / SMTP → uses the mailbox password
+ * - All others → uses the mailbox password
  */
 export function getMailPassword(
   provider: string,
   mailboxPassword: string | null,
   appPassword: string | null,
-  imapPassword?: string | null,
 ): string | null {
   if (provider === "GSUITE") return appPassword;
-  if (provider === "COLD_INFRA") return imapPassword ?? mailboxPassword;
   return mailboxPassword;
 }

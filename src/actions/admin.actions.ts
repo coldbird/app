@@ -733,7 +733,7 @@ export async function rotateMailboxImapPasswordAction(
       };
     }
 
-    await updateMailboxAdminFields(mailboxId, { imapPassword: newPassword, smtpPassword: newPassword });
+    await updateMailboxAdminFields(mailboxId, { smtpPassword: newPassword, password: newPassword });
     revalidatePath(`/admin/mailboxes/${mailboxId}`);
     return { success: true };
   } catch (err) {
@@ -799,8 +799,7 @@ export async function provisionStalwartForMailboxAction(
     if (!mailbox) return { success: false, error: "Mailbox not found." };
 
     const username = mailbox.smtpUsername ?? mailbox.emailAddress;
-    const imapPassword =
-      mailbox.imapPassword ?? randomBytes(16).toString("hex");
+    const stalwartPassword = mailbox.password ?? randomBytes(16).toString("hex");
 
     const domainName = mailbox.emailAddress.split("@")[1] ?? "";
     const domainEnsureResult = await ensureStalwartDomain(domainName);
@@ -810,7 +809,7 @@ export async function provisionStalwartForMailboxAction(
 
     const stalwartResult = await createStalwartAccount(
       mailbox.emailAddress,
-      imapPassword,
+      stalwartPassword,
     );
     if (!stalwartResult.ok) {
       return { success: false, error: `Stalwart: ${stalwartResult.error}` };
@@ -820,11 +819,10 @@ export async function provisionStalwartForMailboxAction(
       smtpHost: STALWART_HOST,
       smtpPort: STALWART_SMTP_PORT,
       smtpUsername: username,
-      smtpPassword: imapPassword,
+      smtpPassword: stalwartPassword,
       imapHost: STALWART_HOST,
       imapPort: STALWART_IMAP_PORT,
       imapUsername: username,
-      imapPassword,
     });
 
     // ── DNS sync: pull records from Stalwart and upsert to Cloudflare ──
