@@ -34,9 +34,9 @@ import {
   isStillProvisioning,
   type AzureVerificationRecords,
 } from "@/lib/azure-communication";
-import { addAzureVerificationRecords } from "@/services/cloudflare.service";
+import { addAzureVerificationRecords, syncStalwartDnsRecords } from "@/services/cloudflare.service";
 import { randomBytes } from "crypto";
-import { createStalwartAccount, ensureStalwartDomain } from "@/lib/stalwart";
+import { createStalwartAccount, ensureStalwartDomain, getStalwartDnsRecords } from "@/lib/stalwart";
 import {
   STALWART_HOST,
   STALWART_IMAP_PORT,
@@ -522,6 +522,32 @@ export async function provisionColdInfraMailbox(mailboxId: string): Promise<void
     throw new Error(
       `Failed to create Stalwart account: ${stalwartResult.error}`,
     );
+  }
+
+  // Best-effort DNS sync: push Stalwart-generated DKIM (and MX) TXT records to
+  // Cloudflare so the domain's DKIM selector is resolvable immediately after
+  // the first mailbox is provisioned. Failure is non-blocking — the backfill
+  // script can re-sync any domain where this step silently fails.
+  const cfZoneId = mailbox.domain.cloudflareZoneId;
+  if (cfZoneId) {
+    try {
+      const dnsResult = await getStalwartDnsRecords(domainPart);
+      if (dnsResult.ok) {
+        const filteredRecords = dnsResult.records.filter(
+          (r) => !(r.type === "TXT" && r.content.startsWith("v=spf1")),
+        );
+        await syncStalwartDnsRecords(cfZoneId, filteredRecords);
+      } else {
+        console.warn(
+          `[provisionColdInfraMailbox] Stalwart DNS fetch skipped for ${domainPart}: ${dnsResult.error}`,
+        );
+      }
+    } catch (dnsErr) {
+      console.warn(
+        `[provisionColdInfraMailbox] Stalwart DNS sync failed for ${domainPart} (non-fatal):`,
+        dnsErr,
+      );
+    }
   }
 
   await updateMailboxAdminFields(mailboxId, {

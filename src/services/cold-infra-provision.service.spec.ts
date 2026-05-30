@@ -51,9 +51,11 @@ jest.mock("@/lib/azure-communication", () => ({
 // ─── Mock cloudflare service ──────────────────────────────────────────────────
 
 const mockAddAzureVerificationRecords = jest.fn<any>();
+const mockSyncStalwartDnsRecords = jest.fn<any>();
 
 jest.mock("@/services/cloudflare.service", () => ({
   addAzureVerificationRecords: mockAddAzureVerificationRecords,
+  syncStalwartDnsRecords: mockSyncStalwartDnsRecords,
 }));
 
 // ─── Mock domain repository ────────────────────────────────────────────────
@@ -106,10 +108,12 @@ jest.mock("@/lib/constants", () => ({
 
 const mockCreateStalwartAccount = jest.fn<any>();
 const mockEnsureStalwartDomain = jest.fn<any>();
+const mockGetStalwartDnsRecords = jest.fn<any>();
 
 jest.mock("@/lib/stalwart", () => ({
   createStalwartAccount: mockCreateStalwartAccount,
   ensureStalwartDomain: mockEnsureStalwartDomain,
+  getStalwartDnsRecords: mockGetStalwartDnsRecords,
 }));
 
 // ─── SUT ──────────────────────────────────────────────────────────────────────
@@ -128,6 +132,10 @@ beforeEach(() => {
   mockEnsureProvisionerRole.mockResolvedValue({ ok: true, data: undefined });
   // Domain registration succeeds by default
   mockEnsureStalwartDomain.mockResolvedValue({ ok: true });
+  // DNS record fetch succeeds with empty list by default (best-effort, non-blocking)
+  mockGetStalwartDnsRecords.mockResolvedValue({ ok: true, records: [] });
+  // DNS sync succeeds by default
+  mockSyncStalwartDnsRecords.mockResolvedValue({ success: true, data: { verified: true, missing: [] } });
 });
 
 const DOMAIN_ID = "dom-1";
