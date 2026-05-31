@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { toArmSafeLocalPart } from "@/lib/utils";
+import { toArmSafeLocalPart, toArmSafeSmtpResourceName } from "@/lib/utils";
 import { ClientSecretCredential } from "@azure/identity";
 import { CommunicationServiceManagementClient } from "@azure/arm-communication";
 import { ResourceManagementClient } from "@azure/arm-resources";
@@ -480,30 +480,31 @@ export async function createSmtpUsername(
   communicationServiceName: string,
   emailAddress: string
 ): Promise<AzureResult<undefined>> {
-  // Safety net: even if the caller already renamed the DB email to be ARM-safe,
-  // sanitise the path parameter here as a last-resort guard (no-op when already safe).
-  const resourceName = toArmSafeLocalPart(emailAddress);
   const client = getCommsClient();
+  const emailLower = emailAddress.toLowerCase();
 
-  // Check-before-create: the `username` field is immutable in Azure after creation,
-  // so a plain createOrUpdate on an existing resource returns
-  // "The username cannot be changed after creation".
-  // If the resource already exists with the correct username, skip creation.
-  // If it exists with a stale username (e.g. after an ARM rename), delete first.
+  // Check-before-create: the ACS resource has ONE global SmtpUsernames namespace
+  // shared across all linked email domains, and the `username` string itself is
+  // the unique key (the ARM resource name is unconstrained). We must look up by
+  // `username`, not by ARM resource name — naming the resource after the bare
+  // local part (e.g. "nipu-shah") used to cause cross-domain overwrites where
+  // creating `nipu-shah@b.com` would DELETE `nipu-shah@a.com`.
   try {
-    const existing = await client.smtpUsernames.get(
-      resourceGroup,
-      communicationServiceName,
-      resourceName
-    );
-    if (existing.username?.toLowerCase() === emailAddress.toLowerCase()) {
-      return { ok: true, data: undefined };
+    for await (const entry of client.smtpUsernames.list(resourceGroup, communicationServiceName)) {
+      if (entry.username?.toLowerCase() === emailLower) {
+        return { ok: true, data: undefined };
+      }
     }
-    // Stale resource — delete so we can recreate with the current username.
-    await client.smtpUsernames.delete(resourceGroup, communicationServiceName, resourceName);
   } catch {
-    // 404 — resource doesn't exist yet, fall through to create
+    // list call failed — fall through to create attempt (which will surface
+    // any real auth/network errors itself).
   }
+
+  // Domain-qualified ARM resource name prevents the cross-domain collision
+  // described above. Existing resources named with just the local part are
+  // left alone — they will continue to satisfy the list-by-username check
+  // above for whichever email they currently point at.
+  const resourceName = toArmSafeSmtpResourceName(emailAddress);
 
   try {
     await client.smtpUsernames.createOrUpdate(
@@ -519,23 +520,16 @@ export async function createSmtpUsername(
     return { ok: true, data: undefined };
   } catch (e) {
     const msg = toError(e);
-    // Standard idempotency signals — resource already correct, treat as success.
-    if (
-      msg.includes("The username cannot be changed after creation") ||
-      msg.includes("already exists")
-    ) {
-      return { ok: true, data: undefined };
-    }
 
-    // "The username is not available." means the username string is already
-    // registered on this ACS resource under a *different* ARM resource name
-    // (e.g. created manually via REST API with a different sanitisation, or
-    // via the hotfix bootstrap script). Scan the full SmtpUsernames list to
-    // confirm the address is already registered — if so, treat as success
-    // (SMTP relay will work). Only fail if it is truly absent.
-    if (msg.includes("The username is not available.")) {
+    // Race-safe idempotency: re-check the list before failing. Any of these
+    // signals can mean "another caller (or a prior aborted run) already
+    // registered this username".
+    if (
+      msg.includes("already exists") ||
+      msg.includes("The username cannot be changed after creation") ||
+      msg.includes("The username is not available.")
+    ) {
       try {
-        const emailLower = emailAddress.toLowerCase();
         for await (const entry of client.smtpUsernames.list(resourceGroup, communicationServiceName)) {
           if (entry.username?.toLowerCase() === emailLower) {
             return { ok: true, data: undefined };
@@ -544,7 +538,10 @@ export async function createSmtpUsername(
       } catch {
         // list call failed — fall through to the hard failure below
       }
-      // Truly absent AND cannot be created — log full SDK error for diagnostics
+    }
+
+    // Truly absent AND cannot be created — log full SDK error for diagnostics.
+    if (msg.includes("The username is not available.")) {
       const sdkCode = (e as Record<string, unknown>)["code"];
       const sdkStatus = (e as Record<string, unknown>)["statusCode"];
       const detail = [sdkCode && `code=${sdkCode}`, sdkStatus && `status=${sdkStatus}`]

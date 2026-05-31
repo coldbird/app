@@ -475,35 +475,38 @@ describe("assignSmtpEntraRole", () => {
 // ─── createSmtpUsername ──────────────────────────────────────────────────────
 
 describe("createSmtpUsername", () => {
+    // Default: list returns no matches so the create-path is exercised.
+    async function* emptyList() {}
+
     it("returns ok:true if Azure returns 'The username cannot be changed after creation'", async () => {
-      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+      mockSmtpUsernamesList.mockReturnValue(emptyList());
       mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username cannot be changed after creation"));
+      async function* listWithMatch() { yield { username: "user@example.com" }; }
+      // After the create-error retry, list will be called again — surface the match
+      mockSmtpUsernamesList.mockReturnValueOnce(emptyList()).mockReturnValueOnce(listWithMatch());
       const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
       expect(result.ok).toBe(true);
     });
 
     it("returns ok:true if 'The username is not available.' but address found in the list (registered under different resource name)", async () => {
-      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
-      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
-      // Simulate list returning an entry with the matching username
       async function* listWithMatch() { yield { username: "user@example.com" }; }
-      mockSmtpUsernamesList.mockReturnValue(listWithMatch());
+      // First list (pre-create check) returns no match; second list (post-error recovery) returns the match.
+      mockSmtpUsernamesList.mockReturnValueOnce(emptyList()).mockReturnValueOnce(listWithMatch());
+      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
       const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
       expect(result.ok).toBe(true);
     });
 
     it("returns ok:false if 'The username is not available.' and address absent from the list (truly reserved)", async () => {
-      mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
-      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
-      // List returns entries but none match the requested username
       async function* listWithoutMatch() { yield { username: "other@example.com" }; }
       mockSmtpUsernamesList.mockReturnValue(listWithoutMatch());
+      mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("The username is not available."));
       const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.error).toContain("The username is not available.");
     });
-  it("calls smtpUsernames.createOrUpdate with ARM-safe local part as resource name when resource does not exist", async () => {
-    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+  it("calls smtpUsernames.createOrUpdate with domain-qualified ARM resource name when username not yet registered", async () => {
+    mockSmtpUsernamesList.mockReturnValue(emptyList());
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
     const result = await createSmtpUsername(
@@ -516,7 +519,7 @@ describe("createSmtpUsername", () => {
     expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalledWith(
       RG,
       ACS_NAME,
-      "user",   // ARM resource name = local part only, ARM-safe
+      "user--send-example-com",   // domain-qualified → no cross-domain collisions
       expect.objectContaining({
         username: "user@send.example.com",  // body username = full email
         entraApplicationId: "entra-app-id",
@@ -525,8 +528,8 @@ describe("createSmtpUsername", () => {
     );
   });
 
-  it("sanitises dots in local part for the ARM resource name path parameter", async () => {
-    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+  it("sanitises dots in local part AND domain for the ARM resource name path parameter", async () => {
+    mockSmtpUsernamesList.mockReturnValue(emptyList());
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
     await createSmtpUsername(RG, ACS_NAME, "nick.saa@send.example.com");
@@ -534,13 +537,14 @@ describe("createSmtpUsername", () => {
     expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalledWith(
       RG,
       ACS_NAME,
-      "nick-saa",   // dots replaced — ARM-safe
+      "nick-saa--send-example-com",
       expect.objectContaining({ username: "nick.saa@send.example.com" })
     );
   });
 
-  it("returns ok:true without calling createOrUpdate when resource already exists with matching username", async () => {
-    mockSmtpUsernamesGet.mockResolvedValue({ username: "user@send.example.com" });
+  it("returns ok:true without calling createOrUpdate when an SmtpUsername with matching username already exists (any resource name)", async () => {
+    async function* listWithMatch() { yield { name: "legacy-resource-name", username: "user@send.example.com" }; }
+    mockSmtpUsernamesList.mockReturnValue(listWithMatch());
 
     const result = await createSmtpUsername(RG, ACS_NAME, "user@send.example.com");
 
@@ -549,20 +553,21 @@ describe("createSmtpUsername", () => {
     expect(mockSmtpUsernamesDelete).not.toHaveBeenCalled();
   });
 
-  it("deletes stale resource and recreates when existing username differs", async () => {
-    mockSmtpUsernamesGet.mockResolvedValue({ username: "old-user@send.example.com" });
-    mockSmtpUsernamesDelete.mockResolvedValue({});
+  it("never deletes an existing SmtpUsername resource (cross-domain safety)", async () => {
+    // The old code deleted a "stale" resource by ARM resource name on mismatch.
+    // That was the root cause of cross-domain destruction. Make sure we never
+    // call delete from this code path under any normal scenario.
+    mockSmtpUsernamesList.mockReturnValue(emptyList());
     mockSmtpUsernamesCreateOrUpdate.mockResolvedValue({});
 
-    const result = await createSmtpUsername(RG, ACS_NAME, "user@send.example.com");
+    await createSmtpUsername(RG, ACS_NAME, "user@send.example.com");
+    await createSmtpUsername(RG, ACS_NAME, "user@other.example.com");
 
-    expect(result.ok).toBe(true);
-    expect(mockSmtpUsernamesDelete).toHaveBeenCalledWith(RG, ACS_NAME, "user");
-    expect(mockSmtpUsernamesCreateOrUpdate).toHaveBeenCalled();
+    expect(mockSmtpUsernamesDelete).not.toHaveBeenCalled();
   });
 
   it("returns ok:false on failure", async () => {
-    mockSmtpUsernamesGet.mockRejectedValue(new Error("ResourceNotFound"));
+    mockSmtpUsernamesList.mockReturnValue(emptyList());
     mockSmtpUsernamesCreateOrUpdate.mockRejectedValue(new Error("smtp create failed"));
     const result = await createSmtpUsername(RG, ACS_NAME, "user@example.com");
     expect(result.ok).toBe(false);

@@ -670,16 +670,33 @@ export async function createSenderUsernameForMailboxAction(
     return { success: false, error: "Unauthorized" };
   }
   try {
-    const { createSenderUsername } = await import("@/lib/azure-communication");
+    const { createSenderUsername, createSmtpUsername } = await import("@/lib/azure-communication");
 
     const mailbox = await findAdminMailboxById(mailboxId);
     if (!mailbox) return { success: false, error: "Mailbox not found" };
 
     const provision = await findColdInfraByDomain(mailbox.domain.id);
     if (!provision) return { success: false, error: "No provision record found" };
-    if (!provision.resourceGroup || !provision.ecsName || !provision.azureDomainName) {
+    if (
+      !provision.resourceGroup ||
+      !provision.ecsName ||
+      !provision.azureDomainName ||
+      !provision.acsName
+    ) {
       return { success: false, error: "Provision record is missing Azure resource details" };
     }
+
+    // Ensure the SMTP username (AUTH credential on the ACS resource) exists
+    // BEFORE creating the sender username (MailFrom on the email domain).
+    // Skipping this leaves the mailbox able to receive a MAIL FROM accept but
+    // unable to authenticate the SMTP relay → SMTP AUTH 535 at send time.
+    // Both Azure calls are idempotent so re-invoking is safe.
+    const smtpResult = await createSmtpUsername(
+      provision.resourceGroup,
+      provision.acsName,
+      mailbox.emailAddress
+    );
+    if (!smtpResult.ok) return { success: false, error: `SMTP username: ${smtpResult.error}` };
 
     const result = await createSenderUsername(
       provision.resourceGroup,

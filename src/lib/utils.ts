@@ -18,6 +18,39 @@ export function toArmSafeLocalPart(email: string): string {
     .replace(/-+$/, "");       // re-trim if slice landed on a hyphen
 }
 
+/**
+ * Returns a stable ARM-safe resource name unique to (localPart, domain).
+ * Required for SmtpUsernames on a shared ACS resource: every linked email
+ * domain shares the same SmtpUsernames namespace, so naming the resource
+ * after the bare local part causes cross-domain collisions where one
+ * domain's SmtpUsername would overwrite another's.
+ *
+ * Format: `<safeLocal>--<safeDomain>`, capped at 63 chars by suffixing with
+ * a short sha256 digest when the natural name would overflow.
+ * E.g. "nipu.shah@the-coldbird.online" → "nipu-shah--the-coldbird-online"
+ */
+export function toArmSafeSmtpResourceName(email: string): string {
+  const [rawLocal, rawDomain = ""] = email.split("@");
+  const local = (rawLocal ?? "")
+    .replace(/[^a-zA-Z0-9-]/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+  const domain = rawDomain
+    .replace(/[^a-zA-Z0-9-]/g, "-")
+    .replace(/-{2,}/g, "-")
+    .replace(/^-|-$/g, "");
+  const joined = `${local}--${domain}`;
+  if (joined.length <= 63) return joined.replace(/-+$/, "");
+  // Overflow: keep prefix readable, suffix with 8-char digest for uniqueness.
+  const digest = crypto
+    .createHash("sha256")
+    .update(`${local}@${domain}`.toLowerCase())
+    .digest("hex")
+    .slice(0, 8);
+  const prefix = joined.slice(0, 54).replace(/-+$/, "");
+  return `${prefix}-${digest}`;
+}
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }

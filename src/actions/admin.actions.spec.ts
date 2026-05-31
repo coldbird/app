@@ -13,8 +13,10 @@ jest.mock("@/repositories/admin.repository");
 jest.mock("@/repositories/cold-infra.repository");
 
 const mockCreateSenderUsername = jest.fn<any>();
+const mockCreateSmtpUsername = jest.fn<any>();
 jest.mock("@/lib/azure-communication", () => ({
   createSenderUsername: mockCreateSenderUsername,
+  createSmtpUsername: mockCreateSmtpUsername,
 }));
 
 const mockCreateStalwartAccount = jest.fn<any>();
@@ -997,23 +999,41 @@ describe("AdminActions", () => {
     const fakeProvision = {
       resourceGroup: "rg",
       ecsName: "ecs",
+      acsName: "acs",
       azureDomainName: "send.example.com",
     };
 
-    it("creates sender username and returns success", async () => {
+    it("creates SMTP username and sender username and returns success", async () => {
       adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
       coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ id: "prov-1", ...fakeProvision });
       adminRepo.markMailboxSenderUsernameCreated.mockResolvedValue({});
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
       mockCreateSenderUsername.mockResolvedValue({ ok: true, data: undefined });
 
       const result = await createSenderUsernameForMailboxAction("mbx-1");
 
       expect(result.success).toBe(true);
+      expect(mockCreateSmtpUsername).toHaveBeenCalledWith(
+        "rg", "acs", "user@send.example.com"
+      );
       expect(mockCreateSenderUsername).toHaveBeenCalledWith(
         "rg", "ecs", "send.example.com", "user@send.example.com", "Nikunj Soni"
       );
       expect(adminRepo.markMailboxSenderUsernameCreated).toHaveBeenCalledWith("mbx-1");
       expect(revalidatePath).toHaveBeenCalledWith("/admin/mailboxes/mbx-1");
+    });
+
+    it("returns error and skips sender call when SMTP username creation fails", async () => {
+      adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
+      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ id: "prov-1", ...fakeProvision });
+      mockCreateSmtpUsername.mockResolvedValue({ ok: false, error: "auth not assigned" });
+
+      const result = await createSenderUsernameForMailboxAction("mbx-1");
+
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("SMTP username");
+      expect(mockCreateSenderUsername).not.toHaveBeenCalled();
+      expect(adminRepo.markMailboxSenderUsernameCreated).not.toHaveBeenCalled();
     });
 
     it("returns error when mailbox not found", async () => {
@@ -1027,7 +1047,7 @@ describe("AdminActions", () => {
 
     it("returns error when provision missing Azure details", async () => {
       adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
-      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ resourceGroup: null, ecsName: null, azureDomainName: null });
+      coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ resourceGroup: null, ecsName: null, acsName: null, azureDomainName: null });
 
       const result = await createSenderUsernameForMailboxAction("mbx-1");
 
@@ -1038,6 +1058,7 @@ describe("AdminActions", () => {
     it("returns error when Azure SDK call fails", async () => {
       adminRepo.findAdminMailboxById.mockResolvedValue(fakeMailbox);
       coldInfraRepo.findColdInfraByDomain.mockResolvedValue({ id: "prov-1", ...fakeProvision });
+      mockCreateSmtpUsername.mockResolvedValue({ ok: true, data: undefined });
       mockCreateSenderUsername.mockResolvedValue({ ok: false, error: "SDK error" });
 
       const result = await createSenderUsernameForMailboxAction("mbx-1");
