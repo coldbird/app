@@ -60,10 +60,11 @@ jest.mock("@azure/arm-communication", () => ({
 // ─── Mock @azure/arm-authorization ──────────────────────────────────────────
 
 const mockRoleAssignmentsCreate = jest.fn<any>();
+const mockRoleAssignmentsGet = jest.fn<any>();
 
 jest.mock("@azure/arm-authorization", () => ({
   AuthorizationManagementClient: jest.fn<any>().mockImplementation(() => ({
-    roleAssignments: { create: mockRoleAssignmentsCreate },
+    roleAssignments: { create: mockRoleAssignmentsCreate, get: mockRoleAssignmentsGet },
   })),
 }));
 
@@ -394,7 +395,21 @@ describe("assignSmtpEntraRole", () => {
   const ACS_RESOURCE_ID =
     "/subscriptions/sub-123/resourceGroups/rg/providers/Microsoft.Communication/communicationServices/acs";
 
+  it("returns ok:false early when AZURE_SMTP_ENTRA_OBJECT_ID is not configured", async () => {
+    const constants = jest.requireMock("@/lib/constants") as Record<string, string>;
+    const original = constants.AZURE_SMTP_ENTRA_OBJECT_ID;
+    constants.AZURE_SMTP_ENTRA_OBJECT_ID = "";
+
+    const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
+
+    constants.AZURE_SMTP_ENTRA_OBJECT_ID = original;
+    expect(result.ok).toBe(false);
+    expect((result as { ok: false; error: string }).error).toContain("AZURE_SMTP_ENTRA_OBJECT_ID");
+    expect(mockRoleAssignmentsCreate).not.toHaveBeenCalled();
+  });
+
   it("calls roleAssignments.create with correct scope and principalId", async () => {
+    mockRoleAssignmentsGet.mockRejectedValue(new Error("RoleAssignmentNotFound"));
     mockRoleAssignmentsCreate.mockResolvedValue({});
 
     const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
@@ -411,7 +426,46 @@ describe("assignSmtpEntraRole", () => {
     );
   });
 
-  it("returns ok:false on failure", async () => {
+  it("skips create when assignment already exists (check-before-create)", async () => {
+    mockRoleAssignmentsGet.mockResolvedValue({ id: "existing-assignment" });
+
+    const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
+
+    expect(result.ok).toBe(true);
+    expect(mockRoleAssignmentsCreate).not.toHaveBeenCalled();
+  });
+
+  it("treats HTTP 400 'The request was incorrectly formatted.' as success when a subsequent GET confirms the assignment exists", async () => {
+    // First GET (check-before-create) misses — pretend the listing was stale
+    // Then create returns the cryptic 400
+    // Then the recovery GET finds the assignment — bypass succeeds
+    mockRoleAssignmentsGet
+      .mockRejectedValueOnce(new Error("RoleAssignmentNotFound"))
+      .mockResolvedValueOnce({ id: "existing-assignment" });
+    mockRoleAssignmentsCreate.mockRejectedValue(
+      new Error("The request was incorrectly formatted.")
+    );
+
+    const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
+
+    expect(result.ok).toBe(true);
+    expect(mockRoleAssignmentsGet).toHaveBeenCalledTimes(2);
+  });
+
+  it("surfaces the 400 error when the recovery GET also fails (genuine bad request)", async () => {
+    mockRoleAssignmentsGet.mockRejectedValue(new Error("RoleAssignmentNotFound"));
+    mockRoleAssignmentsCreate.mockRejectedValue(
+      new Error("The request was incorrectly formatted.")
+    );
+
+    const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain("incorrectly formatted");
+  });
+
+  it("returns ok:false on generic failure", async () => {
+    mockRoleAssignmentsGet.mockRejectedValue(new Error("RoleAssignmentNotFound"));
     mockRoleAssignmentsCreate.mockRejectedValue(new Error("role assignment failed"));
     const result = await assignSmtpEntraRole(ACS_RESOURCE_ID);
     expect(result.ok).toBe(false);

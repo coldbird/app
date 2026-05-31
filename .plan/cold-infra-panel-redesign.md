@@ -142,6 +142,237 @@ Humanized error patterns (`humanizeError`):
 
 ---
 
+---
+
+## How Auto-Provisioning Works (Plain English)
+
+When a customer signs up and is assigned COLD_INFRA mailboxes, **no human needs to click anything**. A background timer checks every 15 minutes, finds ready domains, and drives everything to completion automatically.
+
+### The 3 Players
+
+```mermaid
+flowchart LR
+    CRON["⏱ Cron\n(every 15 min)"]
+    SQS["📬 SQS Queue\ncold-infra-auto-provision"]
+    LAMBDA["⚡ Lambda\nconsumer"]
+    NEXTJS["🖥 Next.js\nAPI Routes"]
+
+    CRON -- "1. finds ready domains\nenqueues each one" --> SQS
+    SQS -- "2. delivers 1 message\nper invocation" --> LAMBDA
+    LAMBDA -- "3. calls /advance in a loop\nuntil done or 9-min budget" --> NEXTJS
+    LAMBDA -- "4. calls /provision-mailbox\nfor each PENDING mailbox" --> NEXTJS
+```
+
+### What makes a domain "ready"?
+
+All four must be true:
+1. Domain is not deleted
+2. Nameservers are `ACTIVE` (customer's DNS is pointed at us)
+3. Cloudflare zone exists
+4. Has at least one `COLD_INFRA` mailbox with `status = PENDING`
+
+The dispatch cron auto-creates the `ColdInfraProvision` record on first encounter — no admin "Start" click needed.
+
+### The Azure State Machine
+
+```mermaid
+flowchart TD
+    PENDING -->|"New customer:\ncreate Azure Resource Group"| RG[CREATING_RESOURCE_GROUP]
+    PENDING -->|"Existing customer:\nskip RG"| ECS
+
+    RG --> |"Create Email\nCommunication Service"| ECS[CREATING_EMAIL_SERVICE]
+    ECS --> |"Add domain +\nadd DNS records to Cloudflare"| ADD[ADDING_DOMAIN]
+    ADD --> |"Ask Azure to verify DNS"| VER[VERIFYING_DOMAIN]
+
+    VER --> |"DNS not yet propagated\n⏳ wait 30s, try again"| VER
+    VER --> |"DNS verified ✅"| ACS[CREATING_ACS]
+
+    ACS --> |"Link email domain to ACS"| LINK[LINKING_DOMAIN]
+    LINK --> |"Assign SMTP Entra role"| ROLE[ASSIGNING_ROLE]
+    ROLE --> DONE[✅ COMPLETED]
+
+    PENDING & RG & ECS & ADD & VER & ACS & LINK & ROLE -->|"Hard error"| FAIL[❌ FAILED]
+    FAIL -->|"Next 15-min cron run\nresumes from failed step"| PENDING
+
+    DONE --> MAILBOX([Provision each mailbox])
+```
+
+### What happens after Azure completes — the Mailbox Step
+
+```mermaid
+flowchart TD
+    DONE[Azure COMPLETED] --> MB["For each PENDING\nCOLD_INFRA mailbox"]
+
+    MB --> RENAME["Sanitise email for Azure ARM\n(strip dots/underscores)"]
+    RENAME --> SMTP_USER["Create SMTP username on Azure ACS\n(on 409 conflict: try up to 31 prefix variants)"]
+    SMTP_USER --> FROM["Create MailFrom address\non Azure ECS"]
+    FROM --> STALWART["Create account on Stalwart\n(our IMAP/SMTP server)\nusing mailbox.password"]
+    STALWART --> DNS["Sync DKIM + MX records\nto Cloudflare (best-effort)"]
+    DNS --> CREDS["Write SMTP/IMAP host, port,\nusername, password to DB"]
+    CREDS --> CREATED["mailbox.status = CREATED"]
+    CREATED --> CONFIRM["confirmMailboxAdmin()\nadminConfirmed = true\nstatus = ACTIVE ✅"]
+```
+
+### Full end-to-end sequence
+
+```mermaid
+sequenceDiagram
+    participant DB as Database
+    participant Cron as ⏱ Dispatch Cron (15 min)
+    participant SQS as 📬 SQS Queue
+    participant Lambda as ⚡ Lambda
+    participant Next as 🖥 Next.js /advance
+    participant Azure as ☁️ Azure
+    participant CF as 🌐 Cloudflare
+    participant Stalwart as 📧 Stalwart
+
+    Note over DB: Domain active, mailbox PENDING
+    Cron->>DB: find eligible domains
+    Cron->>DB: create ColdInfraProvision record (if missing)
+    Cron->>SQS: enqueue { domainId }
+
+    SQS->>Lambda: deliver message
+    loop Every ~5–30s until 9-min budget
+        Lambda->>Next: POST /advance
+        Next->>Azure: create RG / ECS / domain / ACS / role
+        Next->>CF: add verification DNS records
+        Next->>DB: update provision status + step log
+    end
+
+    Note over DB: ColdInfraProvision = COMPLETED
+    Lambda->>Next: POST /provision-mailbox (per mailbox)
+    Next->>Azure: create SMTP username + MailFrom address
+    Next->>Stalwart: create IMAP/SMTP account
+    Next->>CF: sync DKIM + MX records
+    Next->>DB: write credentials, status = CREATED
+    Next->>DB: confirmMailboxAdmin → status = ACTIVE ✅
+
+    Note over DB: Mailbox is live, adminConfirmed = true
+```
+
+### Retry safety net
+
+| What goes wrong | What happens |
+|---|---|
+| Azure says "still provisioning" | Step is a no-op, Lambda polls again |
+| RBAC not propagated yet | Stays in `PENDING` with a soft warning, no failure counted |
+| Step genuinely fails | `status = FAILED`, cron re-enqueues in 15 min, **resumes from the failed step** (done steps not replayed) |
+| Mailbox provision fails | Mailbox stays `PENDING`, domain re-enqueued next cron run |
+| Lambda times out (9 min) | SQS redelivers the message, Lambda picks up where it left off |
+| Any Azure/Cloudflare step run twice | Safe — all steps are idempotent by design |
+
+### API routes involved
+
+| Route | Caller | Purpose |
+|---|---|---|
+| `POST /api/cron/cold-infra-provision/dispatch` | 15-min cron | Find ready domains → create provision records → enqueue to SQS |
+| `POST /api/cron/cold-infra-provision/advance` | Lambda (loop) | Advance the state machine one step for a domain |
+| `POST /api/cron/cold-infra-provision/provision-mailbox` | Lambda (per mailbox) | Create Stalwart account + Azure SMTP username → set mailbox ACTIVE |
+
+---
+
+## Current DB State: Unprovisioned / Blocked Mailboxes (31 May 2026)
+
+### Summary
+
+| Category | Domains | Mailboxes |
+|---|---|---|
+| Stuck at `LINKING_DOMAIN` (Azure RBAC error) | 7 | 69 |
+| `DISCONNECTED` (credentials present, connection failed) | 2 | 2 |
+| **Total blocked** | — | **71** |
+
+---
+
+### Issue 1 — Azure RBAC assignment failing (69 mailboxes across 7 domains)
+
+**Status:** `ColdInfraProvision.status = FAILED`, `failedStep = LINKING_DOMAIN`
+
+**Affected domains:**
+
+| Domain | Mailboxes blocked | Last attempt |
+|---|---|---|
+| `getbirds.online` | 10 | 2026-05-31 |
+| `getcoldbirds.online` | 10 | 2026-05-31 |
+| `getcoldbirds.xyz` | 10 | 2026-05-31 |
+| `jiblify.com` | 9 | 2026-05-31 |
+| `mailmissile.com` | 10 | 2026-05-31 |
+| `sendcatalyst.com` | 10 | 2026-05-31 |
+| `thecoldbird.online` | 10 | 2026-05-31 |
+
+**What "LINKING_DOMAIN" failure means in code:**
+
+The provision reaches the `stepLinkingDomain` function (dispatched when `status = "LINKING_DOMAIN"`), which calls `assignSmtpEntraRole(provision.acsId)`. This calls Azure RBAC `roleAssignments.create(acsResourceId, uuid, { principalId, roleDefinitionId })` and gets back: **"The request was incorrectly formatted."** (HTTP 400 `InvalidRequestContent`).
+
+**All 7 domains share the same ACS instance:**
+```
+resourceGroup: coldbirds-rg-76662a08
+acsName:       coldbirds-acs-76662a08
+acsId:         /subscriptions/9e6e8e65-2fa8-4993-908f-7e77ae901336/resourceGroups/
+               coldbirds-rg-76662a08/providers/Microsoft.Communication/
+               communicationServices/coldbirds-acs-76662a08
+```
+
+**Important clue:** `coldbird.online` (a separate, working domain) uses the **exact same** `acsId` and has `status = COMPLETED` but `failedStep = LINKING_DOMAIN` left over from a past failure. This means the RBAC role assignment was eventually made for this ACS instance through some other path, but the code is still failing for all new domains trying to make the same assignment.
+
+**Root cause candidates:**
+
+| # | Hypothesis | Verdict |
+|---|---|---|
+| A | `AZURE_SMTP_ENTRA_OBJECT_ID` env var is `""` → `principalId: ""` → Azure 400 | ❌ **Wrong** — env var is set (verified via `scripts/diagnose-cold-infra-stuck.ts`) |
+| B | `AZURE_SMTP_ROLE_DEFINITION_ID` env var is `""` → malformed `roleDefinitionId` | ❌ Wrong — `constants.ts` has fallback to built-in Contributor GUID |
+| C | The role assignment already exists on this ACS scope, and Azure returns 400 instead of 409 | ✅ **Confirmed root cause** |
+| D | Azure RBAC scope at the ACS resource level is no longer valid after an API change | ❌ Wrong — 7 OTHER domains COMPLETED on the same `acsId` |
+
+**Root cause confirmed via DB diagnostic (2026-05-31, `scripts/diagnose-cold-infra-stuck.ts`):**
+
+- `AZURE_SMTP_ENTRA_OBJECT_ID = ab9a13e4…b1f1` (length 36) — **is set**, set 4 days ago.
+- Pipeline IS actively running: `updatedAt = 21m ago`, fresh failure logged every ~15 min cron cycle.
+- All 7 FAILED domains share the **exact same** `acsId` as 7 OTHER **COMPLETED** domains:
+  ```
+  /subscriptions/9e6e8e65.../resourceGroups/coldbirds-rg-76662a08/
+  providers/Microsoft.Communication/communicationServices/coldbirds-acs-76662a08
+  ```
+  COMPLETED on this acsId: `coldbirds.online`, `coldbirds.shop`, `coldbird.xyz`, `coolbirds.online`, `coldbird.online`, `coldbirdss.online`, `cold-birds.online`.
+- Since the role assignment uses a **deterministic UUID** = `sha256(acsResourceId : AZURE_SMTP_ENTRA_OBJECT_ID)`, all 14 domains (7 failed + 7 completed) compute the **same UUID** at the **same scope**. Once any one of the COMPLETED domains succeeded, the role assignment exists. Every subsequent attempt is now hitting Azure's "duplicate at same scope+UUID" path.
+- Azure SDK observed behaviour: returns HTTP 400 `"The request was incorrectly formatted."` instead of the documented 409 `RoleAssignmentExists` for this duplicate case.
+- The existing idempotency bypass only matched `"RoleAssignmentExists"` / `"already exists"`, so the 400 fell through to `ok: false`.
+- `stepLog` field shows the actual failing step is `ASSIGNING_ROLE` (the `failedStep` DB field reports `LINKING_DOMAIN` because the service buckets both into one phase).
+
+**AWS logs:** searched `/aws/lambda/coldbirds-app-soni-coldbirdsappServerApsouth1Function-bbvbrhre` (the live soni server, log group has 50 streams, most recent stream timestamp = `2026-05-31 06:24:50 UTC`) for `"assignSmtpEntraRole"` and `"incorrectly formatted"` over 7 days — **0 events**. The errors logged in `stepLog` come from the service layer; they are written to DB but the raw Azure SDK exceptions are not echoed to `console.error` at a level captured by CloudWatch.
+
+**Fixes applied (2026-05-31):**
+
+1. **`src/lib/azure-communication.ts`** — `assignSmtpEntraRole`:
+   - Defensive guard: returns clear error if `AZURE_SMTP_ENTRA_OBJECT_ID` is empty (was not the actual cause but useful hygiene)
+   - **Check-before-create**: call `roleAssignments.get(scope, uuid)` first; if it returns 200, treat as success and skip `create`. This avoids the 400 entirely on retries.
+   - **Recovery bypass**: if `create` throws `"The request was incorrectly formatted"`, immediately re-verify with `roleAssignments.get`; treat as success only if the assignment is actually present (defence-in-depth — don't blindly swallow all 400s).
+2. **`src/lib/azure-communication.spec.ts`** — +3 new tests:
+   - `skips create when assignment already exists (check-before-create)`
+   - `treats HTTP 400 ... as success when a subsequent GET confirms the assignment exists`
+   - `surfaces the 400 error when the recovery GET also fails (genuine bad request)`
+3. **`sst.config.ts`** — Production pre-flight: throws at deploy time if any of `AUTH_SECRET`, `DATABASE_URL`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, `AZURE_SUBSCRIPTION_ID`, `AZURE_TENANT_ID`, `AZURE_SMTP_ENTRA_OBJECT_ID`, `CRON_SECRET` are missing. Was NOT the root cause here, but prevents a future class of silent-empty-string deployments.
+4. **`scripts/diagnose-cold-infra-stuck.ts`** (NEW) — read-only Prisma script that prints per-status counts, failure histogram, per-domain detail with stepLog tail, ACS-instance sharing across rows, and a live env-var snapshot. Run with `npx tsx scripts/diagnose-cold-infra-stuck.ts`.
+
+**What unblocks the 69 mailboxes after the fix is deployed:**
+
+1. Deploy `src/lib/azure-communication.ts`.
+2. On the next 15-min cron run, `assignSmtpEntraRole` will hit the check-before-create path → returns ok → step `ASSIGNING_ROLE` advances → state machine progresses to `COMPLETED`.
+3. Each domain's pending `COLD_INFRA` mailboxes then provision via `provision-mailbox` route → `mailbox.status = ACTIVE`.
+
+---
+
+### Issue 2 — DISCONNECTED mailboxes (2 mailboxes)
+
+| Email | `adminConfirmed` | Credentials | Notes |
+|---|---|---|---|
+| `nikunj-soni@coolbirds.online` | ✅ yes | ✅ all present | Connection check failed; domain provision = COMPLETED |
+| `dharmendra-soni@jiblify.com` | ❌ no | ❌ all missing | Domain provision = FAILED (same RBAC issue as Issue 1) |
+
+- `nikunj-soni@coolbirds.online` needs manual connection re-test / investigation (IMAP or SMTP down?)
+- `dharmendra-soni@jiblify.com` will resolve automatically once Issue 1 is fixed for `jiblify.com`
+
+---
+
 ## Potential Future Improvements
 
 | # | Idea | Priority |

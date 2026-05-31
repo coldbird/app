@@ -20,8 +20,7 @@
 import "dotenv/config";
 import { prisma } from "@/lib/db";
 import { advanceProvisionStep, provisionColdInfraMailbox } from "@/services/cold-infra-provision.service";
-import { confirmMailboxAdmin } from "@/repositories/admin.repository";
-import { findAdminMailboxById } from "@/repositories/admin.repository";
+import { confirmMailboxAdmin, findAdminMailboxById } from "@/repositories/admin.repository";
 import { verifySmtpCredentials, verifyImapCredentials } from "@/services/mail-verify.service";
 
 // ─── CLI args ─────────────────────────────────────────────────────────────────
@@ -46,7 +45,7 @@ if (!domainArg && !mailboxArg) {
 
 function log(msg: string, data?: object) {
   const line = data ? `${msg} ${JSON.stringify(data)}` : msg;
-  console.log(`[provision] ${line}`);
+  console.info(`[provision] ${line}`);
 }
 
 function err(msg: string, data?: object) {
@@ -272,8 +271,8 @@ async function main() {
     }
 
     // ── Summary ─────────────────────────────────────────────────────────────
-    console.log("\n=== PROVISION SUMMARY ===");
-    console.log(`Total: ${results.length} | Confirmed ACTIVE: ${results.filter((r) => r.confirmed).length} | Failed: ${results.filter((r) => !r.confirmed).length}`);
+    console.info("\n=== PROVISION SUMMARY ===");
+    console.info(`Total: ${results.length} | Confirmed ACTIVE: ${results.filter((r) => r.confirmed).length} | Failed: ${results.filter((r) => !r.confirmed).length}`);
     console.table(results.map((r) => ({
       email: r.email,
       provisioned: r.provisioned ? "✓" : "✗",

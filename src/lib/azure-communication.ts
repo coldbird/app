@@ -405,6 +405,16 @@ export async function linkEmailDomainToAcs(
 export async function assignSmtpEntraRole(
   acsResourceId: string
 ): Promise<AzureResult<undefined>> {
+  // Guard: empty env var → Azure returns HTTP 400 "The request was incorrectly
+  // formatted." which is cryptic.  Surface the real misconfiguration early.
+  if (!AZURE_SMTP_ENTRA_OBJECT_ID) {
+    return {
+      ok: false,
+      error:
+        "AZURE_SMTP_ENTRA_OBJECT_ID is not configured — set the env var to enable SMTP role assignment",
+    };
+  }
+
   // Use a deterministic UUID so re-runs are idempotent
   const assignmentName = createHash("sha256")
     .update(`${acsResourceId}:${AZURE_SMTP_ENTRA_OBJECT_ID}`)
@@ -422,6 +432,18 @@ export async function assignSmtpEntraRole(
 
   const roleDefinitionId = `/subscriptions/${AZURE_SUBSCRIPTION_ID}/providers/Microsoft.Authorization/roleDefinitions/${AZURE_SMTP_ROLE_DEFINITION_ID}`;
 
+  // Check-before-create: when the assignment already exists at this exact
+  // scope+UUID, Azure has been observed to return HTTP 400 "The request was
+  // incorrectly formatted." instead of the documented 409 "RoleAssignmentExists".
+  // The string-based idempotency bypass in the catch block below cannot tell
+  // that 400 apart from a genuine bad request, so we probe with a GET first.
+  try {
+    await getAuthClient().roleAssignments.get(acsResourceId, uuid);
+    return { ok: true, data: undefined };
+  } catch {
+    // Fall through to create — most likely a 404 (assignment doesn't exist yet).
+  }
+
   try {
     await getAuthClient().roleAssignments.create(acsResourceId, uuid, {
       principalId: AZURE_SMTP_ENTRA_OBJECT_ID,
@@ -432,8 +454,20 @@ export async function assignSmtpEntraRole(
   } catch (e) {
     // Ignore "already exists" error (idempotent)
     const msg = toError(e);
-    if (msg.includes("RoleAssignmentExists") || msg.includes("already exists")) {
-      return { ok: true, data: undefined };
+    if (
+      msg.includes("RoleAssignmentExists") ||
+      msg.includes("already exists") ||
+      // Azure occasionally returns this for a duplicate assignment on the same
+      // scope+UUID instead of the documented 409.  Re-verify via GET; treat as
+      // success only when the assignment is actually there.
+      msg.includes("The request was incorrectly formatted")
+    ) {
+      try {
+        await getAuthClient().roleAssignments.get(acsResourceId, uuid);
+        return { ok: true, data: undefined };
+      } catch {
+        // GET failed too — the 400 was not a duplicate, surface the original error.
+      }
     }
     return { ok: false, error: msg };
   }

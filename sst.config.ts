@@ -11,6 +11,28 @@ export default $config({
     };
   },
   async run() {
+    // ── Production pre-flight: fail loudly at deploy time rather than silently ──
+    // deploying with empty secrets that produce cryptic runtime errors (e.g.
+    // Azure RBAC returns HTTP 400 when AZURE_SMTP_ENTRA_OBJECT_ID is "").
+    if ($app.stage === "production") {
+      const requiredVars = [
+        "AUTH_SECRET",
+        "DATABASE_URL",
+        "AZURE_CLIENT_ID",
+        "AZURE_CLIENT_SECRET",
+        "AZURE_SUBSCRIPTION_ID",
+        "AZURE_TENANT_ID",
+        "AZURE_SMTP_ENTRA_OBJECT_ID",
+        "CRON_SECRET",
+      ] as const;
+      const missing = requiredVars.filter((v) => !process.env[v]);
+      if (missing.length > 0) {
+        throw new Error(
+          `Production deploy blocked — missing required env vars: ${missing.join(", ")}`
+        );
+      }
+    }
+
     const APP_URL = process.env.AUTH_URL ?? "https://app.coldbirds.com";
 
     // ── Mailbox Connection Check Queue ──────────────────────────────────────
