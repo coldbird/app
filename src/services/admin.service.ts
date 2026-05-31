@@ -215,6 +215,7 @@ export async function verifyCredentials(
   // Auto-confirm COLD_INFRA mailboxes when credentials are verified successfully.
   if (
     connected &&
+    result.data &&
     mailbox.provider === "COLD_INFRA" &&
     !mailbox.adminConfirmed &&
     mailbox.smtpHost && mailbox.smtpPort && mailbox.smtpUsername && mailbox.smtpPassword &&
@@ -231,7 +232,7 @@ export async function verifyCredentials(
     });
     return {
       success: true,
-      data: { ...result.data!, autoActivated: true },
+      data: { ...result.data, autoActivated: true },
     };
   }
 
