@@ -5,6 +5,7 @@ import {
   appendStepLog,
   markColdInfraFailed,
   markColdInfraCompleted,
+  createSystemMailboxRecords,
 } from "@/repositories/cold-infra.repository";
 import {
   findAdminMailboxById,
@@ -63,6 +64,7 @@ type ProvisionDTO = {
   readonly stepLog: unknown;
   readonly errorMessage: string | null;
   readonly failedStep: string | null;
+  readonly systemMailboxesCreated: boolean;
 };
 
 // ─── State machine ────────────────────────────────────────────────────────────
@@ -379,6 +381,23 @@ async function stepLinkingDomain(provision: ProvisionDTO, at: string): Promise<P
 async function stepAssigningRole(provision: ProvisionDTO, at: string): Promise<ProvisionDTO> {
   await appendStepLog(provision.id, { step: "COMPLETED", status: "ok", at });
   await markColdInfraCompleted(provision.id);
+
+  // Create system mailbox DB rows. Failure MUST NOT fail the provision —
+  // the user's primary mailboxes still need to come online.
+  try {
+    if (!provision.systemMailboxesCreated) {
+      const r = await createSystemMailboxRecords({
+        provisionId: provision.id,
+        customerId: provision.customerId,
+        domainId: provision.domainId,
+        domainName: provision.azureDomainName as string,
+      });
+      console.info("[stepAssigningRole] system mailboxes seeded", JSON.stringify(r));
+    }
+  } catch (err) {
+    console.warn("[stepAssigningRole] system mailbox seed failed (non-fatal)", err);
+  }
+
   return { ...provision, status: "COMPLETED" };
 }
 

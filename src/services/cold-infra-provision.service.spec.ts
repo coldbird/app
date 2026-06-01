@@ -9,6 +9,7 @@ const mockUpdateColdInfraStatus = jest.fn<any>();
 const mockAppendStepLog = jest.fn<any>();
 const mockMarkColdInfraFailed = jest.fn<any>();
 const mockMarkColdInfraCompleted = jest.fn<any>();
+const mockCreateSystemMailboxRecords = jest.fn<any>();
 
 jest.mock("@/repositories/cold-infra.repository", () => ({
   findColdInfraByDomain: mockFindColdInfraByDomain,
@@ -18,6 +19,7 @@ jest.mock("@/repositories/cold-infra.repository", () => ({
   appendStepLog: mockAppendStepLog,
   markColdInfraFailed: mockMarkColdInfraFailed,
   markColdInfraCompleted: mockMarkColdInfraCompleted,
+  createSystemMailboxRecords: mockCreateSystemMailboxRecords,
 }));
 
 // ─── Mock azure-communication ─────────────────────────────────────────────────
@@ -453,15 +455,58 @@ describe("advanceProvisionStep", () => {
   });
 
   describe("ASSIGNING_ROLE → COMPLETED", () => {
-    it("marks provision as COMPLETED", async () => {
+    it("marks provision as COMPLETED and calls createSystemMailboxRecords", async () => {
       const provision = {
         ...basePending,
         status: "ASSIGNING_ROLE",
         acsId: "/acs",
+        systemMailboxesCreated: false,
       };
       mockFindColdInfraByDomain.mockResolvedValue(provision);
       mockMarkColdInfraCompleted.mockResolvedValue({});
       mockAppendStepLog.mockResolvedValue({});
+      mockCreateSystemMailboxRecords.mockResolvedValue({ createdCount: 3, skippedCount: 0 });
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockMarkColdInfraCompleted).toHaveBeenCalledWith("prov-1");
+      expect(mockCreateSystemMailboxRecords).toHaveBeenCalledWith({
+        provisionId: "prov-1",
+        customerId: CUST_ID,
+        domainId: DOMAIN_ID,
+        domainName: "send.example.com",
+      });
+      expect(result.status).toBe("COMPLETED");
+    });
+
+    it("skips createSystemMailboxRecords when already created", async () => {
+      const provision = {
+        ...basePending,
+        status: "ASSIGNING_ROLE",
+        acsId: "/acs",
+        systemMailboxesCreated: true,
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockMarkColdInfraCompleted.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+
+      const result = await advanceProvisionStep(DOMAIN_ID);
+
+      expect(mockCreateSystemMailboxRecords).not.toHaveBeenCalled();
+      expect(result.status).toBe("COMPLETED");
+    });
+
+    it("swallows errors from createSystemMailboxRecords (provision still COMPLETED)", async () => {
+      const provision = {
+        ...basePending,
+        status: "ASSIGNING_ROLE",
+        acsId: "/acs",
+        systemMailboxesCreated: false,
+      };
+      mockFindColdInfraByDomain.mockResolvedValue(provision);
+      mockMarkColdInfraCompleted.mockResolvedValue({});
+      mockAppendStepLog.mockResolvedValue({});
+      mockCreateSystemMailboxRecords.mockRejectedValue(new Error("DB exploded"));
 
       const result = await advanceProvisionStep(DOMAIN_ID);
 

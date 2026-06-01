@@ -210,6 +210,10 @@ export function MailboxTable({
                       {/* v8 ignore next */}
                       <TooltipContent>Admin account on {mb.provider === "GSUITE" ? "Google Workspace" : mb.provider === "MICROSOFT365" ? "Microsoft 365" : mb.provider}</TooltipContent>
                     </Tooltip>
+                  ) : mb.isSystem ? (
+                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-slate-500/10 text-slate-600 dark:text-slate-400 border-slate-500/20">
+                      System
+                    </Badge>
                   ) : (
                     <span className="text-xs text-muted-foreground">—</span>
                   )}

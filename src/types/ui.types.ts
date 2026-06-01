@@ -31,6 +31,7 @@ export interface MailboxRow {
   readonly provider: string;
   readonly status: string;
   readonly isAdmin: boolean;
+  readonly isSystem: boolean;
   readonly domainId: string;
   readonly virtualProfileId: string;
   readonly smtpHost: string | null;

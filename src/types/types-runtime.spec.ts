@@ -481,7 +481,7 @@ describe("ui.types interface shapes", () => {
   it("MailboxRow — full shape with nested objects", () => {
     const m: MailboxRow = {
       id: "m1", emailAddress: "a@e.com", password: "pw", provider: "GSUITE",
-      status: "ACTIVE", isAdmin: false, domainId: "d1", virtualProfileId: "v1",
+      status: "ACTIVE", isAdmin: false, isSystem: false, domainId: "d1", virtualProfileId: "v1",
       smtpHost: null, smtpPort: null, smtpUsername: null, createdAt: "2026-01-01",
       domain: { id: "d1", name: "e.com" },
       virtualProfile: { id: "v1", firstName: "A", lastName: "B", photoUrl: null },

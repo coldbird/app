@@ -27,6 +27,7 @@ export async function GET(
     stepLog: provision.stepLog,
     errorMessage: provision.errorMessage,
     verificationRecords: provision.verificationRecords,
+    systemMailboxesCreated: provision.systemMailboxesCreated,
   });
 }
 
@@ -52,6 +53,7 @@ export async function POST(
       stepLog: updated.stepLog,
       errorMessage: updated.errorMessage,
       verificationRecords: updated.verificationRecords,
+      systemMailboxesCreated: updated.systemMailboxesCreated,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Provision step failed";

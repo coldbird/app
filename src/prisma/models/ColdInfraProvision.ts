@@ -38,6 +38,7 @@ export type ColdInfraProvisionMinAggregateOutputType = {
   azureDomainId: string | null
   errorMessage: string | null
   failedStep: string | null
+  systemMailboxesCreated: boolean | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
@@ -58,6 +59,7 @@ export type ColdInfraProvisionMaxAggregateOutputType = {
   azureDomainId: string | null
   errorMessage: string | null
   failedStep: string | null
+  systemMailboxesCreated: boolean | null
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date | null
@@ -80,6 +82,7 @@ export type ColdInfraProvisionCountAggregateOutputType = {
   stepLog: number
   errorMessage: number
   failedStep: number
+  systemMailboxesCreated: number
   startedAt: number
   completedAt: number
   createdAt: number
@@ -102,6 +105,7 @@ export type ColdInfraProvisionMinAggregateInputType = {
   azureDomainId?: true
   errorMessage?: true
   failedStep?: true
+  systemMailboxesCreated?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -122,6 +126,7 @@ export type ColdInfraProvisionMaxAggregateInputType = {
   azureDomainId?: true
   errorMessage?: true
   failedStep?: true
+  systemMailboxesCreated?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -144,6 +149,7 @@ export type ColdInfraProvisionCountAggregateInputType = {
   stepLog?: true
   errorMessage?: true
   failedStep?: true
+  systemMailboxesCreated?: true
   startedAt?: true
   completedAt?: true
   createdAt?: true
@@ -239,6 +245,7 @@ export type ColdInfraProvisionGroupByOutputType = {
   stepLog: runtime.JsonValue | null
   errorMessage: string | null
   failedStep: string | null
+  systemMailboxesCreated: boolean
   startedAt: Date | null
   completedAt: Date | null
   createdAt: Date
@@ -282,6 +289,7 @@ export type ColdInfraProvisionWhereInput = {
   stepLog?: Prisma.JsonNullableFilter<"ColdInfraProvision">
   errorMessage?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
   failedStep?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
+  systemMailboxesCreated?: Prisma.BoolFilter<"ColdInfraProvision"> | boolean
   startedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ColdInfraProvision"> | Date | string
@@ -306,6 +314,7 @@ export type ColdInfraProvisionOrderByWithRelationInput = {
   stepLog?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   failedStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  systemMailboxesCreated?: Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -333,6 +342,7 @@ export type ColdInfraProvisionWhereUniqueInput = Prisma.AtLeast<{
   stepLog?: Prisma.JsonNullableFilter<"ColdInfraProvision">
   errorMessage?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
   failedStep?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
+  systemMailboxesCreated?: Prisma.BoolFilter<"ColdInfraProvision"> | boolean
   startedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ColdInfraProvision"> | Date | string
@@ -357,6 +367,7 @@ export type ColdInfraProvisionOrderByWithAggregationInput = {
   stepLog?: Prisma.SortOrderInput | Prisma.SortOrder
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   failedStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  systemMailboxesCreated?: Prisma.SortOrder
   startedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -385,6 +396,7 @@ export type ColdInfraProvisionScalarWhereWithAggregatesInput = {
   stepLog?: Prisma.JsonNullableWithAggregatesFilter<"ColdInfraProvision">
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"ColdInfraProvision"> | string | null
   failedStep?: Prisma.StringNullableWithAggregatesFilter<"ColdInfraProvision"> | string | null
+  systemMailboxesCreated?: Prisma.BoolWithAggregatesFilter<"ColdInfraProvision"> | boolean
   startedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ColdInfraProvision"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ColdInfraProvision"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ColdInfraProvision"> | Date | string
@@ -405,6 +417,7 @@ export type ColdInfraProvisionCreateInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -429,6 +442,7 @@ export type ColdInfraProvisionUncheckedCreateInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -449,6 +463,7 @@ export type ColdInfraProvisionUpdateInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -473,6 +488,7 @@ export type ColdInfraProvisionUncheckedUpdateInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -495,6 +511,7 @@ export type ColdInfraProvisionCreateManyInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -515,6 +532,7 @@ export type ColdInfraProvisionUpdateManyMutationInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -537,6 +555,7 @@ export type ColdInfraProvisionUncheckedUpdateManyInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -574,6 +593,7 @@ export type ColdInfraProvisionCountOrderByAggregateInput = {
   stepLog?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   failedStep?: Prisma.SortOrder
+  systemMailboxesCreated?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -594,6 +614,7 @@ export type ColdInfraProvisionMaxOrderByAggregateInput = {
   azureDomainId?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   failedStep?: Prisma.SortOrder
+  systemMailboxesCreated?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -614,6 +635,7 @@ export type ColdInfraProvisionMinOrderByAggregateInput = {
   azureDomainId?: Prisma.SortOrder
   errorMessage?: Prisma.SortOrder
   failedStep?: Prisma.SortOrder
+  systemMailboxesCreated?: Prisma.SortOrder
   startedAt?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -712,6 +734,7 @@ export type ColdInfraProvisionCreateWithoutCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -734,6 +757,7 @@ export type ColdInfraProvisionUncheckedCreateWithoutCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -785,6 +809,7 @@ export type ColdInfraProvisionScalarWhereInput = {
   stepLog?: Prisma.JsonNullableFilter<"ColdInfraProvision">
   errorMessage?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
   failedStep?: Prisma.StringNullableFilter<"ColdInfraProvision"> | string | null
+  systemMailboxesCreated?: Prisma.BoolFilter<"ColdInfraProvision"> | boolean
   startedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   completedAt?: Prisma.DateTimeNullableFilter<"ColdInfraProvision"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ColdInfraProvision"> | Date | string
@@ -805,6 +830,7 @@ export type ColdInfraProvisionCreateWithoutDomainInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -827,6 +853,7 @@ export type ColdInfraProvisionUncheckedCreateWithoutDomainInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -863,6 +890,7 @@ export type ColdInfraProvisionUpdateWithoutDomainInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -885,6 +913,7 @@ export type ColdInfraProvisionUncheckedUpdateWithoutDomainInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -906,6 +935,7 @@ export type ColdInfraProvisionCreateManyCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: string | null
   failedStep?: string | null
+  systemMailboxesCreated?: boolean
   startedAt?: Date | string | null
   completedAt?: Date | string | null
   createdAt?: Date | string
@@ -926,6 +956,7 @@ export type ColdInfraProvisionUpdateWithoutCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -948,6 +979,7 @@ export type ColdInfraProvisionUncheckedUpdateWithoutCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -969,6 +1001,7 @@ export type ColdInfraProvisionUncheckedUpdateManyWithoutCustomerInput = {
   stepLog?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   failedStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  systemMailboxesCreated?: Prisma.BoolFieldUpdateOperationsInput | boolean
   startedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -993,6 +1026,7 @@ export type ColdInfraProvisionSelect<ExtArgs extends runtime.Types.Extensions.In
   stepLog?: boolean
   errorMessage?: boolean
   failedStep?: boolean
+  systemMailboxesCreated?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1017,6 +1051,7 @@ export type ColdInfraProvisionSelectCreateManyAndReturn<ExtArgs extends runtime.
   stepLog?: boolean
   errorMessage?: boolean
   failedStep?: boolean
+  systemMailboxesCreated?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1041,6 +1076,7 @@ export type ColdInfraProvisionSelectUpdateManyAndReturn<ExtArgs extends runtime.
   stepLog?: boolean
   errorMessage?: boolean
   failedStep?: boolean
+  systemMailboxesCreated?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
@@ -1065,13 +1101,14 @@ export type ColdInfraProvisionSelectScalar = {
   stepLog?: boolean
   errorMessage?: boolean
   failedStep?: boolean
+  systemMailboxesCreated?: boolean
   startedAt?: boolean
   completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ColdInfraProvisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "domainId" | "status" | "resourceGroup" | "ecsName" | "ecsId" | "acsName" | "acsId" | "azureDomainName" | "azureDomainId" | "verificationRecords" | "stepLog" | "errorMessage" | "failedStep" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["coldInfraProvision"]>
+export type ColdInfraProvisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "customerId" | "domainId" | "status" | "resourceGroup" | "ecsName" | "ecsId" | "acsName" | "acsId" | "azureDomainName" | "azureDomainId" | "verificationRecords" | "stepLog" | "errorMessage" | "failedStep" | "systemMailboxesCreated" | "startedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["coldInfraProvision"]>
 export type ColdInfraProvisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
@@ -1107,6 +1144,7 @@ export type $ColdInfraProvisionPayload<ExtArgs extends runtime.Types.Extensions.
     stepLog: runtime.JsonValue | null
     errorMessage: string | null
     failedStep: string | null
+    systemMailboxesCreated: boolean
     startedAt: Date | null
     completedAt: Date | null
     createdAt: Date
@@ -1551,6 +1589,7 @@ export interface ColdInfraProvisionFieldRefs {
   readonly stepLog: Prisma.FieldRef<"ColdInfraProvision", 'Json'>
   readonly errorMessage: Prisma.FieldRef<"ColdInfraProvision", 'String'>
   readonly failedStep: Prisma.FieldRef<"ColdInfraProvision", 'String'>
+  readonly systemMailboxesCreated: Prisma.FieldRef<"ColdInfraProvision", 'Boolean'>
   readonly startedAt: Prisma.FieldRef<"ColdInfraProvision", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"ColdInfraProvision", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ColdInfraProvision", 'DateTime'>

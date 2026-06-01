@@ -45,6 +45,7 @@ interface Mailbox {
   provider: string;
   status: string;
   isAdmin: boolean;
+  isSystem: boolean;
   domainId: string;
   virtualProfileId: string;
   virtualProfile: {
@@ -122,6 +123,7 @@ export function CustomerDetailClient({ customer }: { customer: Customer }) {
       provider: mb.provider,
       status: mb.status,
       isAdmin: mb.isAdmin,
+      isSystem: mb.isSystem,
       domainId: mb.domainId,
       virtualProfileId: mb.virtualProfileId,
       smtpHost: null,

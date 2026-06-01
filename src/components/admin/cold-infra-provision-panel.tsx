@@ -32,6 +32,7 @@ export type ColdInfraProvisionStatus = {
   readonly stepLog: readonly StepLogEntry[] | unknown;
   readonly errorMessage: string | null;
   readonly verificationRecords: Record<string, unknown> | null;
+  readonly systemMailboxesCreated: boolean;
 };
 
 interface ColdInfraProvisionPanelProps {
@@ -329,6 +330,21 @@ export function ColdInfraProvisionPanel({
             <p className="font-mono text-xs">{mailbox.imapHost ?? "mail.coldbirds.com"}:993</p>
             <p className="font-mono text-xs text-muted-foreground">{mailbox.imapUsername ?? "—"}</p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm">
+          {provision.systemMailboxesCreated ? (
+            <>
+              <IconCircleCheck className="h-4 w-4 text-green-500" />
+              <span className="text-muted-foreground">System mailboxes created</span>
+              <span className="text-xs text-muted-foreground">(bounce, postmaster, noreply-dmarc)</span>
+            </>
+          ) : (
+            <>
+              <IconCircleDashed className="h-4 w-4 text-muted-foreground" />
+              <span className="text-muted-foreground">System mailboxes not created</span>
+            </>
+          )}
         </div>
 
         <LogTimeline entries={entries} />

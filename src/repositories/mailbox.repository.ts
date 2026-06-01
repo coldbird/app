@@ -96,6 +96,7 @@ export async function findMailboxOptions(
     where: {
       ...notDeleted,
       ...userScope(userId),
+      isSystem: false,
       status: "ACTIVE",
       ...(domainId ? { domainId } : {}),
       ...(customerId ? { domain: { ...userScope(userId).domain, customerId } } : {}),

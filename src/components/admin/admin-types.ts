@@ -7,6 +7,7 @@ export interface AdminMailboxRow {
   readonly provider: string;
   readonly status: string;
   readonly isAdmin: boolean;
+  readonly isSystem: boolean;
   readonly appPassword: string | null;
   readonly totpSecret: string | null;
   readonly smtpHost: string | null;

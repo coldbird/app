@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/db";
 import type { ColdInfraStatus } from "@/prisma/enums";
 import type { Prisma } from "@/prisma/client";
+import { randomBytes } from "crypto";
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+export const SYSTEM_LOCAL_PARTS = ["bounce", "postmaster", "noreply-dmarc"] as const;
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -171,4 +176,75 @@ export async function findPendingColdInfraMailboxIdsByDomain(domainId: string): 
     select: { id: true },
   });
   return rows.map((r) => r.id);
+}
+
+// ─── System mailbox helpers ──────────────────────────────────────────────────
+
+export async function markSystemMailboxesCreated(provisionId: string): Promise<void> {
+  await prisma.coldInfraProvision.update({
+    where: { id: provisionId },
+    data: { systemMailboxesCreated: true },
+  });
+}
+
+export async function createSystemMailboxRecords(input: {
+  readonly provisionId: string;
+  readonly customerId: string;
+  readonly domainId: string;
+  readonly domainName: string;
+}): Promise<{ readonly createdCount: number; readonly skippedCount: number }> {
+  const { provisionId, customerId, domainId, domainName } = input;
+
+  return prisma.$transaction(async (tx) => {
+    // Find or create shared "System Mailbox" virtual profile for this customer
+    let vp = await tx.virtualProfile.findFirst({
+      where: { customerId, firstName: "System", lastName: "Mailbox" },
+      select: { id: true },
+    });
+    if (!vp) {
+      vp = await tx.virtualProfile.create({
+        data: { customerId, firstName: "System", lastName: "Mailbox" },
+      });
+    }
+
+    let createdCount = 0;
+    let skippedCount = 0;
+
+    for (const localPart of SYSTEM_LOCAL_PARTS) {
+      const email = `${localPart}@${domainName}`;
+
+      // Check if a mailbox with this email already exists (including soft-deleted)
+      const existing = await tx.mailbox.findFirst({
+        where: { emailAddress: email },
+        select: { id: true, deletedAt: true },
+      });
+
+      if (existing) {
+        console.warn(`[createSystemMailboxRecords] skipping ${email} — already exists (id=${existing.id}, deleted=${!!existing.deletedAt})`);
+        skippedCount++;
+        continue;
+      }
+
+      await tx.mailbox.create({
+        data: {
+          emailAddress: email,
+          provider: "COLD_INFRA",
+          status: "PENDING",
+          isSystem: true,
+          domainId,
+          virtualProfileId: vp.id,
+          password: randomBytes(16).toString("hex"),
+        },
+      });
+      createdCount++;
+    }
+
+    // Mark the provision as having system mailboxes created
+    await tx.coldInfraProvision.update({
+      where: { id: provisionId },
+      data: { systemMailboxesCreated: true },
+    });
+
+    return { createdCount, skippedCount };
+  });
 }

@@ -67,6 +67,7 @@ export async function findActiveMailboxesForSpamTest(userId: string) {
   return prisma.mailbox.findMany({
     where: {
       deletedAt: null,
+      isSystem: false,
       status: { not: "DISABLED" },
       domain: { customer: { userId } },
     },
@@ -240,6 +241,7 @@ export async function findUntestedMailboxesForToday(userId: string) {
   return prisma.mailbox.findMany({
     where: {
       deletedAt: null,
+      isSystem: false,
       status: "ACTIVE",
       domain: { customer: { userId }, deletedAt: null },
       spamTests: {

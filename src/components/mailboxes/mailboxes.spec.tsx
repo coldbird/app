@@ -542,6 +542,7 @@ function makeMailboxRow(overrides: Record<string, unknown> = {}) {
     provider: "GSUITE",
     status: "ACTIVE",
     isAdmin: false,
+    isSystem: false,
     domainId: "d-1",
     virtualProfileId: "vp-1",
     smtpHost: "smtp.acme.com",

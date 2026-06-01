@@ -60,6 +60,7 @@ export type MailboxMinAggregateOutputType = {
   virtualProfileId: string | null
   warmupStrategyId: string | null
   isAdmin: boolean | null
+  isSystem: boolean | null
   smtpHost: string | null
   smtpPort: number | null
   smtpUsername: string | null
@@ -110,6 +111,7 @@ export type MailboxMaxAggregateOutputType = {
   virtualProfileId: string | null
   warmupStrategyId: string | null
   isAdmin: boolean | null
+  isSystem: boolean | null
   smtpHost: string | null
   smtpPort: number | null
   smtpUsername: string | null
@@ -160,6 +162,7 @@ export type MailboxCountAggregateOutputType = {
   virtualProfileId: number
   warmupStrategyId: number
   isAdmin: number
+  isSystem: number
   smtpHost: number
   smtpPort: number
   smtpUsername: number
@@ -236,6 +239,7 @@ export type MailboxMinAggregateInputType = {
   virtualProfileId?: true
   warmupStrategyId?: true
   isAdmin?: true
+  isSystem?: true
   smtpHost?: true
   smtpPort?: true
   smtpUsername?: true
@@ -286,6 +290,7 @@ export type MailboxMaxAggregateInputType = {
   virtualProfileId?: true
   warmupStrategyId?: true
   isAdmin?: true
+  isSystem?: true
   smtpHost?: true
   smtpPort?: true
   smtpUsername?: true
@@ -336,6 +341,7 @@ export type MailboxCountAggregateInputType = {
   virtualProfileId?: true
   warmupStrategyId?: true
   isAdmin?: true
+  isSystem?: true
   smtpHost?: true
   smtpPort?: true
   smtpUsername?: true
@@ -473,6 +479,7 @@ export type MailboxGroupByOutputType = {
   virtualProfileId: string
   warmupStrategyId: string | null
   isAdmin: boolean
+  isSystem: boolean
   smtpHost: string | null
   smtpPort: number | null
   smtpUsername: string | null
@@ -546,6 +553,7 @@ export type MailboxWhereInput = {
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   isAdmin?: Prisma.BoolFilter<"Mailbox"> | boolean
+  isSystem?: Prisma.BoolFilter<"Mailbox"> | boolean
   smtpHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -604,6 +612,7 @@ export type MailboxOrderByWithRelationInput = {
   virtualProfileId?: Prisma.SortOrder
   warmupStrategyId?: Prisma.SortOrderInput | Prisma.SortOrder
   isAdmin?: Prisma.SortOrder
+  isSystem?: Prisma.SortOrder
   smtpHost?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpPort?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpUsername?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -665,6 +674,7 @@ export type MailboxWhereUniqueInput = Prisma.AtLeast<{
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   isAdmin?: Prisma.BoolFilter<"Mailbox"> | boolean
+  isSystem?: Prisma.BoolFilter<"Mailbox"> | boolean
   smtpHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -723,6 +733,7 @@ export type MailboxOrderByWithAggregationInput = {
   virtualProfileId?: Prisma.SortOrder
   warmupStrategyId?: Prisma.SortOrderInput | Prisma.SortOrder
   isAdmin?: Prisma.SortOrder
+  isSystem?: Prisma.SortOrder
   smtpHost?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpPort?: Prisma.SortOrderInput | Prisma.SortOrder
   smtpUsername?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -781,6 +792,7 @@ export type MailboxScalarWhereWithAggregatesInput = {
   virtualProfileId?: Prisma.StringWithAggregatesFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
   isAdmin?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
+  isSystem?: Prisma.BoolWithAggregatesFilter<"Mailbox"> | boolean
   smtpHost?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
   smtpPort?: Prisma.IntNullableWithAggregatesFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableWithAggregatesFilter<"Mailbox"> | string | null
@@ -828,6 +840,7 @@ export type MailboxCreateInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -886,6 +899,7 @@ export type MailboxUncheckedCreateInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -938,6 +952,7 @@ export type MailboxUpdateInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -996,6 +1011,7 @@ export type MailboxUncheckedUpdateInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1051,6 +1067,7 @@ export type MailboxCreateManyInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1098,6 +1115,7 @@ export type MailboxUpdateManyMutationInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1148,6 +1166,7 @@ export type MailboxUncheckedUpdateManyInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1208,6 +1227,7 @@ export type MailboxCountOrderByAggregateInput = {
   virtualProfileId?: Prisma.SortOrder
   warmupStrategyId?: Prisma.SortOrder
   isAdmin?: Prisma.SortOrder
+  isSystem?: Prisma.SortOrder
   smtpHost?: Prisma.SortOrder
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
@@ -1270,6 +1290,7 @@ export type MailboxMaxOrderByAggregateInput = {
   virtualProfileId?: Prisma.SortOrder
   warmupStrategyId?: Prisma.SortOrder
   isAdmin?: Prisma.SortOrder
+  isSystem?: Prisma.SortOrder
   smtpHost?: Prisma.SortOrder
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
@@ -1320,6 +1341,7 @@ export type MailboxMinOrderByAggregateInput = {
   virtualProfileId?: Prisma.SortOrder
   warmupStrategyId?: Prisma.SortOrder
   isAdmin?: Prisma.SortOrder
+  isSystem?: Prisma.SortOrder
   smtpHost?: Prisma.SortOrder
   smtpPort?: Prisma.SortOrder
   smtpUsername?: Prisma.SortOrder
@@ -1600,6 +1622,7 @@ export type MailboxCreateWithoutDomainInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1656,6 +1679,7 @@ export type MailboxUncheckedCreateWithoutDomainInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1740,6 +1764,7 @@ export type MailboxScalarWhereInput = {
   virtualProfileId?: Prisma.StringFilter<"Mailbox"> | string
   warmupStrategyId?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   isAdmin?: Prisma.BoolFilter<"Mailbox"> | boolean
+  isSystem?: Prisma.BoolFilter<"Mailbox"> | boolean
   smtpHost?: Prisma.StringNullableFilter<"Mailbox"> | string | null
   smtpPort?: Prisma.IntNullableFilter<"Mailbox"> | number | null
   smtpUsername?: Prisma.StringNullableFilter<"Mailbox"> | string | null
@@ -1787,6 +1812,7 @@ export type MailboxCreateWithoutVirtualProfileInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1843,6 +1869,7 @@ export type MailboxUncheckedCreateWithoutVirtualProfileInput = {
   domainId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1921,6 +1948,7 @@ export type MailboxCreateWithoutSequencerMailboxesInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -1978,6 +2006,7 @@ export type MailboxUncheckedCreateWithoutSequencerMailboxesInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2045,6 +2074,7 @@ export type MailboxUpdateWithoutSequencerMailboxesInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2102,6 +2132,7 @@ export type MailboxUncheckedUpdateWithoutSequencerMailboxesInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2153,6 +2184,7 @@ export type MailboxCreateWithoutWarmupStrategyInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2209,6 +2241,7 @@ export type MailboxUncheckedCreateWithoutWarmupStrategyInput = {
   domainId: string
   virtualProfileId: string
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2287,6 +2320,7 @@ export type MailboxCreateWithoutHealthSnapshotsInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2344,6 +2378,7 @@ export type MailboxUncheckedCreateWithoutHealthSnapshotsInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2411,6 +2446,7 @@ export type MailboxUpdateWithoutHealthSnapshotsInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2468,6 +2504,7 @@ export type MailboxUncheckedUpdateWithoutHealthSnapshotsInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2519,6 +2556,7 @@ export type MailboxCreateWithoutDailySummariesInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2576,6 +2614,7 @@ export type MailboxUncheckedCreateWithoutDailySummariesInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2643,6 +2682,7 @@ export type MailboxUpdateWithoutDailySummariesInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2700,6 +2740,7 @@ export type MailboxUncheckedUpdateWithoutDailySummariesInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2751,6 +2792,7 @@ export type MailboxCreateWithoutBookingsInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2808,6 +2850,7 @@ export type MailboxUncheckedCreateWithoutBookingsInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -2875,6 +2918,7 @@ export type MailboxUpdateWithoutBookingsInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2932,6 +2976,7 @@ export type MailboxUncheckedUpdateWithoutBookingsInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2983,6 +3028,7 @@ export type MailboxCreateWithoutSpamTestsInput = {
   provider: $Enums.MailboxProvider
   status?: $Enums.MailboxStatus
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -3040,6 +3086,7 @@ export type MailboxUncheckedCreateWithoutSpamTestsInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -3107,6 +3154,7 @@ export type MailboxUpdateWithoutSpamTestsInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3164,6 +3212,7 @@ export type MailboxUncheckedUpdateWithoutSpamTestsInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3217,6 +3266,7 @@ export type MailboxCreateManyDomainInput = {
   virtualProfileId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -3264,6 +3314,7 @@ export type MailboxUpdateWithoutDomainInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3320,6 +3371,7 @@ export type MailboxUncheckedUpdateWithoutDomainInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3374,6 +3426,7 @@ export type MailboxUncheckedUpdateManyWithoutDomainInput = {
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3423,6 +3476,7 @@ export type MailboxCreateManyVirtualProfileInput = {
   domainId: string
   warmupStrategyId?: string | null
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -3470,6 +3524,7 @@ export type MailboxUpdateWithoutVirtualProfileInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3526,6 +3581,7 @@ export type MailboxUncheckedUpdateWithoutVirtualProfileInput = {
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3580,6 +3636,7 @@ export type MailboxUncheckedUpdateManyWithoutVirtualProfileInput = {
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   warmupStrategyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3629,6 +3686,7 @@ export type MailboxCreateManyWarmupStrategyInput = {
   domainId: string
   virtualProfileId: string
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: string | null
   smtpPort?: number | null
   smtpUsername?: string | null
@@ -3676,6 +3734,7 @@ export type MailboxUpdateWithoutWarmupStrategyInput = {
   provider?: Prisma.EnumMailboxProviderFieldUpdateOperationsInput | $Enums.MailboxProvider
   status?: Prisma.EnumMailboxStatusFieldUpdateOperationsInput | $Enums.MailboxStatus
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3732,6 +3791,7 @@ export type MailboxUncheckedUpdateWithoutWarmupStrategyInput = {
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3786,6 +3846,7 @@ export type MailboxUncheckedUpdateManyWithoutWarmupStrategyInput = {
   domainId?: Prisma.StringFieldUpdateOperationsInput | string
   virtualProfileId?: Prisma.StringFieldUpdateOperationsInput | string
   isAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isSystem?: Prisma.BoolFieldUpdateOperationsInput | boolean
   smtpHost?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   smtpPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   smtpUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3903,6 +3964,7 @@ export type MailboxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   virtualProfileId?: boolean
   warmupStrategyId?: boolean
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: boolean
   smtpPort?: boolean
   smtpUsername?: boolean
@@ -3962,6 +4024,7 @@ export type MailboxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   virtualProfileId?: boolean
   warmupStrategyId?: boolean
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: boolean
   smtpPort?: boolean
   smtpUsername?: boolean
@@ -4015,6 +4078,7 @@ export type MailboxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   virtualProfileId?: boolean
   warmupStrategyId?: boolean
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: boolean
   smtpPort?: boolean
   smtpUsername?: boolean
@@ -4068,6 +4132,7 @@ export type MailboxSelectScalar = {
   virtualProfileId?: boolean
   warmupStrategyId?: boolean
   isAdmin?: boolean
+  isSystem?: boolean
   smtpHost?: boolean
   smtpPort?: boolean
   smtpUsername?: boolean
@@ -4108,7 +4173,7 @@ export type MailboxSelectScalar = {
   deletedAt?: boolean
 }
 
-export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "oauthAccessToken" | "oauthRefreshToken" | "oauthTokenExpiresAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "degradationReason" | "connectionError" | "lastConnectionCheck" | "senderUsernameCreated" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
+export type MailboxOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "emailAddress" | "password" | "provider" | "status" | "domainId" | "virtualProfileId" | "warmupStrategyId" | "isAdmin" | "isSystem" | "smtpHost" | "smtpPort" | "smtpUsername" | "smtpPassword" | "imapHost" | "imapPort" | "imapUsername" | "imapPassword" | "appPassword" | "totpSecret" | "adminNotes" | "adminConfirmed" | "adminConfirmedAt" | "warmupDailyLimit" | "warmupIncrementPerDay" | "warmupDisableSlowRamp" | "warmupWeekdaysOnly" | "warmupReadEmulation" | "warmupCustomTrackingDomain" | "warmupOpenRate" | "warmupReplyRate" | "warmupSpamProtection" | "warmupMarkImportant" | "warmupHasOverrides" | "oauthAccessToken" | "oauthRefreshToken" | "oauthTokenExpiresAt" | "healthScore" | "isDegraded" | "lastHealthCheck" | "degradedAt" | "degradationReason" | "connectionError" | "lastConnectionCheck" | "senderUsernameCreated" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["mailbox"]>
 export type MailboxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domain?: boolean | Prisma.DomainDefaultArgs<ExtArgs>
   virtualProfile?: boolean | Prisma.VirtualProfileDefaultArgs<ExtArgs>
@@ -4153,6 +4218,7 @@ export type $MailboxPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     virtualProfileId: string
     warmupStrategyId: string | null
     isAdmin: boolean
+    isSystem: boolean
     smtpHost: string | null
     smtpPort: number | null
     smtpUsername: string | null
@@ -4631,6 +4697,7 @@ export interface MailboxFieldRefs {
   readonly virtualProfileId: Prisma.FieldRef<"Mailbox", 'String'>
   readonly warmupStrategyId: Prisma.FieldRef<"Mailbox", 'String'>
   readonly isAdmin: Prisma.FieldRef<"Mailbox", 'Boolean'>
+  readonly isSystem: Prisma.FieldRef<"Mailbox", 'Boolean'>
   readonly smtpHost: Prisma.FieldRef<"Mailbox", 'String'>
   readonly smtpPort: Prisma.FieldRef<"Mailbox", 'Int'>
   readonly smtpUsername: Prisma.FieldRef<"Mailbox", 'String'>

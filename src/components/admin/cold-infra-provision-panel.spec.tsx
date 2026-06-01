@@ -17,6 +17,7 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     provider: "COLD_INFRA",
     status: "CREATED",
     isAdmin: false,
+    isSystem: false,
     appPassword: null,
     totpSecret: null,
     oauthAccessToken: null,
@@ -55,6 +56,7 @@ const completedProvision = {
   stepLog: [],
   errorMessage: null,
   verificationRecords: null,
+  systemMailboxesCreated: false,
 };
 
 // ── humanizeError unit tests ──────────────────────────────────

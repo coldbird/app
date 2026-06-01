@@ -170,6 +170,7 @@ export async function findAdminMailboxById(id: string) {
       provider: true,
       status: true,
       isAdmin: true,
+      isSystem: true,
       appPassword: true,
       totpSecret: true,
       smtpHost: true,

@@ -524,6 +524,7 @@ model Mailbox {
   virtualProfileId String
   warmupStrategyId String? // per-mailbox strategy override
   isAdmin          Boolean @default(false)
+  isSystem         Boolean @default(false)  // auto-created system mailbox (bounce/postmaster/noreply-dmarc)
 
   // SMTP-specific fields
   smtpHost     String?
@@ -1108,6 +1109,8 @@ model ColdInfraProvision {
   stepLog      Json?
   errorMessage String?  @db.Text
   failedStep   String?
+
+  systemMailboxesCreated Boolean @default(false)  // true once bounce/postmaster/noreply-dmarc DB rows exist
 
   startedAt   DateTime?
   completedAt DateTime?

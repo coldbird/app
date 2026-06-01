@@ -449,6 +449,7 @@ function makeMailbox(overrides: Partial<AdminMailboxRow> = {}): AdminMailboxRow 
     provider: "GSUITE",
     status: "PENDING",
     isAdmin: false,
+    isSystem: false,
     appPassword: "app-pw",
     totpSecret: "JBSWY3DPEHPK3PXP",
     oauthAccessToken: null,

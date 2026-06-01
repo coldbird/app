@@ -15,7 +15,14 @@ const mockPrisma = {
   },
   mailbox: {
     findMany: jest.fn<any>(),
+    findFirst: jest.fn<any>(),
+    create: jest.fn<any>(),
   },
+  virtualProfile: {
+    findFirst: jest.fn<any>(),
+    create: jest.fn<any>(),
+  },
+  $transaction: jest.fn<any>(),
 };
 
 jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
@@ -32,6 +39,9 @@ import {
   markColdInfraCompleted,
   findDomainsEligibleForAutoProvision,
   findPendingColdInfraMailboxIdsByDomain,
+  markSystemMailboxesCreated,
+  createSystemMailboxRecords,
+  SYSTEM_LOCAL_PARTS,
   type StepLogEntry,
 } from "./cold-infra.repository";
 
@@ -346,5 +356,132 @@ describe("findPendingColdInfraMailboxIdsByDomain", () => {
     mockPrisma.mailbox.findMany.mockResolvedValue([]);
     const result = await findPendingColdInfraMailboxIdsByDomain("dom-99");
     expect(result).toEqual([]);
+  });
+});
+
+// ─── markSystemMailboxesCreated ──────────────────────────────────────────────
+
+describe("markSystemMailboxesCreated", () => {
+  it("sets systemMailboxesCreated to true on the provision", async () => {
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    await markSystemMailboxesCreated("prov-1");
+
+    expect(mockPrisma.coldInfraProvision.update).toHaveBeenCalledWith({
+      where: { id: "prov-1" },
+      data: { systemMailboxesCreated: true },
+    });
+  });
+});
+
+// ─── createSystemMailboxRecords ──────────────────────────────────────────────
+
+describe("createSystemMailboxRecords", () => {
+  const input = {
+    provisionId: "prov-1",
+    customerId: "cust-1",
+    domainId: "dom-1",
+    domainName: "send.example.com",
+  };
+
+  it("creates 3 mailboxes and 1 VP on first call", async () => {
+    // $transaction passes the prisma client through — we simulate it running the callback
+    mockPrisma.$transaction.mockImplementation(async (cb: (tx: typeof mockPrisma) => Promise<unknown>) => cb(mockPrisma));
+    // No existing VP
+    mockPrisma.virtualProfile.findFirst.mockResolvedValue(null);
+    mockPrisma.virtualProfile.create.mockResolvedValue({ id: "vp-sys" });
+    // No existing mailboxes
+    mockPrisma.mailbox.findFirst.mockResolvedValue(null);
+    mockPrisma.mailbox.create.mockResolvedValue({ id: "mb-new" });
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    const result = await createSystemMailboxRecords(input);
+
+    expect(result).toEqual({ createdCount: 3, skippedCount: 0 });
+    // VP created once
+    expect(mockPrisma.virtualProfile.create).toHaveBeenCalledTimes(1);
+    expect(mockPrisma.virtualProfile.create).toHaveBeenCalledWith({
+      data: { customerId: "cust-1", firstName: "System", lastName: "Mailbox" },
+    });
+    // 3 mailbox creates
+    expect(mockPrisma.mailbox.create).toHaveBeenCalledTimes(3);
+    for (const localPart of SYSTEM_LOCAL_PARTS) {
+      expect(mockPrisma.mailbox.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          emailAddress: `${localPart}@send.example.com`,
+          provider: "COLD_INFRA",
+          status: "PENDING",
+          isSystem: true,
+          domainId: "dom-1",
+          virtualProfileId: "vp-sys",
+        }),
+      });
+    }
+    // systemMailboxesCreated flag set
+    expect(mockPrisma.coldInfraProvision.update).toHaveBeenCalledWith({
+      where: { id: "prov-1" },
+      data: { systemMailboxesCreated: true },
+    });
+  });
+
+  it("reuses existing VP when one already exists for the customer", async () => {
+    mockPrisma.$transaction.mockImplementation(async (cb: (tx: typeof mockPrisma) => Promise<unknown>) => cb(mockPrisma));
+    mockPrisma.virtualProfile.findFirst.mockResolvedValue({ id: "vp-existing" });
+    mockPrisma.mailbox.findFirst.mockResolvedValue(null);
+    mockPrisma.mailbox.create.mockResolvedValue({ id: "mb-new" });
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    await createSystemMailboxRecords(input);
+
+    expect(mockPrisma.virtualProfile.create).not.toHaveBeenCalled();
+    expect(mockPrisma.mailbox.create).toHaveBeenCalledTimes(3);
+    // All 3 use the existing VP
+    for (const call of mockPrisma.mailbox.create.mock.calls) {
+      expect((call as [{ data: { virtualProfileId: string } }])[0].data.virtualProfileId).toBe("vp-existing");
+    }
+  });
+
+  it("skips mailbox when email already exists (active)", async () => {
+    mockPrisma.$transaction.mockImplementation(async (cb: (tx: typeof mockPrisma) => Promise<unknown>) => cb(mockPrisma));
+    mockPrisma.virtualProfile.findFirst.mockResolvedValue({ id: "vp-sys" });
+    // bounce@ already exists, others don't
+    mockPrisma.mailbox.findFirst
+      .mockResolvedValueOnce({ id: "existing-bounce", deletedAt: null })
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
+    mockPrisma.mailbox.create.mockResolvedValue({ id: "mb-new" });
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    const result = await createSystemMailboxRecords(input);
+
+    expect(result).toEqual({ createdCount: 2, skippedCount: 1 });
+    expect(mockPrisma.mailbox.create).toHaveBeenCalledTimes(2);
+  });
+
+  it("skips mailbox when a soft-deleted row exists with that email", async () => {
+    mockPrisma.$transaction.mockImplementation(async (cb: (tx: typeof mockPrisma) => Promise<unknown>) => cb(mockPrisma));
+    mockPrisma.virtualProfile.findFirst.mockResolvedValue({ id: "vp-sys" });
+    // All 3 exist as soft-deleted
+    mockPrisma.mailbox.findFirst.mockResolvedValue({ id: "deleted-mb", deletedAt: new Date() });
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    const result = await createSystemMailboxRecords(input);
+
+    expect(result).toEqual({ createdCount: 0, skippedCount: 3 });
+    expect(mockPrisma.mailbox.create).not.toHaveBeenCalled();
+  });
+
+  it("sets systemMailboxesCreated even when all are skipped", async () => {
+    mockPrisma.$transaction.mockImplementation(async (cb: (tx: typeof mockPrisma) => Promise<unknown>) => cb(mockPrisma));
+    mockPrisma.virtualProfile.findFirst.mockResolvedValue({ id: "vp-sys" });
+    mockPrisma.mailbox.findFirst.mockResolvedValue({ id: "existing", deletedAt: null });
+    mockPrisma.coldInfraProvision.update.mockResolvedValue({});
+
+    await createSystemMailboxRecords(input);
+
+    expect(mockPrisma.coldInfraProvision.update).toHaveBeenCalledWith({
+      where: { id: "prov-1" },
+      data: { systemMailboxesCreated: true },
+    });
   });
 });

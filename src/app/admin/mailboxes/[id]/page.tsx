@@ -33,6 +33,7 @@ export default async function AdminMailboxDetailPage({
         stepLog: rawProvision.stepLog,
         errorMessage: rawProvision.errorMessage,
         verificationRecords: rawProvision.verificationRecords as Record<string, unknown> | null,
+        systemMailboxesCreated: rawProvision.systemMailboxesCreated,
       }
     : null;
 
