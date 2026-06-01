@@ -224,6 +224,7 @@ export type UserWhereInput = {
   impersonationTokens?: Prisma.ImpersonationTokenListRelationFilter
   labels?: Prisma.UserLabelListRelationFilter
   adminNotes?: Prisma.AdminNoteListRelationFilter
+  mailboxExportPresets?: Prisma.MailboxExportPresetListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -253,6 +254,7 @@ export type UserOrderByWithRelationInput = {
   impersonationTokens?: Prisma.ImpersonationTokenOrderByRelationAggregateInput
   labels?: Prisma.UserLabelOrderByRelationAggregateInput
   adminNotes?: Prisma.AdminNoteOrderByRelationAggregateInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -285,6 +287,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   impersonationTokens?: Prisma.ImpersonationTokenListRelationFilter
   labels?: Prisma.UserLabelListRelationFilter
   adminNotes?: Prisma.AdminNoteListRelationFilter
+  mailboxExportPresets?: Prisma.MailboxExportPresetListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -342,6 +345,7 @@ export type UserCreateInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -371,6 +375,7 @@ export type UserUncheckedCreateInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -400,6 +405,7 @@ export type UserUpdateInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -429,6 +435,7 @@ export type UserUncheckedUpdateInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -770,6 +777,20 @@ export type UserUpdateOneRequiredWithoutAdminNotesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAdminNotesInput, Prisma.UserUpdateWithoutAdminNotesInput>, Prisma.UserUncheckedUpdateWithoutAdminNotesInput>
 }
 
+export type UserCreateNestedOneWithoutMailboxExportPresetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedCreateWithoutMailboxExportPresetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMailboxExportPresetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMailboxExportPresetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedCreateWithoutMailboxExportPresetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMailboxExportPresetsInput
+  upsert?: Prisma.UserUpsertWithoutMailboxExportPresetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMailboxExportPresetsInput, Prisma.UserUpdateWithoutMailboxExportPresetsInput>, Prisma.UserUncheckedUpdateWithoutMailboxExportPresetsInput>
+}
+
 export type UserCreateWithoutAccountsInput = {
   id?: string
   name?: string | null
@@ -796,6 +817,7 @@ export type UserCreateWithoutAccountsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -824,6 +846,7 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -868,6 +891,7 @@ export type UserUpdateWithoutAccountsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -896,6 +920,7 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -924,6 +949,7 @@ export type UserCreateWithoutSessionsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -952,6 +978,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -996,6 +1023,7 @@ export type UserUpdateWithoutSessionsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1024,6 +1052,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEmailChangeTokensInput = {
@@ -1052,6 +1081,7 @@ export type UserCreateWithoutEmailChangeTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
@@ -1080,6 +1110,7 @@ export type UserUncheckedCreateWithoutEmailChangeTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEmailChangeTokensInput = {
@@ -1124,6 +1155,7 @@ export type UserUpdateWithoutEmailChangeTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
@@ -1152,6 +1184,7 @@ export type UserUncheckedUpdateWithoutEmailChangeTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutImpersonationTokensInput = {
@@ -1180,6 +1213,7 @@ export type UserCreateWithoutImpersonationTokensInput = {
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutImpersonationTokensInput = {
@@ -1208,6 +1242,7 @@ export type UserUncheckedCreateWithoutImpersonationTokensInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutImpersonationTokensInput = {
@@ -1252,6 +1287,7 @@ export type UserUpdateWithoutImpersonationTokensInput = {
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutImpersonationTokensInput = {
@@ -1280,6 +1316,7 @@ export type UserUncheckedUpdateWithoutImpersonationTokensInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDnsEditTokensInput = {
@@ -1308,6 +1345,7 @@ export type UserCreateWithoutDnsEditTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDnsEditTokensInput = {
@@ -1336,6 +1374,7 @@ export type UserUncheckedCreateWithoutDnsEditTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDnsEditTokensInput = {
@@ -1380,6 +1419,7 @@ export type UserUpdateWithoutDnsEditTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
@@ -1408,6 +1448,7 @@ export type UserUncheckedUpdateWithoutDnsEditTokensInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOnboardingInput = {
@@ -1436,6 +1477,7 @@ export type UserCreateWithoutOnboardingInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOnboardingInput = {
@@ -1464,6 +1506,7 @@ export type UserUncheckedCreateWithoutOnboardingInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOnboardingInput = {
@@ -1508,6 +1551,7 @@ export type UserUpdateWithoutOnboardingInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOnboardingInput = {
@@ -1536,6 +1580,7 @@ export type UserUncheckedUpdateWithoutOnboardingInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCustomersInput = {
@@ -1564,6 +1609,7 @@ export type UserCreateWithoutCustomersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCustomersInput = {
@@ -1592,6 +1638,7 @@ export type UserUncheckedCreateWithoutCustomersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCustomersInput = {
@@ -1636,6 +1683,7 @@ export type UserUpdateWithoutCustomersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCustomersInput = {
@@ -1664,6 +1712,7 @@ export type UserUncheckedUpdateWithoutCustomersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSequencersInput = {
@@ -1692,6 +1741,7 @@ export type UserCreateWithoutSequencersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSequencersInput = {
@@ -1720,6 +1770,7 @@ export type UserUncheckedCreateWithoutSequencersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSequencersInput = {
@@ -1764,6 +1815,7 @@ export type UserUpdateWithoutSequencersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSequencersInput = {
@@ -1792,6 +1844,7 @@ export type UserUncheckedUpdateWithoutSequencersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWarmupStrategiesInput = {
@@ -1820,6 +1873,7 @@ export type UserCreateWithoutWarmupStrategiesInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
@@ -1848,6 +1902,7 @@ export type UserUncheckedCreateWithoutWarmupStrategiesInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWarmupStrategiesInput = {
@@ -1892,6 +1947,7 @@ export type UserUpdateWithoutWarmupStrategiesInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
@@ -1920,6 +1976,7 @@ export type UserUncheckedUpdateWithoutWarmupStrategiesInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutTagsInput = {
@@ -1948,6 +2005,7 @@ export type UserCreateWithoutTagsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutTagsInput = {
@@ -1976,6 +2034,7 @@ export type UserUncheckedCreateWithoutTagsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutTagsInput = {
@@ -2020,6 +2079,7 @@ export type UserUpdateWithoutTagsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTagsInput = {
@@ -2048,6 +2108,7 @@ export type UserUncheckedUpdateWithoutTagsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDomainProvidersInput = {
@@ -2076,6 +2137,7 @@ export type UserCreateWithoutDomainProvidersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDomainProvidersInput = {
@@ -2104,6 +2166,7 @@ export type UserUncheckedCreateWithoutDomainProvidersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDomainProvidersInput = {
@@ -2148,6 +2211,7 @@ export type UserUpdateWithoutDomainProvidersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomainProvidersInput = {
@@ -2176,6 +2240,7 @@ export type UserUncheckedUpdateWithoutDomainProvidersInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutHealthSettingsInput = {
@@ -2204,6 +2269,7 @@ export type UserCreateWithoutHealthSettingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutHealthSettingsInput = {
@@ -2232,6 +2298,7 @@ export type UserUncheckedCreateWithoutHealthSettingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutHealthSettingsInput = {
@@ -2276,6 +2343,7 @@ export type UserUpdateWithoutHealthSettingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHealthSettingsInput = {
@@ -2304,6 +2372,7 @@ export type UserUncheckedUpdateWithoutHealthSettingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBookingsInput = {
@@ -2332,6 +2401,7 @@ export type UserCreateWithoutBookingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookingsInput = {
@@ -2360,6 +2430,7 @@ export type UserUncheckedCreateWithoutBookingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookingsInput = {
@@ -2404,6 +2475,7 @@ export type UserUpdateWithoutBookingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookingsInput = {
@@ -2432,6 +2504,7 @@ export type UserUncheckedUpdateWithoutBookingsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSpamTestConfigInput = {
@@ -2460,6 +2533,7 @@ export type UserCreateWithoutSpamTestConfigInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSpamTestConfigInput = {
@@ -2488,6 +2562,7 @@ export type UserUncheckedCreateWithoutSpamTestConfigInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSpamTestConfigInput = {
@@ -2532,6 +2607,7 @@ export type UserUpdateWithoutSpamTestConfigInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpamTestConfigInput = {
@@ -2560,6 +2636,7 @@ export type UserUncheckedUpdateWithoutSpamTestConfigInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBillingProfileInput = {
@@ -2588,6 +2665,7 @@ export type UserCreateWithoutBillingProfileInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBillingProfileInput = {
@@ -2616,6 +2694,7 @@ export type UserUncheckedCreateWithoutBillingProfileInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBillingProfileInput = {
@@ -2660,6 +2739,7 @@ export type UserUpdateWithoutBillingProfileInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBillingProfileInput = {
@@ -2688,6 +2768,7 @@ export type UserUncheckedUpdateWithoutBillingProfileInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMonthlyBillsInput = {
@@ -2716,6 +2797,7 @@ export type UserCreateWithoutMonthlyBillsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMonthlyBillsInput = {
@@ -2744,6 +2826,7 @@ export type UserUncheckedCreateWithoutMonthlyBillsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMonthlyBillsInput = {
@@ -2788,6 +2871,7 @@ export type UserUpdateWithoutMonthlyBillsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonthlyBillsInput = {
@@ -2816,6 +2900,7 @@ export type UserUncheckedUpdateWithoutMonthlyBillsInput = {
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLabelsInput = {
@@ -2844,6 +2929,7 @@ export type UserCreateWithoutLabelsInput = {
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLabelsInput = {
@@ -2872,6 +2958,7 @@ export type UserUncheckedCreateWithoutLabelsInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLabelsInput = {
@@ -2916,6 +3003,7 @@ export type UserUpdateWithoutLabelsInput = {
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLabelsInput = {
@@ -2944,6 +3032,7 @@ export type UserUncheckedUpdateWithoutLabelsInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAdminNotesInput = {
@@ -2972,6 +3061,7 @@ export type UserCreateWithoutAdminNotesInput = {
   monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
   impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAdminNotesInput = {
@@ -3000,6 +3090,7 @@ export type UserUncheckedCreateWithoutAdminNotesInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
   labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAdminNotesInput = {
@@ -3044,6 +3135,7 @@ export type UserUpdateWithoutAdminNotesInput = {
   monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
   impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdminNotesInput = {
@@ -3072,6 +3164,139 @@ export type UserUncheckedUpdateWithoutAdminNotesInput = {
   monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
   impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
   labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
+  mailboxExportPresets?: Prisma.MailboxExportPresetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutMailboxExportPresetsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutUserInput
+  tags?: Prisma.TagCreateNestedManyWithoutUserInput
+  spamTestConfig?: Prisma.SpamTestConfigCreateNestedOneWithoutUserInput
+  billingProfile?: Prisma.BillingProfileCreateNestedOneWithoutUserInput
+  monthlyBills?: Prisma.MonthlyBillCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenCreateNestedManyWithoutUserInput
+  labels?: Prisma.UserLabelCreateNestedManyWithoutUserInput
+  adminNotes?: Prisma.AdminNoteCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMailboxExportPresetsInput = {
+  id?: string
+  name?: string | null
+  email: string
+  emailVerified?: Date | string | null
+  password?: string | null
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutUserInput
+  sequencers?: Prisma.SequencerUncheckedCreateNestedManyWithoutUserInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedCreateNestedManyWithoutUserInput
+  domainProviders?: Prisma.DomainProviderUncheckedCreateNestedManyWithoutUserInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedCreateNestedManyWithoutUserInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedCreateNestedManyWithoutUserInput
+  onboarding?: Prisma.UserOnboardingUncheckedCreateNestedOneWithoutUserInput
+  healthSettings?: Prisma.HealthSettingsUncheckedCreateNestedOneWithoutUserInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutUserInput
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutUserInput
+  spamTestConfig?: Prisma.SpamTestConfigUncheckedCreateNestedOneWithoutUserInput
+  billingProfile?: Prisma.BillingProfileUncheckedCreateNestedOneWithoutUserInput
+  monthlyBills?: Prisma.MonthlyBillUncheckedCreateNestedManyWithoutUserInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedCreateNestedManyWithoutUserInput
+  labels?: Prisma.UserLabelUncheckedCreateNestedManyWithoutUserInput
+  adminNotes?: Prisma.AdminNoteUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMailboxExportPresetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedCreateWithoutMailboxExportPresetsInput>
+}
+
+export type UserUpsertWithoutMailboxExportPresetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedUpdateWithoutMailboxExportPresetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedCreateWithoutMailboxExportPresetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMailboxExportPresetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMailboxExportPresetsInput, Prisma.UserUncheckedUpdateWithoutMailboxExportPresetsInput>
+}
+
+export type UserUpdateWithoutMailboxExportPresetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutUserNestedInput
+  tags?: Prisma.TagUpdateManyWithoutUserNestedInput
+  spamTestConfig?: Prisma.SpamTestConfigUpdateOneWithoutUserNestedInput
+  billingProfile?: Prisma.BillingProfileUpdateOneWithoutUserNestedInput
+  monthlyBills?: Prisma.MonthlyBillUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUpdateManyWithoutUserNestedInput
+  labels?: Prisma.UserLabelUpdateManyWithoutUserNestedInput
+  adminNotes?: Prisma.AdminNoteUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMailboxExportPresetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutUserNestedInput
+  sequencers?: Prisma.SequencerUncheckedUpdateManyWithoutUserNestedInput
+  warmupStrategies?: Prisma.WarmupStrategyUncheckedUpdateManyWithoutUserNestedInput
+  domainProviders?: Prisma.DomainProviderUncheckedUpdateManyWithoutUserNestedInput
+  dnsEditTokens?: Prisma.DnsEditTokenUncheckedUpdateManyWithoutUserNestedInput
+  emailChangeTokens?: Prisma.EmailChangeTokenUncheckedUpdateManyWithoutUserNestedInput
+  onboarding?: Prisma.UserOnboardingUncheckedUpdateOneWithoutUserNestedInput
+  healthSettings?: Prisma.HealthSettingsUncheckedUpdateOneWithoutUserNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutUserNestedInput
+  tags?: Prisma.TagUncheckedUpdateManyWithoutUserNestedInput
+  spamTestConfig?: Prisma.SpamTestConfigUncheckedUpdateOneWithoutUserNestedInput
+  billingProfile?: Prisma.BillingProfileUncheckedUpdateOneWithoutUserNestedInput
+  monthlyBills?: Prisma.MonthlyBillUncheckedUpdateManyWithoutUserNestedInput
+  impersonationTokens?: Prisma.ImpersonationTokenUncheckedUpdateManyWithoutUserNestedInput
+  labels?: Prisma.UserLabelUncheckedUpdateManyWithoutUserNestedInput
+  adminNotes?: Prisma.AdminNoteUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3094,6 +3319,7 @@ export type UserCountOutputType = {
   impersonationTokens: number
   labels: number
   adminNotes: number
+  mailboxExportPresets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3111,6 +3337,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   impersonationTokens?: boolean | UserCountOutputTypeCountImpersonationTokensArgs
   labels?: boolean | UserCountOutputTypeCountLabelsArgs
   adminNotes?: boolean | UserCountOutputTypeCountAdminNotesArgs
+  mailboxExportPresets?: boolean | UserCountOutputTypeCountMailboxExportPresetsArgs
 }
 
 /**
@@ -3221,6 +3448,13 @@ export type UserCountOutputTypeCountAdminNotesArgs<ExtArgs extends runtime.Types
   where?: Prisma.AdminNoteWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMailboxExportPresetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MailboxExportPresetWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3249,6 +3483,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   impersonationTokens?: boolean | Prisma.User$impersonationTokensArgs<ExtArgs>
   labels?: boolean | Prisma.User$labelsArgs<ExtArgs>
   adminNotes?: boolean | Prisma.User$adminNotesArgs<ExtArgs>
+  mailboxExportPresets?: boolean | Prisma.User$mailboxExportPresetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3305,6 +3540,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   impersonationTokens?: boolean | Prisma.User$impersonationTokensArgs<ExtArgs>
   labels?: boolean | Prisma.User$labelsArgs<ExtArgs>
   adminNotes?: boolean | Prisma.User$adminNotesArgs<ExtArgs>
+  mailboxExportPresets?: boolean | Prisma.User$mailboxExportPresetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3331,6 +3567,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     impersonationTokens: Prisma.$ImpersonationTokenPayload<ExtArgs>[]
     labels: Prisma.$UserLabelPayload<ExtArgs>[]
     adminNotes: Prisma.$AdminNotePayload<ExtArgs>[]
+    mailboxExportPresets: Prisma.$MailboxExportPresetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3753,6 +3990,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   impersonationTokens<T extends Prisma.User$impersonationTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$impersonationTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ImpersonationTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   labels<T extends Prisma.User$labelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$labelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserLabelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   adminNotes<T extends Prisma.User$adminNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$adminNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mailboxExportPresets<T extends Prisma.User$mailboxExportPresetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$mailboxExportPresetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MailboxExportPresetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4592,6 +4830,30 @@ export type User$adminNotesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.AdminNoteScalarFieldEnum | Prisma.AdminNoteScalarFieldEnum[]
+}
+
+/**
+ * User.mailboxExportPresets
+ */
+export type User$mailboxExportPresetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MailboxExportPreset
+   */
+  select?: Prisma.MailboxExportPresetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MailboxExportPreset
+   */
+  omit?: Prisma.MailboxExportPresetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MailboxExportPresetInclude<ExtArgs> | null
+  where?: Prisma.MailboxExportPresetWhereInput
+  orderBy?: Prisma.MailboxExportPresetOrderByWithRelationInput | Prisma.MailboxExportPresetOrderByWithRelationInput[]
+  cursor?: Prisma.MailboxExportPresetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MailboxExportPresetScalarFieldEnum | Prisma.MailboxExportPresetScalarFieldEnum[]
 }
 
 /**

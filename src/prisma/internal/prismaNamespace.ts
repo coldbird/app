@@ -417,7 +417,8 @@ export const ModelName = {
   Label: 'Label',
   UserLabel: 'UserLabel',
   ColdInfraProvision: 'ColdInfraProvision',
-  AdminNote: 'AdminNote'
+  AdminNote: 'AdminNote',
+  MailboxExportPreset: 'MailboxExportPreset'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence" | "label" | "userLabel" | "coldInfraProvision" | "adminNote"
+    modelProps: "user" | "account" | "session" | "verificationToken" | "passwordResetToken" | "emailChangeToken" | "impersonationToken" | "dnsEditToken" | "userOnboarding" | "customer" | "domain" | "virtualProfile" | "mailbox" | "sequencer" | "sequencerMailbox" | "warmupStrategy" | "tag" | "domainProvider" | "mailboxHealthSnapshot" | "healthSettings" | "mailboxDailySummary" | "booking" | "bookingAttendee" | "spamTestConfig" | "spamTest" | "spamTestResult" | "seedEmailMxLookup" | "billingProfile" | "monthlyBill" | "invoiceSequence" | "label" | "userLabel" | "coldInfraProvision" | "adminNote" | "mailboxExportPreset"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2953,6 +2954,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MailboxExportPreset: {
+      payload: Prisma.$MailboxExportPresetPayload<ExtArgs>
+      fields: Prisma.MailboxExportPresetFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MailboxExportPresetFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MailboxExportPresetFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        findFirst: {
+          args: Prisma.MailboxExportPresetFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MailboxExportPresetFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        findMany: {
+          args: Prisma.MailboxExportPresetFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>[]
+        }
+        create: {
+          args: Prisma.MailboxExportPresetCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        createMany: {
+          args: Prisma.MailboxExportPresetCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MailboxExportPresetCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>[]
+        }
+        delete: {
+          args: Prisma.MailboxExportPresetDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        update: {
+          args: Prisma.MailboxExportPresetUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        deleteMany: {
+          args: Prisma.MailboxExportPresetDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MailboxExportPresetUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MailboxExportPresetUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>[]
+        }
+        upsert: {
+          args: Prisma.MailboxExportPresetUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MailboxExportPresetPayload>
+        }
+        aggregate: {
+          args: Prisma.MailboxExportPresetAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMailboxExportPreset>
+        }
+        groupBy: {
+          args: Prisma.MailboxExportPresetGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxExportPresetGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MailboxExportPresetCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MailboxExportPresetCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3641,6 +3716,22 @@ export const AdminNoteScalarFieldEnum = {
 export type AdminNoteScalarFieldEnum = (typeof AdminNoteScalarFieldEnum)[keyof typeof AdminNoteScalarFieldEnum]
 
 
+export const MailboxExportPresetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  config: 'config',
+  includeSystemMailboxes: 'includeSystemMailboxes',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MailboxExportPresetScalarFieldEnum = (typeof MailboxExportPresetScalarFieldEnum)[keyof typeof MailboxExportPresetScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4265,6 +4356,7 @@ export type GlobalOmitConfig = {
   userLabel?: Prisma.UserLabelOmit
   coldInfraProvision?: Prisma.ColdInfraProvisionOmit
   adminNote?: Prisma.AdminNoteOmit
+  mailboxExportPreset?: Prisma.MailboxExportPresetOmit
 }
 
 /* Types for Logging */

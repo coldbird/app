@@ -367,3 +367,62 @@ export async function findFirstMailboxProviderByDomain(domainId: string) {
     orderBy: { createdAt: "asc" },
   });
 }
+
+// ─── Export ─────────────────────────────────────────────────────────────
+
+import type { MailboxForExport } from "@/lib/csv-export/field-catalog";
+
+const MAILBOX_EXPORT_INCLUDE = {
+  domain: { select: { name: true, customer: { select: { name: true } } } },
+  virtualProfile: { select: { firstName: true, lastName: true, photoUrl: true } },
+} as const;
+
+const EXPORT_CAP = 10_000;
+
+export class ExportCapExceededError extends Error {
+  readonly count: number;
+  constructor(count: number) {
+    super(`Export limit exceeded: ${count} mailboxes (max ${EXPORT_CAP}).`);
+    this.name = "ExportCapExceededError";
+    this.count = count;
+  }
+}
+
+export interface ExportFilters extends MailboxListFilters {
+  readonly selectedIds?: readonly string[];
+  readonly includeSystem?: boolean;
+}
+
+export async function findMailboxesForExport(
+  filters: ExportFilters,
+): Promise<MailboxForExport[]> {
+  let where: Prisma.MailboxWhereInput;
+
+  if (filters.selectedIds && filters.selectedIds.length > 0) {
+    // Selection mode: ignore other filters, only scope by user + ids
+    where = {
+      ...notDeleted,
+      ...userScope(filters.userId),
+      id: { in: filters.selectedIds as string[] },
+    };
+  } else {
+    where = buildMailboxListWhere(filters);
+  }
+
+  // Exclude system mailboxes by default
+  if (!filters.includeSystem) {
+    where.isSystem = false;
+  }
+
+  // Count first to enforce cap
+  const count = await prisma.mailbox.count({ where });
+  if (count > EXPORT_CAP) {
+    throw new ExportCapExceededError(count);
+  }
+
+  return prisma.mailbox.findMany({
+    where,
+    include: MAILBOX_EXPORT_INCLUDE,
+    orderBy: { emailAddress: "asc" },
+  }) as Promise<MailboxForExport[]>;
+}

@@ -492,6 +492,10 @@ jest.mock("./mailbox-list-embedded", () => ({
   MailboxListEmbedded: () => <div data-testid="mailbox-list-embedded" />,
 }));
 
+jest.mock("./export/export-menu", () => ({
+  ExportMenu: () => <div data-testid="export-menu" />,
+}));
+
 // ── requireActual for direct component tests ──────────────────
 
 const { MailboxBulkBar: RealMailboxBulkBar } = jest.requireActual("./mailbox-bulk-bar") as any;

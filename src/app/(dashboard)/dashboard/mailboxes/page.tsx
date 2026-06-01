@@ -7,6 +7,7 @@ import {
 import { findDomainsWithFirstMailboxProvider } from "@/repositories/domain.repository";
 import { findAllVirtualProfiles } from "@/repositories/virtual-profile.repository";
 import { findAllCustomers } from "@/repositories/customer.repository";
+import { listPresets } from "@/repositories/mailbox-export-preset.repository";
 import { MailboxListClient } from "@/components/mailboxes/mailbox-list-client";
 import { serializeForClient } from "@/lib/utils";
 
@@ -54,7 +55,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
     isAdmin: isAdmin !== null ? isAdmin : undefined,
   };
 
-  const [result, statusCounts, domainsWithProvider, profiles, customers] = await Promise.all([
+  const [result, statusCounts, domainsWithProvider, profiles, customers, presets] = await Promise.all([
     findMailboxesPaginated({ ...filters, page }),
     countMailboxesByStatusGroup({
       userId,
@@ -67,6 +68,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
     findDomainsWithFirstMailboxProvider(userId),
     findAllVirtualProfiles(userId),
     findAllCustomers(userId),
+    listPresets(userId),
   ]);
 
   return (
@@ -100,6 +102,7 @@ export default async function MailboxesPage({ searchParams }: MailboxesPageProps
               customerId: p.customerId,
             })),
           )}
+          presets={serializeForClient(presets)}
         />
       </div>
     </div>

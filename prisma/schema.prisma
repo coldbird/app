@@ -228,6 +228,7 @@ model User {
   impersonationTokens ImpersonationToken[]
   labels              UserLabel[]
   adminNotes          AdminNote[]
+  mailboxExportPresets MailboxExportPreset[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1136,4 +1137,23 @@ model AdminNote {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model MailboxExportPreset {
+  id                    String    @id @default(cuid())
+  userId                String
+  name                  String
+  description           String?   @db.Text
+  config                Json
+  includeSystemMailboxes Boolean   @default(false)
+  lastUsedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  deletedAt             DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@index([deletedAt])
 }

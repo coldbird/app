@@ -57,6 +57,9 @@ jest.mock("@/repositories/admin.repository", () => ({
   countAdminMailboxesByStatus: jest.fn<any>(),
   findAdminDomainsForFilter: jest.fn<any>(),
 }));
+jest.mock("@/repositories/mailbox-export-preset.repository", () => ({
+  listPresets: jest.fn<any>().mockResolvedValue([]),
+}));
 
 /* ── Service mocks ─────────────────────────────────────────────────────── */
 jest.mock("@/services/health-dashboard.service", () => ({

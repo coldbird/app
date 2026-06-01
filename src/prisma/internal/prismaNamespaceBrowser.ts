@@ -84,7 +84,8 @@ export const ModelName = {
   Label: 'Label',
   UserLabel: 'UserLabel',
   ColdInfraProvision: 'ColdInfraProvision',
-  AdminNote: 'AdminNote'
+  AdminNote: 'AdminNote',
+  MailboxExportPreset: 'MailboxExportPreset'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -750,6 +751,22 @@ export const AdminNoteScalarFieldEnum = {
 } as const
 
 export type AdminNoteScalarFieldEnum = (typeof AdminNoteScalarFieldEnum)[keyof typeof AdminNoteScalarFieldEnum]
+
+
+export const MailboxExportPresetScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  config: 'config',
+  includeSystemMailboxes: 'includeSystemMailboxes',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
+} as const
+
+export type MailboxExportPresetScalarFieldEnum = (typeof MailboxExportPresetScalarFieldEnum)[keyof typeof MailboxExportPresetScalarFieldEnum]
 
 
 export const SortOrder = {

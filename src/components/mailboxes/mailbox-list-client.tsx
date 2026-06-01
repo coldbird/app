@@ -34,6 +34,7 @@ import { MailboxBulkBar } from "./mailbox-bulk-bar";
 import { MailboxTable } from "./mailbox-table";
 import { CreateMailboxForm } from "./create-mailbox-form";
 import { CreateMailboxSuccess } from "./create-mailbox-success";
+import { ExportMenu } from "./export/export-menu";
 import {
   createMailboxAction,
   deleteMailboxAction,
@@ -41,6 +42,7 @@ import {
   bulkUpdateMailboxStatusAction,
 } from "@/actions/mailbox.actions";
 import type { ActionResult, MailboxRow, CustomerOption, DomainOption, ProfileOption } from "@/types";
+import type { PresetSummary } from "@/repositories/mailbox-export-preset.repository";
 
 interface MailboxListClientProps {
   readonly mailboxes: MailboxRow[];
@@ -60,6 +62,7 @@ interface MailboxListClientProps {
   readonly customers: CustomerOption[];
   readonly domains: DomainOption[];
   readonly profiles: ProfileOption[];
+  readonly presets?: readonly PresetSummary[];
   /** When set, pre-selects and locks the customer (hides customer dropdown). */
   readonly defaultCustomerId?: string;
 }
@@ -74,6 +77,7 @@ export function MailboxListClient({
   customers,
   domains,
   profiles,
+  presets = [],
   defaultCustomerId,
 }: MailboxListClientProps) {
   const router = useRouter();
@@ -287,6 +291,16 @@ export function MailboxListClient({
               </CardDescription>
             </div>
             <CardAction>
+              <div className="flex items-center gap-2">
+                {totalAll > 0 && (
+                  <ExportMenu
+                    presets={presets}
+                    selectedIds={Array.from(selected)}
+                    filters={filters}
+                    totalCount={total}
+                    onAfterExport={() => setSelected(new Set())}
+                  />
+                )}
               <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (!isOpen) resetForm(); }}>
                 <DialogTrigger asChild>
                   <Button size="sm">
@@ -326,6 +340,7 @@ export function MailboxListClient({
                   )}
                 </DialogContent>
               </Dialog>
+              </div>
             </CardAction>
           </CardHeader>
 

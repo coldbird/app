@@ -187,3 +187,8 @@ export type ColdInfraProvision = Prisma.ColdInfraProvisionModel
  * 
  */
 export type AdminNote = Prisma.AdminNoteModel
+/**
+ * Model MailboxExportPreset
+ * 
+ */
+export type MailboxExportPreset = Prisma.MailboxExportPresetModel
