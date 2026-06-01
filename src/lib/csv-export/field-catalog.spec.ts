@@ -17,6 +17,7 @@ function makeMailbox(overrides: Partial<MailboxForExport> = {}): MailboxForExpor
     appPassword: "apppass",
     warmupDailyLimit: 30,
     warmupIncrementPerDay: 5,
+    warmupDisableSlowRamp: null,
     warmupOpenRate: 70,
     warmupReplyRate: 30,
     warmupSpamProtection: 10,
@@ -25,6 +26,7 @@ function makeMailbox(overrides: Partial<MailboxForExport> = {}): MailboxForExpor
     warmupWeekdaysOnly: false,
     domain: { name: "example.com", customer: { name: "Acme" } },
     virtualProfile: { firstName: "John", lastName: "Doe", photoUrl: null },
+    warmupStrategy: null,
     ...overrides,
   };
 }

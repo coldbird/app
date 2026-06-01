@@ -7,14 +7,18 @@ export const MAILBOX_EXPORT_FIELDS = [
   "displayName",
   "firstName",
   "lastName",
+  "replyToEmail",
+  "signatureHtml",
   "password",
   "smtpHost",
   "smtpPort",
   "smtpUsername",
+  "smtpPassword",
   "smtpSsl",
   "imapHost",
   "imapPort",
   "imapUsername",
+  "imapPassword",
   "imapSsl",
   "provider",
   "domain",
@@ -22,6 +26,7 @@ export const MAILBOX_EXPORT_FIELDS = [
   "status",
   "warmupDailyLimit",
   "warmupIncrementPerDay",
+  "warmupDisableSlowRamp",
   "warmupOpenRate",
   "warmupReplyRate",
   "warmupSpamProtection",
@@ -52,6 +57,7 @@ export interface MailboxForExport {
   readonly appPassword: string | null;
   readonly warmupDailyLimit: number | null;
   readonly warmupIncrementPerDay: number | null;
+  readonly warmupDisableSlowRamp: boolean | null;
   readonly warmupOpenRate: number | null;
   readonly warmupReplyRate: number | null;
   readonly warmupSpamProtection: number | null;
@@ -64,6 +70,17 @@ export interface MailboxForExport {
     readonly lastName: string;
     readonly photoUrl: string | null;
   };
+  readonly warmupStrategy: {
+    readonly dailyWarmupLimit: number;
+    readonly incrementPerDay: number;
+    readonly disableSlowRamp: boolean;
+    readonly weekdaysOnly: boolean;
+    readonly readEmulation: boolean;
+    readonly openRate: number;
+    readonly replyRate: number;
+    readonly spamProtection: number;
+    readonly markImportant: number;
+  } | null;
   /** Populated at export time for profileImageBase64 field. */
   _profileImageBase64?: string;
 }
@@ -116,14 +133,26 @@ export const FIELD_CATALOG: Readonly<Record<MailboxExportField, FieldDescriptor>
     synonyms: ["last name", "last_name", "surname", "family name"],
     render: (m) => m.virtualProfile.lastName,
   },
+  replyToEmail: {
+    key: "replyToEmail",
+    label: "Reply-to email",
+    sensitive: false,
+    synonyms: ["reply to", "reply_to", "reply to email", "reply_to_email", "replyto", "reply email", "reply_email"],
+    render: (m) => m.emailAddress,
+  },
+  signatureHtml: {
+    key: "signatureHtml",
+    label: "Signature HTML",
+    sensitive: false,
+    synonyms: ["signature", "signature html", "signature_html", "html signature", "email signature", "email_signature"],
+    render: () => "",
+  },
   password: {
     key: "password",
     label: "Password",
     sensitive: true,
     synonyms: [
       "password", "pass", "pwd",
-      "smtp password", "smtp_password", "smtp pass", "smtp_pass",
-      "imap password", "imap_password", "imap pass", "imap_pass",
       "app password", "app_password", "application password",
     ],
     render: (m) => {
@@ -156,6 +185,17 @@ export const FIELD_CATALOG: Readonly<Record<MailboxExportField, FieldDescriptor>
     synonyms: ["smtp username", "smtp_username", "smtp user", "smtp_user", "username", "user"],
     render: (m) => str(m.smtpUsername),
   },
+  smtpPassword: {
+    key: "smtpPassword",
+    label: "SMTP password",
+    sensitive: true,
+    synonyms: ["smtp password", "smtp_password", "smtp pass", "smtp_pass"],
+    render: (m) => {
+      const p = m.provider.toUpperCase();
+      if (p === "GSUITE" || p === "MICROSOFT365") return str(m.appPassword);
+      return str(m.smtpPassword);
+    },
+  },
   smtpSsl: {
     key: "smtpSsl",
     label: "SMTP SSL",
@@ -183,6 +223,17 @@ export const FIELD_CATALOG: Readonly<Record<MailboxExportField, FieldDescriptor>
     sensitive: false,
     synonyms: ["imap username", "imap_username", "imap user", "imap_user"],
     render: (m) => str(m.imapUsername),
+  },
+  imapPassword: {
+    key: "imapPassword",
+    label: "IMAP password",
+    sensitive: true,
+    synonyms: ["imap password", "imap_password", "imap pass", "imap_pass"],
+    render: (m) => {
+      const p = m.provider.toUpperCase();
+      if (p === "GSUITE" || p === "MICROSOFT365") return str(m.appPassword);
+      return str(m.imapPassword ?? m.smtpPassword);
+    },
   },
   imapSsl: {
     key: "imapSsl",
@@ -223,57 +274,73 @@ export const FIELD_CATALOG: Readonly<Record<MailboxExportField, FieldDescriptor>
     key: "warmupDailyLimit",
     label: "Warmup daily limit",
     sensitive: false,
-    synonyms: ["daily limit", "warmup limit", "warmup_limit", "daily_limit", "max_emails_day", "sending_limit"],
-    render: (m) => str(m.warmupDailyLimit),
+    synonyms: ["daily limit", "warmup limit", "warmup_limit", "daily_limit", "max_emails_day", "sending_limit", "warmup_daily_limit"],
+    render: (m) => str(m.warmupDailyLimit ?? m.warmupStrategy?.dailyWarmupLimit),
   },
   warmupIncrementPerDay: {
     key: "warmupIncrementPerDay",
     label: "Warmup increment/day",
     sensitive: false,
-    synonyms: ["increment", "warmup increment", "ramp up", "increase_per_day", "warmup_increment"],
-    render: (m) => str(m.warmupIncrementPerDay),
+    synonyms: ["increment", "warmup increment", "ramp up", "increase_per_day", "warmup_increment", "warmup increase per day", "warmupIncreasePerDay", "warmup_increase_per_day"],
+    render: (m) => str(m.warmupIncrementPerDay ?? m.warmupStrategy?.incrementPerDay),
+  },
+  warmupDisableSlowRamp: {
+    key: "warmupDisableSlowRamp",
+    label: "Warmup disable slow ramp",
+    sensitive: false,
+    synonyms: ["disable slow ramp", "warmup disable slow ramp", "disable_slow_ramp", "warmup_disable_slow_ramp"],
+    render: (m) => {
+      const v = m.warmupDisableSlowRamp ?? m.warmupStrategy?.disableSlowRamp ?? null;
+      return v === null ? "" : v ? "true" : "false";
+    },
   },
   warmupOpenRate: {
     key: "warmupOpenRate",
     label: "Warmup open rate %",
     sensitive: false,
-    synonyms: ["open rate", "warmup open rate", "open_rate", "target_open_rate"],
-    render: (m) => str(m.warmupOpenRate),
+    synonyms: ["open rate", "warmup open rate", "open_rate", "target_open_rate", "warmupOpenRatePct", "warmup_open_rate_pct"],
+    render: (m) => str(m.warmupOpenRate ?? m.warmupStrategy?.openRate),
   },
   warmupReplyRate: {
     key: "warmupReplyRate",
     label: "Warmup reply rate %",
     sensitive: false,
-    synonyms: ["reply rate", "warmup reply rate", "reply_rate", "target_reply_rate"],
-    render: (m) => str(m.warmupReplyRate),
+    synonyms: ["reply rate", "warmup reply rate", "reply_rate", "target_reply_rate", "warmupReplyRatePct", "warmup_reply_rate_pct"],
+    render: (m) => str(m.warmupReplyRate ?? m.warmupStrategy?.replyRate),
   },
   warmupSpamProtection: {
     key: "warmupSpamProtection",
     label: "Warmup spam protection %",
     sensitive: false,
-    synonyms: ["spam protection", "warmup spam", "spam_protection"],
-    render: (m) => str(m.warmupSpamProtection),
+    synonyms: ["spam protection", "warmup spam", "spam_protection", "warmupSpamProtectionPct", "warmup_spam_protection_pct"],
+    render: (m) => str(m.warmupSpamProtection ?? m.warmupStrategy?.spamProtection),
   },
   warmupMarkImportant: {
     key: "warmupMarkImportant",
     label: "Warmup mark important %",
     sensitive: false,
-    synonyms: ["mark important", "important", "mark_important"],
-    render: (m) => str(m.warmupMarkImportant),
+    synonyms: ["mark important", "important", "mark_important", "warmupMarkImportantPct", "warmup_mark_important_pct"],
+    render: (m) => str(m.warmupMarkImportant ?? m.warmupStrategy?.markImportant),
   },
   warmupReadEmulation: {
     key: "warmupReadEmulation",
     label: "Warmup read emulation",
     sensitive: false,
     synonyms: ["read emulation", "warmup read", "read_emulation"],
-    render: (m) => (m.warmupReadEmulation === null ? "" : m.warmupReadEmulation ? "true" : "false"),
+    render: (m) => {
+      const v = m.warmupReadEmulation ?? m.warmupStrategy?.readEmulation ?? null;
+      return v === null ? "" : v ? "true" : "false";
+    },
   },
   warmupWeekdaysOnly: {
     key: "warmupWeekdaysOnly",
     label: "Warmup weekdays only",
     sensitive: false,
     synonyms: ["weekdays only", "weekdays", "weekdays_only"],
-    render: (m) => (m.warmupWeekdaysOnly === null ? "" : m.warmupWeekdaysOnly ? "true" : "false"),
+    render: (m) => {
+      const v = m.warmupWeekdaysOnly ?? m.warmupStrategy?.weekdaysOnly ?? null;
+      return v === null ? "" : v ? "true" : "false";
+    },
   },
   profileImageBase64: {
     key: "profileImageBase64",

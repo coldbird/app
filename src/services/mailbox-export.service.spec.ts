@@ -37,6 +37,7 @@ function makeMailbox(email: string): MailboxForExport {
     appPassword: null,
     warmupDailyLimit: null,
     warmupIncrementPerDay: null,
+    warmupDisableSlowRamp: null,
     warmupOpenRate: null,
     warmupReplyRate: null,
     warmupSpamProtection: null,
@@ -45,6 +46,7 @@ function makeMailbox(email: string): MailboxForExport {
     warmupWeekdaysOnly: null,
     domain: { name: "test.com", customer: { name: "Corp" } },
     virtualProfile: { firstName: "A", lastName: "B", photoUrl: null },
+    warmupStrategy: null,
   };
 }
 

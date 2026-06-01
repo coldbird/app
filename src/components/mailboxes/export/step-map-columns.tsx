@@ -50,19 +50,19 @@ interface MappingEntry {
 const FIELD_GROUPS: readonly { label: string; fields: readonly MailboxExportField[] }[] = [
   {
     label: "Account",
-    fields: ["emailAddress", "displayName", "firstName", "lastName", "password", "provider", "domain", "customer", "status"],
+    fields: ["emailAddress", "displayName", "firstName", "lastName", "replyToEmail", "signatureHtml", "password", "provider", "domain", "customer", "status"],
   },
   {
     label: "SMTP",
-    fields: ["smtpHost", "smtpPort", "smtpUsername", "smtpSsl"],
+    fields: ["smtpHost", "smtpPort", "smtpUsername", "smtpPassword", "smtpSsl"],
   },
   {
     label: "IMAP",
-    fields: ["imapHost", "imapPort", "imapUsername", "imapSsl"],
+    fields: ["imapHost", "imapPort", "imapUsername", "imapPassword", "imapSsl"],
   },
   {
     label: "Warmup",
-    fields: ["warmupDailyLimit", "warmupIncrementPerDay", "warmupOpenRate", "warmupReplyRate", "warmupSpamProtection", "warmupMarkImportant", "warmupReadEmulation", "warmupWeekdaysOnly"],
+    fields: ["warmupDailyLimit", "warmupIncrementPerDay", "warmupDisableSlowRamp", "warmupOpenRate", "warmupReplyRate", "warmupSpamProtection", "warmupMarkImportant", "warmupReadEmulation", "warmupWeekdaysOnly"],
   },
   {
     label: "Other",

@@ -29,6 +29,7 @@ function buildMailboxListWhere(filters: MailboxListFilters): Prisma.MailboxWhere
   const where: Prisma.MailboxWhereInput = {
     ...notDeleted,
     ...userScope(filters.userId),
+    isSystem: false,
   };
 
   if (filters.statuses && filters.statuses.length > 0) {
@@ -375,6 +376,19 @@ import type { MailboxForExport } from "@/lib/csv-export/field-catalog";
 const MAILBOX_EXPORT_INCLUDE = {
   domain: { select: { name: true, customer: { select: { name: true } } } },
   virtualProfile: { select: { firstName: true, lastName: true, photoUrl: true } },
+  warmupStrategy: {
+    select: {
+      dailyWarmupLimit: true,
+      incrementPerDay: true,
+      disableSlowRamp: true,
+      weekdaysOnly: true,
+      readEmulation: true,
+      openRate: true,
+      replyRate: true,
+      spamProtection: true,
+      markImportant: true,
+    },
+  },
 } as const;
 
 const EXPORT_CAP = 10_000;
