@@ -66,6 +66,7 @@ jobs:
           # App environment variables
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          PHONE_VERIFICATION_ENABLED: ${{ vars.PHONE_VERIFICATION_ENABLED }}
           AUTHENTIK_ISSUER: ${{ vars.AUTHENTIK_ISSUER }}
           AUTHENTIK_CLIENT_ID: ${{ vars.AUTHENTIK_CLIENT_ID }}
           AUTHENTIK_CLIENT_SECRET: ${{ secrets.AUTHENTIK_CLIENT_SECRET }}

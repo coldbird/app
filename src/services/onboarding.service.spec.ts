@@ -10,7 +10,12 @@ import { describe, it, expect, jest, beforeEach } from "@jest/globals";
 
 jest.mock("@/repositories/onboarding.repository");
 jest.mock("@/lib/twilio");
+jest.mock("@/lib/phone-verification", () => ({
+  isPhoneVerificationEnabled: jest.fn(() => true),
+  PHONE_VERIFICATION_DISABLED_MESSAGE: "Phone verification is not available yet.",
+}));
 
+import { isPhoneVerificationEnabled } from "@/lib/phone-verification";
 import {
   getOrCreateOnboarding,
   sendPhoneOtp,
@@ -70,6 +75,7 @@ const USER_ID = "user_1";
 describe("OnboardingService", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (isPhoneVerificationEnabled as jest.Mock<any>).mockReturnValue(true);
     twilio.generateOtp.mockReturnValue("123456");
     twilio.getOtpExpiry.mockReturnValue(new Date("2026-02-19T01:00:00Z"));
   });
@@ -103,6 +109,28 @@ describe("OnboardingService", () => {
   });
 
   // ─── Phone OTP ─────────────────────────────────────────────────────────────
+
+  describe("when phone verification is disabled", () => {
+    beforeEach(() => {
+      (isPhoneVerificationEnabled as jest.Mock<any>).mockReturnValue(false);
+    });
+
+    it("should not send an OTP from sendPhoneOtp", async () => {
+      const result = await sendPhoneOtp(USER_ID, "+1234567890");
+
+      expect(result).toEqual({ success: false, error: "Phone verification is not available yet." });
+      expect(onboardingRepo.updatePhoneOtp).not.toHaveBeenCalled();
+      expect(twilio.sendSms).not.toHaveBeenCalled();
+    });
+
+    it("should not send an OTP from changePhone", async () => {
+      const result = await changePhone(USER_ID, "+1999999999");
+
+      expect(result).toEqual({ success: false, error: "Phone verification is not available yet." });
+      expect(onboardingRepo.updatePhoneSettings).not.toHaveBeenCalled();
+      expect(twilio.sendSms).not.toHaveBeenCalled();
+    });
+  });
 
   describe("sendPhoneOtp", () => {
     it("should generate OTP and send via SMS", async () => {

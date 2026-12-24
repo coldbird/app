@@ -4,6 +4,7 @@ import React from "react";
 
 /* ── Auth mock (globally mocked in jest.setup.ts, override per-test) ──── */
 import { auth } from "@/lib/auth";
+import { isPhoneVerificationEnabled } from "@/lib/phone-verification";
 
 /* ── Repository mocks ──────────────────────────────────────────────────── */
 jest.mock("@/repositories/customer.repository", () => ({
@@ -147,6 +148,9 @@ jest.mock("@/components/account/update-profile-form", () => ({
 }));
 jest.mock("@/components/settings/sign-in-security-card", () => ({
   SignInSecurityCard: () => <div data-testid="sign-in-security-card" />,
+}));
+jest.mock("@/lib/phone-verification", () => ({
+  isPhoneVerificationEnabled: jest.fn<any>(() => true),
 }));
 jest.mock("@/components/account/communication-settings-form", () => ({
   CommunicationSettingsForm: () => <div data-testid="communication-settings-form" />,
@@ -719,6 +723,21 @@ describe("AccountPage", () => {
     expect(screen.getByTestId("update-profile-form")).toHaveTextContent("Test User");
     expect(screen.getByTestId("sign-in-security-card")).toBeInTheDocument();
     expect(screen.getByTestId("communication-settings-form")).toBeInTheDocument();
+  });
+
+  it("hides communication settings while phone verification is disabled", async () => {
+    mockAuth();
+    (isPhoneVerificationEnabled as jest.Mock<any>).mockReturnValueOnce(false);
+    (findOrCreateOnboarding as jest.Mock<any>).mockResolvedValue({
+      phone: null,
+      phoneVerified: false,
+      whatsappConsent: false,
+      country: null,
+    });
+    const Page = (await import("./(dashboard)/dashboard/account/page")).default;
+    render(await Page());
+    expect(screen.getByTestId("update-profile-form")).toBeInTheDocument();
+    expect(screen.queryByTestId("communication-settings-form")).toBeNull();
   });
 
   it("uses fallback values when user fields are null", async () => {

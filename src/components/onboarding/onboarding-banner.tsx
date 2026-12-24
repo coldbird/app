@@ -7,11 +7,12 @@ import { ONBOARDING_STEPS, STEP_CONFIGS, type OnboardingStepId } from "@/compone
 interface OnboardingBannerProps {
   readonly currentStep: string;
   readonly onContinue: () => void;
+  readonly steps?: readonly OnboardingStepId[];
 }
 
-export function OnboardingBanner({ currentStep, onContinue }: OnboardingBannerProps) {
-  const stepIndex = ONBOARDING_STEPS.indexOf(currentStep as OnboardingStepId);
-  const totalSteps = ONBOARDING_STEPS.length;
+export function OnboardingBanner({ currentStep, onContinue, steps = ONBOARDING_STEPS }: OnboardingBannerProps) {
+  const stepIndex = steps.indexOf(currentStep as OnboardingStepId);
+  const totalSteps = steps.length;
   const completedSteps = Math.max(0, stepIndex);
   const progress = Math.round((completedSteps / totalSteps) * 100);
   const stepConfig = STEP_CONFIGS[currentStep as OnboardingStepId];
@@ -37,7 +38,7 @@ export function OnboardingBanner({ currentStep, onContinue }: OnboardingBannerPr
           <div className="flex items-center gap-3">
             {/* Progress dots */}
             <div className="hidden items-center gap-1 sm:flex">
-              {ONBOARDING_STEPS.map((step, i) => (
+              {steps.map((step, i) => (
                 <div
                   key={step}
                   className={`size-1.5 rounded-full transition-colors ${

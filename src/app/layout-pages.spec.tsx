@@ -54,9 +54,14 @@ jest.mock("@/components/site-header", () => ({
   SiteHeader: () => <div data-testid="site-header" />,
 }));
 jest.mock("@/components/onboarding/onboarding-wrapper", () => ({
-  OnboardingWrapper: ({ onboardingStep }: any) => (
-    <div data-testid="onboarding-wrapper">{onboardingStep}</div>
+  OnboardingWrapper: ({ onboardingStep, phoneVerificationEnabled }: any) => (
+    <div data-testid="onboarding-wrapper" data-phone-enabled={String(phoneVerificationEnabled)}>
+      {onboardingStep}
+    </div>
   ),
+}));
+jest.mock("@/lib/phone-verification", () => ({
+  isPhoneVerificationEnabled: jest.fn<any>(() => false),
 }));
 jest.mock("@/components/admin/admin-sidebar", () => ({
   AdminSidebar: () => <div data-testid="admin-sidebar" />,
@@ -100,6 +105,7 @@ jest.mock("@/components/shared/bird-error-scene", () => ({
 }));
 /* ── Imports ───────────────────────────────────────────────────────────── */
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
+import { isPhoneVerificationEnabled } from "@/lib/phone-verification";
 import { isAdminAuthenticated } from "@/actions/admin.actions";
 import * as Sentry from "@sentry/nextjs";
 
@@ -190,6 +196,14 @@ describe("DashboardLayout", () => {
     const jsx = await Layout({ children: <div>Page</div> });
     render(jsx);
     expect(screen.getByTestId("onboarding-wrapper")).toHaveTextContent("PHONE_VERIFICATION");
+  });
+
+  it.each([true, false])("passes phone verification enabled=%s to the onboarding wrapper", async (enabled) => {
+    setupMocks();
+    (isPhoneVerificationEnabled as jest.Mock<any>).mockReturnValue(enabled);
+    const Layout = (await import("./(dashboard)/layout")).default;
+    render(await Layout({ children: <div>Page</div> }));
+    expect(screen.getByTestId("onboarding-wrapper").getAttribute("data-phone-enabled")).toBe(String(enabled));
   });
 
   it("calls findOrCreateOnboarding with user id", async () => {

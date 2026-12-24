@@ -43,35 +43,39 @@ import {
 interface OnboardingModalProps {
   readonly initialStep: string;
   readonly detectedCountry?: string;
+  readonly steps?: readonly OnboardingStepId[];
 }
 
-const TOTAL_STEPS = ONBOARDING_STEPS.length;
-
-export function OnboardingModal({ initialStep, detectedCountry }: OnboardingModalProps) {
+export function OnboardingModal({
+  initialStep,
+  detectedCountry,
+  steps = ONBOARDING_STEPS,
+}: OnboardingModalProps) {
+  const totalSteps = steps.length;
   const [currentStep, setCurrentStep] = useState<OnboardingStepId>(
     initialStep as OnboardingStepId,
   );
   const [isCompleted, setIsCompleted] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const stepIndex = ONBOARDING_STEPS.indexOf(currentStep);
-  const progress = ((stepIndex + 1) / TOTAL_STEPS) * 100;
+  const stepIndex = steps.indexOf(currentStep);
+  const progress = ((stepIndex + 1) / totalSteps) * 100;
   const config = STEP_CONFIGS[currentStep];
 
 
 
   const advance = useCallback(() => {
-    const nextIndex = ONBOARDING_STEPS.indexOf(currentStep) + 1;
-    if (nextIndex >= TOTAL_STEPS) {
+    const nextIndex = steps.indexOf(currentStep) + 1;
+    if (nextIndex >= totalSteps) {
       setIsCompleted(true);
       return;
     }
     setIsTransitioning(true);
     setTimeout(() => {
-      setCurrentStep(ONBOARDING_STEPS[nextIndex]);
+      setCurrentStep(steps[nextIndex]);
       setIsTransitioning(false);
     }, 200);
-  }, [currentStep]);
+  }, [currentStep, steps, totalSteps]);
 
   if (isCompleted) {
     return null;
@@ -84,7 +88,7 @@ export function OnboardingModal({ initialStep, detectedCountry }: OnboardingModa
           {/* Progress */}
           <div className="mb-6 space-y-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
-              <span>Step {stepIndex + 1} of {TOTAL_STEPS}</span>
+              <span>Step {stepIndex + 1} of {totalSteps}</span>
               <span>{Math.round(progress)}%</span>
             </div>
             <Progress value={progress} className="h-2" />

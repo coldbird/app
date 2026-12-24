@@ -5,6 +5,7 @@ import { SignInSecurityCard } from "@/components/settings/sign-in-security-card"
 import { buildAccountUrl } from "@/lib/authentik-config";
 import { AUTH_ROUTES } from "@/lib/constants";
 import { CommunicationSettingsForm } from "@/components/account/communication-settings-form";
+import { isPhoneVerificationEnabled } from "@/lib/phone-verification";
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
 
 export default async function AccountPage() {
@@ -29,12 +30,14 @@ export default async function AccountPage() {
             defaultName={nameVal ? nameVal : ""}
           />
           <SignInSecurityCard accountUrl={buildAccountUrl()} />
-          <CommunicationSettingsForm
-            phone={onboarding.phone}
-            phoneVerified={onboarding.phoneVerified}
-            whatsappConsent={onboarding.whatsappConsent}
-            detectedCountry={onboarding.country ?? undefined}
-          />
+          {isPhoneVerificationEnabled() ? (
+            <CommunicationSettingsForm
+              phone={onboarding.phone}
+              phoneVerified={onboarding.phoneVerified}
+              whatsappConsent={onboarding.whatsappConsent}
+              detectedCountry={onboarding.country ?? undefined}
+            />
+          ) : null}
         </div>
       </div>
     </div>
