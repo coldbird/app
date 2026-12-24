@@ -7,7 +7,7 @@
  *  3. Applies CORS rules for browser direct PUT uploads (presigned URLs)
  *
  * Run with:
- *   AWS_S3_BUCKET=cold-birds AWS_REGION=ap-south-1 npx tsx scripts/set-s3-cors.ts
+ *   AWS_S3_BUCKET=coldbirds-infra-uploads AWS_REGION=ap-south-1 npx tsx scripts/set-s3-cors.ts
  *
  * Requires AWS credentials in env (AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY)
  * or an IAM role with s3:PutBucketCORS, s3:PutBucketPublicAccessBlock,
@@ -81,6 +81,7 @@ async function main() {
               "https://*.elitale.com",
               "https://*.coldbirds.com",
               "https://app.coldbirds.com",
+            "https://infra.coldbirds.com",
             ],
             ExposeHeaders: ["ETag", "Access-Control-Allow-Origin"],
             MaxAgeSeconds: 3600,

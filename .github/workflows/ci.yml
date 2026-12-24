@@ -16,7 +16,7 @@ concurrency:
 
 env:
   NODE_VERSION: "25"
-  NEXT_PUBLIC_APP_URL: "https://app.coldbirds.com"
+  NEXT_PUBLIC_APP_URL: "https://infra.coldbirds.com"
   RESEND_FROM_EMAIL: "coldBirds <no_reply@tax.elitale.com>"
 
 jobs:
