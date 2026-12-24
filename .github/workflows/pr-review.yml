@@ -1,0 +1,150 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# coldBirds automatic PR reviewer
+#
+# When CI succeeds on a pull request, this reviews the diff against the rules in
+# scripts/pr-review-policy.cjs. A clean PR is approved, squash-merged, and
+# deployed through the CD workflow. Anything it can't clear gets a comment and
+# is left for a human.
+#
+# Safety:
+#   • Triggered by workflow_run, so GitHub always runs the copy on the default
+#     branch — a PR cannot change its own reviewer.
+#   • It never checks out or executes PR code; it only reads the diff via API.
+#   • Only same-repo PRs from users with write access are considered.
+#   • Add the `no-auto-merge` label to a PR to opt it out.
+#
+# A merge made with GITHUB_TOKEN does not trigger CI/CD by itself, so this
+# workflow dispatches CD explicitly after merging.
+# ──────────────────────────────────────────────────────────────────────────────
+name: PR Review
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  review:
+    name: "Review, approve & merge"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    concurrency:
+      group: pr-review-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: true
+
+    steps:
+      - name: Check out the reviewer policy (default branch only)
+        uses: actions/checkout@v6.0.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts/pr-review-policy.cjs
+          sparse-checkout-cone-mode: false
+
+      - name: Review and merge
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { evaluateFiles } = require("./scripts/pr-review-policy.cjs");
+            const { owner, repo } = context.repo;
+            const run = context.payload.workflow_run;
+            const marker = (sha) => `<!-- auto-reviewer:${sha} -->`;
+
+            const prRef = run.pull_requests?.[0];
+            if (!prRef) {
+              core.info("CI run is not attached to a same-repo pull request; skipping.");
+              return;
+            }
+            const number = prRef.number;
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+
+            const skip = (why) => core.info(`#${number}: ${why}`);
+            const comment = async (body) => {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: number, body: `${marker(pr.head.sha)}\n${body}`,
+              });
+            };
+            const alreadyReviewed = async () => {
+              const comments = await github.paginate(github.rest.issues.listComments, {
+                owner, repo, issue_number: number, per_page: 100,
+              });
+              return comments.some((c) => c.body?.includes(marker(pr.head.sha)));
+            };
+
+            if (pr.state !== "open") return skip("not open");
+            if (pr.draft) return skip("draft");
+            if (pr.base.ref !== context.payload.repository.default_branch) return skip("not targeting the default branch");
+            if (pr.head.repo?.full_name !== `${owner}/${repo}`) return skip("from a fork");
+            if (pr.head.sha !== run.head_sha) return skip("CI result is for an older commit");
+            if (pr.labels.some((l) => l.name === "no-auto-merge")) return skip("labelled no-auto-merge");
+
+            const { data: perm } = await github.rest.repos.getCollaboratorPermissionLevel({
+              owner, repo, username: pr.user.login,
+            });
+            if (!["admin", "maintain", "write"].includes(perm.permission) || pr.user.type === "Bot") {
+              return skip(`author ${pr.user.login} is not a human collaborator with write access`);
+            }
+            if (await alreadyReviewed()) return skip("already reviewed this commit");
+
+            const { data: cmp } = await github.rest.repos.compareCommitsWithBasehead({
+              owner, repo, basehead: `${pr.base.ref}...${pr.head.sha}`,
+            });
+            if (cmp.behind_by > 0) {
+              await comment(
+                `**Auto-review: not merged.** This branch is ${cmp.behind_by} commit(s) behind \`${pr.base.ref}\`. ` +
+                  "Update it so CI runs against the merged result.",
+              );
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: number, per_page: 100,
+            });
+            const reasons = evaluateFiles(files);
+            if (reasons.length > 0) {
+              await comment(
+                "**Auto-review: needs a human.** CI passed, but this change can't be merged automatically:\n\n" +
+                  reasons.map((r) => `- ${r}`).join("\n"),
+              );
+              return;
+            }
+
+            const summary =
+              `**Auto-review: approved.** CI passed on \`${pr.head.sha.slice(0, 7)}\`; ` +
+              `${files.length} file(s) checked for secrets, destructive migrations and CI/deploy changes.`;
+            try {
+              await github.rest.pulls.createReview({
+                owner, repo, pull_number: number, event: "APPROVE", body: `${marker(pr.head.sha)}\n${summary}`,
+              });
+            } catch (err) {
+              core.warning(`Could not submit an approval (enable "Allow GitHub Actions to create and approve pull requests"): ${err.message}`);
+              await comment(summary);
+            }
+
+            try {
+              await github.rest.pulls.merge({
+                owner, repo, pull_number: number, sha: pr.head.sha,
+                merge_method: "squash", commit_title: `${pr.title} (#${number})`,
+              });
+            } catch (err) {
+              await comment(`**Auto-review: merge failed.** ${err.message}`);
+              core.setFailed(err.message);
+              return;
+            }
+
+            await github.rest.git.deleteRef({ owner, repo, ref: `heads/${pr.head.ref}` }).catch((err) => {
+              core.warning(`Could not delete branch ${pr.head.ref}: ${err.message}`);
+            });
+
+            // GITHUB_TOKEN merges don't trigger CI/CD, so deploy explicitly.
+            await github.rest.actions.createWorkflowDispatch({
+              owner, repo, workflow_id: "cd.yml", ref: pr.base.ref,
+            });
+            core.info(`#${number} merged and CD dispatched on ${pr.base.ref}.`);
