@@ -25,6 +25,7 @@ import {
 } from "@/repositories/onboarding.repository";
 import { sendSms, generateOtp, getOtpExpiry } from "@/lib/twilio";
 import type { GeoData } from "@/lib/ipinfo";
+import { isPhoneVerificationEnabled, PHONE_VERIFICATION_DISABLED_MESSAGE } from "@/lib/phone-verification";
 
 // ── Get / Create ────────────────────────────────────────────────
 
@@ -44,6 +45,9 @@ export async function sendPhoneOtp(
   userId: string,
   phone: string,
 ): Promise<ActionResult> {
+  if (!isPhoneVerificationEnabled()) {
+    return { success: false, error: PHONE_VERIFICATION_DISABLED_MESSAGE };
+  }
   const otp = generateOtp();
   const expiresAt = getOtpExpiry();
 
@@ -244,6 +248,9 @@ export async function changePhone(
   userId: string,
   phone: string,
 ): Promise<ActionResult> {
+  if (!isPhoneVerificationEnabled()) {
+    return { success: false, error: PHONE_VERIFICATION_DISABLED_MESSAGE };
+  }
   const otp = generateOtp();
   const expiresAt = getOtpExpiry();
 

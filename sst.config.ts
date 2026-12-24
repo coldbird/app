@@ -75,6 +75,7 @@ export default $config({
         // ── Auth ────────────────────────────────────────────────────────────
         AUTH_SECRET: process.env.AUTH_SECRET ?? "",
         AUTH_RESEND_KEY: process.env.AUTH_RESEND_KEY ?? "",
+        PHONE_VERIFICATION_ENABLED: process.env.PHONE_VERIFICATION_ENABLED ?? "",
         AUTHENTIK_ISSUER: process.env.AUTHENTIK_ISSUER ?? "",
         AUTHENTIK_CLIENT_ID: process.env.AUTHENTIK_CLIENT_ID ?? "",
         AUTHENTIK_CLIENT_SECRET: process.env.AUTHENTIK_CLIENT_SECRET ?? "",

@@ -7,6 +7,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { OnboardingWrapper } from "@/components/onboarding/onboarding-wrapper";
 import { findOrCreateOnboarding } from "@/repositories/onboarding.repository";
+import { isPhoneVerificationEnabled } from "@/lib/phone-verification";
 
 export default async function DashboardLayout({
   children,
@@ -47,7 +48,11 @@ export default async function DashboardLayout({
         <AppSidebar variant="inset" user={user} />
         <SidebarInset>
           <SiteHeader />
-          <OnboardingWrapper onboardingStep={onboardingStep} isNewUser={isNewUser} />
+          <OnboardingWrapper
+            onboardingStep={onboardingStep}
+            isNewUser={isNewUser}
+            phoneVerificationEnabled={isPhoneVerificationEnabled()}
+          />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>

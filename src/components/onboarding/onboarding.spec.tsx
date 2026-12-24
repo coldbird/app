@@ -265,16 +265,17 @@ jest.mock("./goals-step", () => ({
   ),
 }));
 jest.mock("./onboarding-modal", () => ({
-  OnboardingModal: ({ initialStep, detectedCountry }: any) => (
+  OnboardingModal: ({ initialStep, detectedCountry, steps }: any) => (
     <div data-testid="onboarding-modal">
       <span data-testid="modal-step">{initialStep}</span>
+      <span data-testid="modal-steps">{(steps ?? []).join(",")}</span>
       <span data-testid="modal-country">{detectedCountry ?? "none"}</span>
     </div>
   ),
 }));
 jest.mock("./onboarding-banner", () => ({
-  OnboardingBanner: ({ currentStep, onContinue }: any) => (
-    <div data-testid="onboarding-banner">
+  OnboardingBanner: ({ currentStep, onContinue, steps }: any) => (
+    <div data-testid="onboarding-banner" data-steps={(steps ?? []).join(",")}>
       {currentStep}
       <button onClick={onContinue}>Continue</button>
     </div>
@@ -432,6 +433,17 @@ describe("OnboardingBanner", () => {
     expect(screen.getByText(/20% done/)).toBeDefined();
   });
 
+  it("measures progress against the provided steps", () => {
+    render(
+      <RealOnboardingBanner
+        currentStep="BUSINESS_TYPE"
+        steps={["MARKETING_FOCUS", "BUSINESS_TYPE", "GOALS"]}
+        onContinue={jest.fn<any>()}
+      />,
+    );
+    expect(screen.getByText(/33% done/)).toBeDefined();
+  });
+
   it("shows Continue button", () => {
     render(<RealOnboardingBanner currentStep="MARKETING_FOCUS" onContinue={jest.fn<any>()} />);
     expect(screen.getByText("Continue")).toBeDefined();
@@ -469,6 +481,50 @@ describe("OnboardingWrapper", () => {
   it("shows OnboardingModal when isNewUser is true", () => {
     render(<OnboardingWrapper onboardingStep="PHONE_VERIFICATION" isNewUser={true} />);
     expect(screen.getByTestId("onboarding-modal")).toBeDefined();
+  });
+
+  describe("with phone verification disabled", () => {
+    it("starts a user on the phone step at the first non-phone step", () => {
+      render(
+        <OnboardingWrapper onboardingStep="PHONE_VERIFICATION" isNewUser={true} phoneVerificationEnabled={false} />,
+      );
+      expect(screen.getByTestId("modal-step").textContent).toBe("MARKETING_FOCUS");
+    });
+
+    it("moves a user on the WhatsApp step to the first non-phone step", () => {
+      render(
+        <OnboardingWrapper onboardingStep="WHATSAPP_CONSENT" isNewUser={true} phoneVerificationEnabled={false} />,
+      );
+      expect(screen.getByTestId("modal-step").textContent).toBe("MARKETING_FOCUS");
+    });
+
+    it("leaves a later step untouched", () => {
+      render(
+        <OnboardingWrapper onboardingStep="BUSINESS_TYPE" isNewUser={true} phoneVerificationEnabled={false} />,
+      );
+      expect(screen.getByTestId("modal-step").textContent).toBe("BUSINESS_TYPE");
+    });
+
+    it("drops the phone and WhatsApp steps from the modal and banner", () => {
+      const { unmount } = render(
+        <OnboardingWrapper onboardingStep="MARKETING_FOCUS" isNewUser={true} phoneVerificationEnabled={false} />,
+      );
+      expect(screen.getByTestId("modal-steps").textContent).toBe("MARKETING_FOCUS,BUSINESS_TYPE,GOALS");
+      unmount();
+
+      render(<OnboardingWrapper onboardingStep="MARKETING_FOCUS" phoneVerificationEnabled={false} />);
+      expect(screen.getByTestId("onboarding-banner").getAttribute("data-steps")).toBe(
+        "MARKETING_FOCUS,BUSINESS_TYPE,GOALS",
+      );
+    });
+  });
+
+  it("keeps every step when phone verification is enabled", () => {
+    render(<OnboardingWrapper onboardingStep="PHONE_VERIFICATION" isNewUser={true} phoneVerificationEnabled={true} />);
+    expect(screen.getByTestId("modal-step").textContent).toBe("PHONE_VERIFICATION");
+    expect(screen.getByTestId("modal-steps").textContent).toBe(
+      "PHONE_VERIFICATION,WHATSAPP_CONSENT,MARKETING_FOCUS,BUSINESS_TYPE,GOALS",
+    );
   });
 });
 
@@ -560,7 +616,7 @@ describe("OnboardingWrapper — geo detection", () => {
 // ══════════════════════════════════════════════════════════════════════════════
 
 describe("OnboardingModal", () => {
-  type ModalProps = { readonly initialStep: string; readonly detectedCountry?: string };
+  type ModalProps = { readonly initialStep: string; readonly detectedCountry?: string; readonly steps?: readonly string[] };
   let RealModal: React.ComponentType<ModalProps>;
 
   beforeEach(() => {
@@ -583,6 +639,11 @@ describe("OnboardingModal", () => {
   it("shows correct title for WHATSAPP_CONSENT", () => {
     render(<RealModal initialStep="WHATSAPP_CONSENT" />);
     expect(screen.getByText("WhatsApp Notifications")).toBeDefined();
+  });
+
+  it("counts only the provided steps", () => {
+    render(<RealModal initialStep="MARKETING_FOCUS" steps={["MARKETING_FOCUS", "BUSINESS_TYPE", "GOALS"]} />);
+    expect(screen.getByText("Step 1 of 3")).toBeDefined();
   });
 
   it("renders progress bar", () => {
