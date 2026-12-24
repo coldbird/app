@@ -94,6 +94,7 @@ jobs:
 
       - name: Slack — build failure
         if: failure()
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -248,6 +249,7 @@ jobs:
 
       - name: Slack — lint failure
         if: failure() && env.LINT_PASS == 'false'
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -364,6 +366,7 @@ jobs:
 
       - name: Slack — test failure
         if: failure() && env.TEST_EXIT_CODE != '0'
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -401,6 +404,7 @@ jobs:
 
       - name: Slack — success
         if: success()
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
