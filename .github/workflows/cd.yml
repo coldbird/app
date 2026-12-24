@@ -17,6 +17,7 @@ concurrency:
 
 env:
   NODE_VERSION: "25.9.0"
+  RESEND_FROM_EMAIL: "coldBirds <no_reply@tax.elitale.com>"
 
 jobs:
   # ── Deploy to AWS via SST ─────────────────────────────────────────────────
@@ -65,6 +66,10 @@ jobs:
           # App environment variables
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           AUTH_RESEND_KEY: ${{ secrets.AUTH_RESEND_KEY }}
+          AUTHENTIK_ISSUER: ${{ vars.AUTHENTIK_ISSUER }}
+          AUTHENTIK_CLIENT_ID: ${{ vars.AUTHENTIK_CLIENT_ID }}
+          AUTHENTIK_CLIENT_SECRET: ${{ secrets.AUTHENTIK_CLIENT_SECRET }}
+          AUTHENTIK_ENROLLMENT_FLOW: ${{ vars.AUTHENTIK_ENROLLMENT_FLOW }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -82,7 +87,6 @@ jobs:
           AUTH_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
           AUTH_TRUST_HOST: "true"
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
-          MAILBOX_CHECK_QUEUE_URL: ${{ secrets.MAILBOX_CHECK_QUEUE_URL }}
           REDIS_URL: ${{ secrets.REDIS_URL }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
@@ -104,7 +108,7 @@ jobs:
           NEXT_PUBLIC_IPINFO_TOKEN: ${{ vars.NEXT_PUBLIC_IPINFO_TOKEN }}
           SPAM_TEST_API_URL: ${{ secrets.SPAM_TEST_API_URL }}
         run: |
-          npm run deploy -- --stage soni 2>&1 | tee deploy-output.log
+          npm run deploy -- --stage production 2>&1 | tee deploy-output.log
           echo "DEPLOY_EXIT_CODE=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
 
       - name: Upload deploy log on failure
@@ -148,6 +152,7 @@ jobs:
 
       - name: Slack — deploy failure
         if: failure()
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
@@ -174,7 +179,7 @@ jobs:
                   { "type": "mrkdwn", "text": "*Branch:*\nmain" },
                   { "type": "mrkdwn", "text": "*Commit:*\n\`${SHORT_SHA}\` — ${COMMIT_MSG}" },
                   { "type": "mrkdwn", "text": "*Author:*\n${AUTHOR}" },
-                  { "type": "mrkdwn", "text": "*URL:*\n<https://app.coldbirds.com|app.coldbirds.com>" }
+                  { "type": "mrkdwn", "text": "*URL:*\n<https://infra.coldbirds.com|infra.coldbirds.com>" }
                 ]
               }
             ]
@@ -183,6 +188,7 @@ jobs:
 
       - name: Slack — deploy success
         if: success()
+        continue-on-error: true
         uses: slackapi/slack-github-action@v2.1.1
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}

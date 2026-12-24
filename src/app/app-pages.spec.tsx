@@ -145,11 +145,8 @@ jest.mock("@/components/tags/tag-list-client", () => ({
 jest.mock("@/components/account/update-profile-form", () => ({
   UpdateProfileForm: ({ defaultName }: any) => <div data-testid="update-profile-form">{defaultName}</div>,
 }));
-jest.mock("@/components/account/change-email-form", () => ({
-  ChangeEmailForm: ({ currentEmail }: any) => <div data-testid="change-email-form">{currentEmail}</div>,
-}));
-jest.mock("@/components/account/change-password-form", () => ({
-  ChangePasswordForm: () => <div data-testid="change-password-form" />,
+jest.mock("@/components/settings/sign-in-security-card", () => ({
+  SignInSecurityCard: () => <div data-testid="sign-in-security-card" />,
 }));
 jest.mock("@/components/account/communication-settings-form", () => ({
   CommunicationSettingsForm: () => <div data-testid="communication-settings-form" />,
@@ -200,18 +197,6 @@ jest.mock("@/components/admin/admin-page-client", () => ({
 /* ── Auth & reply-landing component stubs ──────────────────────────────── */
 jest.mock("@/components/auth/login-form", () => ({
   LoginForm: () => <div data-testid="login-form" />,
-}));
-jest.mock("@/components/auth/signup-form", () => ({
-  SignupForm: () => <div data-testid="signup-form" />,
-}));
-jest.mock("@/components/auth/forgot-password-form", () => ({
-  ForgotPasswordForm: () => <div data-testid="forgot-password-form" />,
-}));
-jest.mock("@/components/auth/reset-password-form", () => ({
-  ResetPasswordForm: () => <div data-testid="reset-password-form" />,
-}));
-jest.mock("@/components/auth/verify-email-client", () => ({
-  VerifyEmailClient: () => <div data-testid="verify-email-client" />,
 }));
 jest.mock("@/components/reply/reply-landing-client", () => ({
   ReplyLandingClient: ({ mailboxes }: { mailboxes: unknown[] }) => (
@@ -732,8 +717,7 @@ describe("AccountPage", () => {
     render(jsx);
     expect(screen.getByText("Account")).toBeInTheDocument();
     expect(screen.getByTestId("update-profile-form")).toHaveTextContent("Test User");
-    expect(screen.getByTestId("change-email-form")).toHaveTextContent("test@example.com");
-    expect(screen.getByTestId("change-password-form")).toBeInTheDocument();
+    expect(screen.getByTestId("sign-in-security-card")).toBeInTheDocument();
     expect(screen.getByTestId("communication-settings-form")).toBeInTheDocument();
   });
 
@@ -751,7 +735,6 @@ describe("AccountPage", () => {
     const jsx = await Page();
     render(jsx);
     expect(screen.getByTestId("update-profile-form")).toHaveTextContent("");
-    expect(screen.getByTestId("change-email-form")).toHaveTextContent("");
   });
 });
 
@@ -1157,40 +1140,8 @@ describe("Home page", () => {
 describe("LoginPage", () => {
   it("renders LoginForm", async () => {
     const Page = (await import("./(auth)/auth/login/page")).default;
-    render(Page());
+    render(await Page({ searchParams: Promise.resolve({}) }));
     expect(screen.getByTestId("login-form")).toBeInTheDocument();
-  });
-});
-
-describe("SignupPage", () => {
-  it("renders SignupForm", async () => {
-    const Page = (await import("./(auth)/auth/signup/page")).default;
-    render(Page());
-    expect(screen.getByTestId("signup-form")).toBeInTheDocument();
-  });
-});
-
-describe("ForgotPasswordPage", () => {
-  it("renders ForgotPasswordForm", async () => {
-    const Page = (await import("./(auth)/auth/forgot-password/page")).default;
-    render(Page());
-    expect(screen.getByTestId("forgot-password-form")).toBeInTheDocument();
-  });
-});
-
-describe("ResetPasswordPage", () => {
-  it("renders ResetPasswordForm in Suspense", async () => {
-    const Page = (await import("./(auth)/auth/reset-password/page")).default;
-    render(Page());
-    expect(screen.getByTestId("reset-password-form")).toBeInTheDocument();
-  });
-});
-
-describe("VerifyEmailPage", () => {
-  it("renders VerifyEmailClient in Suspense", async () => {
-    const Page = (await import("./(auth)/auth/verify-email/page")).default;
-    render(Page());
-    expect(screen.getByTestId("verify-email-client")).toBeInTheDocument();
   });
 });
 

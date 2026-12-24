@@ -1,5 +1,5 @@
 /**
- * User Repository Tests — CRUD for User model
+ * User Repository Tests — lookups, name updates and SSO identity persistence
  */
 
 import { describe, it, expect, jest, beforeEach } from "@jest/globals";
@@ -17,13 +17,10 @@ jest.mock("@/lib/db", () => ({ prisma: mockPrisma }));
 import {
   findUserByEmail,
   findUserById,
-  createUser,
-  updateUserEmailVerified,
-  updateUserPassword,
-  updateUserProfile,
-  updateUserEmail,
+  findUserByAuthentikId,
+  createSsoUser,
+  updateSsoIdentity,
   updateUserName,
-  updateUserPasswordById,
 } from "./user.repository";
 
 describe("UserRepository", () => {
@@ -44,9 +41,7 @@ describe("UserRepository", () => {
     it("should return null for unknown email", async () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
 
-      const result = await findUserByEmail("nope@b.com");
-
-      expect(result).toBeNull();
+      expect(await findUserByEmail("nope@b.com")).toBeNull();
     });
   });
 
@@ -57,97 +52,61 @@ describe("UserRepository", () => {
       const result = await findUserById("u1");
 
       expect(result?.id).toBe("u1");
+      expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({ where: { id: "u1" } });
     });
   });
 
-  describe("createUser", () => {
-    it("should create with email, name, password", async () => {
-      mockPrisma.user.create.mockResolvedValue({ id: "u2", email: "new@b.com" });
+  describe("findUserByAuthentikId", () => {
+    it("should query by the Authentik subject", async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({ id: "u1", authentikId: "sub-1" });
 
-      const result = await createUser({ email: "new@b.com", name: "John", password: "hash" });
+      const result = await findUserByAuthentikId("sub-1");
 
-      expect(result.email).toBe("new@b.com");
-      expect(mockPrisma.user.create).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({ email: "new@b.com" }),
-        }),
-      );
+      expect(result?.id).toBe("u1");
+      expect(mockPrisma.user.findUnique).toHaveBeenCalledWith({ where: { authentikId: "sub-1" } });
     });
   });
 
-  describe("updateUserEmailVerified", () => {
-    it("should mark email verified", async () => {
-      mockPrisma.user.update.mockResolvedValue({ id: "u1", emailVerified: new Date() });
+  describe("createSsoUser", () => {
+    it("should create a verified user linked to the Authentik subject", async () => {
+      mockPrisma.user.create.mockResolvedValue({ id: "u2" });
 
-      const result = await updateUserEmailVerified("a@b.com");
+      await createSsoUser({ email: "new@b.com", name: "John", authentikId: "sub-2", image: null });
 
-      expect(result.emailVerified).toBeTruthy();
+      expect(mockPrisma.user.create).toHaveBeenCalledWith({
+        data: {
+          email: "new@b.com",
+          name: "John",
+          authentikId: "sub-2",
+          image: null,
+          emailVerified: expect.any(Date),
+        },
+      });
     });
   });
 
-  describe("updateUserPassword", () => {
-    it("should update password by email", async () => {
+  describe("updateSsoIdentity", () => {
+    it("should update only the supplied identity fields", async () => {
       mockPrisma.user.update.mockResolvedValue({ id: "u1" });
 
-      await updateUserPassword("a@b.com", "new-hash");
+      await updateSsoIdentity("u1", { authentikId: "sub-1" });
 
-      expect(mockPrisma.user.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { email: "a@b.com" },
-          data: expect.objectContaining({ password: "new-hash" }),
-        }),
-      );
+      expect(mockPrisma.user.update).toHaveBeenCalledWith({
+        where: { id: "u1" },
+        data: { authentikId: "sub-1" },
+      });
     });
   });
 
   describe("updateUserName", () => {
-    it("should update name by id", async () => {
-      mockPrisma.user.update.mockResolvedValue({ id: "u1", name: "Jane" });
+    it("should update the name by id", async () => {
+      mockPrisma.user.update.mockResolvedValue({ id: "u1", name: "New" });
 
-      const result = await updateUserName("u1", "Jane");
-
-      expect(result.name).toBe("Jane");
-    });
-  });
-
-  describe("updateUserEmail", () => {
-    it("should update email and mark verified", async () => {
-      mockPrisma.user.update.mockResolvedValue({ id: "u1", email: "new@b.com" });
-
-      await updateUserEmail("u1", "new@b.com");
-
-      expect(mockPrisma.user.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: "u1" },
-        }),
-      );
-    });
-  });
-
-  describe("updateUserPasswordById", () => {
-    it("should update password by id", async () => {
-      mockPrisma.user.update.mockResolvedValue({ id: "u1" });
-
-      await updateUserPasswordById("u1", "hash2");
-
-      expect(mockPrisma.user.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: "u1" },
-          data: expect.objectContaining({ password: "hash2" }),
-        }),
-      );
-    });
-  });
-
-  describe("updateUserProfile", () => {
-    it("should call prisma.user.update with id and data", async () => {
-      mockPrisma.user.update.mockResolvedValue({ id: "u1", name: "Alice", email: "a@b.com" });
-
-      await updateUserProfile("u1", { name: "Alice" });
+      await updateUserName("u1", "New");
 
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: "u1" },
-        data: { name: "Alice" },
+        data: { name: "New" },
       });
     });
   });

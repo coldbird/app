@@ -27,7 +27,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { signOutAction } from "@/actions/sign-out.actions"
+import { useSignOut } from "@/hooks/use-sign-out"
 import Link from "next/link"
 
 function getInitials(name: string): string {
@@ -49,6 +49,7 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
+  const { signOut, isPending } = useSignOut()
 
   return (
     <SidebarMenu>
@@ -112,7 +113,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => signOutAction()}>
+            <DropdownMenuItem onClick={signOut} disabled={isPending}>
               <IconLogout />
               Log out
             </DropdownMenuItem>

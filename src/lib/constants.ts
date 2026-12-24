@@ -1,21 +1,13 @@
 // App-wide constants
 
-export const AUTH_TOKEN_EXPIRY_HOURS = 1;
-
 export const AUTH_ROUTES = {
   LOGIN: "/auth/login",
   SIGNUP: "/auth/signup",
-  FORGOT_PASSWORD: "/auth/forgot-password",
-  RESET_PASSWORD: "/auth/reset-password",
-  VERIFY_EMAIL: "/auth/verify-email",
 } as const;
 
 export const PUBLIC_ROUTES = [
   AUTH_ROUTES.LOGIN,
   AUTH_ROUTES.SIGNUP,
-  AUTH_ROUTES.FORGOT_PASSWORD,
-  AUTH_ROUTES.RESET_PASSWORD,
-  AUTH_ROUTES.VERIFY_EMAIL,
   "/.well-known/microsoft-identity-association.json",
   "/admin",
   "/api/webhooks",

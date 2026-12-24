@@ -1,5 +1,5 @@
 import { Resend } from "resend";
-import { AUTH_ROUTES, BANK_DETAILS, COMPANY } from "@/lib/constants";
+import { BANK_DETAILS, COMPANY } from "@/lib/constants";
 import type { BillingPaymentDetailsEmailData } from "@/types/billing.types";
 
 const resend = new Resend(process.env.AUTH_RESEND_KEY);
@@ -214,98 +214,6 @@ function buildBillingPaymentDetailsHtml(data: BillingPaymentDetailsEmailData): s
 
 // ─── Public API ─────────────────────────────────────────────────────────────
 
-export async function sendVerificationEmail(
-  email: string,
-  token: string,
-): Promise<EmailResult> {
-  const verifyLink = `${appUrl}${AUTH_ROUTES.VERIFY_EMAIL}?token=${token}`;
-
-  return sendEmail(
-    {
-      to: email,
-      subject: "Verify your email address",
-      html: buildEmailHtml({
-      heading: "Verify your email",
-      body: "Thank you for signing up! Please click the link below to verify your email address:",
-      ctaText: "Verify Email",
-      ctaUrl: verifyLink,
-      footnote:
-        "This link will expire in 1 hour. If you didn't create an account, you can safely ignore this email.",
-      }),
-      errorMessage: "Failed to send verification email.",
-    },
-  );
-}
-
-export async function sendWelcomeEmail(
-  email: string,
-  name: string | null,
-): Promise<EmailResult> {
-  const loginLink = `${appUrl}${AUTH_ROUTES.LOGIN}`;
-  const displayName = name || "there";
-
-  return sendEmail(
-    {
-      to: email,
-      subject: "Welcome to coldBirds! 🐦",
-      html: buildEmailHtml({
-      heading: `Welcome aboard, ${displayName}!`,
-      body: "Your email has been verified and your account is all set. We're excited to have you.",
-      ctaText: "Go to coldBirds",
-      ctaUrl: loginLink,
-      footnote:
-        "If you have any questions, just reply to this email. We're happy to help!",
-      }),
-      errorMessage: "Failed to send welcome email.",
-    },
-  );
-}
-
-export async function sendPasswordResetEmail(
-  email: string,
-  token: string,
-): Promise<EmailResult> {
-  const resetLink = `${appUrl}${AUTH_ROUTES.RESET_PASSWORD}?token=${token}`;
-
-  return sendEmail(
-    {
-      to: email,
-      subject: "Reset your password",
-      html: buildEmailHtml({
-      heading: "Reset your password",
-      body: "You requested a password reset. Click the link below to set a new password:",
-      ctaText: "Reset Password",
-      ctaUrl: resetLink,
-      footnote:
-        "This link will expire in 1 hour. If you didn't request a password reset, you can safely ignore this email.",
-      }),
-      errorMessage: "Failed to send password reset email.",
-    },
-  );
-}
-
-export async function sendPasswordResetConfirmationEmail(
-  email: string,
-): Promise<EmailResult> {
-  const loginLink = `${appUrl}${AUTH_ROUTES.LOGIN}`;
-
-  return sendEmail(
-    {
-      to: email,
-      subject: "Your password has been reset",
-      html: buildEmailHtml({
-      heading: "Password reset successful",
-      body: "Your password has been successfully changed. You can now sign in with your new password.",
-      ctaText: "Sign In",
-      ctaUrl: loginLink,
-      footnote:
-        "If you didn't make this change, please reset your password immediately or contact support.",
-      }),
-      errorMessage: "Failed to send password reset confirmation email.",
-    },
-  );
-}
-
 export async function sendDnsEditOtpEmail(
   email: string,
   code: string,
@@ -330,30 +238,6 @@ export async function sendDnsEditOtpEmail(
         "This code expires in 60 minutes. If you did not request this, you can safely ignore this email.",
       }),
       errorMessage: "Failed to send DNS edit verification email.",
-    },
-  );
-}
-
-export async function sendEmailChangeOtpEmail(
-  newEmail: string,
-  code: string,
-): Promise<EmailResult> {
-  const dashboardLink = `${appUrl}/dashboard/account`;
-
-  return sendEmail(
-    {
-      to: newEmail,
-      subject: "Your email change verification code",
-      html: buildEmailHtml({
-      heading: "Email Change Verification Code",
-      body: `You requested to change your email address. Use the code below to confirm this change:<br /><br />` +
-        `<div style="font-size: 32px; letter-spacing: 8px; font-weight: bold; text-align: center; margin: 16px 0; padding: 16px; background: #f1f5f9; border-radius: 8px;">${code}</div>`,
-      ctaText: "Go to Account Settings",
-      ctaUrl: dashboardLink,
-      footnote:
-        "This code expires in 10 minutes. If you didn't request this change, you can safely ignore this email.",
-      }),
-      errorMessage: "Failed to send email change verification email.",
     },
   );
 }

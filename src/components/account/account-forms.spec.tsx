@@ -157,8 +157,6 @@ jest.mock("@/lib/utils", () => ({
 // ─── Imports (after mocks) ──────────────────────────────────────────────────
 
 import { UpdateProfileForm } from "./update-profile-form";
-import { ChangePasswordForm } from "./change-password-form";
-import { ChangeEmailForm } from "./change-email-form";
 import { ThemeSwitcherCard } from "@/components/settings/theme-switcher-card";
 import { CommunicationSettingsForm } from "./communication-settings-form";
 import { toast } from "sonner";
@@ -213,70 +211,11 @@ describe("UpdateProfileForm", () => {
 // ChangePasswordForm
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangePasswordForm", () => {
-  it("renders Password card title", () => {
-    render(<ChangePasswordForm />);
-    expect(screen.getByText("Password")).toBeDefined();
-  });
-
-  it("renders currentPassword input", () => {
-    render(<ChangePasswordForm />);
-    const input = document.getElementById("currentPassword") as HTMLInputElement;
-    expect(input).toBeDefined();
-    expect(input.type).toBe("password");
-  });
-
-  it("renders newPassword input", () => {
-    render(<ChangePasswordForm />);
-    const input = document.getElementById("newPassword") as HTMLInputElement;
-    expect(input).toBeDefined();
-    expect(input.type).toBe("password");
-  });
-
-  it("renders confirmPassword input", () => {
-    render(<ChangePasswordForm />);
-    const input = document.getElementById(
-      "confirmPassword",
-    ) as HTMLInputElement;
-    expect(input).toBeDefined();
-    expect(input.type).toBe("password");
-  });
-
-  it("renders Change password submit button", () => {
-    render(<ChangePasswordForm />);
-    expect(screen.getByText("Change password")).toBeDefined();
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ChangeEmailForm
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangeEmailForm", () => {
-  it("renders Email Address card title", () => {
-    render(<ChangeEmailForm currentEmail="a@b.com" />);
-    expect(screen.getByText("Email Address")).toBeDefined();
-  });
-
-  it("renders disabled current email input", () => {
-    render(<ChangeEmailForm currentEmail="a@b.com" />);
-    const input = screen.getByDisplayValue("a@b.com") as HTMLInputElement;
-    expect(input).toBeDefined();
-    expect(input.disabled).toBe(true);
-  });
-
-  it("renders new email input", () => {
-    render(<ChangeEmailForm currentEmail="a@b.com" />);
-    const input = document.getElementById("email") as HTMLInputElement;
-    expect(input).toBeDefined();
-    expect(input.type).toBe("email");
-  });
-
-  it("renders Send Verification Code button", () => {
-    render(<ChangeEmailForm currentEmail="a@b.com" />);
-    expect(screen.getByText("Send Verification Code")).toBeDefined();
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ThemeSwitcherCard
@@ -399,38 +338,6 @@ describe("CommunicationSettingsForm", () => {
 // ChangeEmailForm — Request Step (deep)
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangeEmailForm — Request Step", () => {
-  it("renders card description about email change", () => {
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    expect(screen.getByText(/Change your email address/)).toBeDefined();
-  });
-
-  it("shows error banner when request state has error", () => {
-    mockFormState = { success: false, error: "Email already in use" };
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    expect(screen.getByTestId("error-banner").textContent).toBe("Email already in use");
-  });
-
-  it("shows field error for email when present", () => {
-    mockFormState = { success: false, fieldErrors: { email: ["Invalid email format"] } };
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    expect(screen.getByTestId("field-error").textContent).toBe("Invalid email format");
-  });
-
-  it("allows typing in new email field", () => {
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    const input = document.getElementById("email") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "new@example.com" } });
-    expect(input.value).toBe("new@example.com");
-  });
-
-  it("disables submit when isPending is true", () => {
-    mockIsPending = true;
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    const btn = screen.getByText("Send Verification Code");
-    expect((btn as HTMLButtonElement).disabled).toBe(true);
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CommunicationSettingsForm — Phone Card (deep)
@@ -867,66 +774,6 @@ describe("CommunicationSettingsForm — WhatsApp error fallback", () => {
 // ChangePasswordForm — error paths
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangePasswordForm — error paths", () => {
-  it("shows error banner on submit error", () => {
-    mockFormState = { success: false, error: "Current password is incorrect" };
-    render(<ChangePasswordForm />);
-    expect(screen.getByTestId("error-banner")).toHaveTextContent(
-      "Current password is incorrect",
-    );
-  });
-
-  it("shows field error for currentPassword", () => {
-    mockFormState = {
-      success: false,
-      fieldErrors: { currentPassword: ["Required"] },
-    };
-    render(<ChangePasswordForm />);
-    expect(screen.getByTestId("field-error")).toHaveTextContent("Required");
-  });
-
-  it("shows field error for newPassword", () => {
-    mockFormState = {
-      success: false,
-      fieldErrors: { newPassword: ["Too short"] },
-    };
-    render(<ChangePasswordForm />);
-    expect(screen.getByTestId("field-error")).toHaveTextContent("Too short");
-  });
-
-  it("shows field error for confirmPassword", () => {
-    mockFormState = {
-      success: false,
-      fieldErrors: { confirmPassword: ["Passwords don't match"] },
-    };
-    render(<ChangePasswordForm />);
-    expect(screen.getByTestId("field-error")).toHaveTextContent(
-      "Passwords don't match",
-    );
-  });
-
-  it("disables inputs when pending", () => {
-    mockIsPending = true;
-    render(<ChangePasswordForm />);
-    expect(
-      (document.getElementById("currentPassword") as HTMLInputElement).disabled,
-    ).toBe(true);
-    expect(
-      (document.getElementById("newPassword") as HTMLInputElement).disabled,
-    ).toBe(true);
-    expect(
-      (document.getElementById("confirmPassword") as HTMLInputElement).disabled,
-    ).toBe(true);
-  });
-
-  it("renders success toast on success", () => {
-    mockFormState = { success: true };
-    render(<ChangePasswordForm />);
-    expect(toast.success as jest.Mock<any>).toHaveBeenCalledWith(
-      "Password changed successfully.",
-    );
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // UpdateProfileForm — error paths
@@ -957,204 +804,11 @@ describe("UpdateProfileForm — error paths", () => {
 // ChangeEmailForm — verify step flow
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangeEmailForm — verify step flow", () => {
-  let requestCallback: ((prev: ActionResult, formData: FormData) => Promise<ActionResult>) | null = null;
-
-  beforeEach(() => {
-    useActionStateCallCount = 0;
-    requestCallback = null;
-    const reactMock = React.useActionState as jest.Mock<any>;
-    reactMock.mockImplementation((actionFn: (prev: ActionResult, formData: FormData) => Promise<ActionResult>, _initState: unknown) => {
-      useActionStateCallCount++;
-      if (useActionStateCallCount % 2 === 1) {
-        requestCallback = actionFn;
-        return [mockFormState, mockFormAction, mockIsPending];
-      }
-      return [mockVerifyState, mockVerifyAction, mockIsVerifying];
-    });
-  });
-
-  afterEach(() => {
-    // Restore the default mock behavior
-    const reactMock = React.useActionState as jest.Mock<any>;
-    reactMock.mockImplementation((..._args: unknown[]) => {
-      useActionStateCallCount++;
-      if (useActionStateCallCount % 2 === 1) {
-        return [mockFormState, mockFormAction, mockIsPending];
-      }
-      return [mockVerifyState, mockVerifyAction, mockIsVerifying];
-    });
-  });
-
-  it("transitions to verify step on successful request and shows verify UI", async () => {
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    // Invoke the captured request callback to simulate success
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    // Component should now show verify step
-    expect(screen.getByText("Verify New Email")).toBeDefined();
-    expect(screen.getByText(/Enter the 6-digit code we sent to/)).toBeDefined();
-    expect((toast.success as jest.Mock<any>)).toHaveBeenCalledWith(
-      "Verification code sent! Check your new email inbox.",
-    );
-  });
-
-  it("shows verification code input and submit button in verify step", async () => {
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    expect(document.getElementById("code")).toBeDefined();
-    expect(screen.getByText("Verify & Change Email")).toBeDefined();
-    expect(screen.getByText("Verification Code")).toBeDefined();
-    expect(screen.getByText("The code expires in 10 minutes.")).toBeDefined();
-  });
-
-  it("shows Back button in verify step that returns to request step", async () => {
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    expect(screen.getByText("Back")).toBeDefined();
-    fireEvent.click(screen.getByText("Back"));
-    // Should return to request step
-    expect(screen.getByText("Email Address")).toBeDefined();
-    expect(screen.getByText("Send Verification Code")).toBeDefined();
-  });
-
-  it("does not transition when request fails", async () => {
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: false, error: "Invalid" });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "bad@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    // Should stay on request step
-    expect(screen.getByText("Email Address")).toBeDefined();
-    expect(screen.queryByText("Verify New Email")).toBeNull();
-  });
-
-  it("shows verify error banner when verifyState has error", async () => {
-    mockVerifyState = { success: false, error: "Invalid code" };
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    expect(screen.getByTestId("error-banner").textContent).toBe("Invalid code");
-  });
-
-  it("shows field error for code in verify step", async () => {
-    mockVerifyState = { success: false, fieldErrors: { code: ["Code is required"] } };
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    expect(screen.getByTestId("field-error").textContent).toBe("Code is required");
-  });
-
-  it("disables code input when isVerifying", async () => {
-    mockIsVerifying = true;
-    const { requestEmailChangeAction } = jest.requireMock("@/actions/account.actions") as {
-      requestEmailChangeAction: jest.Mock<any>;
-    };
-    requestEmailChangeAction.mockResolvedValue({ success: true });
-
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-
-    await act(async () => {
-      const formData = new FormData();
-      formData.set("email", "new@test.com");
-      if (requestCallback) {
-        await requestCallback({ success: false }, formData);
-      }
-    });
-
-    const codeInput = document.getElementById("code") as HTMLInputElement;
-    expect(codeInput.disabled).toBe(true);
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ChangeEmailForm — verify success effect
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangeEmailForm — verify success effect", () => {
-  it("shows success toast and reloads page when verify succeeds", () => {
-    mockVerifyState = { success: true };
-    render(<ChangeEmailForm currentEmail="old@example.com" />);
-    expect((toast.success as jest.Mock<any>)).toHaveBeenCalledWith(
-      "Email changed successfully! Please sign in again.",
-    );
-    // window.location.reload() is also called but jsdom marks it as
-    // non-configurable / read-only so it cannot be spied on.
-    // The line is still executed (and therefore covered) by this test.
-  });
-});
 
 // ═══════════════════════════════════════════════════════════════════════════
 // CommunicationSettingsForm — OTP verify success
@@ -1268,31 +922,5 @@ describe("CommunicationSettingsForm — country dropdown edge cases", () => {
 // ChangeEmailForm — request form action callback (covers inline action)
 // ═══════════════════════════════════════════════════════════════════════════
 
-describe("ChangeEmailForm — request form action inline callback", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    useActionStateCallCount = 0;
-    mockFormState = { success: false };
-    mockFormAction = jest.fn<any>();
-    mockIsPending = false;
-    mockVerifyState = { success: false };
-    mockVerifyAction = jest.fn<any>();
-    mockIsVerifying = false;
-  });
-
-  it("submitting the request form calls requestAction with form data", async () => {
-    const { container } = render(<ChangeEmailForm currentEmail="old@example.com" />);
-    const emailInput = document.getElementById("email") as HTMLInputElement;
-    fireEvent.change(emailInput, { target: { value: "new@example.com" } });
-
-    const form = container.querySelector("form")!;
-    await act(async () => {
-      fireEvent.submit(form);
-    });
-
-    // The inline action calls requestAction(formData) = mockFormAction
-    expect(mockFormAction).toHaveBeenCalled();
-  });
-});
 
 

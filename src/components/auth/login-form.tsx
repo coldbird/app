@@ -1,58 +1,49 @@
-"use client";
-
-import { useActionState } from "react";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
-} from "@/components/ui/card";
-import { loginAction } from "@/actions/login.actions";
-import type { ActionResult } from "@/types";
+import { IconAlertCircle, IconArrowRight } from "@tabler/icons-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { signInWithAuthentikAction } from "@/actions/auth.actions";
 import { AUTH_ROUTES } from "@/lib/constants";
-import { FormErrorBanner, FieldError, SubmitButton } from "@/components/shared";
 
-const initialState: ActionResult = { success: false };
+interface LoginFormProps {
+  readonly callbackUrl?: string;
+  readonly error?: string;
+}
 
-export function LoginForm() {
-  const [state, formAction, isPending] = useActionState(loginAction, initialState);
+const ERROR_MESSAGES: Readonly<Record<string, string>> = {
+  AccessDenied: "This account is not allowed to sign in. Contact support if you think this is a mistake.",
+};
+const DEFAULT_ERROR = "We couldn't sign you in. Please try again.";
 
+export function LoginForm({ callbackUrl, error }: LoginFormProps) {
   return (
     <Card>
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold">Sign in</CardTitle>
-        <CardDescription>
-          Enter your email and password to access your account
-        </CardDescription>
+        <CardDescription>Continue with your Authentik account to access coldBirds</CardDescription>
       </CardHeader>
-      <form action={formAction}>
+      <form action={signInWithAuthentikAction}>
+        <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
         <CardContent className="space-y-4">
-          <FormErrorBanner state={state} />
-
-          <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" name="email" type="email" placeholder="you@example.com" required disabled={isPending} autoComplete="email" />
-            <FieldError errors={state.fieldErrors?.email} />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
-              <Link href={AUTH_ROUTES.FORGOT_PASSWORD} className="text-sm text-muted-foreground hover:text-primary underline-offset-4 hover:underline">
-                Forgot password?
-              </Link>
+          {error ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+            >
+              <IconAlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>{ERROR_MESSAGES[error] ?? DEFAULT_ERROR}</span>
             </div>
-            <Input id="password" name="password" type="password" placeholder="••••••••" required disabled={isPending} autoComplete="current-password" />
-            <FieldError errors={state.fieldErrors?.password} />
-          </div>
+          ) : null}
         </CardContent>
-
         <CardFooter className="flex flex-col space-y-4">
-          <br/>
-          <SubmitButton isPending={isPending} fullWidth>Sign in</SubmitButton>
+          <Button type="submit" className="w-full">
+            Continue with Authentik <IconArrowRight className="size-4" aria-hidden />
+          </Button>
           <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link href={AUTH_ROUTES.SIGNUP} className="font-medium text-primary underline-offset-4 hover:underline">Sign up</Link>
+            New here?{" "}
+            <Link href={AUTH_ROUTES.SIGNUP} className="font-medium text-primary underline-offset-4 hover:underline">
+              Create an account
+            </Link>
           </p>
         </CardFooter>
       </form>

@@ -67,8 +67,8 @@ jest.mock("@/components/shared", () => ({
 }));
 
 const mockSignOut = jest.fn<any>();
-jest.mock("@/actions/sign-out.actions", () => ({
-  signOutAction: () => mockSignOut(),
+jest.mock("@/hooks/use-sign-out", () => ({
+  useSignOut: () => ({ signOut: () => mockSignOut(), isPending: false }),
 }));
 
 jest.mock("@/components/ui/separator", () => ({

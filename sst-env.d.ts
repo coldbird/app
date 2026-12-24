@@ -6,6 +6,14 @@
 
 declare module "sst" {
   export interface Resource {
+    "ColdInfraAutoProvisionDlq": {
+      "type": "sst.aws.Queue"
+      "url": string
+    }
+    "ColdInfraAutoProvisionQueue": {
+      "type": "sst.aws.Queue"
+      "url": string
+    }
     "MailboxConnectCheckDlq": {
       "type": "sst.aws.Queue"
       "url": string

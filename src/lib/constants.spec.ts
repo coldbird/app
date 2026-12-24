@@ -34,9 +34,6 @@ describe("constants", () => {
     it("contains expected authentication route keys", () => {
       expect(AUTH_ROUTES).toHaveProperty("LOGIN");
       expect(AUTH_ROUTES).toHaveProperty("SIGNUP");
-      expect(AUTH_ROUTES).toHaveProperty("FORGOT_PASSWORD");
-      expect(AUTH_ROUTES).toHaveProperty("RESET_PASSWORD");
-      expect(AUTH_ROUTES).toHaveProperty("VERIFY_EMAIL");
     });
   });
 

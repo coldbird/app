@@ -24,6 +24,9 @@ export default $config({
         "AZURE_TENANT_ID",
         "AZURE_SMTP_ENTRA_OBJECT_ID",
         "CRON_SECRET",
+        "AUTHENTIK_ISSUER",
+        "AUTHENTIK_CLIENT_ID",
+        "AUTHENTIK_CLIENT_SECRET",
       ] as const;
       const missing = requiredVars.filter((v) => !process.env[v]);
       if (missing.length > 0) {
@@ -33,7 +36,7 @@ export default $config({
       }
     }
 
-    const APP_URL = process.env.AUTH_URL ?? "https://app.coldbirds.com";
+    const APP_URL = process.env.AUTH_URL ?? "https://infra.coldbirds.com";
 
     // ── Mailbox Connection Check Queue ──────────────────────────────────────
     // Created first so its URL can be passed to the Next.js server environment.
@@ -64,16 +67,21 @@ export default $config({
 
     const app = new sst.aws.Nextjs("coldbirds-app", {
       domain: {
-        name: "app.coldbirds.com",
+        name: "infra.coldbirds.com",
         dns: false,
-        cert: "arn:aws:acm:us-east-1:178795222962:certificate/6f0194bf-4a4f-46de-b07d-4ceb6644e55b",
+        cert: "arn:aws:acm:us-east-1:291461994273:certificate/82f7faec-024f-4d03-8bc8-bd4fbd10de81",
       },
       environment: {
         // ── Auth ────────────────────────────────────────────────────────────
         AUTH_SECRET: process.env.AUTH_SECRET ?? "",
         AUTH_RESEND_KEY: process.env.AUTH_RESEND_KEY ?? "",
+        AUTHENTIK_ISSUER: process.env.AUTHENTIK_ISSUER ?? "",
+        AUTHENTIK_CLIENT_ID: process.env.AUTHENTIK_CLIENT_ID ?? "",
+        AUTHENTIK_CLIENT_SECRET: process.env.AUTHENTIK_CLIENT_SECRET ?? "",
+        AUTHENTIK_ENROLLMENT_FLOW: process.env.AUTHENTIK_ENROLLMENT_FLOW ?? "",
         AUTH_URL: APP_URL,
         AUTH_TRUST_HOST: "true",
+        WEBHOOK_BASE_URL: APP_URL,
         // ── Database ────────────────────────────────────────────────────────
         DATABASE_URL: process.env.DATABASE_URL ?? "",
         // ── Cloudflare ──────────────────────────────────────────────────────
@@ -134,7 +142,7 @@ export default $config({
             {
               Effect: "Allow",
               Action: ["s3:PutObject", "s3:GetObject"],
-              Resource: "arn:aws:s3:::cold-birds/*",
+              Resource: `arn:aws:s3:::${process.env.AWS_S3_BUCKET ?? "coldbirds-infra-uploads"}/*`,
             },
           ],
         }),
